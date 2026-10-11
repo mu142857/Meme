@@ -1,5 +1,5 @@
 # --- 04 主机 (exec'd from layout_v2.py) ---
-W,H=KW,KH; TOP=3
+W,H=KW,KH; TOP=5
 random.seed(41); np.random.seed(41)
 img=Image.new('RGBA',(W,H),(0,0,0,0)); px=img.load()
 def put(x,y,c,a=255):

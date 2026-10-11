@@ -1,0 +1,6 @@
+tool_emotion_scanner (256, 79)
+tool_polaroid_camera (344, 91)
+tool_coin_jar (412, 81)
+tool_thermometer (42, 134)
+tool_magnifier_hanging (152, 125)
+tool_emotion_scanner_cable (331, 115)

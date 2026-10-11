@@ -13,7 +13,7 @@ CW,CH=480,270; DESK_Y=212
 # ---- layout ----
 MX,MY,MW=6,7,214; MB=15; MSW=MW-2*MB                     # CCTV, screen 184
 AX,AY,AW=226,22,158; AB=8; ACH=16; ASW=AW-2*AB; ASH=AW-AB-ACH   # archive, screen 142x134
-KX,KY,KW,KH=226,182,158,30                               # pc case
+KX,KY,KW,KH=226,180,158,32                               # pc case
 BOARD_STRIP=(392,10,82,29); BOARD_RAIL=(392,46,82,27); BOARD_TALL=(392,80,82,126)
 C=[(186,182,192),(174,169,182),(162,155,171),(148,140,158),(128,118,140),(106,86,104),(80,62,82)]
 CS=set(C[:4])

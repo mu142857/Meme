@@ -1,0 +1,5 @@
+tool_emotion_scanner 30x20 (398, 226)
+tool_polaroid_camera 24x20 (432, 224)
+tool_coin_jar 16x24 (456, 230)
+tool_thermometer 30x16 (398, 247)
+tool_magnifier 26x12 (430, 254)
