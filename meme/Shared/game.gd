@@ -15,7 +15,12 @@ const UNLOCK_NIGHT := {
 	&"tray": 2, &"thermometer": 3, &"scanner": 4, &"phone": 5, &"film": 6, &"lens": 6,
 }
 
+## 一晚只要有判错（放走假货或者封错真梗），馆长就记一次警告；攒满 MAX_WARNINGS 次被辞退，游戏结束。
+## 改成 1 就是错一次直接结束。
+const MAX_WARNINGS := 3
+
 var night := 1
+var warnings := 0
 var judged := 0       # 一共判了几位
 var correct := 0      # 判对几位
 var following := false   # 玩家关注了作者（开始页面「直接开始」和第二晚木木的罩子都看它）
@@ -61,3 +66,12 @@ func check_follow(done: Callable) -> void:
 func open_author_page() -> void:
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("window.open('https://space.bilibili.com/', '_blank')", true)
+
+
+## 重新开始（被辞退以后）：成绩、警告、夜数都清零，关注状态保留。
+func reset_run() -> void:
+	night = 1
+	warnings = 0
+	judged = 0
+	correct = 0
+	mumu_done = false

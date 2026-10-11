@@ -4,8 +4,10 @@ extends Node
 ## 正式夜班（教学关之后，或者开始页面「直接开始」）：一晚 3 位来访者，随机抽梗，真假随机（至少一个假的），
 ## 假货身上带 1～3 个破绽（VisitorGen）。每位：
 ##   出现 → 识别读数 → 传送抽屉到件（点开看申请单）→ 你随便查、随便问 → 按归档（放行）或者掀盖按封存（拦下）
-## 判完便利贴告诉你对不对；判错了说清楚错在哪（假货露馅的地方，或者「它是真的」）。
-## 三位都判完：这一晚的成绩，然后下一晚（Game.night + 1，越往后破绽越少）。
+## 判完不告诉你对不对（教学关以外不手把手）：读数窗只显示「已归档」/「已封存」。
+## 三位都判完：两台显示器老电视关机 → 关灯（整个房间变黑）→ 黑底字卡：放走了几个假货、封错了几个真梗
+## （只报数字）、馆长警告。这一晚有错就记一次警告，攒满 Game.MAX_WARNINGS 被辞退（游戏结束，重新开始）。
+## 没被辞退：开灯、显示器重新开机（和开场一样闪着亮起来），下一晚（越往后破绽越少）。
 ## 成绩记在 Game：judged、correct。
 ## 第二晚第一位固定是「小名是木木」（作者本人，Data/specials.json）：他主动打招呼，然后扣上关注罩，
 ## 罩住归档键和封存键，档案电脑上弹关注卡；关注了罩子才掀开。他永远通过：按绿键对，封存算错。
@@ -24,6 +26,8 @@ var current: Dictionary = {}
 var _queue: Array = []
 var _deciding := false
 var _correct := 0
+var _missed := 0      # 今晚放走的假货
+var _wrong := 0       # 今晚封错的真梗
 
 
 func setup(m: Node, f: CctvFeed, n: StickyNote, c: Closeup) -> void:
@@ -39,6 +43,8 @@ func setup(m: Node, f: CctvFeed, n: StickyNote, c: Closeup) -> void:
 
 func start() -> void:
 	_correct = 0
+	_missed = 0
+	_wrong = 0
 	feed.voice_on_answer = true
 	feed.can_ask = true
 	note.point(Rect2())
@@ -51,7 +57,9 @@ func start() -> void:
 	_next()
 
 
-## 第二晚开头：木木。
+## 第二晚开头：木木（你的像素小人，背景是他的海上小岛头像）。先查有没有关注作者
+## （网页上问 Toy SDK；不在网页上看 Game.following）：
+## 关注了 → 他道谢「最爱你们了！」，自己就过了（算判对）；没关注 → 扣上罩子、弹关注卡，关注了再道谢、过。
 func _mumu() -> void:
 	var p1: Node = main.get_node("PageMonitors")
 	var specials: Array = JSON.parse_string(FileAccess.get_file_as_string("res://Data/specials.json"))
@@ -62,9 +70,14 @@ func _mumu() -> void:
 	await feed.scanned
 	await get_tree().create_timer(0.6).timeout
 	await feed.prompt("你好，我是木木，这个游戏是我做的。", ["你好", "……", "前任？"])
-	if Game.following:
-		await feed.prompt("你已经关注我了？谢谢！那我直接进去了。", ["请进"])
-	else:
+	var followed := Game.following
+	if OS.has_feature("web") and not followed:
+		var r := [null]
+		Game.check_follow(func(ok: bool) -> void: r[0] = ok)
+		while r[0] == null:
+			await get_tree().process_frame
+		followed = r[0]
+	if not followed:
 		await feed.prompt("通关之前，帮我个忙。", ["什么忙？"])
 		p1.set_cover(true)
 		note.say("他把两个键都罩住了。关注一下作者，罩子才会打开。")
@@ -76,13 +89,18 @@ func _mumu() -> void:
 		await card.followed
 		p1.cover_clicked.disconnect(nag)
 		p1.set_cover(false)
-		await feed.prompt("谢谢关注！罩子收了。我永远通过，按绿键吧。", ["好"])
+	await feed.say("谢谢关注！最爱你们了！", 1.6)
+	# 他自己进去了：算放行、判对，不用按绿键
 	Game.mumu_done = true
+	Game.judged += 1
+	Game.correct += 1
+	_correct += 1
+	feed.burst(feed.clear_visitor)
+	p1.set_readout("已归档")
+	note.say("木木进去了。前任对你挺满意的。")
+	await get_tree().create_timer(3.0).timeout
+	p1.set_readout("待机中")
 	feed.can_ask = true
-	main.get_node("PageInstruments").set_delivery(true)
-	_deciding = true
-	note.say("他档案里写着「永远通过」。按绿键放他进去。")
-	await night_step_done
 
 
 signal night_step_done
@@ -132,15 +150,13 @@ func _judge(sealed: bool) -> void:
 	else:
 		feed.burst(feed.clear_visitor)
 		main.get_node("PageMonitors").set_readout("已归档")
-	if right:
-		note.say("判对了。" + ("它是假的：" + VisitorGen.describe(current) + "。" if fake else ("木木进去了。" if current.get("always_pass", false) else "它是真的。")))
-	elif fake:
-		note.say("放进去了个假的。露馅在：" + VisitorGen.describe(current) + "。")
-	elif current.get("always_pass", false):
-		note.say("你把木木封了？？他永远通过的。")
-	else:
-		note.say("封错了，它是真的。档案里写的都对得上。")
-	await get_tree().create_timer(4.0).timeout
+	if not right:
+		if fake:
+			_missed += 1
+		else:
+			_wrong += 1
+	note.hide_note()
+	await get_tree().create_timer(3.0).timeout
 	main.get_node("PageMonitors").set_readout("待机中")
 	await get_tree().create_timer(1.0).timeout
 	if current.get("meme", "") == "mumu":
@@ -150,8 +166,22 @@ func _judge(sealed: bool) -> void:
 
 
 func _end() -> void:
-	note.say("第 %d 夜结束。判对 %d / %d。" % [Game.night, _correct, PER_NIGHT])
 	night_over.emit(_correct, PER_NIGHT)
-	await get_tree().create_timer(4.0).timeout
+	note.hide_note()
+	feed.can_ask = false
+	await get_tree().create_timer(1.0).timeout
+	await main.end_night()                       # 显示器关机 + 关灯
+	if _missed + _wrong > 0:
+		Game.warnings += 1
+	var card := EndCard.new()
+	main.add_child(card)
+	if Game.warnings >= Game.MAX_WARNINGS:
+		await card.show_fired(Game.night)
+		Game.reset_run()
+		get_tree().reload_current_scene()
+		return
+	await card.show_night(Game.night, _missed, _wrong, Game.warnings, Game.MAX_WARNINGS)
+	card.queue_free()
 	Game.set_night(Game.night + 1)
+	await main.begin_night()                     # 开灯 + 显示器重新开机
 	start()

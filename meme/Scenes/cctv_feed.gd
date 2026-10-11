@@ -10,6 +10,8 @@ extends Node
 ## - 直接点监控画面（或按住说话键、空格）弹出问题列表，点一个问；画面上先出你的问题，再一个字一个字出回答。
 ## - 走廊：来访者走进它要去的单元（Game.UNITS，按档案里的 kind；假货可能走错：unit_override），
 ##   背景换成那个单元的走廊（Art/feed/feed_corridor_A～E.png），左上角机位跟着变。
+## - 来访者可以自带背景（backdrop：走进单元后背景换成它，比如木木用他的头像）、按像素画显示（pixel：最近邻，
+##   不平滑）；stand = true 时不管图边切没切齐，都站在地上。
 ## - 它也会主动开口（prompt）：字幕一个字一个字出它的话，下面出几个回答让你选，选完画面上出「你：……」。
 ## - 人脸识别读数：识别中 → 未识别到人脸 → 读数窗闪几下 → 识别类型：××（档案里的 kind；假货可能被改过：kind_override）。
 ## - 假货的画面破绽（visitor.fx，VisitorGen 生成）：左右反、颜色偏、太对称、污渍、眼睛发红/黑洞/变大、嘴没了，
@@ -129,6 +131,9 @@ func set_visitor(v: Dictionary, scan := true) -> void:
 	var u := unit_of_visitor(v)
 	burst(func() -> void:
 		_set_unit(u)
+		if v.has("backdrop"):
+			_bg.texture = load(str(v.backdrop))
+		_body.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if v.get("pixel", false) else CanvasItem.TEXTURE_FILTER_LINEAR
 		_card.visible = false
 		_body.visible = true
 		_place(load(v.idle)))
@@ -252,6 +257,20 @@ func ask(question: String) -> void:
 
 
 ## 它主动问你一句，等你从 options 里选一个，返回选了哪个。
+func say(line: String, hold := 2.0) -> void:
+	talking = true
+	_menu.visible = false
+	_caption.add_theme_color_override("font_color", Color8(240, 240, 220))
+	_caption.text = ""
+	for ch in line:
+		_caption.text += ch
+		await get_tree().create_timer(TYPE_SPEED).timeout
+	await get_tree().create_timer(hold).timeout
+	_caption.text = ""
+	talking = false
+
+
+## （prompt 见下）它自己说一句不用你选的话用 say()，说完停 hold 秒。
 func prompt(line: String, options: Array) -> String:
 	talking = true
 	choosing = true
@@ -386,6 +405,8 @@ func _place(tex: Texture2D) -> void:
 	_fx.set_shader_parameter("mouth", Vector4(m[0], m[1], m[2], m[3]) if m.size() == 4 else Vector4(-1, -1, -1, -1))
 	_body.offset = Vector2(-tex.get_width() * 0.5, -tex.get_height())
 	var e := _edge_cut(tex)
+	if visitor.get("stand", false):
+		e = {"bottom": false, "top": false, "left": false, "right": false}
 	var size := _screen.size
 	var w := float(tex.get_width())
 	var h := float(tex.get_height())

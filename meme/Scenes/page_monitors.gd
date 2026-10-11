@@ -137,7 +137,7 @@ func _make_covers() -> void:
 		var r: Array = spec[1]
 		c.position = Vector2(r[0], r[1])
 		c.size = Vector2(r[2], r[3])
-		c.color = Color8(10, 10, 16)
+		c.color = Color8(0, 0, 0)
 		c.material = unshaded
 		c.mouse_filter = Control.MOUSE_FILTER_STOP     # 屏幕黑着的时候点不了上面的东西
 		c.visible = false
@@ -202,6 +202,63 @@ func set_cover(on: bool) -> void:
 		tw.chain().tween_callback(func() -> void:
 			_cover.visible = false
 			keys_enabled = true)
+
+
+## 老电视关机（约 0.9 秒，可以 await）：两块屏幕的画面上下往中间压成一条亮线，亮线再往中间缩成一个点，
+## 点闪一下灭掉；最后 set_power(false)。只动这两块屏幕。
+func crt_off() -> void:
+	var unshaded := CanvasItemMaterial.new()
+	unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	var parts := []
+	for spec in [[$CCTV, _g.cctv.screen], [$Archive, _g.archive.screen]]:
+		var r: Array = spec[1]
+		var rect := Rect2(r[0], r[1], r[2], r[3])
+		var host := Control.new()                 # 两块黑板从上下合拢，中间留一条白线
+		host.position = rect.position
+		host.size = rect.size
+		host.clip_contents = true
+		host.material = unshaded
+		host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		spec[0].add_child(host)
+		var top := ColorRect.new()
+		var bot := ColorRect.new()
+		var line := ColorRect.new()
+		for c in [top, bot, line]:
+			c.use_parent_material = true
+			host.add_child(c)
+		top.color = Color8(0, 0, 0)
+		bot.color = Color8(0, 0, 0)
+		line.color = Color8(236, 240, 250)
+		top.size = Vector2(rect.size.x, 0)
+		bot.size = Vector2(rect.size.x, 0)
+		bot.position.y = rect.size.y
+		line.size = Vector2(rect.size.x, 2)
+		line.position = Vector2(0, rect.size.y * 0.5 - 1)
+		line.modulate.a = 0.0
+		parts.append([host, top, bot, line, rect.size])
+	var tw := create_tween().set_parallel()
+	for p in parts:
+		var s: Vector2 = p[4]
+		tw.tween_property(p[1], "size:y", s.y * 0.5 - 1, 0.28).set_ease(Tween.EASE_IN)
+		tw.tween_property(p[2], "size:y", s.y * 0.5 - 1, 0.28).set_ease(Tween.EASE_IN)
+		tw.tween_property(p[2], "position:y", s.y * 0.5 + 1, 0.28).set_ease(Tween.EASE_IN)
+		tw.tween_property(p[3], "modulate:a", 1.0, 0.2)
+	await tw.finished
+	for p in parts:                                # 亮线下面整块变黑，亮线往中间缩成点
+		p[1].size.y = p[4].y
+	var tw2 := create_tween().set_parallel()
+	for p in parts:
+		var s: Vector2 = p[4]
+		tw2.tween_property(p[3], "size:x", 4.0, 0.25).set_ease(Tween.EASE_IN)
+		tw2.tween_property(p[3], "position:x", s.x * 0.5 - 2, 0.25).set_ease(Tween.EASE_IN)
+	await tw2.finished
+	var tw3 := create_tween().set_parallel()
+	for p in parts:
+		tw3.tween_property(p[3], "modulate:a", 0.0, 0.25)
+	await tw3.finished
+	set_power(false)
+	for p in parts:
+		p[0].queue_free()
 
 
 ## 人脸识别读数窗里的字，14 号字最多放 7 个。

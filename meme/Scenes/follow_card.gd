@@ -4,6 +4,7 @@ extends Control
 ## 关注卡：盖在档案电脑屏幕上（190×194），和开始菜单一个样子。第二晚木木扣上罩子以后弹出来。
 ## 「去关注」打开作者主页；「我已关注」去查（Game.check_follow），查到了 → followed，卡片自己收起。
 ## 没有「返回」「跳过」：不关注，罩子就不掀开。
+## 网页上每 2 秒自己查一次（像《不散》的关注卡），玩家去关注完回来，不用再点「我已关注」也会自动放行。
 
 signal followed
 
@@ -43,16 +44,32 @@ func _ready() -> void:
 	_button("去关注", Rect2(20, 116, (W - 46) * 0.5, 20), Game.open_author_page)
 	_button("我已关注", Rect2(26 + (W - 46) * 0.5, 116, (W - 46) * 0.5, 20), _check)
 	_hint = _text("", 150, DIM)
+	if OS.has_feature("web"):
+		_watch()
+
+
+func _watch() -> void:
+	while is_inside_tree() and not Game.following:
+		await get_tree().create_timer(2.0).timeout
+		if not is_inside_tree():
+			return
+		Game.check_follow(func(ok: bool) -> void:
+			if ok and is_inside_tree():
+				_done())
+
+
+func _done() -> void:
+	followed.emit()
+	var tw := create_tween()
+	tw.tween_property(self, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(queue_free)
 
 
 func _check() -> void:
 	_hint.text = "查询中……"
 	Game.check_follow(func(ok: bool) -> void:
 		if ok:
-			followed.emit()
-			var tw := create_tween()
-			tw.tween_property(self, "modulate:a", 0.0, 0.3)
-			tw.tween_callback(queue_free)
+			_done()
 		else:
 			_hint.text = "还没查到关注哦")
 

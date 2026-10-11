@@ -18,6 +18,8 @@ const PAGES := {
 signal page_changed(page: int)
 signal travel_started
 
+const NIGHT_COLOR := Color(0.3, 0.28, 0.42)   # 平时房间的暗度（main.tscn 里 Night 的颜色）
+
 var page := 1
 var travelling := false
 var feed: CctvFeed
@@ -108,6 +110,29 @@ func _start_tutorial(start: int) -> void:
 	tutorial.run(start)
 
 
+## 一晚结束：两台显示器老电视关机，然后关灯（整个房间慢慢黑下去）。切页箭头、键都停掉。
+func end_night() -> void:
+	_nav.enabled = false
+	_nav.set_exits({})
+	if page != 1:
+		await go_to(1)
+		_nav.enabled = false
+		_nav.set_exits({})
+	$PageMonitors.keys_enabled = false
+	await $PageMonitors.crt_off()
+	var tw := create_tween()
+	tw.tween_property($Night, "color", Color(0.0, 0.0, 0.0), 1.2)
+	await tw.finished
+
+
+## 下一晚开始：开灯，显示器像开场一样闪着亮起来。
+func begin_night() -> void:
+	var tw := create_tween()
+	tw.tween_property($Night, "color", NIGHT_COLOR, 1.0)
+	await tw.finished
+	await _boot()
+
+
 func _start_night() -> void:
 	night.start()
 
@@ -188,6 +213,9 @@ func _debug_shot() -> void:
 			path = arg.trim_prefix("--shot=")
 		elif arg == "--page=2":
 			_show(2)
+		elif arg == "--end-night":           # 调试：直接看一晚结束（假装放走了 1 个）
+			night._missed = 1
+			night._end.call_deferred()
 		elif arg == "--unfollow":
 			Game.following = false
 		elif arg == "--form":

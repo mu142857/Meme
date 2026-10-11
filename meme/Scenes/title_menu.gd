@@ -182,7 +182,8 @@ func _button(s: String, r: Rect2, action: Callable, icon := "") -> Control:
 			"rank":
 				for i in 3:
 					var bh: int = [4, 8, 6][i]
-					b.draw_rect(Rect2(x + i * 3, y + 4 - bh, 2, bh), c[4]))
+					b.draw_rect(Rect2(x + i * 3, y + 4 - bh, 2, bh), c[4])
+	)   # lambda 以 match 结尾时，右括号要单独一行，不然 Godot 会把它当成下一个 match 分支
 	b.mouse_entered.connect(func() -> void:
 		st.hover = true
 		refresh.call())
