@@ -7,12 +7,16 @@ extends Control
 ## 「数值」页第三行是「声音样本：[ 播放 ]」，点一下放这个梗的标准声音（教学关靠它听出假笑声）。
 ## 「档案」页第四行是「亲友：」，后面跟一个或几个名字（用「、」隔开）。在馆里也有档案的名字是蓝字，
 ## 点哪个跳哪个（大笑奶龙 ↔ 原版奶龙，大狗叫 ↔ 叮咚鸡）；馆里没有的（牛妈妈、比比拉布）就是普通的字。
+## 蓝字悬停会在上方弹一张预览卡（小照片 + 名字 + 一句关系），关系写在 relations 里，按对方 id 取。
+## 永远通过的人（always_pass，木木）用浅青绿标出来：列表里整行染色、右边写「永远通过」，详情页名字和标题栏同色。
 ## 照片不公开的（hidden_photo，比如原版奶龙）只显示一个问号。
-## 列表缩略图不用原图，缩成 12×12 的马赛克；条目超过 8 条时用滚轮或滚动条两头的箭头翻。
+## 列表缩略图不用原图，缩成 12×12 的马赛克；条目超过 8 条时用滚轮、两头的箭头、拖滑块或点空槽翻页。
 ## 底图是 美术/_工具/page1.py 画的 archive_ui_list.png / archive_ui_detail.png，坐标在 Art/page1.json 的 archive_ui。
 ## 字一律用 14 号像素字；字形顶边要落在 glyph_top，所以 Label 往上挪 TEXT_SHIFT。
 
 signal sample_played(id: String)
+signal detail_opened(id: String)   # 打开了某一条的详情页（教学关用）
+signal tab_changed(tab: int)
 
 const FONT: FontFile = preload("res://Shared/PixelFont.ttf")
 const LIST_TEX: Texture2D = preload("res://Art/archive/archive_ui_list.png")
@@ -22,6 +26,12 @@ const NAVY := Color8(64, 60, 110)
 const WHITE := Color8(238, 240, 242)
 const DIM := Color8(120, 126, 150)
 const LINK := Color8(52, 96, 176)     # 能点的亲友：蓝字，像网页链接
+# 浅青绿：只给「永远通过」的人（always_pass，目前只有木木）。列表里整行染这个色，详情页名字和标题栏的标签也用它。
+const MINT := Color8(150, 222, 206)
+const MINT_ROW := Color8(172, 228, 214)
+const MINT_EDGE := Color8(128, 196, 180)
+const MINT_INK := Color8(36, 124, 108)
+const PASS_TAG := "永远通过"
 const THUMB := 12                      # 列表缩略图边长：缩成马赛克，和像素画一个味道
 const TEXT_SHIFT := 2.0   # 量过：Label 往上挪 2 像素，字形顶边正好在 glyph_top
 const ROWS := [35, 51, 67, 83, 99, 115, 131, 147]
@@ -33,6 +43,14 @@ const TABS := [[3, 63], [65, 125], [127, 186]]
 const TAB_NAMES := ["档案", "备注", "数值"]
 const TABS_Y := 99
 const CONTENT_ROWS := [115, 131, 147, 163]
+# 滚动条的槽（两个箭头中间）。底图里画死了一个滑块，这块区域每帧盖掉重画，滑块才能动。
+const TRACK := Rect2(180, 42, 8, 114)
+const TRACK_FILL := Color8(170, 178, 184)
+const BEVEL_HI := Color8(204, 210, 214)
+const BEVEL_LO := Color8(132, 142, 152)
+const KNOB_FILL := Color8(176, 184, 190)
+const KNOB_MIN := 12
+const PREVIEW_PHOTO := 30          # 链接预览卡里的小照片边长
 
 var memes: Array = []
 var current := -1          # 详情页打开的是第几条；-1 = 列表页
@@ -46,6 +64,9 @@ var _rows: Array[Control] = []
 var _count: Label
 var _shown: Array = []     # 筛过的条目
 var _scroll := 0           # 列表从第几条开始显示
+var _hot := -1             # 鼠标停在第几行；滚动后高亮跟着这一行走
+var _track: Control
+var _drag := -1.0          # 拖滑块时，鼠标按在滑块顶边往下多少；-1 = 没在拖
 var _thumbs := {}          # id -> 马赛克缩略图
 var _player: AudioStreamPlayer
 
@@ -101,6 +122,18 @@ func _build_list() -> void:
 
 	for i in ROWS.size():
 		var row := _hit(_list, Rect2(4, ROWS[i], 172, ROW_H), _open_row.bind(i))
+		var mint := ColorRect.new()
+		mint.name = "Mint"
+		mint.size = Vector2(172, ROW_H)
+		mint.color = MINT_ROW
+		mint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(mint)
+		var edge := ColorRect.new()
+		edge.position = Vector2(0, ROW_H - 1)
+		edge.size = Vector2(172, 1)
+		edge.color = MINT_EDGE
+		edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mint.add_child(edge)
 		var sel := TextureRect.new()
 		sel.texture = ROW_TEX
 		sel.visible = false
@@ -120,15 +153,34 @@ func _build_list() -> void:
 		q.name = "Q"
 		var label := _text(row, "", Vector2(19, 2), NAVY)
 		label.name = "Name"
-		row.mouse_entered.connect(_hover_row.bind(i, true))
-		row.mouse_exited.connect(_hover_row.bind(i, false))
+		var tag := _text(row, PASS_TAG, Vector2(0, 2), MINT_INK)
+		tag.name = "Tag"
+		tag.size.x = 168
+		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		row.mouse_entered.connect(func() -> void:
+			_hot = i
+			_hover_row(i, true))
+		row.mouse_exited.connect(func() -> void:
+			if _hot == i:
+				_hot = -1
+			_hover_row(i, false))
 		_rows.append(row)
 	_count = _text(_list, "", Vector2(6, 172), NAVY)
-	_hit(_list, Rect2(180, 34, 8, 8), _scroll_by.bind(-1))
-	_hit(_list, Rect2(180, 156, 8, 8), _scroll_by.bind(1))
+	var up := _hit(_list, Rect2(180, 34, 8, 8), _scroll_by.bind(-1))
+	var down := _hit(_list, Rect2(180, 156, 8, 8), _scroll_by.bind(1))
+	_track = Control.new()
+	_track.position = TRACK.position
+	_track.size = TRACK.size
+	_track.draw.connect(_draw_track)
+	_track.gui_input.connect(_track_input)
+	_list.add_child(_track)
+	# 滚轮在列表页哪儿都能用：空白处交给 _list，行、箭头、滚动条各自转过来
+	_list.mouse_filter = Control.MOUSE_FILTER_PASS
 	_list.gui_input.connect(_wheel)
 	for r in _rows:
 		r.gui_input.connect(_wheel)
+	up.gui_input.connect(_wheel)
+	down.gui_input.connect(_wheel)
 
 
 func show_list() -> void:
@@ -155,13 +207,17 @@ func _fill_list() -> void:
 		(row.get_node("Name") as Label).text = m.name
 		(row.get_node("Thumb") as TextureRect).texture = _thumb(m)
 		row.get_node("Q").visible = m.get("hidden_photo", false)
-		_hover_row(i, false)
+		row.get_node("Mint").visible = m.get("always_pass", false)
+		row.get_node("Tag").visible = m.get("always_pass", false)
+		_hover_row(i, i == _hot)
 	_count.text = "共 %d 条" % _shown.size()
+	_track.queue_redraw()
 
 
 func _hover_row(i: int, on: bool) -> void:
 	_rows[i].get_node("Sel").visible = on
 	(_rows[i].get_node("Name") as Label).add_theme_color_override("font_color", WHITE if on else NAVY)
+	(_rows[i].get_node("Tag") as Label).add_theme_color_override("font_color", MINT if on else MINT_INK)
 
 
 func _open_row(i: int) -> void:
@@ -180,11 +236,66 @@ func _wheel(e: InputEvent) -> void:
 		_scroll_by(-1 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
 
 
+func _max_scroll() -> int:
+	return maxi(0, _shown.size() - _rows.size())
+
+
+# 滑块在槽里的位置（槽的坐标）：长短按一页占全部的比例，最短 KNOB_MIN。
+func _knob() -> Rect2:
+	var n := maxi(1, _shown.size())
+	var h := TRACK.size.y if _max_scroll() == 0 else maxf(KNOB_MIN, roundf(TRACK.size.y * _rows.size() / n))
+	var top := 0.0 if _max_scroll() == 0 else roundf((TRACK.size.y - h) * _scroll / _max_scroll())
+	return Rect2(0, top, TRACK.size.x, h)
+
+
+# 照底图的画法：槽左暗右亮；滑块凸起，左上亮、右下暗，中间三道防滑纹。翻不动时不画滑块。
+func _draw_track() -> void:
+	var w := TRACK.size.x
+	var h := TRACK.size.y
+	_track.draw_rect(Rect2(0, 0, w, h), TRACK_FILL)
+	_track.draw_rect(Rect2(0, 0, 1, h), BEVEL_LO)
+	_track.draw_rect(Rect2(w - 1, 0, 1, h), BEVEL_HI)
+	if _max_scroll() == 0:
+		return
+	var k := _knob()
+	_track.draw_rect(k, KNOB_FILL)
+	_track.draw_rect(Rect2(k.position.x, k.position.y, w - 1, 1), BEVEL_HI)
+	_track.draw_rect(Rect2(k.position.x, k.position.y, 1, k.size.y - 1), BEVEL_HI)
+	_track.draw_rect(Rect2(k.position.x, k.end.y - 1, w, 1), BEVEL_LO)
+	_track.draw_rect(Rect2(k.end.x - 1, k.position.y, 1, k.size.y), BEVEL_LO)
+	var mid := floorf(k.position.y + k.size.y / 2)
+	for dy in [-2, 0, 2]:
+		_track.draw_rect(Rect2(2, mid + dy, 4, 1), BEVEL_LO)
+
+
+# 按住滑块拖；点滑块上下的空槽翻一页。
+func _track_input(e: InputEvent) -> void:
+	_wheel(e)
+	var mb := e as InputEventMouseButton
+	if mb != null and mb.button_index == MOUSE_BUTTON_LEFT:
+		if not mb.pressed:
+			_drag = -1.0
+		elif _max_scroll() > 0:
+			var k := _knob()
+			if k.has_point(mb.position):
+				_drag = mb.position.y - k.position.y
+			else:
+				_scroll_by(-_rows.size() if mb.position.y < k.position.y else _rows.size())
+		_track.accept_event()
+	var mm := e as InputEventMouseMotion
+	if mm != null and _drag >= 0.0:
+		var span := TRACK.size.y - _knob().size.y
+		if span > 0:
+			_scroll = clampi(roundi((mm.position.y - _drag) / span * _max_scroll()), 0, _max_scroll())
+			_fill_list()
+
+
 # ---------------------------------------------------------------------------
 # 详情页
 # ---------------------------------------------------------------------------
 
 var _no: Label
+var _pass_tag: Label       # 标题栏编号后面的「永远通过」
 var _photo_rect: TextureRect
 var _photo_none: Label
 var _photo_q: Label
@@ -193,6 +304,11 @@ var _fields: Array[Label] = []
 var _tabs: Array[Label] = []
 var _content: Array[Label] = []
 var _sample: Control
+var _preview: Panel        # 链接预览卡
+var _pv_photo: TextureRect
+var _pv_q: Label
+var _pv_name: Label
+var _pv_rel: Label
 
 
 func _build_detail() -> void:
@@ -202,6 +318,7 @@ func _build_detail() -> void:
 	add_child(_detail)
 	_hit(_detail, Rect2(0, 0, 60, 15), show_list)          # 返回键 + 编号都能点
 	_no = _text(_detail, "", Vector2(19, 1), WHITE)
+	_pass_tag = _text(_detail, PASS_TAG, Vector2(0, 1), MINT)
 
 	var back := ColorRect.new()                              # 照片底：浅灰，像证件照
 	back.position = PHOTO.position
@@ -239,26 +356,92 @@ func _build_detail() -> void:
 	_friends = Control.new()
 	_friends.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_detail.add_child(_friends)
+	_build_preview()
+
+
+# 链接预览卡：鼠标停在蓝字上，在它上方弹一张小卡片——小照片、名字、一句「这人是谁」。
+# 直角，白底深蓝边，右下边加粗当投影。
+func _build_preview() -> void:
+	_preview = Panel.new()
+	_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box := StyleBoxFlat.new()
+	box.bg_color = WHITE
+	box.border_color = NAVY
+	box.set_border_width_all(1)
+	box.border_width_right = 2
+	box.border_width_bottom = 2
+	_preview.add_theme_stylebox_override("panel", box)
+	_detail.add_child(_preview)
+	var back := ColorRect.new()
+	back.position = Vector2(4, 4)
+	back.size = Vector2(PREVIEW_PHOTO, PREVIEW_PHOTO)
+	back.color = Color8(214, 218, 224)
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_preview.add_child(back)
+	_pv_photo = TextureRect.new()
+	_pv_photo.position = back.position + Vector2(1, 1)
+	_pv_photo.size = back.size - Vector2(2, 2)
+	_pv_photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_pv_photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_pv_photo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_pv_photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_preview.add_child(_pv_photo)
+	_pv_q = _text(_preview, "", back.position, DIM)
+	_pv_q.size = back.size
+	_pv_q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_pv_q.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_pv_name = _text(_preview, "", Vector2(PREVIEW_PHOTO + 8, 4), LINK)
+	_pv_rel = _text(_preview, "", Vector2(PREVIEW_PHOTO + 8, 20), NAVY)
+	_preview.hide()
+
+
+# anchor：链接那几个字占的地方。卡片贴在它上方，左右挤不下就往里收。
+func _show_preview(idx: int, rel: String, anchor: Rect2) -> void:
+	var m: Dictionary = memes[idx]
+	var hidden: bool = m.get("hidden_photo", false)
+	var tex: Texture2D = null if hidden else _photo(m)
+	_pv_photo.texture = tex
+	_pv_q.visible = tex == null
+	_pv_q.text = "?" if hidden else "暂无"
+	_pv_q.add_theme_font_size_override("font_size", 28 if hidden else 14)
+	_pv_name.text = m.name
+	# 没写关系的，就拿对方档案里的来源顶上，灰字
+	_pv_rel.text = rel if rel != "" else str(m.fields[2])
+	_pv_rel.add_theme_color_override("font_color", NAVY if rel != "" else DIM)
+	var text_w := maxf(FONT.get_string_size(_pv_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x,
+			FONT.get_string_size(_pv_rel.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x)
+	_preview.size = Vector2(PREVIEW_PHOTO + 8 + text_w + 5, PREVIEW_PHOTO + 9)
+	_preview.position = Vector2(
+			clampf(anchor.position.x, 2, size.x - _preview.size.x - 2),
+			anchor.position.y - _preview.size.y - 1)
+	_preview.show()
 
 
 func show_detail(index: int) -> void:
 	current = index
+	_preview.hide()
 	_bg.texture = DETAIL_TEX
 	_list.visible = false
 	_detail.visible = true
 	var m: Dictionary = memes[index]
 	_no.text = "No.%s" % m.no
+	var always: bool = m.get("always_pass", false)
+	_pass_tag.visible = always
+	_pass_tag.position.x = 19 + FONT.get_string_size(_no.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 8
 	var tex := _photo(m)
 	_photo_rect.texture = tex
 	_photo_none.visible = tex == null and not m.get("hidden_photo", false)
 	_photo_q.visible = m.get("hidden_photo", false)
 	for i in _fields.size():
 		_fields[i].text = m.fields[i]
+	_fields[0].add_theme_color_override("font_color", MINT if always else WHITE)
 	_set_tab(0)
+	detail_opened.emit(str(m.id))
 
 
 func _set_tab(t: int) -> void:
 	tab = t
+	tab_changed.emit(t)
 	for i in _tabs.size():
 		_tabs[i].add_theme_color_override("font_color", NAVY if i == t else DIM)
 	var m: Dictionary = memes[current]
@@ -274,7 +457,9 @@ func _set_tab(t: int) -> void:
 
 
 # 「亲友：」后面一个接一个排名字：馆里有档案的蓝字、能点，没有的普通字。
+# 蓝字悬停弹预览卡，卡上那句话取 relations[对方 id]（比如显某人眼里的木木是「父亲般的同学」）。
 func _show_friends(m: Dictionary) -> void:
+	_preview.hide()
 	for c in _friends.get_children():
 		_friends.remove_child(c)
 		c.queue_free()
@@ -283,6 +468,7 @@ func _show_friends(m: Dictionary) -> void:
 	var y: float = CONTENT_ROWS[3]
 	var x := 6.0 + FONT.get_string_size("亲友：", HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 	var list: Array = m.get("friends", [])
+	var relations: Dictionary = m.get("relations", {})
 	for k in list.size():
 		var f := str(list[k])
 		var idx := _find(f)
@@ -292,6 +478,8 @@ func _show_friends(m: Dictionary) -> void:
 			var hit := _hit(_friends, Rect2(x, y, w, 16), show_detail.bind(idx))
 			_text(hit, s, Vector2(0, 1), LINK)
 			hit.mouse_entered.connect(_player.stop)   # 跳走之前先把正在放的声音停掉
+			hit.mouse_entered.connect(_show_preview.bind(idx, str(relations.get(f, "")), Rect2(x, y, w, 16)))
+			hit.mouse_exited.connect(_preview.hide)
 		else:
 			_text(_friends, s, Vector2(x, y + 1), NAVY)
 		x += w

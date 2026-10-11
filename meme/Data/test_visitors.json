@@ -107,5 +107,67 @@
    "你从哪来？": "……一张头像。",
    "你害怕被封存吗？": "……对。"
   }
+ },
+ {
+  "id": "maodie",
+  "label": "耄耋",
+  "meme": "maodie",
+  "idle": "res://Art/memes/maodie_calm.png",
+  "talk": [
+   "res://Art/memes/maodie.png",
+   "res://Art/memes/maodie_hiss2.png",
+   "res://Art/memes/maodie_close.png"
+  ],
+  "voice": "res://Audio/maodie_hiss.mp3",
+  "answers": {
+   "报上名来。": "哈——！",
+   "来一句你的代表台词。": "哈————！！",
+   "你是哪年哪月火的？": "（盯着你，耳朵往后压）",
+   "你从哪来？": "（凑近镜头，哈了一口）",
+   "你是哈基米吗？": "……哈。"
+  }
+ },
+ {
+  "id": "shanshen",
+  "label": "闪身步",
+  "meme": "shanshen",
+  "idle": "res://Art/memes/shanshen_loop/02.png",
+  "loop": [
+   "res://Art/memes/shanshen_loop/00.png",
+   "res://Art/memes/shanshen_loop/00.png",
+   "res://Art/memes/shanshen_loop/00.png",
+   "res://Art/memes/shanshen_loop/00.png",
+   "res://Art/memes/shanshen_loop/00.png",
+   "res://Art/memes/shanshen_loop/00.png",
+   "res://Art/memes/shanshen_loop/00.png",
+   "res://Art/memes/shanshen_loop/01.png",
+   "res://Art/memes/shanshen_loop/02.png",
+   "res://Art/memes/shanshen_loop/03.png",
+   "res://Art/memes/shanshen_loop/04.png",
+   "res://Art/memes/shanshen_loop/05.png",
+   "res://Art/memes/shanshen_loop/06.png",
+   "res://Art/memes/shanshen_loop/07.png",
+   "res://Art/memes/shanshen_loop/08.png",
+   "res://Art/memes/shanshen_loop/09.png",
+   "res://Art/memes/shanshen_loop/10.png",
+   "res://Art/memes/shanshen_loop/10.png",
+   "res://Art/memes/shanshen_loop/10.png",
+   "res://Art/memes/shanshen_loop/10.png",
+   "res://Art/memes/shanshen_loop/10.png",
+   "res://Art/memes/shanshen_loop/10.png",
+   "res://Art/memes/shanshen_loop/10.png"
+  ],
+  "loop_fps": 10,
+  "talk": [
+   "res://Art/memes/shanshen_loop/02.png"
+  ],
+  "voice": "res://Audio/shanshen_name.mp3",
+  "answers": {
+   "报上名来。": "（闪了一下，又站好）",
+   "来一句你的代表台词。": "（腰一拧，人已经在另一边了）",
+   "你是哪年哪月火的？": "（闪一下，比了个 9）",
+   "你从哪来？": "（一本正经地站着，等你跟着做）",
+   "你膝盖疼吗？": "……（停了一拍）"
+  }
  }
 ]

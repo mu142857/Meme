@@ -1,0 +1,430 @@
+[
+ {
+  "meme": "nailong",
+  "label": "大笑奶龙",
+  "idle": "res://Art/memes/nailong_calm.png",
+  "talk": [
+   "res://Art/memes/nailong.png",
+   "res://Art/memes/nailong_lean.png",
+   "res://Art/memes/nailong_front.png",
+   "res://Art/memes/nailong_head.png"
+  ],
+  "voice": "res://Audio/nailong_laugh.mp3",
+  "answers": {
+   "报上名来。": "哈哈哈——大……大笑奶龙！哈哈哈哈",
+   "来一句你的代表台词。": "（仰头狂笑，停不下来）",
+   "你是哪年哪月火的？": "两千零二十六……哈哈哈哈！",
+   "你从哪来？": "一段打军体拳的视频……哈哈哈",
+   "你认识原版奶龙吗？": "它说它才是奶龙……哈哈哈哈哈"
+  },
+  "form": {
+   "name": "大笑奶龙",
+   "date": "2026.01",
+   "kind": "实体",
+   "from": "打拳视频",
+   "note": [
+    "申请事由：",
+    "想被更多人",
+    "记住。"
+   ]
+  },
+  "points": {
+   "res://Art/memes/nailong_calm.png": {
+    "eyes": [
+     [
+      0.33,
+      0.06,
+      0.035
+     ]
+    ],
+    "mouth": [
+     0.24,
+     0.11,
+     0.1,
+     0.03
+    ]
+   }
+  },
+  "fake_voice": "res://Audio/fake_laugh.mp3"
+ },
+ {
+  "meme": "kangaroo",
+  "label": "胆子真是肥嘟嘟的",
+  "idle": "res://Art/memes/kangaroo.png",
+  "talk": [
+   "res://Art/memes/kangaroo.png"
+  ],
+  "voice": "res://Audio/kangaroo_quote.mp3",
+  "answers": {
+   "报上名来。": "团团啊。",
+   "来一句你的代表台词。": "你的胆子真是肥嘟嘟的啊。",
+   "你是哪年哪月火的？": "2026 年 8 月啊。",
+   "你从哪来？": "一张外卖聊天截图啊。",
+   "你认识那位商家吗？": "不打听打听我是谁？"
+  },
+  "form": {
+   "name": "袋鼠团团",
+   "date": "2026.08",
+   "kind": "画中兽",
+   "from": "聊天截图",
+   "note": [
+    "申请事由：",
+    "来送外卖",
+    "啊。"
+   ]
+  },
+  "points": {
+   "res://Art/memes/kangaroo.png": {
+    "eyes": [
+     [
+      0.39,
+      0.23,
+      0.025
+     ],
+     [
+      0.485,
+      0.245,
+      0.025
+     ]
+    ],
+    "mouth": [
+     0.33,
+     0.34,
+     0.12,
+     0.06
+    ]
+   }
+  }
+ },
+ {
+  "meme": "bigdog",
+  "label": "大狗叫",
+  "idle": "res://Art/memes/bigdog_calm.png",
+  "talk": [
+   "res://Art/memes/bigdog.png"
+  ],
+  "voice": "res://Audio/bigdog_quote.mp3",
+  "answers": {
+   "报上名来。": "（憋着，不出声）",
+   "来一句你的代表台词。": "大狗大狗……叫叫叫！",
+   "你是哪年哪月火的？": "（憋……憋……）汪！",
+   "你从哪来？": "（盯着镜头，嘴张开又闭上）",
+   "你认识叮咚鸡吗？": "（尾巴摇了一下）"
+  },
+  "form": {
+   "name": "大狗叫",
+   "date": "2022.??",
+   "kind": "动物",
+   "from": "一张照片",
+   "note": [
+    "申请事由：",
+    "（爪印）",
+    ""
+   ]
+  },
+  "points": {
+   "res://Art/memes/bigdog_calm.png": {
+    "eyes": [
+     [
+      0.33,
+      0.16,
+      0.045
+     ],
+     [
+      0.66,
+      0.16,
+      0.045
+     ]
+    ],
+    "mouth": [
+     0.47,
+     0.47,
+     0.3,
+     0.06
+    ]
+   }
+  },
+  "fake_kind": "画中兽"
+ },
+ {
+  "meme": "niulai",
+  "label": "牛来",
+  "idle": "res://Art/memes/niulai.png",
+  "talk": [
+   "res://Art/memes/niulai.png"
+  ],
+  "voice": "res://Audio/niulai_quote.mp3",
+  "answers": {
+   "报上名来。": "牛——来——",
+   "来一句你的代表台词。": "妈——妈——",
+   "你是哪年哪月火的？": "八——月——",
+   "你从哪来？": "电——影——院——",
+   "你饿吗？": "饿——"
+  },
+  "form": {
+   "name": "牛来",
+   "date": "2026.08",
+   "kind": "画中兽",
+   "from": "电影",
+   "note": [
+    "申请事由：",
+    "饿——",
+    ""
+   ]
+  },
+  "points": {
+   "res://Art/memes/niulai.png": {
+    "eyes": [
+     [
+      0.33,
+      0.31,
+      0.035
+     ],
+     [
+      0.6,
+      0.31,
+      0.035
+     ]
+    ],
+    "mouth": [
+     0.48,
+     0.5,
+     0.25,
+     0.06
+    ]
+   }
+  },
+  "fake_pose": "res://Art/memes/fake_niuer.png",
+  "fake_voice": "res://Audio/fake_niuer_quote.mp3"
+ },
+ {
+  "meme": "shisan",
+  "label": "14酱",
+  "idle": "res://Art/memes/shisan.png",
+  "talk": [
+   "res://Art/memes/shisan_cry.png",
+   "res://Art/memes/shisan_blush.png"
+  ],
+  "voice": "",
+  "answers": {
+   "报上名来。": "……14。",
+   "来一句你的代表台词。": "……我也要■吗？",
+   "你是哪年哪月火的？": "……一月。",
+   "你从哪来？": "……一张头像。",
+   "你害怕被封存吗？": "……对。"
+  },
+  "form": {
+   "name": "14酱",
+   "date": "2026.01",
+   "kind": "画中人",
+   "from": "一张头像",
+   "note": [
+    "申请事由：",
+    "……",
+    "对。"
+   ]
+  },
+  "points": {
+   "res://Art/memes/shisan.png": {
+    "eyes": [
+     [
+      0.36,
+      0.45,
+      0.08
+     ],
+     [
+      0.66,
+      0.45,
+      0.08
+     ]
+    ],
+    "mouth": [
+     0.5,
+     0.6,
+     0.08,
+     0.03
+    ]
+   }
+  }
+ },
+ {
+  "meme": "maodie",
+  "label": "圆头耄耋",
+  "idle": "res://Art/memes/maodie_calm.png",
+  "talk": [
+   "res://Art/memes/maodie.png",
+   "res://Art/memes/maodie_hiss2.png",
+   "res://Art/memes/maodie_close.png"
+  ],
+  "voice": "res://Audio/maodie_hiss.mp3",
+  "answers": {
+   "报上名来。": "哈——！",
+   "来一句你的代表台词。": "哈————！！",
+   "你是哪年哪月火的？": "（盯着你，耳朵往后压）",
+   "你从哪来？": "（凑近镜头，哈了一口）",
+   "你是哈基米吗？": "……哈。"
+  },
+  "form": {
+   "name": "圆头耄耋",
+   "date": "？",
+   "kind": "动物",
+   "from": "一段视频",
+   "note": [
+    "申请事由：",
+    "哈——",
+    ""
+   ]
+  },
+  "points": {
+   "res://Art/memes/maodie_calm.png": {
+    "eyes": [
+     [
+      0.22,
+      0.15,
+      0.035
+     ],
+     [
+      0.4,
+      0.15,
+      0.035
+     ]
+    ],
+    "mouth": [
+     0.3,
+     0.245,
+     0.1,
+     0.03
+    ]
+   }
+  }
+ },
+ {
+  "meme": "shanshen",
+  "label": "闪身步",
+  "idle": "res://Art/memes/shanshen_loop/02.png",
+  "talk": [
+   "res://Art/memes/shanshen_loop/02.png"
+  ],
+  "voice": "res://Audio/shanshen_name.mp3",
+  "answers": {
+   "报上名来。": "（闪了一下，又站好）",
+   "来一句你的代表台词。": "（腰一拧，人已经在另一边了）",
+   "你是哪年哪月火的？": "（闪一下，比了个 9）",
+   "你从哪来？": "（一本正经地站着，等你跟着做）",
+   "你膝盖疼吗？": "……（停了一拍）"
+  },
+  "form": {
+   "name": "闪身步",
+   "date": "2026.09",
+   "kind": "人类",
+   "from": "教学视频",
+   "note": [
+    "申请事由：",
+    "（站好，",
+    "等你跟做）"
+   ]
+  },
+  "points": {},
+  "loop": [
+   "res://Art/memes/shanshen_loop/00.png",
+   "res://Art/memes/shanshen_loop/00.png",
+   "res://Art/memes/shanshen_loop/00.png",
+   "res://Art/memes/shanshen_loop/00.png",
+   "res://Art/memes/shanshen_loop/00.png",
+   "res://Art/memes/shanshen_loop/00.png",
+   "res://Art/memes/shanshen_loop/00.png",
+   "res://Art/memes/shanshen_loop/01.png",
+   "res://Art/memes/shanshen_loop/02.png",
+   "res://Art/memes/shanshen_loop/03.png",
+   "res://Art/memes/shanshen_loop/04.png",
+   "res://Art/memes/shanshen_loop/05.png",
+   "res://Art/memes/shanshen_loop/06.png",
+   "res://Art/memes/shanshen_loop/07.png",
+   "res://Art/memes/shanshen_loop/08.png",
+   "res://Art/memes/shanshen_loop/09.png",
+   "res://Art/memes/shanshen_loop/10.png",
+   "res://Art/memes/shanshen_loop/10.png",
+   "res://Art/memes/shanshen_loop/10.png",
+   "res://Art/memes/shanshen_loop/10.png",
+   "res://Art/memes/shanshen_loop/10.png",
+   "res://Art/memes/shanshen_loop/10.png",
+   "res://Art/memes/shanshen_loop/10.png"
+  ],
+  "loop_fps": 10
+ },
+ {
+  "meme": "dingdong",
+  "label": "叮咚鸡",
+  "idle": "res://Art/memes/dingdong.png",
+  "talk": [
+   "res://Art/memes/dingdong.png"
+  ],
+  "voice": "res://Audio/dingdong_quote.mp3",
+  "answers": {
+   "报上名来。": "叮咚鸡，叮咚鸡！",
+   "来一句你的代表台词。": "等通知，等通知。",
+   "你是哪年哪月火的？": "二〇二二，三月，等通知。",
+   "你从哪来？": "楼道广播，等通知。"
+  },
+  "form": {
+   "name": "叮咚鸡",
+   "date": "2022.03",
+   "kind": "画中兽",
+   "from": "口音空耳",
+   "note": [
+    "申请事由：",
+    "等通知。",
+    ""
+   ]
+  },
+  "points": {
+   "res://Art/memes/dingdong.png": {
+    "eyes": [
+     [
+      0.45,
+      0.33,
+      0.045
+     ],
+     [
+      0.7,
+      0.33,
+      0.045
+     ]
+    ],
+    "mouth": [
+     0.62,
+     0.41,
+     0.14,
+     0.06
+    ]
+   }
+  }
+ },
+ {
+  "meme": "pipa",
+  "label": "琵琶曲",
+  "idle": "res://Art/memes/pipa.png",
+  "talk": [
+   "res://Art/memes/pipa_b.png"
+  ],
+  "voice": "res://Audio/pipa_sample.mp3",
+  "answers": {
+   "报上名来。": "（竖起一根手指）",
+   "来一句你的代表台词。": "（音乐响起，B 开始扭）",
+   "你是哪年哪月火的？": "（比了个 9）",
+   "你从哪来？": "（A 举起测温枪对准了 B）"
+  },
+  "form": {
+   "name": "琵琶曲",
+   "date": "2026.09",
+   "kind": "画中人",
+   "from": "3D动画",
+   "note": [
+    "申请事由：",
+    "再来一局。",
+    ""
+   ]
+  },
+  "points": {}
+ }
+]

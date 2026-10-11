@@ -13,6 +13,8 @@ const UNLOCK_NIGHT := {
 }
 
 var night := 1
+var judged := 0       # 一共判了几位
+var correct := 0      # 判对几位
 
 
 func unlocked(tool: StringName) -> bool:
