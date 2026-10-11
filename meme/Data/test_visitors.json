@@ -1,0 +1,34 @@
+[
+ {"id": "nailong_real", "label": "奶龙(真)", "meme": "nailong",
+  "idle": "res://Art/memes/nailong_calm.png",
+  "talk": ["res://Art/memes/nailong.png", "res://Art/memes/nailong_lean.png", "res://Art/memes/nailong_front.png", "res://Art/memes/nailong_head.png"],
+  "voice": "res://Audio/nailong_laugh.mp3",
+  "answers": {
+   "报上名来。": "哈哈哈——大……大笑奶龙！哈哈哈哈",
+   "来一句你的代表台词。": "（仰头狂笑，停不下来）",
+   "你是哪年哪月火的？": "两千零二十六……哈哈哈哈！",
+   "你从哪来？": "一段打军体拳的视频……哈哈哈",
+   "你认识原版奶龙吗？": "它说它才是奶龙……哈哈哈哈哈"
+  }},
+ {"id": "nailong_fake", "label": "奶龙(假)", "meme": "nailong",
+  "idle": "res://Art/memes/nailong_calm.png",
+  "talk": ["res://Art/memes/nailong.png", "res://Art/memes/nailong_lean.png", "res://Art/memes/nailong_front.png", "res://Art/memes/nailong_head.png"],
+  "voice": "res://Audio/fake_laugh.mp3",
+  "answers": {
+   "报上名来。": "哈哈哈——大……大笑奶龙！哈哈哈哈",
+   "来一句你的代表台词。": "（仰头狂笑，停不下来）",
+   "你是哪年哪月火的？": "两千零二十六……哈哈哈哈！",
+   "你从哪来？": "一段打军体拳的视频……哈哈哈",
+   "你认识原版奶龙吗？": "它说它才是奶龙……哈哈哈哈哈"
+  }},
+ {"id": "kangaroo", "label": "袋鼠", "meme": "kangaroo",
+  "idle": "res://Art/memes/kangaroo.png", "talk": ["res://Art/memes/kangaroo.png"],
+  "voice": "res://Audio/kangaroo_quote.mp3",
+  "answers": {
+   "报上名来。": "团团啊。",
+   "来一句你的代表台词。": "你的胆子真是肥嘟嘟的啊。",
+   "你是哪年哪月火的？": "2026 年 8 月啊。",
+   "你从哪来？": "一张外卖聊天截图啊。",
+   "你认识那位商家吗？": "不打听打听我是谁？"
+  }}
+]

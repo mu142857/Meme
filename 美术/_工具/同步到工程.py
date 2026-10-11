@@ -8,7 +8,7 @@ import os, json, shutil
 A=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRJ=os.path.join(os.path.dirname(A),'meme')
 DIRS={'10_墙':'wall','01_监控屏':'cctv','02_档案电脑':'archive','04_主机':'pc','03_便利贴板':'boards',
-      '06_电话':'phone','07_传送抽屉':'drawer','08_小仪器':'tools','09_桌面':'overlay'}
+      '06_电话':'phone','07_传送抽屉':'drawer','08_小仪器':'tools','09_桌面':'overlay','11_光':'light','12_监控画面':'feed'}
 SKIP=('预览','_示例','_旧','front_occlusion')
 os.makedirs(PRJ+'/Art',exist_ok=True)
 n=0
@@ -55,7 +55,7 @@ S.sprite('Frame','01_监控屏/monitor_frame.png',c['pos'],cc)
 for nm,f,vis in [('ArchiveDown','monitor_archive_down',False),('SealOpen','monitor_seal_open',False),('SealDown','monitor_seal_down',False),
                  ('PttDown','monitor_ptt_down',False),('DisplayOn','monitor_display_on',True),('LampsOn','monitor_lamps_on',True)]:
     S.sprite(nm,f'01_监控屏/{f}.png',c['pos'],cc,vis)
-dx,dy,dw,dh=c['display_text']; S.label('Readout','未识别到人脸',(dx+2,dy-4,dw,dh+6),(150,236,170),cc)
+dx,dy,dw,dh=c['display_text']; S.label('Readout','未识别到人脸',(dx+2,dy-2,dw,dh+6),(150,236,170),cc)
 a=G['archive']; ar=S.group('Archive')
 S.sprite('Screen','02_档案电脑/archive_ui_list.png',a['screen'][:2],ar)
 S.sprite('Frame','02_档案电脑/archive_frame.png',a['pos'],ar)

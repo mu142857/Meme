@@ -72,6 +72,17 @@ func _debug_shot() -> void:
 			_show(2)
 		elif arg == "--settings":
 			Settings.open.call_deferred()
+		elif arg.begins_with("--night="):
+			Game.set_night(int(arg.trim_prefix("--night=")))
+		elif arg == "--detail":
+			$PageMonitors.archive.show_detail(0)
+		elif arg.begins_with("--search="):
+			$PageMonitors.archive._search.text = arg.trim_prefix("--search=")
+			$PageMonitors.archive._fill_list()
+		elif arg == "--og":
+			$PageMonitors.archive.show_detail(1)
+		elif arg == "--stats":
+			$PageMonitors.archive._set_tab(2)
 		elif arg == "--hover":
 			_nav._on_hover(_nav.DIRECTIONS[3 if page == 1 else 2], true)
 	if path.is_empty():
