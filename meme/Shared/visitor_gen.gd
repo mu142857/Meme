@@ -1,49 +1,27 @@
 class_name VisitorGen
 extends RefCounted
 
-## 生成一位来访者：从 Data/roster.json 里一个梗的真身资料出发，真的原样给，假的挑 1～3 个破绽改掉。
-## 破绽分几类，各有一句「露馅在哪」（判错以后告诉玩家）：
-##   画面  左右反了 / 颜色偏了 / 太对称 / 身上有污渍 / 眼睛发红 / 眼睛是黑洞 / 眼睛太大 / 嘴没了 / 换成了冒牌的样子
-##   声音  声音尖了或闷了（变调）/ 换成了别人的声音
-##   读数  识别类型对不上
-##   问话  走红时间答错
-##   申请单 走红时间写错 / 识别类型写错 / 前往单元写错
-##   单元  问「你要去哪？」说错单元 / 走错单元（监控里是别的单元的走廊）。
-##         申请单、回答、走廊这三处单元不会同时出错，至少留一处对的（设计草案 5.7）。
-## 画面破绽有的要知道眼睛、嘴在哪（roster 的 points），没标的图就不出这几种。
-## 难度：第几晚越往后，假货的破绽越少、越不明显（第一晚 2～3 个，后面 1 个）。
+## 生成一位来访者：从 Data/roster.json 里一个梗的真身资料出发。
+## - 真身：原样，只加一点「正常的变化」（站的位置、大小、呼吸快慢、污渍斑纹的随机种子），
+##   所以同一个梗第二次来也不会一模一样，玩家只能对照档案，不能凭印象认。
+## - 假货：再从 Data/anomalies.json（怪异目录，美术/_工具/怪异目录.py 生成）里抽 1～3 种怪异套上去
+##   （Shared/anomaly.gd）。同一个互斥组（group）最多抽一个；需要的东西（眼睛标注、嘴、声音、站着……）
+##   这个梗没有就不抽；每种怪异有「最早第几晚」，越往后能抽到的越隐蔽。
+## - 单元：申请单、回答、走廊这三处单元不会同时出错（同属 unit 组，一个假货最多一处），至少留两处对的。
+## 难度：第一晚 2～3 种，第二、三晚 1～2 种，之后 1 种（隐蔽的那些从第三晚开始出现）。
 
 const KINDS := ["人类", "画中人", "动物", "画中兽", "实体"]   # 见 设计/角色设定.md「类型」
-const UNIT_TELLS := ["form_unit", "answer_unit", "wrong_unit"]
-const TELLS := {
-	"mirror": "左右反了",
-	"hue": "颜色不对",
-	"symmetric": "左右完全对称，太完美了",
-	"stain": "身上有来路不明的污渍",
-	"eye_glow": "眼睛在发红光",
-	"eye_hollow": "眼睛是两个黑洞",
-	"eye_big": "眼睛比档案里的大",
-	"mouth_gone": "嘴不见了",
-	"fake_pose": "长得不对，是冒牌的",
-	"pitch": "声音的音调不对",
-	"fake_voice": "声音是别人的",
-	"kind": "识别类型和档案对不上",
-	"answer_date": "回答的走红时间不对",
-	"form_date": "申请单上的走红时间不对",
-	"form_kind": "申请单上的类型不对",
-	"form_unit": "申请单上的前往单元不对",
-	"answer_unit": "说要去的单元不对",
-	"wrong_unit": "走错了单元",
-}
 
 var roster: Array = []
 var memes: Array = []
+var catalog: Array = []
 var rng := RandomNumberGenerator.new()
 
 
 func _init() -> void:
 	roster = JSON.parse_string(FileAccess.get_file_as_string("res://Data/roster.json"))
 	memes = JSON.parse_string(FileAccess.get_file_as_string("res://Data/memes.json"))
+	catalog = JSON.parse_string(FileAccess.get_file_as_string("res://Data/anomalies.json"))
 	rng.randomize()
 
 
@@ -63,111 +41,161 @@ func night(count: int, night_no: int) -> Array:
 
 
 func make(base: Dictionary, fake: bool, night_no := 1) -> Dictionary:
-	var v := base.duplicate(true)
-	v["fake"] = fake
-	v["tells"] = []
-	v["fx"] = {}
-	v["pitch"] = 1.0
+	var v := _fresh(base)
 	if not fake:
 		return v
-	var options := ["mirror", "hue", "symmetric", "stain", "pitch", "kind", "answer_date", "form_date", "form_kind"] + UNIT_TELLS
-	var pts: Dictionary = v.get("points", {}).get(v.idle, {})
-	if pts.has("eyes"):
-		options += ["eye_glow", "eye_hollow", "eye_big"]
-	if pts.has("mouth"):
-		options.append("mouth_gone")
-	if v.has("fake_pose"):
-		options += ["fake_pose", "fake_pose"]          # 有现成的冒牌货，多给点机会
-	if v.has("fake_voice"):
-		options += ["fake_voice", "fake_voice"]
-	if str(v.voice) == "":
-		options.erase("pitch")
+	v["fake"] = true
 	var n := 3 if night_no <= 1 else (2 if night_no <= 3 else 1)
 	n = rng.randi_range(maxi(1, n - 1), n)
-	options.shuffle()
+	var options := catalog.filter(func(a: Dictionary) -> bool: return Anomaly.fits(a, v, night_no))
 	var picked := []
-	for t: String in options:
-		if picked.size() >= n:
+	var groups := {}
+	for i in n:
+		var pool := options.filter(func(a: Dictionary) -> bool: return not groups.has(a.group))
+		if pool.is_empty():
 			break
-		if t in picked:
-			continue
-		if t == "mirror" and "symmetric" in picked or t == "symmetric" and "mirror" in picked:
-			continue
-		if t in UNIT_TELLS and UNIT_TELLS.filter(func(u: String) -> bool: return u in picked).size() >= 2:
-			continue
-		picked.append(t)
-	for t: String in picked:
-		_apply(v, t)
-	v["tells"] = picked
+		var a := _pick_by_category(pool)
+		groups[a.group] = true
+		picked.append(a)
+	for a: Dictionary in picked:
+		Anomaly.apply(a, v, self)
+	v["tells"] = picked.map(func(a: Dictionary) -> String: return a.id)
 	return v
 
 
-## 指定破绽造一个假货（测试场景看效果用）。
-func make_with(base: Dictionary, tells: Array) -> Dictionary:
-	var v := base.duplicate(true)
+## 指定怪异造一个假货（测试场景、怪异总览用）：ids 是 anomalies.json 里的 id。
+func make_with(base: Dictionary, ids: Array) -> Dictionary:
+	var v := _fresh(base)
 	v["fake"] = true
-	v["fx"] = {}
-	v["pitch"] = 1.0
-	for t: String in tells:
-		_apply(v, t)
-	v["tells"] = tells
+	for id: String in ids:
+		var a := find(id)
+		if not a.is_empty():
+			Anomaly.apply(a, v, self)
+	v["tells"] = ids
 	return v
 
 
-func _apply(v: Dictionary, t: String) -> void:
-	match t:
-		"mirror": v.fx["mirror"] = true
-		"hue": v.fx["hue_shift"] = rng.randf_range(0.12, 0.3) * (1 if rng.randf() < 0.5 else -1)
-		"symmetric": v.fx["symmetric"] = 1.0
-		"stain": v.fx["stain"] = rng.randf_range(0.5, 1.0)
-		"eye_glow": v.fx["eye_glow"] = 1.0
-		"eye_hollow": v.fx["eye_hollow"] = 1.0
-		"eye_big": v.fx["eye_big"] = 0.8
-		"mouth_gone": v.fx["mouth_gone"] = 1.0
-		"fake_pose":
-			v.idle = v.fake_pose
-			v.talk = [v.fake_pose]
-			v.erase("loop")
-		"pitch": v.pitch = 0.78 if rng.randf() < 0.5 else 1.3
-		"fake_voice": v.voice = v.fake_voice
-		"kind":
-			var others := KINDS.filter(func(k: String) -> bool: return k != v.form.kind)
-			v["kind_override"] = others[rng.randi() % others.size()]
-		"answer_date":
-			var q := "你是哪年哪月火的？"
-			if v.answers.has(q):
-				v.answers[q] = "%d 年 %d 月。" % [rng.randi_range(2019, 2025), rng.randi_range(1, 12)]
-		"form_date":
-			v.form.date = "%d.%02d" % [rng.randi_range(2019, 2025), rng.randi_range(1, 12)]
-		"form_kind":
-			var others := KINDS.filter(func(k: String) -> bool: return k != v.form.kind)
-			v.form.kind = others[rng.randi() % others.size()]
-		"form_unit":
-			v.form.unit = _other_unit(v.form.unit)
-		"answer_unit":
-			# 话还是它的腔调，只把单元字母换掉
-			var q := "你要去哪？"
-			if v.answers.has(q):
-				v.answers[q] = str(v.answers[q]).replace(_true_unit(v), _other_unit(_true_unit(v)))
-		"wrong_unit":
-			v["unit_override"] = _other_unit(_true_unit(v))
+func find(id: String) -> Dictionary:
+	for a: Dictionary in catalog:
+		if a.id == id:
+			return a
+	return {}
+
+
+## 一份新的来访者：真身资料 + 正常的变化。
+func _fresh(base: Dictionary) -> Dictionary:
+	var v := base.duplicate(true)
+	v["fake"] = false
+	v["tells"] = []
+	v["fx"] = {"seed": rng.randf() * 100.0}
+	v["act"] = {
+		"offset_x": rng.randf_range(-16.0, 16.0),   # 站的位置
+		"scale_mul": rng.randf_range(0.94, 1.06),   # 离镜头远近
+		"breath": rng.randf_range(0.75, 1.3),       # 呼吸快慢
+	}
+	v["audio"] = {}
+	v["read"] = {}
+	v["pitch"] = 1.0
+	return v
+
+
+## 先按「类」抽（每类机会差不多，条目多的问话类不会把别的类挤掉），再在类里按权重抽。
+## CATEGORY_WEIGHT 里没写的类按 1.0。
+const CATEGORY_WEIGHT := {"读数": 0.7, "单元": 0.6, "监控": 0.5, "冒牌": 1.5}
+
+
+func _pick_by_category(pool: Array) -> Dictionary:
+	var cats := {}
+	for a: Dictionary in pool:
+		cats[a.cat] = true
+	var names := cats.keys()
+	var total := 0.0
+	for c: String in names:
+		total += float(CATEGORY_WEIGHT.get(c, 1.0))
+	var r := rng.randf() * total
+	var chosen: String = names.back()
+	for c: String in names:
+		r -= float(CATEGORY_WEIGHT.get(c, 1.0))
+		if r <= 0.0:
+			chosen = c
+			break
+	return _weighted(pool.filter(func(a: Dictionary) -> bool: return a.cat == chosen))
+
+
+func _weighted(pool: Array) -> Dictionary:
+	var total := 0.0
+	for a: Dictionary in pool:
+		total += float(a.get("weight", 1.0))
+	var r := rng.randf() * total
+	for a: Dictionary in pool:
+		r -= float(a.get("weight", 1.0))
+		if r <= 0.0:
+			return a
+	return pool.back()
+
+
+# ---------------------------------------------------------------------------
+# 查档案：给 Anomaly 用
+# ---------------------------------------------------------------------------
+
+func meme_of(v: Dictionary) -> Dictionary:
+	for m: Dictionary in memes:
+		if m.id == v.meme:
+			return m
+	return {}
+
+
+func true_kind(v: Dictionary) -> String:
+	return str(meme_of(v).get("kind", "人类"))
+
+
+func other_kind(k: String) -> String:
+	var others := KINDS.filter(func(x: String) -> bool: return x != k)
+	return others[rng.randi() % others.size()]
 
 
 ## 它本该去的单元：档案类型对应的单元。
-func _true_unit(v: Dictionary) -> String:
-	for m: Dictionary in memes:
-		if m.id == v.meme:
-			return Game.unit_of(str(m.get("kind", "")))
-	return "A"
+func true_unit(v: Dictionary) -> String:
+	return Game.unit_of(true_kind(v))
 
 
-func _other_unit(u: String) -> String:
+func other_unit(u: String) -> String:
 	var others := Array(Game.UNITS.values()).filter(func(x: String) -> bool: return x != u)
 	return others[rng.randi() % others.size()]
 
 
-static func describe(v: Dictionary) -> String:
+func true_name(v: Dictionary) -> String:
+	return str(meme_of(v).get("name", v.get("label", "")))
+
+
+## 档案里的走红时间（年, 月）；没写清楚的（问号）当作 2026 年 1 月。
+func true_date(v: Dictionary) -> Vector2i:
+	var s := str(meme_of(v).get("fields", ["", "2026.01"])[1])
+	var parts := s.split(".")
+	if parts.size() == 2 and parts[0].is_valid_int() and parts[1].is_valid_int():
+		return Vector2i(int(parts[0]), int(parts[1]))
+	return Vector2i(2026, 1)
+
+
+## 差一点的时间：前后差一个月，或者差一年。
+func near_date(d: Vector2i) -> Vector2i:
+	match rng.randi() % 3:
+		0:
+			return Vector2i(d.x - 1, d.y)
+		1:
+			return Vector2i(d.x, d.y + 1) if d.y < 12 else Vector2i(d.x + 1, 1)
+	return Vector2i(d.x, d.y - 1) if d.y > 1 else Vector2i(d.x - 1, 12)
+
+
+## 随便另一个梗（「名字是别的梗」「来历是别的梗」用）。
+func other_entry(v: Dictionary) -> Dictionary:
+	var others := roster.filter(func(r: Dictionary) -> bool: return r.meme != v.meme)
+	return others[rng.randi() % others.size()] if not others.is_empty() else {}
+
+
+## 这位来访者身上有哪些怪异（中文，写报告和调试用；游戏里一晚结束只报数字，不说是哪个）。
+func describe(v: Dictionary) -> String:
 	var parts := []
-	for t: String in v.get("tells", []):
-		parts.append(TELLS.get(t, t))
+	for id: String in v.get("tells", []):
+		parts.append(str(find(id).get("name", id)))
 	return "、".join(parts)

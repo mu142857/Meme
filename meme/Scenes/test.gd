@@ -58,7 +58,7 @@ func _debug() -> void:
 			q = int(arg.trim_prefix("--ask="))
 		elif arg.begins_with("--wait="):
 			wait = float(arg.trim_prefix("--wait="))
-		elif arg.begins_with("--fake="):         # --fake=梗id:破绽,破绽   例：--fake=bigdog:eye_glow,stain
+		elif arg.begins_with("--fake="):         # --fake=梗id:怪异id,怪异id（见 Data/anomalies.json）例：--fake=bigdog:hover,talk_echo
 			var parts := arg.trim_prefix("--fake=").split(":")
 			var gen := VisitorGen.new()
 			for b: Dictionary in gen.roster:

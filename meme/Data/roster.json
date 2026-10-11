@@ -47,7 +47,11 @@
     ]
    }
   },
-  "fake_voice": "res://Audio/fake_laugh.mp3"
+  "fake_voice": "res://Audio/fake_laugh.mp3",
+  "voice_tells": false,
+  "stands": true,
+  "own_art": false,
+  "asym": true
  },
  {
   "meme": "kangaroo",
@@ -98,7 +102,11 @@
      0.06
     ]
    }
-  }
+  },
+  "voice_tells": true,
+  "stands": true,
+  "own_art": false,
+  "asym": true
  },
  {
   "meme": "bigdog",
@@ -150,7 +158,11 @@
     ]
    }
   },
-  "fake_kind": "画中兽"
+  "fake_kind": "画中兽",
+  "voice_tells": false,
+  "stands": true,
+  "own_art": false,
+  "asym": true
  },
  {
   "meme": "niulai",
@@ -201,7 +213,13 @@
      0.06
     ]
    }
-  }
+  },
+  "voice_tells": true,
+  "stands": false,
+  "own_art": false,
+  "asym": false,
+  "fake_pose": "res://Art/memes/fake_niuer.png",
+  "fake_voice": "res://Audio/fake_niuer_quote.mp3"
  },
  {
   "meme": "shisan",
@@ -253,7 +271,11 @@
      0.03
     ]
    }
-  }
+  },
+  "voice_tells": false,
+  "stands": false,
+  "own_art": false,
+  "asym": true
  },
  {
   "meme": "maodie",
@@ -306,7 +328,11 @@
      0.03
     ]
    }
-  }
+  },
+  "voice_tells": false,
+  "stands": false,
+  "own_art": false,
+  "asym": true
  },
  {
   "meme": "shanshen",
@@ -362,7 +388,11 @@
    "res://Art/memes/shanshen_loop/10.png",
    "res://Art/memes/shanshen_loop/10.png"
   ],
-  "loop_fps": 10
+  "loop_fps": 10,
+  "voice_tells": false,
+  "stands": true,
+  "own_art": false,
+  "asym": true
  },
  {
   "meme": "dingdong",
@@ -412,7 +442,11 @@
      0.06
     ]
    }
-  }
+  },
+  "voice_tells": false,
+  "stands": false,
+  "own_art": false,
+  "asym": true
  },
  {
   "meme": "pipa",
@@ -441,6 +475,10 @@
     ""
    ]
   },
-  "points": {}
+  "points": {},
+  "voice_tells": false,
+  "stands": false,
+  "own_art": false,
+  "asym": true
  }
 ]

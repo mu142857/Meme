@@ -50,6 +50,9 @@ func _ready() -> void:
 	night.setup(self, feed, note, closeup)
 	night.set_process(false)
 	$PageMonitors.archive.sample_played.connect(tutorial.on_sample)
+	$PageInstruments.cork_clicked.connect(func() -> void:     # 软木板上的馆规
+		var r: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://Data/rules.json"))
+		closeup.show_paper(r.title, r.rules))
 	_show(page)
 	var start := 1
 	var run_tutorial := true
@@ -218,6 +221,8 @@ func _debug_shot() -> void:
 			night._end.call_deferred()
 		elif arg == "--unfollow":
 			Game.following = false
+		elif arg == "--rules":
+			$PageInstruments.cork_clicked.emit.call_deferred()
 		elif arg == "--form":
 			closeup.show_form.call_deferred(Tutorial.FORM)
 		elif arg == "--settings":

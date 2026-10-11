@@ -2,7 +2,7 @@ class_name Closeup
 extends CanvasLayer
 
 ## 特写：点了某样东西以后，周围压暗（16,12,22，0 → 75%，0.3 秒），中间出一张大图。点哪里都关掉。
-## 现在只有申请单：show_form(数据)。抽屉的托盘垫在后面，申请单按 2 倍放大（像素画整数倍放大才不糊）。
+## 申请单：show_form(数据)；一张纸（馆规）：show_paper(标题, 几条)。抽屉的托盘垫在后面，申请单按 2 倍放大（像素画整数倍放大才不糊）。
 ## 申请单上每一格只写值、不写栏名，顺序和档案的五个字段一样：名字、走红时间、识别类型、来自哪里；
 ## 下面三行写申请事由；左下角（章的左边）写前往哪个单元。照片框里放来访者平时的样子（梗图保持高清）。
 ## 第 140 层：盖在切页箭头和便利贴上，在设置菜单下面。
@@ -41,6 +41,7 @@ func _ready() -> void:
 
 
 ## 打开申请单。f：{name, date, kind, from, unit, note: [三行], photo: 贴图路径}
+## 假货的申请单可能：photo_none（没贴照片）、photo_other（贴的是别的梗）、photo_mirror（照片左右反了，只给原创角色）。
 func show_form(f: Dictionary) -> void:
 	if _form != null:
 		_form.queue_free()
@@ -64,9 +65,13 @@ func show_form(f: Dictionary) -> void:
 	paper.position = ((Vector2(480, 270) - paper.size) * 0.5).floor()
 	var at := paper.position
 	_text("入馆申请单", at + Vector2(HEADER.position.x * SCALE + 4, HEADER.position.y * SCALE + 3), INK)
-	if str(f.get("photo", "")) != "":
+	var photo := str(f.get("photo_other", f.get("photo", "")))
+	if f.get("photo_none", false):          # 「没贴照片」
+		photo = ""
+	if photo != "":
 		var ph := TextureRect.new()
-		ph.texture = load(f.photo)
+		ph.texture = load(photo)
+		ph.flip_h = bool(f.get("photo_mirror", false))
 		ph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE          # 先设这个，size 才压得住大图
 		ph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		ph.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -82,6 +87,55 @@ func show_form(f: Dictionary) -> void:
 		_text(str(notes[i]), at + Vector2(5 * SCALE + 2, NOTE_LINES[i] * SCALE - 14), INK)
 	if str(f.get("unit", "")) != "":
 		_text("前往%s单元" % f.unit, at + Vector2(5 * SCALE + 2, UNIT_LINE * SCALE - 14), INK)
+	is_open = true
+	_root.visible = true
+	_dim.modulate.a = 0.0
+	_form.modulate.a = 0.0
+	var tw := create_tween().set_parallel()
+	tw.tween_property(_dim, "modulate:a", 0.75, 0.3)
+	tw.tween_property(_form, "modulate:a", 1.0, 0.3)
+
+
+## 打开一张纸（馆规之类）：title 一行，下面 lines 一条一条，自动折行。纸是浅米色，下沿深一档，没有描边。
+func show_paper(title: String, lines: Array) -> void:
+	if _form != null:
+		_form.queue_free()
+	_form = Control.new()
+	_form.mouse_filter = Control.MOUSE_FILTER_STOP
+	_form.gui_input.connect(_click_close)
+	_root.add_child(_form)
+	var paper := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color8(234, 230, 218)
+	style.border_color = Color8(214, 208, 192)
+	style.border_width_bottom = 4
+	style.set_content_margin_all(10)
+	style.anti_aliasing = false
+	paper.add_theme_stylebox_override("panel", style)
+	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 3)
+	paper.add_child(box)
+	var head := Label.new()
+	head.text = title
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	head.add_theme_font_override("font", FONT)
+	head.add_theme_font_size_override("font_size", 14)
+	head.add_theme_color_override("font_color", INK)
+	box.add_child(head)
+	for i in lines.size():
+		var l := Label.new()
+		l.text = "%d. %s" % [i + 1, lines[i]]
+		l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+		l.custom_minimum_size.x = 344
+		l.add_theme_font_override("font", FONT)
+		l.add_theme_font_size_override("font_size", 14)
+		l.add_theme_color_override("font_color", INK)
+		l.add_theme_constant_override("line_spacing", -2)
+		box.add_child(l)
+	_form.add_child(paper)
+	paper.reset_size()
+	paper.position = ((Vector2(480, 270) - paper.get_combined_minimum_size()) * 0.5).floor()
 	is_open = true
 	_root.visible = true
 	_dim.modulate.a = 0.0

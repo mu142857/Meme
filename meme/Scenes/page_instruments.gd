@@ -4,6 +4,7 @@ extends Node2D
 ## 传送抽屉、电话、接线盒和线。图层由 美术/_工具/同步到工程.py 生成在 page_instruments.tscn 里。
 ##
 ## 传送抽屉：有东西送到时到件灯亮（set_delivery），点抽屉 → drawer_clicked。
+## 软木板：点一下 → cork_clicked（Main 打开馆规，Data/rules.json）。
 ##
 ## 深夜的光（Main 里的 CanvasModulate 把整个场景压暗）：
 ## - 上面的显示器漏下来一片冷光，越往上越亮（TopSpill）。
@@ -11,6 +12,7 @@ extends Node2D
 ##   哪晚解锁哪样见 Game.UNLOCK_NIGHT；换晚上时（Game.night_changed）重新排一次。
 
 signal drawer_clicked
+signal cork_clicked      # 点了软木板：看馆规
 
 const SOFT: Texture2D = preload("res://Art/light/light_soft.png")
 const WALL_MASK := 1          # 墙和所有东西：顶上漏下来的冷光照它们
@@ -46,6 +48,16 @@ func _ready() -> void:
 			hit.accept_event()
 			drawer_clicked.emit())
 	add_child(hit)
+	var cork: Array = JSON.parse_string(FileAccess.get_file_as_string("res://Art/page2.json")).board_cork_big
+	var ch := Control.new()
+	ch.position = Vector2(cork[0], cork[1])
+	ch.size = Vector2(cork[2], cork[3])
+	ch.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	ch.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			ch.accept_event()
+			cork_clicked.emit())
+	add_child(ch)
 
 
 ## 抽屉里有东西：到件灯亮（不受压暗，像真的在发光）。

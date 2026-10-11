@@ -1,0 +1,4651 @@
+[
+ {
+  "id": "eye_glow_0",
+  "name": "眼睛在发红光",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_color",
+  "needs": [
+   "eyes"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "eye_glow": {
+    "r": [
+     0.8,
+     1.0
+    ]
+   },
+   "eye_color": [
+    1,
+    0.12,
+    0.08,
+    1
+   ]
+  }
+ },
+ {
+  "id": "eye_pulse_0",
+  "name": "眼睛一闪一闪地发红光",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_color",
+  "needs": [
+   "eyes"
+  ],
+  "night": 2,
+  "weight": 0.5,
+  "fx": {
+   "eye_glow": 1.0,
+   "eye_color": [
+    1,
+    0.12,
+    0.08,
+    1
+   ],
+   "pulse": {
+    "r": [
+     0.3,
+     0.5
+    ]
+   }
+  }
+ },
+ {
+  "id": "eye_glow_1",
+  "name": "眼睛在发绿光",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_color",
+  "needs": [
+   "eyes"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "eye_glow": {
+    "r": [
+     0.8,
+     1.0
+    ]
+   },
+   "eye_color": [
+    0.2,
+    1,
+    0.35,
+    1
+   ]
+  }
+ },
+ {
+  "id": "eye_pulse_1",
+  "name": "眼睛一闪一闪地发绿光",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_color",
+  "needs": [
+   "eyes"
+  ],
+  "night": 2,
+  "weight": 0.5,
+  "fx": {
+   "eye_glow": 1.0,
+   "eye_color": [
+    0.2,
+    1,
+    0.35,
+    1
+   ],
+   "pulse": {
+    "r": [
+     0.3,
+     0.5
+    ]
+   }
+  }
+ },
+ {
+  "id": "eye_glow_2",
+  "name": "眼睛在发蓝光",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_color",
+  "needs": [
+   "eyes"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "eye_glow": {
+    "r": [
+     0.8,
+     1.0
+    ]
+   },
+   "eye_color": [
+    0.25,
+    0.45,
+    1,
+    1
+   ]
+  }
+ },
+ {
+  "id": "eye_pulse_2",
+  "name": "眼睛一闪一闪地发蓝光",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_color",
+  "needs": [
+   "eyes"
+  ],
+  "night": 2,
+  "weight": 0.5,
+  "fx": {
+   "eye_glow": 1.0,
+   "eye_color": [
+    0.25,
+    0.45,
+    1,
+    1
+   ],
+   "pulse": {
+    "r": [
+     0.3,
+     0.5
+    ]
+   }
+  }
+ },
+ {
+  "id": "eye_glow_3",
+  "name": "眼睛在发白光",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_color",
+  "needs": [
+   "eyes"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "eye_glow": {
+    "r": [
+     0.8,
+     1.0
+    ]
+   },
+   "eye_color": [
+    1,
+    1,
+    0.96,
+    1
+   ]
+  }
+ },
+ {
+  "id": "eye_pulse_3",
+  "name": "眼睛一闪一闪地发白光",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_color",
+  "needs": [
+   "eyes"
+  ],
+  "night": 2,
+  "weight": 0.5,
+  "fx": {
+   "eye_glow": 1.0,
+   "eye_color": [
+    1,
+    1,
+    0.96,
+    1
+   ],
+   "pulse": {
+    "r": [
+     0.3,
+     0.5
+    ]
+   }
+  }
+ },
+ {
+  "id": "eye_glow_4",
+  "name": "眼睛在发黄光",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_color",
+  "needs": [
+   "eyes"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "eye_glow": {
+    "r": [
+     0.8,
+     1.0
+    ]
+   },
+   "eye_color": [
+    1,
+    0.9,
+    0.15,
+    1
+   ]
+  }
+ },
+ {
+  "id": "eye_pulse_4",
+  "name": "眼睛一闪一闪地发黄光",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_color",
+  "needs": [
+   "eyes"
+  ],
+  "night": 2,
+  "weight": 0.5,
+  "fx": {
+   "eye_glow": 1.0,
+   "eye_color": [
+    1,
+    0.9,
+    0.15,
+    1
+   ],
+   "pulse": {
+    "r": [
+     0.3,
+     0.5
+    ]
+   }
+  }
+ },
+ {
+  "id": "eye_glow_5",
+  "name": "眼睛在发紫光",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_color",
+  "needs": [
+   "eyes"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "eye_glow": {
+    "r": [
+     0.8,
+     1.0
+    ]
+   },
+   "eye_color": [
+    0.75,
+    0.25,
+    1,
+    1
+   ]
+  }
+ },
+ {
+  "id": "eye_pulse_5",
+  "name": "眼睛一闪一闪地发紫光",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_color",
+  "needs": [
+   "eyes"
+  ],
+  "night": 2,
+  "weight": 0.5,
+  "fx": {
+   "eye_glow": 1.0,
+   "eye_color": [
+    0.75,
+    0.25,
+    1,
+    1
+   ],
+   "pulse": {
+    "r": [
+     0.3,
+     0.5
+    ]
+   }
+  }
+ },
+ {
+  "id": "eye_glow_6",
+  "name": "眼睛在发橙光",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_color",
+  "needs": [
+   "eyes"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "eye_glow": {
+    "r": [
+     0.8,
+     1.0
+    ]
+   },
+   "eye_color": [
+    1,
+    0.55,
+    0.1,
+    1
+   ]
+  }
+ },
+ {
+  "id": "eye_pulse_6",
+  "name": "眼睛一闪一闪地发橙光",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_color",
+  "needs": [
+   "eyes"
+  ],
+  "night": 2,
+  "weight": 0.5,
+  "fx": {
+   "eye_glow": 1.0,
+   "eye_color": [
+    1,
+    0.55,
+    0.1,
+    1
+   ],
+   "pulse": {
+    "r": [
+     0.3,
+     0.5
+    ]
+   }
+  }
+ },
+ {
+  "id": "eye_glow_7",
+  "name": "眼睛在发青光",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_color",
+  "needs": [
+   "eyes"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "eye_glow": {
+    "r": [
+     0.8,
+     1.0
+    ]
+   },
+   "eye_color": [
+    0.2,
+    0.95,
+    0.95,
+    1
+   ]
+  }
+ },
+ {
+  "id": "eye_pulse_7",
+  "name": "眼睛一闪一闪地发青光",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_color",
+  "needs": [
+   "eyes"
+  ],
+  "night": 2,
+  "weight": 0.5,
+  "fx": {
+   "eye_glow": 1.0,
+   "eye_color": [
+    0.2,
+    0.95,
+    0.95,
+    1
+   ],
+   "pulse": {
+    "r": [
+     0.3,
+     0.5
+    ]
+   }
+  }
+ },
+ {
+  "id": "eye_glow_8",
+  "name": "眼睛在发粉光",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_color",
+  "needs": [
+   "eyes"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "eye_glow": {
+    "r": [
+     0.8,
+     1.0
+    ]
+   },
+   "eye_color": [
+    1,
+    0.45,
+    0.7,
+    1
+   ]
+  }
+ },
+ {
+  "id": "eye_pulse_8",
+  "name": "眼睛一闪一闪地发粉光",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_color",
+  "needs": [
+   "eyes"
+  ],
+  "night": 2,
+  "weight": 0.5,
+  "fx": {
+   "eye_glow": 1.0,
+   "eye_color": [
+    1,
+    0.45,
+    0.7,
+    1
+   ],
+   "pulse": {
+    "r": [
+     0.3,
+     0.5
+    ]
+   }
+  }
+ },
+ {
+  "id": "eye_hollow",
+  "name": "眼睛是两个黑洞",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_color",
+  "needs": [
+   "eyes"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "eye_hollow": 1.0
+  }
+ },
+ {
+  "id": "eye_white",
+  "name": "眼睛全白，没有瞳孔",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_color",
+  "needs": [
+   "eyes"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "eye_white": 1.0
+  }
+ },
+ {
+  "id": "eye_tears_黑",
+  "name": "眼睛下面淌着黑色的东西",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_tears",
+  "needs": [
+   "eyes"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "eye_tears": {
+    "r": [
+     0.5,
+     1.0
+    ]
+   },
+   "tears_color": [
+    0.05,
+    0.03,
+    0.06,
+    1
+   ]
+  }
+ },
+ {
+  "id": "eye_tears_暗红",
+  "name": "眼睛下面淌着暗红色的东西",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_tears",
+  "needs": [
+   "eyes"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "eye_tears": {
+    "r": [
+     0.5,
+     1.0
+    ]
+   },
+   "tears_color": [
+    0.35,
+    0.04,
+    0.06,
+    1
+   ]
+  }
+ },
+ {
+  "id": "eye_tears_蓝",
+  "name": "眼睛下面淌着蓝色的东西",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_tears",
+  "needs": [
+   "eyes"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "eye_tears": {
+    "r": [
+     0.5,
+     1.0
+    ]
+   },
+   "tears_color": [
+    0.15,
+    0.25,
+    0.7,
+    1
+   ]
+  }
+ },
+ {
+  "id": "eye_tears_白",
+  "name": "眼睛下面淌着白色的东西",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_tears",
+  "needs": [
+   "eyes"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "eye_tears": {
+    "r": [
+     0.5,
+     1.0
+    ]
+   },
+   "tears_color": [
+    0.95,
+    0.95,
+    0.92,
+    1
+   ]
+  }
+ },
+ {
+  "id": "eye_big",
+  "name": "眼睛比档案里大很多",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_size",
+  "needs": [
+   "eyes"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "eye_big": {
+    "r": [
+     0.75,
+     0.9
+    ]
+   }
+  }
+ },
+ {
+  "id": "eye_big_s",
+  "name": "眼睛比档案里大一点",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_size",
+  "needs": [
+   "eyes"
+  ],
+  "night": 3,
+  "weight": 1.0,
+  "fx": {
+   "eye_big": {
+    "r": [
+     0.4,
+     0.55
+    ]
+   }
+  }
+ },
+ {
+  "id": "eye_small",
+  "name": "眼睛缩成了小点",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_size",
+  "needs": [
+   "eyes"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "eye_small": {
+    "r": [
+     0.6,
+     0.8
+    ]
+   }
+  }
+ },
+ {
+  "id": "eye_small_s",
+  "name": "眼睛比档案里小一点",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_size",
+  "needs": [
+   "eyes"
+  ],
+  "night": 3,
+  "weight": 1.0,
+  "fx": {
+   "eye_small": {
+    "r": [
+     0.3,
+     0.45
+    ]
+   }
+  }
+ },
+ {
+  "id": "eye_shift_往上挪了",
+  "name": "眼睛往上挪了",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_pos",
+  "needs": [
+   "eyes2"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "eye_shift": [
+    0,
+    -0.1
+   ]
+  }
+ },
+ {
+  "id": "eye_shift_往下挪了",
+  "name": "眼睛往下挪了",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_pos",
+  "needs": [
+   "eyes2"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "eye_shift": [
+    0,
+    0.1
+   ]
+  }
+ },
+ {
+  "id": "eye_shift_往左挪了",
+  "name": "眼睛往左挪了",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_pos",
+  "needs": [
+   "eyes2"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "eye_shift": [
+    -0.1,
+    0
+   ]
+  }
+ },
+ {
+  "id": "eye_shift_往右挪了",
+  "name": "眼睛往右挪了",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_pos",
+  "needs": [
+   "eyes2"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "eye_shift": [
+    0.1,
+    0
+   ]
+  }
+ },
+ {
+  "id": "eye_shift_歪到一边",
+  "name": "眼睛歪到一边",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_pos",
+  "needs": [
+   "eyes2"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "eye_shift": [
+    0.08,
+    -0.07
+   ]
+  }
+ },
+ {
+  "id": "eye_one",
+  "name": "只剩一只眼",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_count",
+  "needs": [
+   "eyes2"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "eye_one": 1.0
+  }
+ },
+ {
+  "id": "eye_extra_forehead",
+  "name": "额头上多了一只眼",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_count",
+  "needs": [
+   "eyes"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "eye_extra": {
+    "rel": "forehead"
+   }
+  }
+ },
+ {
+  "id": "eye_extra_cheek",
+  "name": "脸颊上多了一只眼",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_count",
+  "needs": [
+   "eyes"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "eye_extra": {
+    "rel": "cheek"
+   }
+  }
+ },
+ {
+  "id": "eye_extra_chin",
+  "name": "下巴上多了一只眼",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_count",
+  "needs": [
+   "eyes"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "eye_extra": {
+    "rel": "chin"
+   }
+  }
+ },
+ {
+  "id": "eye_extra_crown",
+  "name": "头顶上多了一只眼",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_count",
+  "needs": [
+   "eyes"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "eye_extra": {
+    "rel": "crown"
+   }
+  }
+ },
+ {
+  "id": "eye_spin",
+  "name": "眼睛里的东西在转",
+  "cat": "眼睛",
+  "check": "对照档案照片",
+  "group": "eye_size",
+  "needs": [
+   "eyes"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "eye_spin": {
+    "r": [
+     0.6,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "id": "mouth_gone",
+  "name": "嘴不见了",
+  "cat": "嘴",
+  "check": "对照档案照片",
+  "group": "mouth",
+  "needs": [
+   "mouth"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "mouth_gone": 1.0
+  }
+ },
+ {
+  "id": "mouth_wide",
+  "name": "嘴被拉得很宽",
+  "cat": "嘴",
+  "check": "对照档案照片",
+  "group": "mouth",
+  "needs": [
+   "mouth"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "mouth_wide": {
+    "r": [
+     0.8,
+     1.2
+    ]
+   }
+  }
+ },
+ {
+  "id": "mouth_wide_s",
+  "name": "嘴比档案里宽一点",
+  "cat": "嘴",
+  "check": "对照档案照片",
+  "group": "mouth",
+  "needs": [
+   "mouth"
+  ],
+  "night": 3,
+  "weight": 1.0,
+  "fx": {
+   "mouth_wide": {
+    "r": [
+     0.35,
+     0.5
+    ]
+   }
+  }
+ },
+ {
+  "id": "mouth_dark",
+  "name": "嘴里黑洞洞的",
+  "cat": "嘴",
+  "check": "对照档案照片",
+  "group": "mouth",
+  "needs": [
+   "mouth"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "mouth_dark": 1.0
+  }
+ },
+ {
+  "id": "mouth_extra_forehead",
+  "name": "额头上多了一张嘴",
+  "cat": "嘴",
+  "check": "对照档案照片",
+  "group": "mouth",
+  "needs": [
+   "mouth"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "mouth_extra": {
+    "rel": "forehead"
+   }
+  }
+ },
+ {
+  "id": "mouth_extra_cheek",
+  "name": "脸颊上多了一张嘴",
+  "cat": "嘴",
+  "check": "对照档案照片",
+  "group": "mouth",
+  "needs": [
+   "mouth"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "mouth_extra": {
+    "rel": "cheek"
+   }
+  }
+ },
+ {
+  "id": "mouth_extra_chin",
+  "name": "下巴下面多了一张嘴",
+  "cat": "嘴",
+  "check": "对照档案照片",
+  "group": "mouth",
+  "needs": [
+   "mouth"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "mouth_extra": {
+    "rel": "chin"
+   }
+  }
+ },
+ {
+  "id": "mouth_up",
+  "name": "嘴长到了额头上",
+  "cat": "嘴",
+  "check": "对照档案照片",
+  "group": "mouth",
+  "needs": [
+   "mouth"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "mouth_up": 1.0
+  }
+ },
+ {
+  "id": "hue_0_冷",
+  "name": "颜色偏了一大截（偏冷）",
+  "cat": "颜色",
+  "check": "对照档案照片",
+  "group": "color",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "hue_shift": {
+    "r": [
+     0.25,
+     0.4
+    ]
+   }
+  }
+ },
+ {
+  "id": "hue_0_暖",
+  "name": "颜色偏了一大截（偏暖）",
+  "cat": "颜色",
+  "check": "对照档案照片",
+  "group": "color",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "hue_shift": {
+    "r": [
+     -0.4,
+     -0.25
+    ]
+   }
+  }
+ },
+ {
+  "id": "hue_1_冷",
+  "name": "颜色偏了不少（偏冷）",
+  "cat": "颜色",
+  "check": "对照档案照片",
+  "group": "color",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "hue_shift": {
+    "r": [
+     0.14,
+     0.22
+    ]
+   }
+  }
+ },
+ {
+  "id": "hue_1_暖",
+  "name": "颜色偏了不少（偏暖）",
+  "cat": "颜色",
+  "check": "对照档案照片",
+  "group": "color",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "hue_shift": {
+    "r": [
+     -0.22,
+     -0.14
+    ]
+   }
+  }
+ },
+ {
+  "id": "hue_2_冷",
+  "name": "颜色有点偏（偏冷）",
+  "cat": "颜色",
+  "check": "对照档案照片",
+  "group": "color",
+  "needs": [],
+  "night": 4,
+  "weight": 1.0,
+  "fx": {
+   "hue_shift": {
+    "r": [
+     0.07,
+     0.11
+    ]
+   }
+  }
+ },
+ {
+  "id": "hue_2_暖",
+  "name": "颜色有点偏（偏暖）",
+  "cat": "颜色",
+  "check": "对照档案照片",
+  "group": "color",
+  "needs": [],
+  "night": 4,
+  "weight": 1.0,
+  "fx": {
+   "hue_shift": {
+    "r": [
+     -0.11,
+     -0.07
+    ]
+   }
+  }
+ },
+ {
+  "id": "gray",
+  "name": "褪成了黑白",
+  "cat": "颜色",
+  "check": "对照档案照片",
+  "group": "color",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "gray": 1.0
+  }
+ },
+ {
+  "id": "gray_s",
+  "name": "颜色发灰",
+  "cat": "颜色",
+  "check": "对照档案照片",
+  "group": "color",
+  "needs": [],
+  "night": 3,
+  "weight": 1.0,
+  "fx": {
+   "gray": {
+    "r": [
+     0.5,
+     0.65
+    ]
+   }
+  }
+ },
+ {
+  "id": "saturate",
+  "name": "颜色鲜艳得刺眼",
+  "cat": "颜色",
+  "check": "对照档案照片",
+  "group": "color",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "saturate": {
+    "r": [
+     0.8,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "id": "invert",
+  "name": "反色了",
+  "cat": "颜色",
+  "check": "对照档案照片",
+  "group": "color",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "invert": 1.0
+  }
+ },
+ {
+  "id": "posterize",
+  "name": "颜色一块一块的，像劣质压缩",
+  "cat": "颜色",
+  "check": "对照档案照片",
+  "group": "quality",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "posterize": {
+    "r": [
+     0.7,
+     0.9
+    ]
+   }
+  }
+ },
+ {
+  "id": "channel_swap",
+  "name": "红绿蓝互换了",
+  "cat": "颜色",
+  "check": "对照档案照片",
+  "group": "color",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "channel_swap": 1.0
+  }
+ },
+ {
+  "id": "tint_红",
+  "name": "整个人泛着红色",
+  "cat": "颜色",
+  "check": "对照档案照片",
+  "group": "color",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "tint": [
+    1,
+    0.35,
+    0.3,
+    0.0
+   ],
+   "tint_a": {
+    "r": [
+     0.55,
+     0.75
+    ]
+   }
+  }
+ },
+ {
+  "id": "tint_绿",
+  "name": "整个人泛着绿色",
+  "cat": "颜色",
+  "check": "对照档案照片",
+  "group": "color",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "tint": [
+    0.4,
+    1,
+    0.45,
+    0.0
+   ],
+   "tint_a": {
+    "r": [
+     0.55,
+     0.75
+    ]
+   }
+  }
+ },
+ {
+  "id": "tint_蓝",
+  "name": "整个人泛着蓝色",
+  "cat": "颜色",
+  "check": "对照档案照片",
+  "group": "color",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "tint": [
+    0.4,
+    0.55,
+    1,
+    0.0
+   ],
+   "tint_a": {
+    "r": [
+     0.55,
+     0.75
+    ]
+   }
+  }
+ },
+ {
+  "id": "tint_紫",
+  "name": "整个人泛着紫色",
+  "cat": "颜色",
+  "check": "对照档案照片",
+  "group": "color",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "tint": [
+    0.8,
+    0.45,
+    1,
+    0.0
+   ],
+   "tint_a": {
+    "r": [
+     0.55,
+     0.75
+    ]
+   }
+  }
+ },
+ {
+  "id": "tint_黄",
+  "name": "整个人泛着黄色",
+  "cat": "颜色",
+  "check": "对照档案照片",
+  "group": "color",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "tint": [
+    1,
+    0.95,
+    0.4,
+    0.0
+   ],
+   "tint_a": {
+    "r": [
+     0.55,
+     0.75
+    ]
+   }
+  }
+ },
+ {
+  "id": "pale",
+  "name": "惨白，没有颜色",
+  "cat": "颜色",
+  "check": "对照档案照片",
+  "group": "color",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "pale": {
+    "r": [
+     0.8,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "id": "dark",
+  "name": "整个人发黑",
+  "cat": "颜色",
+  "check": "对照档案照片",
+  "group": "color",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "dark": {
+    "r": [
+     0.55,
+     0.7
+    ]
+   }
+  }
+ },
+ {
+  "id": "mirror",
+  "name": "左右反着站（整个人镜像）",
+  "cat": "动作",
+  "check": "对照档案照片",
+  "group": "symmetry",
+  "needs": [
+   "asym"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "mirror": true
+  }
+ },
+ {
+  "id": "sym_l",
+  "name": "左右完全对称（左半边复制到右边）",
+  "cat": "形状",
+  "check": "对照档案照片",
+  "group": "symmetry",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "symmetric": 1.0
+  }
+ },
+ {
+  "id": "sym_r",
+  "name": "左右完全对称（右半边复制到左边）",
+  "cat": "形状",
+  "check": "对照档案照片",
+  "group": "symmetry",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "symmetric": 2.0
+  }
+ },
+ {
+  "id": "upside",
+  "name": "整个人倒立着",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "flip",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "upside": true
+  }
+ },
+ {
+  "id": "warp_head",
+  "name": "头大得不正常",
+  "cat": "形状",
+  "check": "对照档案照片",
+  "group": "warp",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "warp_head": {
+    "r": [
+     0.8,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "id": "warp_head_s",
+  "name": "头比档案里大一点",
+  "cat": "形状",
+  "check": "对照档案照片",
+  "group": "warp",
+  "needs": [],
+  "night": 3,
+  "weight": 1.0,
+  "fx": {
+   "warp_head": {
+    "r": [
+     0.45,
+     0.6
+    ]
+   }
+  }
+ },
+ {
+  "id": "warp_long",
+  "name": "身子被拉长了",
+  "cat": "形状",
+  "check": "对照档案照片",
+  "group": "warp",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "warp_long": {
+    "r": [
+     0.8,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "id": "warp_long_s",
+  "name": "身子比档案里长一点",
+  "cat": "形状",
+  "check": "对照档案照片",
+  "group": "warp",
+  "needs": [],
+  "night": 3,
+  "weight": 1.0,
+  "fx": {
+   "warp_long": {
+    "r": [
+     0.4,
+     0.55
+    ]
+   }
+  }
+ },
+ {
+  "id": "squash",
+  "name": "身子被压扁了",
+  "cat": "形状",
+  "check": "对照档案照片",
+  "group": "warp",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "squash": {
+    "r": [
+     0.6,
+     0.8
+    ]
+   }
+  }
+ },
+ {
+  "id": "twist",
+  "name": "身子拧成了麻花",
+  "cat": "形状",
+  "check": "对照档案照片",
+  "group": "warp",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "twist": {
+    "r": [
+     0.8,
+     1.2
+    ]
+   }
+  }
+ },
+ {
+  "id": "lean_左",
+  "name": "整个人往左歪着",
+  "cat": "形状",
+  "check": "对照档案照片",
+  "group": "warp",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "lean": {
+    "r": [
+     0.096,
+     0.12
+    ]
+   }
+  }
+ },
+ {
+  "id": "lean_右",
+  "name": "整个人往右歪着",
+  "cat": "形状",
+  "check": "对照档案照片",
+  "group": "warp",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "lean": {
+    "r": [
+     -0.12,
+     -0.096
+    ]
+   }
+  }
+ },
+ {
+  "id": "wave",
+  "name": "身子像水一样晃",
+  "cat": "形状",
+  "check": "对照馆规（软木板上）",
+  "group": "distort",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "wave": {
+    "r": [
+     0.8,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "id": "wave_s",
+  "name": "身子在轻轻晃",
+  "cat": "形状",
+  "check": "对照馆规（软木板上）",
+  "group": "distort",
+  "needs": [],
+  "night": 3,
+  "weight": 1.0,
+  "fx": {
+   "wave": {
+    "r": [
+     0.35,
+     0.5
+    ]
+   }
+  }
+ },
+ {
+  "id": "melt",
+  "name": "下半截在往下化",
+  "cat": "形状",
+  "check": "对照档案照片",
+  "group": "distort",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "melt": {
+    "r": [
+     0.7,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "id": "melt_s",
+  "name": "下半截有点化开",
+  "cat": "形状",
+  "check": "对照档案照片",
+  "group": "distort",
+  "needs": [],
+  "night": 3,
+  "weight": 1.0,
+  "fx": {
+   "melt": {
+    "r": [
+     0.35,
+     0.5
+    ]
+   }
+  }
+ },
+ {
+  "id": "slices",
+  "name": "身上一条条横着错开",
+  "cat": "形状",
+  "check": "对照档案照片",
+  "group": "distort",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "slices": {
+    "r": [
+     0.7,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "id": "slices_s",
+  "name": "身上有几条错开的缝",
+  "cat": "形状",
+  "check": "对照档案照片",
+  "group": "distort",
+  "needs": [],
+  "night": 3,
+  "weight": 1.0,
+  "fx": {
+   "slices": {
+    "r": [
+     0.3,
+     0.45
+    ]
+   }
+  }
+ },
+ {
+  "id": "pixelate",
+  "name": "身体是马赛克",
+  "cat": "形状",
+  "check": "对照档案照片",
+  "group": "quality",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "pixelate": {
+    "r": [
+     0.6,
+     0.8
+    ]
+   }
+  }
+ },
+ {
+  "id": "pixelate_s",
+  "name": "身体有点马赛克",
+  "cat": "形状",
+  "check": "对照档案照片",
+  "group": "quality",
+  "needs": [],
+  "night": 3,
+  "weight": 1.0,
+  "fx": {
+   "pixelate": {
+    "r": [
+     0.3,
+     0.42
+    ]
+   }
+  }
+ },
+ {
+  "id": "blur",
+  "name": "身体糊了，背景却很清楚",
+  "cat": "形状",
+  "check": "对照档案照片",
+  "group": "quality",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "blur": {
+    "r": [
+     0.6,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "id": "stain_暗红_大块",
+  "name": "身上有大块暗红色污渍",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "stain",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "stain": {
+    "r": [
+     0.6,
+     1.0
+    ]
+   },
+   "stain_color": [
+    0.32,
+    0.05,
+    0.07,
+    1
+   ],
+   "stain_scale": 7.0
+  }
+ },
+ {
+  "id": "stain_暗红_碎点",
+  "name": "身上有碎点暗红色污渍",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "stain",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "stain": {
+    "r": [
+     0.6,
+     1.0
+    ]
+   },
+   "stain_color": [
+    0.32,
+    0.05,
+    0.07,
+    1
+   ],
+   "stain_scale": 16.0
+  }
+ },
+ {
+  "id": "stain_黑_大块",
+  "name": "身上有大块黑色污渍",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "stain",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "stain": {
+    "r": [
+     0.6,
+     1.0
+    ]
+   },
+   "stain_color": [
+    0.05,
+    0.04,
+    0.06,
+    1
+   ],
+   "stain_scale": 7.0
+  }
+ },
+ {
+  "id": "stain_黑_碎点",
+  "name": "身上有碎点黑色污渍",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "stain",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "stain": {
+    "r": [
+     0.6,
+     1.0
+    ]
+   },
+   "stain_color": [
+    0.05,
+    0.04,
+    0.06,
+    1
+   ],
+   "stain_scale": 16.0
+  }
+ },
+ {
+  "id": "stain_蓝黑_大块",
+  "name": "身上有大块蓝黑色污渍",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "stain",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "stain": {
+    "r": [
+     0.6,
+     1.0
+    ]
+   },
+   "stain_color": [
+    0.06,
+    0.08,
+    0.2,
+    1
+   ],
+   "stain_scale": 7.0
+  }
+ },
+ {
+  "id": "stain_蓝黑_碎点",
+  "name": "身上有碎点蓝黑色污渍",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "stain",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "stain": {
+    "r": [
+     0.6,
+     1.0
+    ]
+   },
+   "stain_color": [
+    0.06,
+    0.08,
+    0.2,
+    1
+   ],
+   "stain_scale": 16.0
+  }
+ },
+ {
+  "id": "stain_墨绿_大块",
+  "name": "身上有大块墨绿色污渍",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "stain",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "stain": {
+    "r": [
+     0.6,
+     1.0
+    ]
+   },
+   "stain_color": [
+    0.06,
+    0.2,
+    0.08,
+    1
+   ],
+   "stain_scale": 7.0
+  }
+ },
+ {
+  "id": "stain_墨绿_碎点",
+  "name": "身上有碎点墨绿色污渍",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "stain",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "stain": {
+    "r": [
+     0.6,
+     1.0
+    ]
+   },
+   "stain_color": [
+    0.06,
+    0.2,
+    0.08,
+    1
+   ],
+   "stain_scale": 16.0
+  }
+ },
+ {
+  "id": "stain_紫黑_大块",
+  "name": "身上有大块紫黑色污渍",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "stain",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "stain": {
+    "r": [
+     0.6,
+     1.0
+    ]
+   },
+   "stain_color": [
+    0.2,
+    0.05,
+    0.22,
+    1
+   ],
+   "stain_scale": 7.0
+  }
+ },
+ {
+  "id": "stain_紫黑_碎点",
+  "name": "身上有碎点紫黑色污渍",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "stain",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "stain": {
+    "r": [
+     0.6,
+     1.0
+    ]
+   },
+   "stain_color": [
+    0.2,
+    0.05,
+    0.22,
+    1
+   ],
+   "stain_scale": 16.0
+  }
+ },
+ {
+  "id": "stain_褐_大块",
+  "name": "身上有大块褐色污渍",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "stain",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "stain": {
+    "r": [
+     0.6,
+     1.0
+    ]
+   },
+   "stain_color": [
+    0.28,
+    0.16,
+    0.08,
+    1
+   ],
+   "stain_scale": 7.0
+  }
+ },
+ {
+  "id": "stain_褐_碎点",
+  "name": "身上有碎点褐色污渍",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "stain",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "stain": {
+    "r": [
+     0.6,
+     1.0
+    ]
+   },
+   "stain_color": [
+    0.28,
+    0.16,
+    0.08,
+    1
+   ],
+   "stain_scale": 16.0
+  }
+ },
+ {
+  "id": "stain_灰白_大块",
+  "name": "身上有大块灰白色污渍",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "stain",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "stain": {
+    "r": [
+     0.6,
+     1.0
+    ]
+   },
+   "stain_color": [
+    0.75,
+    0.75,
+    0.72,
+    1
+   ],
+   "stain_scale": 7.0
+  }
+ },
+ {
+  "id": "stain_灰白_碎点",
+  "name": "身上有碎点灰白色污渍",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "stain",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "stain": {
+    "r": [
+     0.6,
+     1.0
+    ]
+   },
+   "stain_color": [
+    0.75,
+    0.75,
+    0.72,
+    1
+   ],
+   "stain_scale": 16.0
+  }
+ },
+ {
+  "id": "stripes_黑",
+  "name": "身上多了黑色条纹",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "pattern",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "stripes": {
+    "r": [
+     0.7,
+     1.0
+    ]
+   },
+   "stripe_color": [
+    0.08,
+    0.07,
+    0.1,
+    1
+   ]
+  }
+ },
+ {
+  "id": "spots_黑",
+  "name": "身上多了黑色圆点",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "pattern",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "spots": {
+    "r": [
+     0.8,
+     1.0
+    ]
+   },
+   "spot_color": [
+    0.08,
+    0.07,
+    0.1,
+    1
+   ]
+  }
+ },
+ {
+  "id": "stripes_白",
+  "name": "身上多了白色条纹",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "pattern",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "stripes": {
+    "r": [
+     0.7,
+     1.0
+    ]
+   },
+   "stripe_color": [
+    0.92,
+    0.92,
+    0.9,
+    1
+   ]
+  }
+ },
+ {
+  "id": "spots_白",
+  "name": "身上多了白色圆点",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "pattern",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "spots": {
+    "r": [
+     0.8,
+     1.0
+    ]
+   },
+   "spot_color": [
+    0.92,
+    0.92,
+    0.9,
+    1
+   ]
+  }
+ },
+ {
+  "id": "stripes_红",
+  "name": "身上多了红色条纹",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "pattern",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "stripes": {
+    "r": [
+     0.7,
+     1.0
+    ]
+   },
+   "stripe_color": [
+    0.6,
+    0.08,
+    0.1,
+    1
+   ]
+  }
+ },
+ {
+  "id": "spots_红",
+  "name": "身上多了红色圆点",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "pattern",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "spots": {
+    "r": [
+     0.8,
+     1.0
+    ]
+   },
+   "spot_color": [
+    0.6,
+    0.08,
+    0.1,
+    1
+   ]
+  }
+ },
+ {
+  "id": "stripes_蓝",
+  "name": "身上多了蓝色条纹",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "pattern",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "stripes": {
+    "r": [
+     0.7,
+     1.0
+    ]
+   },
+   "stripe_color": [
+    0.15,
+    0.25,
+    0.65,
+    1
+   ]
+  }
+ },
+ {
+  "id": "spots_蓝",
+  "name": "身上多了蓝色圆点",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "pattern",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "spots": {
+    "r": [
+     0.8,
+     1.0
+    ]
+   },
+   "spot_color": [
+    0.15,
+    0.25,
+    0.65,
+    1
+   ]
+  }
+ },
+ {
+  "id": "cracks",
+  "name": "身上全是裂纹",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "pattern",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "cracks": {
+    "r": [
+     0.8,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "id": "holes",
+  "name": "身上有洞，能看见后面的走廊",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "see",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "holes": {
+    "r": [
+     0.7,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "id": "holes_s",
+  "name": "身上有几个小洞",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "see",
+  "needs": [],
+  "night": 3,
+  "weight": 1.0,
+  "fx": {
+   "holes": {
+    "r": [
+     0.3,
+     0.45
+    ]
+   }
+  }
+ },
+ {
+  "id": "fade",
+  "name": "半透明，能看见后面",
+  "cat": "表面",
+  "check": "对照馆规（软木板上）",
+  "group": "see",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "fade": {
+    "r": [
+     0.7,
+     0.9
+    ]
+   }
+  }
+ },
+ {
+  "id": "fade_s",
+  "name": "有点透明",
+  "cat": "表面",
+  "check": "对照馆规（软木板上）",
+  "group": "see",
+  "needs": [],
+  "night": 3,
+  "weight": 1.0,
+  "fx": {
+   "fade": {
+    "r": [
+     0.35,
+     0.45
+    ]
+   }
+  }
+ },
+ {
+  "id": "ghost_左边",
+  "name": "左边多了一个重影",
+  "cat": "表面",
+  "check": "对照馆规（软木板上）",
+  "group": "see",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "ghost": {
+    "r": [
+     0.9,
+     1.0
+    ]
+   },
+   "ghost_offset": [
+    0.16,
+    0
+   ]
+  }
+ },
+ {
+  "id": "ghost_右边",
+  "name": "右边多了一个重影",
+  "cat": "表面",
+  "check": "对照馆规（软木板上）",
+  "group": "see",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "ghost": {
+    "r": [
+     0.9,
+     1.0
+    ]
+   },
+   "ghost_offset": [
+    -0.16,
+    0
+   ]
+  }
+ },
+ {
+  "id": "ghost_上面",
+  "name": "上面多了一个重影",
+  "cat": "表面",
+  "check": "对照馆规（软木板上）",
+  "group": "see",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "ghost": {
+    "r": [
+     0.9,
+     1.0
+    ]
+   },
+   "ghost_offset": [
+    0,
+    0.1
+   ]
+  }
+ },
+ {
+  "id": "outline_红",
+  "name": "身体边缘发红光",
+  "cat": "表面",
+  "check": "对照馆规（软木板上）",
+  "group": "outline",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "outline": {
+    "r": [
+     0.8,
+     1.0
+    ]
+   },
+   "outline_color": [
+    0.95,
+    0.2,
+    0.2,
+    1
+   ]
+  }
+ },
+ {
+  "id": "outline_白",
+  "name": "身体边缘发白光",
+  "cat": "表面",
+  "check": "对照馆规（软木板上）",
+  "group": "outline",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "outline": {
+    "r": [
+     0.8,
+     1.0
+    ]
+   },
+   "outline_color": [
+    0.95,
+    0.95,
+    0.95,
+    1
+   ]
+  }
+ },
+ {
+  "id": "outline_绿",
+  "name": "身体边缘发绿光",
+  "cat": "表面",
+  "check": "对照馆规（软木板上）",
+  "group": "outline",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "outline": {
+    "r": [
+     0.8,
+     1.0
+    ]
+   },
+   "outline_color": [
+    0.3,
+    1,
+    0.4,
+    1
+   ]
+  }
+ },
+ {
+  "id": "outline_紫",
+  "name": "身体边缘发紫光",
+  "cat": "表面",
+  "check": "对照馆规（软木板上）",
+  "group": "outline",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "outline": {
+    "r": [
+     0.8,
+     1.0
+    ]
+   },
+   "outline_color": [
+    0.75,
+    0.3,
+    1,
+    1
+   ]
+  }
+ },
+ {
+  "id": "static_skin",
+  "name": "身上是雪花点",
+  "cat": "表面",
+  "check": "对照档案照片",
+  "group": "pattern",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "static_skin": {
+    "r": [
+     0.6,
+     0.9
+    ]
+   }
+  }
+ },
+ {
+  "id": "scan_skin",
+  "name": "身上有自己的扫描线，像屏幕里的屏幕",
+  "cat": "表面",
+  "check": "对照馆规（软木板上）",
+  "group": "pattern",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "fx": {
+   "scan_skin": {
+    "r": [
+     0.7,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "id": "pulse",
+  "name": "身上一明一暗地闪",
+  "cat": "表面",
+  "check": "对照馆规（软木板上）",
+  "group": "outline",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "fx": {
+   "pulse": {
+    "r": [
+     0.7,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "id": "no_shadow",
+  "name": "脚下没有影子",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "shadow",
+  "needs": [
+   "stands"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "no_shadow": true
+  }
+ },
+ {
+  "id": "shadow_side",
+  "name": "影子歪到了一边",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "shadow",
+  "needs": [
+   "stands"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "shadow_dx": {
+    "r": [
+     42,
+     56
+    ]
+   }
+  }
+ },
+ {
+  "id": "two_shadows",
+  "name": "脚下有两个影子",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "shadow",
+  "needs": [
+   "stands"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "two_shadows": true
+  }
+ },
+ {
+  "id": "hover",
+  "name": "脚离开了地面，飘着",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "height",
+  "needs": [
+   "stands"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "hover": {
+    "r": [
+     22,
+     32
+    ]
+   }
+  }
+ },
+ {
+  "id": "hover_s",
+  "name": "脚好像没踩到地",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "height",
+  "needs": [
+   "stands"
+  ],
+  "night": 3,
+  "weight": 1.0,
+  "act": {
+   "hover": {
+    "r": [
+     9,
+     13
+    ]
+   }
+  }
+ },
+ {
+  "id": "sink",
+  "name": "下半截陷进了地里",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "height",
+  "needs": [
+   "stands"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "sink": {
+    "r": [
+     18,
+     28
+    ]
+   }
+  }
+ },
+ {
+  "id": "shake",
+  "name": "一直在发抖",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "motion",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "shake": {
+    "r": [
+     2.0,
+     3.0
+    ]
+   }
+  }
+ },
+ {
+  "id": "shake_s",
+  "name": "有点发抖",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "motion",
+  "needs": [],
+  "night": 3,
+  "weight": 1.0,
+  "act": {
+   "shake": {
+    "r": [
+     0.8,
+     1.2
+    ]
+   }
+  }
+ },
+ {
+  "id": "sway",
+  "name": "整个人左右摇",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "motion",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "sway": {
+    "r": [
+     0.08,
+     0.12
+    ]
+   }
+  }
+ },
+ {
+  "id": "tilt_l",
+  "name": "整个人斜着站",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "motion",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "tilt": {
+    "r": [
+     -0.16,
+     -0.1
+    ]
+   }
+  }
+ },
+ {
+  "id": "tilt_r",
+  "name": "整个人斜着站（另一边）",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "motion",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "tilt": {
+    "r": [
+     0.1,
+     0.16
+    ]
+   }
+  }
+ },
+ {
+  "id": "no_breath",
+  "name": "一动不动，不呼吸",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "breath",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "act": {
+   "breath": 0.0
+  }
+ },
+ {
+  "id": "fast_breath",
+  "name": "喘得很快",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "breath",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "breath": {
+    "r": [
+     4.5,
+     6.0
+    ]
+   }
+  }
+ },
+ {
+  "id": "flicker",
+  "name": "时不时消失一下",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "flicker",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "flicker": {
+    "r": [
+     0.06,
+     0.1
+    ]
+   }
+  }
+ },
+ {
+  "id": "flicker_s",
+  "name": "偶尔闪一下",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "flicker",
+  "needs": [],
+  "night": 3,
+  "weight": 1.0,
+  "act": {
+   "flicker": {
+    "r": [
+     0.015,
+     0.025
+    ]
+   }
+  }
+ },
+ {
+  "id": "teleport",
+  "name": "一会儿在这一会儿在那，瞬移",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "flicker",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "teleport": true
+  }
+ },
+ {
+  "id": "turn_talk",
+  "name": "一说话就转过身去",
+  "cat": "动作",
+  "check": "对照档案照片",
+  "group": "motion",
+  "needs": [
+   "asym"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "turn_talk": true
+  }
+ },
+ {
+  "id": "scale_pulse",
+  "name": "身子一胀一缩",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "breath",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "scale_pulse": {
+    "r": [
+     0.05,
+     0.08
+    ]
+   }
+  }
+ },
+ {
+  "id": "frozen_loop",
+  "name": "本该一直动，现在一动不动",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "breath",
+  "needs": [
+   "loop"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "frozen": true
+  }
+ },
+ {
+  "id": "loop_fast",
+  "name": "动作快得不正常",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "breath",
+  "needs": [
+   "loop"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "loop_speed": {
+    "r": [
+     2.2,
+     3.0
+    ]
+   }
+  }
+ },
+ {
+  "id": "creep",
+  "name": "一直在慢慢往前凑",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "height",
+  "needs": [
+   "stands"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "act": {
+   "creep": true
+  }
+ },
+ {
+  "id": "pitch_hi",
+  "name": "声音尖得不对",
+  "cat": "声音",
+  "check": "对照档案里的声音样本",
+  "group": "pitch",
+  "needs": [
+   "voice"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "audio": {
+   "pitch": {
+    "r": [
+     1.3,
+     1.45
+    ]
+   }
+  }
+ },
+ {
+  "id": "pitch_hi_s",
+  "name": "声音比样本尖一点",
+  "cat": "声音",
+  "check": "对照档案里的声音样本",
+  "group": "pitch",
+  "needs": [
+   "voice"
+  ],
+  "night": 3,
+  "weight": 1.0,
+  "audio": {
+   "pitch": {
+    "r": [
+     1.12,
+     1.18
+    ]
+   }
+  }
+ },
+ {
+  "id": "pitch_lo",
+  "name": "声音闷得发沉",
+  "cat": "声音",
+  "check": "对照档案里的声音样本",
+  "group": "pitch",
+  "needs": [
+   "voice"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "audio": {
+   "pitch": {
+    "r": [
+     0.68,
+     0.78
+    ]
+   }
+  }
+ },
+ {
+  "id": "pitch_lo_s",
+  "name": "声音比样本低一点",
+  "cat": "声音",
+  "check": "对照档案里的声音样本",
+  "group": "pitch",
+  "needs": [
+   "voice"
+  ],
+  "night": 3,
+  "weight": 1.0,
+  "audio": {
+   "pitch": {
+    "r": [
+     0.86,
+     0.9
+    ]
+   }
+  }
+ },
+ {
+  "id": "echo",
+  "name": "声音有回声",
+  "cat": "声音",
+  "check": "对照档案里的声音样本",
+  "group": "voice_fx",
+  "needs": [
+   "voice"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "audio": {
+   "fx": "echo"
+  }
+ },
+ {
+  "id": "reverb",
+  "name": "声音像在空房间里",
+  "cat": "声音",
+  "check": "对照档案里的声音样本",
+  "group": "voice_fx",
+  "needs": [
+   "voice"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "audio": {
+   "fx": "reverb"
+  }
+ },
+ {
+  "id": "distort",
+  "name": "声音破了，沙沙的",
+  "cat": "声音",
+  "check": "对照档案里的声音样本",
+  "group": "voice_fx",
+  "needs": [
+   "voice"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "audio": {
+   "fx": "distort"
+  }
+ },
+ {
+  "id": "muffled",
+  "name": "声音像隔着墙",
+  "cat": "声音",
+  "check": "对照档案里的声音样本",
+  "group": "voice_fx",
+  "needs": [
+   "voice"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "audio": {
+   "fx": "lowpass"
+  }
+ },
+ {
+  "id": "phone",
+  "name": "声音像从电话里出来的",
+  "cat": "声音",
+  "check": "对照档案里的声音样本",
+  "group": "voice_fx",
+  "needs": [
+   "voice"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "audio": {
+   "fx": "bandpass"
+  }
+ },
+ {
+  "id": "double",
+  "name": "有两个声音叠在一起",
+  "cat": "声音",
+  "check": "对照档案里的声音样本",
+  "group": "voice_fx",
+  "needs": [
+   "voice"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "audio": {
+   "double": true
+  }
+ },
+ {
+  "id": "stutter",
+  "name": "声音一卡一卡地重复",
+  "cat": "声音",
+  "check": "对照档案里的声音样本",
+  "group": "voice_time",
+  "needs": [
+   "voice"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "audio": {
+   "stutter": true
+  }
+ },
+ {
+  "id": "late",
+  "name": "嘴动了半天才出声",
+  "cat": "声音",
+  "check": "对照档案里的声音样本",
+  "group": "voice_time",
+  "needs": [
+   "voice"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "audio": {
+   "late": {
+    "r": [
+     1.0,
+     1.6
+    ]
+   }
+  }
+ },
+ {
+  "id": "cut",
+  "name": "声音说到一半断了",
+  "cat": "声音",
+  "check": "对照档案里的声音样本",
+  "group": "voice_time",
+  "needs": [
+   "voice"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "audio": {
+   "cut": true
+  }
+ },
+ {
+  "id": "silent",
+  "name": "该出声的时候没声音",
+  "cat": "声音",
+  "check": "对照档案里的声音样本",
+  "group": "voice_swap",
+  "needs": [
+   "voice"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "audio": {
+   "silent": true
+  }
+ },
+ {
+  "id": "voice_other",
+  "name": "声音是别的梗的",
+  "cat": "声音",
+  "check": "对照档案里的声音样本",
+  "group": "voice_swap",
+  "needs": [
+   "voice"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "audio": {
+   "other": true
+  }
+ },
+ {
+  "id": "voice_fake",
+  "name": "声音是冒牌货的",
+  "cat": "声音",
+  "check": "对照档案里的声音样本",
+  "group": "voice_swap",
+  "needs": [
+   "fake_voice"
+  ],
+  "night": 1,
+  "weight": 2.0,
+  "audio": {
+   "fake": true
+  }
+ },
+ {
+  "id": "talk_name_other",
+  "name": "报的名字是别的梗",
+  "cat": "问话",
+  "check": "对照档案名字",
+  "group": "talk_name",
+  "needs": [
+   "q:报上名来。"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "name_other"
+  }
+ },
+ {
+  "id": "talk_name_typo",
+  "name": "报的名字错了一个字",
+  "cat": "问话",
+  "check": "对照档案名字",
+  "group": "talk_name",
+  "needs": [
+   "q:报上名来。"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "talk": {
+   "op": "name_typo"
+  }
+ },
+ {
+  "id": "talk_quote_other",
+  "name": "代表台词是别的梗的",
+  "cat": "问话",
+  "check": "对照档案口头禅",
+  "group": "talk_quote",
+  "needs": [
+   "q:来一句你的代表台词。"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "quote_other"
+  }
+ },
+ {
+  "id": "talk_date",
+  "name": "走红时间答错了",
+  "cat": "问话",
+  "check": "对照档案走红时间",
+  "group": "talk_date",
+  "needs": [
+   "q:你是哪年哪月火的？"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "date"
+  }
+ },
+ {
+  "id": "talk_date_s",
+  "name": "走红时间差了一点",
+  "cat": "问话",
+  "check": "对照档案走红时间",
+  "group": "talk_date",
+  "needs": [
+   "q:你是哪年哪月火的？"
+  ],
+  "night": 3,
+  "weight": 1.0,
+  "talk": {
+   "op": "date_near"
+  }
+ },
+ {
+  "id": "talk_from_other",
+  "name": "说的来历是别的梗的",
+  "cat": "问话",
+  "check": "对照档案备注",
+  "group": "talk_from",
+  "needs": [
+   "q:你从哪来？"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "from_other"
+  }
+ },
+ {
+  "id": "talk_echo",
+  "name": "问什么就重复什么",
+  "cat": "问话",
+  "check": "对照馆规（软木板上）",
+  "group": "talk_style",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "echo"
+  }
+ },
+ {
+  "id": "talk_service",
+  "name": "一股客服腔",
+  "cat": "问话",
+  "check": "对照档案口头禅",
+  "group": "talk_style",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "service"
+  }
+ },
+ {
+  "id": "talk_reverse",
+  "name": "话是倒着说的",
+  "cat": "问话",
+  "check": "对照馆规（软木板上）",
+  "group": "talk_style",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "reverse"
+  }
+ },
+ {
+  "id": "talk_real",
+  "name": "每句都要加一句「我是真的」",
+  "cat": "问话",
+  "check": "对照馆规（软木板上）",
+  "group": "talk_style",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "insist"
+  }
+ },
+ {
+  "id": "talk_dots",
+  "name": "问什么都只回「……」",
+  "cat": "问话",
+  "check": "对照馆规（软木板上）",
+  "group": "talk_style",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "talk": {
+   "op": "dots"
+  }
+ },
+ {
+  "id": "talk_fast",
+  "name": "话一下子全冒出来，不像在说",
+  "cat": "问话",
+  "check": "对照馆规（软木板上）",
+  "group": "talk_speed",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "speed": 0.0
+  }
+ },
+ {
+  "id": "talk_slow",
+  "name": "每个字都隔很久",
+  "cat": "问话",
+  "check": "对照馆规（软木板上）",
+  "group": "talk_speed",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "talk": {
+   "speed": 0.22
+  }
+ },
+ {
+  "id": "talk_pause",
+  "name": "问完要愣很久才答",
+  "cat": "问话",
+  "check": "对照馆规（软木板上）",
+  "group": "talk_speed",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "talk": {
+   "pause": {
+    "r": [
+     3.0,
+     4.0
+    ]
+   }
+  }
+ },
+ {
+  "id": "talk_shuffle",
+  "name": "答的不是你问的那句",
+  "cat": "问话",
+  "check": "对照馆规（软木板上）",
+  "group": "talk_style",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "shuffle"
+  }
+ },
+ {
+  "id": "talk_unit",
+  "name": "说要去的单元不对",
+  "cat": "问话",
+  "check": "对照档案类型对应的单元",
+  "group": "unit",
+  "needs": [
+   "q:你要去哪？"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "unit": "answer"
+ },
+ {
+  "id": "read_kind",
+  "name": "识别类型和档案对不上",
+  "cat": "读数",
+  "check": "对照档案类型",
+  "group": "read_kind",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "read": {
+   "kind": true
+  }
+ },
+ {
+  "id": "read_flash",
+  "name": "读数闪过一下「识别到人脸」",
+  "cat": "读数",
+  "check": "对照馆规（软木板上）",
+  "group": "read_extra",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "read": {
+   "flash": true
+  }
+ },
+ {
+  "id": "read_stuck",
+  "name": "读数一直卡在「识别中」",
+  "cat": "读数",
+  "check": "对照馆规（软木板上）",
+  "group": "read_extra",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "read": {
+   "stuck": true
+  }
+ },
+ {
+  "id": "read_garble",
+  "name": "识别类型是乱码",
+  "cat": "读数",
+  "check": "对照馆规（软木板上）",
+  "group": "read_kind",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "read": {
+   "garble": true
+  }
+ },
+ {
+  "id": "read_double",
+  "name": "识别类型在两个之间来回跳",
+  "cat": "读数",
+  "check": "对照馆规（软木板上）",
+  "group": "read_kind",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "read": {
+   "double": true
+  }
+ },
+ {
+  "id": "form_name_typo",
+  "name": "申请单上名字错了一个字",
+  "cat": "申请单",
+  "check": "对照档案名字",
+  "group": "form_name",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "form": {
+   "op": "name_typo"
+  }
+ },
+ {
+  "id": "form_name_other",
+  "name": "申请单上写的是别的梗的名字",
+  "cat": "申请单",
+  "check": "对照档案名字",
+  "group": "form_name",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "form": {
+   "op": "name_other"
+  }
+ },
+ {
+  "id": "form_date",
+  "name": "申请单上走红时间不对",
+  "cat": "申请单",
+  "check": "对照档案走红时间",
+  "group": "form_date",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "form": {
+   "op": "date"
+  }
+ },
+ {
+  "id": "form_date_s",
+  "name": "申请单上走红时间差了一个月",
+  "cat": "申请单",
+  "check": "对照档案走红时间",
+  "group": "form_date",
+  "needs": [],
+  "night": 3,
+  "weight": 1.0,
+  "form": {
+   "op": "date_near"
+  }
+ },
+ {
+  "id": "form_kind",
+  "name": "申请单上类型不对",
+  "cat": "申请单",
+  "check": "对照档案类型",
+  "group": "form_kind",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "form": {
+   "op": "kind"
+  }
+ },
+ {
+  "id": "form_unit",
+  "name": "申请单上前往单元不对",
+  "cat": "申请单",
+  "check": "对照档案类型对应的单元",
+  "group": "unit",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "unit": "form"
+ },
+ {
+  "id": "form_photo_mirror",
+  "name": "申请单照片左右反了",
+  "cat": "申请单",
+  "check": "对照档案照片",
+  "group": "form_photo",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "form": {
+   "op": "photo_mirror"
+  }
+ },
+ {
+  "id": "form_photo_hue",
+  "name": "申请单照片颜色不对",
+  "cat": "申请单",
+  "check": "对照档案照片",
+  "group": "form_photo",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "form": {
+   "op": "photo_hue"
+  }
+ },
+ {
+  "id": "form_photo_none",
+  "name": "申请单上没贴照片",
+  "cat": "申请单",
+  "check": "对照馆规（软木板上）",
+  "group": "form_photo",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "form": {
+   "op": "photo_none"
+  }
+ },
+ {
+  "id": "form_photo_other",
+  "name": "申请单照片是别的梗",
+  "cat": "申请单",
+  "check": "对照档案照片",
+  "group": "form_photo",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "form": {
+   "op": "photo_other"
+  }
+ },
+ {
+  "id": "form_from_other",
+  "name": "申请单上来历写的是别的梗的",
+  "cat": "申请单",
+  "check": "对照档案备注",
+  "group": "form_from",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "form": {
+   "op": "from_other"
+  }
+ },
+ {
+  "id": "wrong_unit",
+  "name": "走错了单元（监控里是别的单元的走廊）",
+  "cat": "单元",
+  "check": "对照档案类型对应的单元",
+  "group": "unit",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "unit": "walk"
+ },
+ {
+  "id": "fake_pose",
+  "name": "长得不对，是冒牌货",
+  "cat": "冒牌",
+  "check": "对照档案照片",
+  "group": "pose",
+  "needs": [
+   "fake_pose"
+  ],
+  "night": 1,
+  "weight": 2.0,
+  "act": {
+   "fake_pose": true
+  }
+ },
+ {
+  "id": "talk_name_half",
+  "name": "名字只报了一半",
+  "cat": "问话",
+  "check": "对照档案名字",
+  "group": "talk_name",
+  "needs": [
+   "q:报上名来。"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "talk": {
+   "op": "name_half"
+  }
+ },
+ {
+  "id": "talk_name_suffix",
+  "name": "名字后面多了个「二号」",
+  "cat": "问话",
+  "check": "对照档案名字",
+  "group": "talk_name",
+  "needs": [
+   "q:报上名来。"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "name_suffix"
+  }
+ },
+ {
+  "id": "talk_name_rev",
+  "name": "名字是倒着报的",
+  "cat": "问话",
+  "check": "对照档案名字",
+  "group": "talk_name",
+  "needs": [
+   "q:报上名来。"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "name_reverse"
+  }
+ },
+ {
+  "id": "talk_name_dunno",
+  "name": "连自己叫什么都说不上来",
+  "cat": "问话",
+  "check": "对照档案名字",
+  "group": "talk_name",
+  "needs": [
+   "q:报上名来。"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "name_dunno"
+  }
+ },
+ {
+  "id": "talk_quote_typo",
+  "name": "代表台词错了一个字",
+  "cat": "问话",
+  "check": "对照档案口头禅",
+  "group": "talk_quote",
+  "needs": [
+   "q:来一句你的代表台词。",
+   "spoken_quote"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "talk": {
+   "op": "quote_typo"
+  }
+ },
+ {
+  "id": "talk_quote_half",
+  "name": "代表台词只说了一半",
+  "cat": "问话",
+  "check": "对照档案口头禅",
+  "group": "talk_quote",
+  "needs": [
+   "q:来一句你的代表台词。",
+   "spoken_quote"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "talk": {
+   "op": "quote_half"
+  }
+ },
+ {
+  "id": "talk_quote_twice",
+  "name": "代表台词说了两遍还加了句「对吧」",
+  "cat": "问话",
+  "check": "对照档案口头禅",
+  "group": "talk_quote",
+  "needs": [
+   "q:来一句你的代表台词。",
+   "spoken_quote"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "quote_twice"
+  }
+ },
+ {
+  "id": "talk_quote_explain",
+  "name": "说完代表台词还解释了一番",
+  "cat": "问话",
+  "check": "对照档案口头禅",
+  "group": "talk_quote",
+  "needs": [
+   "q:来一句你的代表台词。",
+   "spoken_quote"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "quote_explain"
+  }
+ },
+ {
+  "id": "talk_date_future",
+  "name": "说自己是明年火的",
+  "cat": "问话",
+  "check": "对照档案走红时间",
+  "group": "talk_date",
+  "needs": [
+   "q:你是哪年哪月火的？"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "date_future"
+  }
+ },
+ {
+  "id": "talk_date_old",
+  "name": "说自己二十多年前就火了",
+  "cat": "问话",
+  "check": "对照档案走红时间",
+  "group": "talk_date",
+  "needs": [
+   "q:你是哪年哪月火的？"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "date_ancient"
+  }
+ },
+ {
+  "id": "talk_date_vague",
+  "name": "走红时间说得含含糊糊",
+  "cat": "问话",
+  "check": "对照档案走红时间",
+  "group": "talk_date",
+  "needs": [
+   "q:你是哪年哪月火的？"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "talk": {
+   "op": "date_vague"
+  }
+ },
+ {
+  "id": "talk_date_bad",
+  "name": "说了一个不存在的月份",
+  "cat": "问话",
+  "check": "对照档案走红时间",
+  "group": "talk_date",
+  "needs": [
+   "q:你是哪年哪月火的？"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "date_invalid"
+  }
+ },
+ {
+  "id": "talk_from_vague",
+  "name": "来历只说「网上」",
+  "cat": "问话",
+  "check": "对照档案备注",
+  "group": "talk_from",
+  "needs": [
+   "q:你从哪来？"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "talk": {
+   "op": "from_vague"
+  }
+ },
+ {
+  "id": "talk_from_ai",
+  "name": "说自己是被生成出来的",
+  "cat": "问话",
+  "check": "对照档案备注",
+  "group": "talk_from",
+  "needs": [
+   "q:你从哪来？"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "from_generated"
+  }
+ },
+ {
+  "id": "talk_robot",
+  "name": "每句话前面都加「回答：」",
+  "cat": "问话",
+  "check": "对照馆规（软木板上）、档案口头禅",
+  "group": "talk_style",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "robot"
+  }
+ },
+ {
+  "id": "talk_third",
+  "name": "用第三人称说自己",
+  "cat": "问话",
+  "check": "对照馆规（软木板上）、档案口头禅",
+  "group": "talk_style",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "third"
+  }
+ },
+ {
+  "id": "talk_askback",
+  "name": "反问你「你猜？」",
+  "cat": "问话",
+  "check": "对照馆规（软木板上）、档案口头禅",
+  "group": "talk_style",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "askback"
+  }
+ },
+ {
+  "id": "talk_hehe",
+  "name": "每句都先「嘿嘿」",
+  "cat": "问话",
+  "check": "对照馆规（软木板上）、档案口头禅",
+  "group": "talk_style",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "hehe"
+  }
+ },
+ {
+  "id": "talk_sigh",
+  "name": "每句都先叹气",
+  "cat": "问话",
+  "check": "对照馆规（软木板上）、档案口头禅",
+  "group": "talk_style",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "talk": {
+   "op": "sigh"
+  }
+ },
+ {
+  "id": "talk_same",
+  "name": "问什么都答同一句",
+  "cat": "问话",
+  "check": "对照馆规（软木板上）、档案口头禅",
+  "group": "talk_style",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "same"
+  }
+ },
+ {
+  "id": "talk_unsure",
+  "name": "每句结尾都是「……吧？」",
+  "cat": "问话",
+  "check": "对照馆规（软木板上）、档案口头禅",
+  "group": "talk_style",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "talk": {
+   "op": "unsure"
+  }
+ },
+ {
+  "id": "talk_disclaimer",
+  "name": "开口先说「作为一个梗，」",
+  "cat": "问话",
+  "check": "对照馆规（软木板上）、档案口头禅",
+  "group": "talk_style",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "disclaimer"
+  }
+ },
+ {
+  "id": "talk_bracket",
+  "name": "话外面套着方括号，像在念稿",
+  "cat": "问话",
+  "check": "对照馆规（软木板上）、档案口头禅",
+  "group": "talk_style",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "bracket"
+  }
+ },
+ {
+  "id": "talk_polite",
+  "name": "客客气气的，一口一个「您」",
+  "cat": "问话",
+  "check": "对照馆规（软木板上）、档案口头禅",
+  "group": "talk_style",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "talk": {
+   "op": "polite"
+  }
+ },
+ {
+  "id": "talk_counting",
+  "name": "每句后面都在数数",
+  "cat": "问话",
+  "check": "对照馆规（软木板上）、档案口头禅",
+  "group": "talk_style",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "talk": {
+   "op": "counting"
+  }
+ },
+ {
+  "id": "talk_whisper",
+  "name": "答的话越说越小声（越来越短）",
+  "cat": "问话",
+  "check": "对照馆规（软木板上）、档案口头禅",
+  "group": "talk_style",
+  "needs": [],
+  "night": 3,
+  "weight": 1.0,
+  "talk": {
+   "op": "whisper"
+  }
+ },
+ {
+  "id": "talk_interrupt",
+  "name": "你还没问完它就答了",
+  "cat": "问话",
+  "check": "对照馆规（软木板上）",
+  "group": "talk_speed",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "interrupt": true
+  }
+ },
+ {
+  "id": "form_name_blank",
+  "name": "申请单名字一栏空着",
+  "cat": "申请单",
+  "check": "对照档案名字",
+  "group": "form_name",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "form": {
+   "op": "name_blank"
+  }
+ },
+ {
+  "id": "form_name_suffix",
+  "name": "申请单名字后面多了个「2」",
+  "cat": "申请单",
+  "check": "对照档案名字",
+  "group": "form_name",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "form": {
+   "op": "name_suffix"
+  }
+ },
+ {
+  "id": "form_date_future",
+  "name": "申请单上走红时间是明年",
+  "cat": "申请单",
+  "check": "对照档案走红时间",
+  "group": "form_date",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "form": {
+   "op": "date_future"
+  }
+ },
+ {
+  "id": "form_date_bad",
+  "name": "申请单上的月份不存在",
+  "cat": "申请单",
+  "check": "对照档案走红时间",
+  "group": "form_date",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "form": {
+   "op": "date_invalid"
+  }
+ },
+ {
+  "id": "form_date_blank",
+  "name": "申请单走红时间空着",
+  "cat": "申请单",
+  "check": "对照档案走红时间",
+  "group": "form_date",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "form": {
+   "op": "date_blank"
+  }
+ },
+ {
+  "id": "form_kind_blank",
+  "name": "申请单类型空着",
+  "cat": "申请单",
+  "check": "对照档案类型",
+  "group": "form_kind",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "form": {
+   "op": "kind_blank"
+  }
+ },
+ {
+  "id": "form_unit_blank",
+  "name": "申请单前往单元空着",
+  "cat": "申请单",
+  "check": "对照档案类型对应的单元",
+  "group": "unit",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "form": {
+   "op": "unit_blank"
+  }
+ },
+ {
+  "id": "form_from_blank",
+  "name": "申请单来历空着",
+  "cat": "申请单",
+  "check": "对照档案备注",
+  "group": "form_from",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "form": {
+   "op": "from_blank"
+  }
+ },
+ {
+  "id": "form_from_vague",
+  "name": "申请单来历只写了「网上」",
+  "cat": "申请单",
+  "check": "对照档案备注",
+  "group": "form_from",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "form": {
+   "op": "from_vague"
+  }
+ },
+ {
+  "id": "form_two_names",
+  "name": "申请单名字是两个梗拼起来的",
+  "cat": "申请单",
+  "check": "对照档案名字",
+  "group": "form_name",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "form": {
+   "op": "two_names"
+  }
+ },
+ {
+  "id": "form_plead",
+  "name": "申请事由写着「求求你放我进去」",
+  "cat": "申请单",
+  "check": "对照馆规（软木板上）",
+  "group": "form_note",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "form": {
+   "op": "plead"
+  }
+ },
+ {
+  "id": "form_note_blank",
+  "name": "申请事由一个字都没写",
+  "cat": "申请单",
+  "check": "对照馆规（软木板上）",
+  "group": "form_note",
+  "needs": [],
+  "night": 3,
+  "weight": 1.0,
+  "form": {
+   "op": "note_blank"
+  }
+ },
+ {
+  "id": "read_face_stay",
+  "name": "读数一直显示「识别到人脸」",
+  "cat": "读数",
+  "check": "对照馆规（软木板上）",
+  "group": "read_extra",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "read": {
+   "face_stay": true
+  }
+ },
+ {
+  "id": "read_none",
+  "name": "识别类型是「无」",
+  "cat": "读数",
+  "check": "对照馆规（软木板上）",
+  "group": "read_kind",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "read": {
+   "none": true
+  }
+ },
+ {
+  "id": "read_loop",
+  "name": "识别了一遍又从头识别",
+  "cat": "读数",
+  "check": "对照馆规（软木板上）",
+  "group": "read_extra",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "read": {
+   "loop": true
+  }
+ },
+ {
+  "id": "read_skip",
+  "name": "没经过「未识别到人脸」直接出类型",
+  "cat": "读数",
+  "check": "对照馆规（软木板上）",
+  "group": "read_extra",
+  "needs": [],
+  "night": 3,
+  "weight": 1.0,
+  "read": {
+   "skip": true
+  }
+ },
+ {
+  "id": "read_meme",
+  "name": "识别类型显示成「梗」",
+  "cat": "读数",
+  "check": "对照馆规（软木板上）",
+  "group": "read_kind",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "read": {
+   "meme": true
+  }
+ },
+ {
+  "id": "cam_mismatch",
+  "name": "监控左上角写着该去的单元，画面却是别的单元的走廊",
+  "cat": "单元",
+  "check": "对照单元走廊",
+  "group": "unit",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "unit": "cam"
+ },
+ {
+  "id": "time_back",
+  "name": "监控上的时间在倒着走",
+  "cat": "监控",
+  "check": "对照馆规（软木板上）",
+  "group": "camera",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "time_back": true
+  }
+ },
+ {
+  "id": "time_freeze",
+  "name": "监控上的时间停住了",
+  "cat": "监控",
+  "check": "对照馆规（软木板上）",
+  "group": "camera",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "act": {
+   "time_freeze": true
+  }
+ },
+ {
+  "id": "rec_off",
+  "name": "监控的 REC 不闪了",
+  "cat": "监控",
+  "check": "对照馆规（软木板上）",
+  "group": "camera",
+  "needs": [],
+  "night": 3,
+  "weight": 1.0,
+  "act": {
+   "rec_off": true
+  }
+ },
+ {
+  "id": "twin",
+  "name": "一模一样的站着两个",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "count",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "twin": true
+  }
+ },
+ {
+  "id": "near",
+  "name": "凑得太近，快贴到镜头上了",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "height",
+  "needs": [
+   "stands"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "scale_mul": {
+    "r": [
+     1.5,
+     1.7
+    ]
+   }
+  }
+ },
+ {
+  "id": "far",
+  "name": "站得特别远",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "height",
+  "needs": [
+   "stands"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "scale_mul": {
+    "r": [
+     0.45,
+     0.55
+    ]
+   }
+  }
+ },
+ {
+  "id": "edge_l",
+  "name": "站在画面最左边，半个身子在外面",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "place",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "edge": -1
+  }
+ },
+ {
+  "id": "edge_r",
+  "name": "站在画面最右边，半个身子在外面",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "place",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "edge": 1
+  }
+ },
+ {
+  "id": "wander",
+  "name": "在走廊里来回走",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "place",
+  "needs": [
+   "stands"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "wander": {
+    "r": [
+     30,
+     45
+    ]
+   }
+  }
+ },
+ {
+  "id": "bob",
+  "name": "一上一下地蹦",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "motion",
+  "needs": [
+   "stands"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "bob": {
+    "r": [
+     5,
+     8
+    ]
+   }
+  }
+ },
+ {
+  "id": "backs",
+  "name": "一直在慢慢往后退",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "height",
+  "needs": [
+   "stands"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "act": {
+   "backs": true
+  }
+ },
+ {
+  "id": "ceiling",
+  "name": "倒挂在天花板上",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "flip",
+  "needs": [
+   "stands"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "ceiling": true
+  }
+ },
+ {
+  "id": "talk_vanish",
+  "name": "一说话就不见了",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "flicker",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "talk_vanish": true
+  }
+ },
+ {
+  "id": "shadow_wander",
+  "name": "影子自己在动",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "shadow",
+  "needs": [
+   "stands"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "shadow_wander": true
+  }
+ },
+ {
+  "id": "shadow_big",
+  "name": "影子大得不正常",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "shadow",
+  "needs": [
+   "stands"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "shadow_big": true
+  }
+ },
+ {
+  "id": "spin",
+  "name": "整个人在慢慢转圈",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "flip",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "act": {
+   "spin": {
+    "r": [
+     0.6,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "id": "jitter_size",
+  "name": "忽大忽小",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "breath",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "jitter_size": true
+  }
+ },
+ {
+  "id": "slide",
+  "name": "一动不动地平着滑过来",
+  "cat": "动作",
+  "check": "对照馆规（软木板上）",
+  "group": "place",
+  "needs": [
+   "stands"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "act": {
+   "slide": true
+  }
+ },
+ {
+  "id": "lights_flicker",
+  "name": "走廊的灯一直在乱闪",
+  "cat": "监控",
+  "check": "对照馆规（监控画面稳定）",
+  "group": "env",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "lights_flicker": true
+  }
+ },
+ {
+  "id": "lights_dim",
+  "name": "走廊比平时暗得多",
+  "cat": "监控",
+  "check": "对照馆规（监控画面稳定）",
+  "group": "env",
+  "needs": [],
+  "night": 2,
+  "weight": 1.0,
+  "act": {
+   "lights_dim": {
+    "r": [
+     0.45,
+     0.6
+    ]
+   }
+  }
+ },
+ {
+  "id": "red_light",
+  "name": "走廊泛着红光",
+  "cat": "监控",
+  "check": "对照馆规（监控画面稳定）",
+  "group": "env",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "red_light": true
+  }
+ },
+ {
+  "id": "static_burst",
+  "name": "画面一阵一阵地花",
+  "cat": "监控",
+  "check": "对照馆规（监控画面稳定）",
+  "group": "env",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "act": {
+   "static_burst": true
+  }
+ },
+ {
+  "id": "talk_friend_deny",
+  "name": "说不认识档案里写着的亲友",
+  "cat": "问话",
+  "check": "对照档案亲友",
+  "group": "talk_friend",
+  "needs": [
+   "friend_q"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "friend_deny"
+  }
+ },
+ {
+  "id": "talk_friend_wrong",
+  "name": "把亲友说成了别的关系",
+  "cat": "问话",
+  "check": "对照档案亲友",
+  "group": "talk_friend",
+  "needs": [
+   "friend_q"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "talk": {
+   "op": "friend_wrong"
+  }
+ }
+]
