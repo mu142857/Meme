@@ -222,8 +222,7 @@ def title(im,d):
     for y in range(15):
         for x in range(HW): p[x,y]=(TITLE if y%2==0 else NAVY)+(255,)
     d.line([0,0,HW-1,0],fill=TITLEL+(255,)); d.line([0,14,HW-1,14],fill=NAVY2+(255,))
-    bx=HW-12; bout(d,bx,3,bx+9,11)
-    for k in range(5): p[bx+2+k,4+k]=NAVY+(255,); p[bx+6-k,4+k]=NAVY+(255,)
+    # no close button: the game's settings gear sits at the title bar's right end
 def finish(im):
     p=im.load()
     for y in range(HH):

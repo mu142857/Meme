@@ -197,5 +197,83 @@ for n in ('tool_emotion_scanner','tool_polaroid_camera','tool_coin_jar'):
         yy=y+h-1
         if 0<=yy<CH and oq[xx,yy][3]==0: oq[xx,yy]=(46,34,56,40)
 occ.save(ART+'/09_桌面/page2_occlusion.png')
+
+# =====================================================================================
+# connections: junction box, cable bundle from page 1, phone line, power cords, drawer hose, red strings
+# =====================================================================================
+def bez(pts,n=260):
+    m=len(pts)-1
+    return [(sum(math.comb(m,k)*(1-i/n)**(m-k)*(i/n)**k*pts[k][0] for k in range(m+1)),sum(math.comb(m,k)*(1-i/n)**(m-k)*(i/n)**k*pts[k][1] for k in range(m+1))) for i in range(n+1)]
+CAB={'plum':((92,80,98),(72,62,82),(132,120,140)),'grey':((154,150,162),(120,116,132),(198,194,206)),'beige':((210,200,174),(176,166,142),(236,228,206))}
+def cable(layer,pts,width,kind):
+    base,dark,light=CAB[kind]; dd=ImageDraw.Draw(layer); P_=bez(pts)
+    tmp=new(CW,CH); td=ImageDraw.Draw(tmp)
+    td.line(P_,fill=dark+(255,),width=width,joint='curve')
+    if width>=3: td.line([(x,y-0.5) for x,y in P_],fill=base+(255,),width=width-1,joint='curve')
+    td.line([(x-0.6,y-0.8) for x,y in P_],fill=light+(255,),width=1)
+    a=Image.new('L',(CW,CH),0); ImageDraw.Draw(a).line(P_,fill=255,width=width,joint='curve')
+    tmp.putalpha(Image.composite(tmp.split()[3],Image.new('L',(CW,CH),0),a))
+    layer.alpha_composite(tmp)
+# junction box on the wall (between pegboard and shelf)
+BOX=(230,158,32,27)
+bx=new(BOX[2],BOX[3]); bd=ImageDraw.Draw(bx)
+bd.rectangle([0,0,BOX[2]-1,BOX[3]-1],fill=ST[2]+(255,)); bd.rectangle([0,0,BOX[2]-1,2],fill=ST[0]+(255,)); bd.rectangle([BOX[2]-3,0,BOX[2]-1,BOX[3]-1],fill=ST[3]+(255,)); bd.rectangle([0,BOX[3]-3,BOX[2]-1,BOX[3]-1],fill=ST[3]+(255,))
+SOCK=[(4,9),(14,9)]
+for (sx,sy) in SOCK:                                   # two power sockets: recessed face + two slots
+    bd.rectangle([sx,sy,sx+8,sy+12],fill=ST[4]+(255,)); bd.rectangle([sx+1,sy+1,sx+7,sy+11],fill=(226,222,212,255)); bd.rectangle([sx+1,sy+1,sx+7,sy+1],fill=(240,238,230,255))
+    bd.rectangle([sx+2,sy+4,sx+2,sy+7],fill=(110,104,112,255)); bd.rectangle([sx+6,sy+4,sx+6,sy+7],fill=(110,104,112,255))
+PJ=(25,12)
+bd.rectangle([PJ[0],PJ[1],PJ[0]+4,PJ[1]+5],fill=(206,198,176,255)); bd.rectangle([PJ[0]+1,PJ[1]+2,PJ[0]+3,PJ[1]+4],fill=(120,112,104,255))   # phone jack
+for (x,y) in [(2,2),(BOX[2]-4,2),(2,BOX[3]-5),(BOX[2]-4,BOX[3]-5)]: bx.putpixel((x,y),ST[0]+(255,)); bx.putpixel((x+1,y+1),ST[4]+(255,))
+bd.rectangle([8,3,23,6],fill=(224,214,180,255)); bd.rectangle([10,4,21,4],fill=(196,92,104,255))     # warning label
+bx=facet(bx,cell=8,min_area=30,seed=81); bx.save(B3+'/wall_junction_box.png')
+POS['junction_box']=BOX
+back=new(CW,CH); front=new(CW,CH)
+# cable bundle coming down from page 1 (top edge) into the box, held by wall clips
+for i,(kind,xo) in enumerate([('plum',0),('grey',3),('beige',6)]):
+    x=228+xo
+    cable(back,[(x,-6),(x+1,60),(x-1,120),(x+2+i,BOX[1]+2)],3,kind)
+CLIPS=[46,96,140]
+fq=front.load()
+for cy_ in CLIPS:
+    for xx in range(226,239):
+        for yy in range(cy_,cy_+3): fq[xx,yy]=((214,210,200) if yy==cy_ else (190,186,176))+(255,)
+    fq[227,cy_+1]=(150,146,140,255); fq[237,cy_+1]=(150,146,140,255)
+# phone line: from the jack down and behind the phone
+jx,jy=BOX[0]+PJ[0]+2,BOX[1]+PJ[1]+5
+cable(back,[(jx,jy),(jx+6,jy+30),(290,214),(314,198)],2,'beige')
+# scanner power: from the scanner's left side, over the shelf end, into the left socket
+scx,scy=fix['tool_emotion_scanner']
+s1=(BOX[0]+SOCK[0][0]+4,BOX[1]+SOCK[0][1]+12)
+cable(front,[(scx+2,scy+48),(scx-10,scy+58),(s1[0]-2,s1[1]-26),(s1[0],s1[1]+2)],3,'plum')
+# drawer power: from the drawer's top-right into the right socket (from below)
+s2=(BOX[0]+SOCK[1][0]+4,BOX[1]+SOCK[1][1]+12)
+cable(front,[(DX+DW-12,DY+4),(DX+DW+10,DY+14),(s2[0]+4,s2[1]+18),(s2[0],s2[1]+2)],3,'grey')
+for (px_,py_) in (s1,s2):                                 # plug heads in the sockets
+    for yy in range(py_-6,py_+2):
+        for xx in range(px_-3,px_+4): fq[xx,yy]=((176,172,182) if yy>py_-5 else (204,200,210))+(255,)
+    fq[px_+3,py_-3]=(140,136,150,255)
+fq[jx-1,jy-1]=(236,228,206,255); fq[jx,jy-1]=(236,228,206,255)
+# drawer hose to the corridor (off the left edge), ribbed metal, behind the drawer
+hose=bez([(DX+20,DY+30),(DX-2,DY+32),(-6,DY+40)],120)
+hd=ImageDraw.Draw(back); hd.line(hose,fill=(150,146,154,255),width=9,joint='curve'); hd.line([(x,y-2) for x,y in hose],fill=(186,182,190,255),width=3)
+hq=back.load()
+for i,(x,y) in enumerate(hose):
+    if i%7==0:
+        for k in range(-4,5):
+            X,Y=round(x),round(y+k)
+            if 0<=X<CW and 0<=Y<CH and hq[X,Y][3]: hq[X,Y]=(124,120,132,255)
+back.save(ART+'/09_桌面/page2_cables_back.png'); front.save(ART+'/09_桌面/page2_cables_front.png')
+# red string web on the cork board (detective style)
+PINS=[(43,25),(85,23),(129,29),(177,25),(45,69),(93,73),(141,67),(185,71)]
+LINKS=[(1,4),(4,5),(5,6),(6,1),(3,6),(2,7),(0,1)]
+st_=new(CW,CH); sd_=ImageDraw.Draw(st_)
+for a_,b_ in LINKS:
+    (x0,y0),(x1,y1)=PINS[a_],PINS[b_]
+    mid=((x0+x1)/2,(y0+y1)/2+2)
+    sd_.line(bez([(x0,y0),mid,(x1,y1)],60),fill=(196,70,84,255),width=1)
+st_.save(B3+'/cork_red_strings.png')
+POS['red_string_pins']=PINS
+
 json.dump(POS,open(ART+'/_第二页坐标.json','w'),ensure_ascii=False,indent=1)
 print(json.dumps(POS,ensure_ascii=False)[:700])

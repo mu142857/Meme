@@ -45,12 +45,5 @@ for _ in range(1400):
     x=random.randrange(W); y=random.randrange(H); r,g,b,_=q[x,y]; s=random.choice([-5,5])
     q[x,y]=(max(0,r+s),max(0,g+s),max(0,b+s),255)
 img.save(A+'/10_墙/wall.png')
-# page 2: same wall without the page-1 monitor contact shading
-w2=Image.new('RGBA',(W,H)); q2=w2.load()
-for y in range(H):
-    for x in range(W): q2[x,y]=WL[max(0,min(6,FT[simp[y,x]]))]+(255,)
-random.seed(102)
-for _ in range(1400):
-    x=random.randrange(W); y=random.randrange(H); r,g,b,_=q2[x,y]; s=random.choice([-5,5]); q2[x,y]=(max(0,r+s),max(0,g+s),max(0,b+s),255)
-w2.save(A+'/10_墙/wall_page2.png')
+# 第二页的墙由 wall_page2.py 出（按第二页物体位置算明暗）
 print('ok')

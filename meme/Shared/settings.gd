@@ -1,0 +1,404 @@
+extends CanvasLayer
+
+## 自动加载「Settings」：音量，以及改音量的菜单。照搬《不散》的 Shared/settings.gd，去掉了语言
+## （这个游戏只有中文）和画质（等做网页外壳 shell.html 时再加）。
+## 右上角一个齿轮（或按 Esc）打开：
+##   音乐、音效   各十格（0 = 关）：点或拖这条格子，亮着时也可以按左右键
+##   继续         关掉菜单
+##   作者主页     只在网页上有（以后接 Toy SDK）
+##   版本号       只在网页上有，淡淡地写在最下面
+## 菜单打开时整个游戏暂停（get_tree().paused）：监控画面、来访者、计时都停住。
+## 切页途中、开场黑屏这些时候齿轮不出现（在 HIDE_GROUP 里的节点会把它藏起来），免得停在一半。
+## 存在 user://settings.cfg，和存档分开，重开一局不会重置。
+## 第 160 层：盖在画面、切页箭头、黑幕之上。
+
+const PATH := "user://settings.cfg"
+const FONT: FontFile = preload("res://Shared/PixelFont.ttf")
+const FONT_SIZE := 14
+const TEXT_COLOR := Color(0.72, 0.7, 0.68)
+const LIT_COLOR := Color.WHITE
+const ICON_COLOR := Color(0.9, 0.88, 0.85)      # 和切页箭头一样的米白
+const SHADOW := Color(0, 0, 0, 0.6)
+const BOX_COLOR := Color(0.07, 0.06, 0.1, 0.94)
+const BORDER_COLOR := Color(0.9, 0.88, 0.85, 0.4)
+const DIM := 0.6
+const FADE := 0.12
+const ROW := 18.0
+const PAD := Vector2(14, 8)
+const BOX_WIDTH := 200.0
+const LABEL_WIDTH := 48.0
+const STEPS := 10
+const DEFAULT_VOLUME := 8
+const BUSES := {"music": &"Music", "sound": &"Sound"}
+const NAMES := {"music": "音乐", "sound": "音效"}
+const GEAR := [
+	"....#....",
+	".#.###.#.",
+	"..#####..",
+	".##...##.",
+	"###...###",
+	".##...##.",
+	"..#####..",
+	".#.###.#.",
+	"....#....",
+]
+## 齿轮离右上角的距离。第一页它正好落在档案电脑标题栏的右端（那里原来是关闭键，已经去掉了）。
+const GEAR_MARGIN := Vector2(10, 7)
+const GEAR_HIT := 24.0                # 够手指点
+const GEAR_IDLE := 0.55               # 平时半透明，悬停变亮，和切页箭头一样
+const MAX_FPS := 60
+const HIDE_GROUP: StringName = &"hides_settings"
+
+var is_open := false
+var volume := {"music": DEFAULT_VOLUME, "sound": DEFAULT_VOLUME}
+
+var _screen := Vector2(480, 270)
+var _gear: Control
+var _gear_lit := false
+var _root: Control
+var _box: PanelContainer
+var _content: VBoxContainer
+var _tween: Tween
+
+
+## 十格音量条：点或拖动来设，亮着时按左右键。
+class VolumeBar extends Control:
+	signal changed(step: int)
+
+	const CELL := Vector2(7, 7)
+	const GAP := 2.0
+
+	var step := 0
+
+	func _init(value: int) -> void:
+		step = value
+		focus_mode = Control.FOCUS_ALL
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		custom_minimum_size = Vector2(STEPS * (CELL.x + GAP) - GAP, ROW)
+		mouse_entered.connect(grab_focus)
+		focus_entered.connect(queue_redraw)
+		focus_exited.connect(queue_redraw)
+
+	func _gui_input(event: InputEvent) -> void:
+		var mb := event as InputEventMouseButton
+		var mm := event as InputEventMouseMotion
+		if mb != null and mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+			_set_step(_step_at(mb.position.x))
+		elif mm != null and (mm.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
+			_set_step(_step_at(mm.position.x))
+		elif event.is_action_pressed(&"ui_left", true):
+			_set_step(step - 1)
+		elif event.is_action_pressed(&"ui_right", true):
+			_set_step(step + 1)
+		else:
+			return
+		accept_event()
+
+	# 每格过一半才变，所以最左边是 0。
+	func _step_at(x: float) -> int:
+		return clampi(floori((x + CELL.x * 0.5) / (CELL.x + GAP)), 0, STEPS)
+
+	func _set_step(value: int) -> void:
+		value = clampi(value, 0, STEPS)
+		if value == step:
+			return
+		step = value
+		queue_redraw()
+		changed.emit(step)
+
+	func _draw() -> void:
+		var on := LIT_COLOR if has_focus() else TEXT_COLOR
+		var y := floorf((size.y - CELL.y) * 0.5)
+		for i in STEPS:
+			draw_rect(Rect2(Vector2(i * (CELL.x + GAP), y), CELL),
+				on if i < step else Color(TEXT_COLOR, 0.22))
+
+
+func _ready() -> void:
+	layer = 160
+	process_mode = Node.PROCESS_MODE_ALWAYS   # 别的都暂停时，菜单还要能动
+	_screen = Vector2(
+		ProjectSettings.get_setting("display/window/size/viewport_width", 480),
+		ProjectSettings.get_setting("display/window/size/viewport_height", 270))
+	Engine.max_fps = MAX_FPS
+	_load()
+	for key in BUSES:
+		_apply_volume(key)
+	_build_gear()
+	_build_panel()
+
+
+func _process(_delta: float) -> void:
+	var show := not is_open and can_open()
+	if _gear.visible != show:
+		_gear.visible = show
+		_gear_lit = false
+		_gear.queue_redraw()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_cancel"):
+		if is_open:
+			close()
+		else:
+			open()
+		get_viewport().set_input_as_handled()
+	elif is_open and get_viewport().gui_get_focus_owner() == null \
+			and (event.is_action_pressed(&"ui_down") or event.is_action_pressed(&"ui_up")):
+		var first := _first_focusable(_content)
+		if first != null:
+			first.grab_focus()
+		get_viewport().set_input_as_handled()
+
+
+func can_open() -> bool:
+	return not get_tree().has_group(HIDE_GROUP)
+
+
+func open() -> void:
+	if is_open or not can_open():
+		return
+	is_open = true
+	get_tree().paused = true
+	get_viewport().gui_release_focus()
+	_show_main()
+	_root.visible = true
+	_fade(1.0)
+
+
+func close() -> void:
+	if not is_open:
+		return
+	is_open = false
+	get_viewport().gui_release_focus()
+	get_tree().paused = false
+	_fade(0.0)
+
+
+## 网页上的版本号（以后由 shell.html 写进 window.memeVersion）。
+func version() -> String:
+	if not OS.has_feature("web"):
+		return ""
+	var v := str(JavaScriptBridge.eval("window.memeVersion || ''", true))
+	return "" if v.begins_with("__") else v
+
+
+# ---------------------------------------------------------------------------
+# 菜单
+# ---------------------------------------------------------------------------
+
+func _show_main() -> void:
+	_clear()
+	var title := _label("设置")
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_content.add_child(title)
+	_content.add_child(_gap(2.0))
+	for key: String in BUSES:
+		_add_row(NAMES[key], _volume_bar(key))
+	_content.add_child(_gap(6.0))
+	_content.add_child(_button("继续", close))
+	var build := version()
+	if not build.is_empty():
+		var line := _label(build)
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		line.add_theme_color_override("font_color", Color(TEXT_COLOR, 0.45))
+		_content.add_child(line)
+	_fit()
+
+
+func _volume_bar(key: String) -> VolumeBar:
+	var bar := VolumeBar.new(volume[key])
+	bar.changed.connect(_on_volume.bind(key))
+	return bar
+
+
+func _on_volume(step: int, key: String) -> void:
+	volume[key] = step
+	_apply_volume(key)
+	_save()
+
+
+func _apply_volume(key: String) -> void:
+	var bus := AudioServer.get_bus_index(BUSES[key])
+	if bus < 0:
+		return
+	var step: int = volume[key]
+	AudioServer.set_bus_mute(bus, step == 0)
+	AudioServer.set_bus_volume_db(bus, linear_to_db(step / float(STEPS)))
+
+
+# ---------------------------------------------------------------------------
+# 搭界面
+# ---------------------------------------------------------------------------
+
+func _build_gear() -> void:
+	_gear = Control.new()
+	_gear.size = Vector2(GEAR_HIT, GEAR_HIT)
+	var icon := Vector2(GEAR[0].length(), GEAR.size())
+	var centre := Vector2(_screen.x - GEAR_MARGIN.x - icon.x * 0.5, GEAR_MARGIN.y + icon.y * 0.5)
+	_gear.position = (centre - _gear.size * 0.5).floor().max(Vector2.ZERO)
+	_gear.mouse_filter = Control.MOUSE_FILTER_STOP
+	_gear.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_gear.mouse_entered.connect(func() -> void:
+		_gear_lit = true
+		_gear.queue_redraw())
+	_gear.mouse_exited.connect(func() -> void:
+		_gear_lit = false
+		_gear.queue_redraw())
+	_gear.gui_input.connect(func(event: InputEvent) -> void:
+		var mb := event as InputEventMouseButton
+		if mb != null and mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+			_gear.accept_event()
+			open())
+	# 逐像素画，带 1 像素投影，亮的背景上也看得清。
+	_gear.draw.connect(func() -> void:
+		var at := ((_gear.size - icon) * 0.5).floor()
+		var color := Color(ICON_COLOR, 1.0 if _gear_lit else GEAR_IDLE)
+		for pass_color: Color in [SHADOW, color]:
+			var shift := Vector2.ONE if pass_color == SHADOW else Vector2.ZERO
+			for y in GEAR.size():
+				for x in GEAR[y].length():
+					if GEAR[y][x] == "#":
+						_gear.draw_rect(Rect2(at + shift + Vector2(x, y), Vector2.ONE), pass_color))
+	add_child(_gear)
+
+
+func _build_panel() -> void:
+	_root = Control.new()
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.visible = false
+	_root.modulate.a = 0.0
+	add_child(_root)
+
+	# 压暗画面，并接住框外的每一次点击：点框外就关掉菜单。
+	var dim := ColorRect.new()
+	dim.color = Color(0.03, 0.02, 0.05, DIM)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	dim.gui_input.connect(func(event: InputEvent) -> void:
+		var mb := event as InputEventMouseButton
+		if mb != null and mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+			dim.accept_event()
+			close())
+	_root.add_child(dim)
+
+	var style := StyleBoxFlat.new()
+	style.bg_color = BOX_COLOR
+	style.border_color = BORDER_COLOR
+	style.set_border_width_all(1)
+	style.content_margin_left = PAD.x
+	style.content_margin_right = PAD.x
+	style.content_margin_top = PAD.y
+	style.content_margin_bottom = PAD.y
+	style.anti_aliasing = false   # 1 像素的边落在整像素上
+	_box = PanelContainer.new()
+	_box.add_theme_stylebox_override("panel", style)
+	_box.custom_minimum_size.x = BOX_WIDTH
+	_box.mouse_filter = Control.MOUSE_FILTER_STOP   # 点框里面不会关
+	_root.add_child(_box)
+
+	_content = VBoxContainer.new()
+	_content.add_theme_constant_override("separation", 0)
+	_box.add_child(_content)
+
+
+func _clear() -> void:
+	for child in _content.get_children():
+		_content.remove_child(child)
+		child.queue_free()
+
+
+# 框按内容收缩，放在屏幕正中。
+func _fit() -> void:
+	_box.reset_size()
+	_box.position = ((_screen - _box.get_combined_minimum_size()) * 0.5).floor()
+
+
+func _add_row(setting: String, control: Control) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 0)
+	var label := _label(setting)
+	label.custom_minimum_size = Vector2(LABEL_WIDTH, ROW)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(label)
+	control.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(control)
+	_content.add_child(row)
+
+
+func _gap(height: float) -> Control:
+	var gap := Control.new()
+	gap.custom_minimum_size.y = height
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return gap
+
+
+func _label(text: String) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_override("font", FONT)
+	label.add_theme_font_size_override("font_size", FONT_SIZE)
+	label.add_theme_color_override("font_color", TEXT_COLOR)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+
+# 平的文字按钮，悬停或聚焦时变亮。
+func _button(text: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.flat = true
+	button.custom_minimum_size = Vector2(0, ROW)
+	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	button.add_theme_font_override("font", FONT)
+	button.add_theme_font_size_override("font_size", FONT_SIZE)
+	button.add_theme_color_override(&"font_color", TEXT_COLOR)
+	for state in [&"font_focus_color", &"font_hover_color", &"font_pressed_color",
+			&"font_hover_pressed_color"]:
+		button.add_theme_color_override(state, LIT_COLOR)
+	button.add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())
+	button.pressed.connect(action)
+	button.mouse_entered.connect(button.grab_focus)
+	return button
+
+
+func _first_focusable(node: Node) -> Control:
+	for child in node.get_children():
+		var control := child as Control
+		if control != null and control.focus_mode != Control.FOCUS_NONE and control.visible:
+			return control
+		var inner := _first_focusable(child)
+		if inner != null:
+			return inner
+	return null
+
+
+func _fade(to: float) -> void:
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	_root.visible = true
+	_tween = create_tween()
+	_tween.tween_property(_root, "modulate:a", to, FADE)
+	if to <= 0.0:
+		_tween.tween_callback(func() -> void: _root.visible = false)
+
+
+# ---------------------------------------------------------------------------
+# 跨局保存
+# ---------------------------------------------------------------------------
+
+func _load() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(PATH)   # 第一次还没有文件：下面全用默认值
+	for key: String in BUSES:
+		volume[key] = clampi(int(cfg.get_value("settings", key, DEFAULT_VOLUME)), 0, STEPS)
+
+
+func _save() -> void:
+	var cfg := ConfigFile.new()
+	for key: String in BUSES:
+		cfg.set_value("settings", key, volume[key])
+	var err := cfg.save(PATH)
+	if err != OK:
+		push_warning("Settings: 存不了 (%s)" % error_string(err))

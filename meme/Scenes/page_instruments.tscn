@@ -1,0 +1,299 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/page_instruments.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Art/wall/wall_page2.png" id="2"]
+[ext_resource type="Texture2D" path="res://Art/overlay/page2_cables_back.png" id="3"]
+[ext_resource type="Texture2D" path="res://Art/boards/wall_junction_box.png" id="4"]
+[ext_resource type="Texture2D" path="res://Art/boards/board_cork_big_shadow.png" id="5"]
+[ext_resource type="Texture2D" path="res://Art/boards/board_cork_big.png" id="6"]
+[ext_resource type="Texture2D" path="res://Art/boards/prop_sticky_yellow.png" id="7"]
+[ext_resource type="Texture2D" path="res://Art/boards/prop_polaroid.png" id="8"]
+[ext_resource type="Texture2D" path="res://Art/boards/prop_sticky_pink.png" id="9"]
+[ext_resource type="Texture2D" path="res://Art/boards/prop_sticky_blue.png" id="10"]
+[ext_resource type="Texture2D" path="res://Art/boards/prop_sticky_green.png" id="11"]
+[ext_resource type="Texture2D" path="res://Art/boards/cork_red_strings.png" id="12"]
+[ext_resource type="Texture2D" path="res://Art/boards/prop_pin_red.png" id="13"]
+[ext_resource type="Texture2D" path="res://Art/boards/prop_pin_green.png" id="14"]
+[ext_resource type="Texture2D" path="res://Art/boards/prop_pin_blue.png" id="15"]
+[ext_resource type="Texture2D" path="res://Art/boards/prop_pin_yellow.png" id="16"]
+[ext_resource type="Texture2D" path="res://Art/boards/board_clip_rail_shadow.png" id="17"]
+[ext_resource type="Texture2D" path="res://Art/boards/board_clip_rail.png" id="18"]
+[ext_resource type="Texture2D" path="res://Art/boards/prop_paper_slip.png" id="19"]
+[ext_resource type="Texture2D" path="res://Art/boards/prop_bulldog_clip.png" id="20"]
+[ext_resource type="Texture2D" path="res://Art/boards/pegboard_shadow.png" id="21"]
+[ext_resource type="Texture2D" path="res://Art/boards/pegboard.png" id="22"]
+[ext_resource type="Texture2D" path="res://Art/boards/pegboard_tool_shadows.png" id="23"]
+[ext_resource type="Texture2D" path="res://Art/boards/pegboard_hooks.png" id="24"]
+[ext_resource type="Texture2D" path="res://Art/tools/tool_thermometer.png" id="25"]
+[ext_resource type="Texture2D" path="res://Art/tools/tool_magnifier_hanging.png" id="26"]
+[ext_resource type="Texture2D" path="res://Art/boards/pegboard_hooks_front.png" id="27"]
+[ext_resource type="Texture2D" path="res://Art/boards/wall_shelf_shadow.png" id="28"]
+[ext_resource type="Texture2D" path="res://Art/boards/wall_shelf.png" id="29"]
+[ext_resource type="Texture2D" path="res://Art/tools/tool_emotion_scanner.png" id="30"]
+[ext_resource type="Texture2D" path="res://Art/tools/tool_polaroid_camera.png" id="31"]
+[ext_resource type="Texture2D" path="res://Art/tools/tool_coin_jar.png" id="32"]
+[ext_resource type="Texture2D" path="res://Art/tools/tool_emotion_scanner_cable.png" id="33"]
+[ext_resource type="Texture2D" path="res://Art/overlay/page2_cables_front.png" id="34"]
+[ext_resource type="Texture2D" path="res://Art/overlay/page2_occlusion.png" id="35"]
+[ext_resource type="Texture2D" path="res://Art/drawer/drawer_closed.png" id="36"]
+[ext_resource type="Texture2D" path="res://Art/drawer/drawer_lamp_on.png" id="37"]
+[ext_resource type="Texture2D" path="res://Art/phone/phone_desk.png" id="38"]
+
+[node name="PageInstruments" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Wall" type="Sprite2D" parent="."]
+position = Vector2(0, 0)
+texture = ExtResource("2")
+centered = false
+
+[node name="CablesBack" type="Sprite2D" parent="."]
+position = Vector2(0, 0)
+texture = ExtResource("3")
+centered = false
+
+[node name="JunctionBox" type="Sprite2D" parent="."]
+position = Vector2(230, 158)
+texture = ExtResource("4")
+centered = false
+
+[node name="Cork" type="Node2D" parent="."]
+
+[node name="Shadow" type="Sprite2D" parent="Cork"]
+position = Vector2(12, 12)
+texture = ExtResource("5")
+centered = false
+
+[node name="Board" type="Sprite2D" parent="Cork"]
+position = Vector2(12, 12)
+texture = ExtResource("6")
+centered = false
+
+[node name="Note1" type="Sprite2D" parent="Cork"]
+position = Vector2(26, 24)
+texture = ExtResource("7")
+centered = false
+
+[node name="Note2" type="Sprite2D" parent="Cork"]
+position = Vector2(70, 22)
+texture = ExtResource("8")
+centered = false
+
+[node name="Note3" type="Sprite2D" parent="Cork"]
+position = Vector2(112, 28)
+texture = ExtResource("9")
+centered = false
+
+[node name="Note4" type="Sprite2D" parent="Cork"]
+position = Vector2(160, 24)
+texture = ExtResource("10")
+centered = false
+
+[node name="Note5" type="Sprite2D" parent="Cork"]
+position = Vector2(30, 68)
+texture = ExtResource("8")
+centered = false
+
+[node name="Note6" type="Sprite2D" parent="Cork"]
+position = Vector2(76, 72)
+texture = ExtResource("11")
+centered = false
+
+[node name="Note7" type="Sprite2D" parent="Cork"]
+position = Vector2(124, 66)
+texture = ExtResource("7")
+centered = false
+
+[node name="Note8" type="Sprite2D" parent="Cork"]
+position = Vector2(170, 70)
+texture = ExtResource("8")
+centered = false
+
+[node name="RedStrings" type="Sprite2D" parent="Cork"]
+position = Vector2(0, 0)
+texture = ExtResource("12")
+centered = false
+
+[node name="Pin1" type="Sprite2D" parent="Cork"]
+position = Vector2(39, 22)
+texture = ExtResource("13")
+centered = false
+
+[node name="Pin2" type="Sprite2D" parent="Cork"]
+position = Vector2(81, 20)
+texture = ExtResource("14")
+centered = false
+
+[node name="Pin3" type="Sprite2D" parent="Cork"]
+position = Vector2(125, 26)
+texture = ExtResource("15")
+centered = false
+
+[node name="Pin4" type="Sprite2D" parent="Cork"]
+position = Vector2(173, 22)
+texture = ExtResource("16")
+centered = false
+
+[node name="Pin5" type="Sprite2D" parent="Cork"]
+position = Vector2(41, 66)
+texture = ExtResource("15")
+centered = false
+
+[node name="Pin6" type="Sprite2D" parent="Cork"]
+position = Vector2(89, 70)
+texture = ExtResource("13")
+centered = false
+
+[node name="Pin7" type="Sprite2D" parent="Cork"]
+position = Vector2(137, 64)
+texture = ExtResource("14")
+centered = false
+
+[node name="Pin8" type="Sprite2D" parent="Cork"]
+position = Vector2(181, 68)
+texture = ExtResource("13")
+centered = false
+
+[node name="Rail" type="Node2D" parent="."]
+
+[node name="Shadow" type="Sprite2D" parent="Rail"]
+position = Vector2(238, 18)
+texture = ExtResource("17")
+centered = false
+
+[node name="Board" type="Sprite2D" parent="Rail"]
+position = Vector2(238, 14)
+texture = ExtResource("18")
+centered = false
+
+[node name="Slip1" type="Sprite2D" parent="Rail"]
+position = Vector2(245, 26)
+texture = ExtResource("19")
+centered = false
+
+[node name="Clip1" type="Sprite2D" parent="Rail"]
+position = Vector2(258, 21)
+texture = ExtResource("20")
+centered = false
+
+[node name="Slip2" type="Sprite2D" parent="Rail"]
+position = Vector2(303, 26)
+texture = ExtResource("19")
+centered = false
+
+[node name="Clip2" type="Sprite2D" parent="Rail"]
+position = Vector2(316, 21)
+texture = ExtResource("20")
+centered = false
+
+[node name="Slip3" type="Sprite2D" parent="Rail"]
+position = Vector2(361, 26)
+texture = ExtResource("19")
+centered = false
+
+[node name="Clip3" type="Sprite2D" parent="Rail"]
+position = Vector2(374, 21)
+texture = ExtResource("20")
+centered = false
+
+[node name="Clip4" type="Sprite2D" parent="Rail"]
+position = Vector2(432, 21)
+texture = ExtResource("20")
+centered = false
+
+[node name="Pegboard" type="Node2D" parent="."]
+
+[node name="Shadow" type="Sprite2D" parent="Pegboard"]
+position = Vector2(12, 122)
+texture = ExtResource("21")
+centered = false
+
+[node name="Board" type="Sprite2D" parent="Pegboard"]
+position = Vector2(12, 122)
+texture = ExtResource("22")
+centered = false
+
+[node name="ToolShadows" type="Sprite2D" parent="Pegboard"]
+position = Vector2(0, 0)
+texture = ExtResource("23")
+centered = false
+
+[node name="Hooks" type="Sprite2D" parent="Pegboard"]
+position = Vector2(0, 0)
+texture = ExtResource("24")
+centered = false
+
+[node name="Thermometer" type="Sprite2D" parent="Pegboard"]
+position = Vector2(42, 134)
+texture = ExtResource("25")
+centered = false
+
+[node name="Magnifier" type="Sprite2D" parent="Pegboard"]
+position = Vector2(152, 125)
+texture = ExtResource("26")
+centered = false
+
+[node name="HooksFront" type="Sprite2D" parent="Pegboard"]
+position = Vector2(0, 0)
+texture = ExtResource("27")
+centered = false
+
+[node name="Shelf" type="Node2D" parent="."]
+
+[node name="Shadow" type="Sprite2D" parent="Shelf"]
+position = Vector2(250, 138)
+texture = ExtResource("28")
+centered = false
+
+[node name="Board" type="Sprite2D" parent="Shelf"]
+position = Vector2(250, 136)
+texture = ExtResource("29")
+centered = false
+
+[node name="Scanner" type="Sprite2D" parent="Shelf"]
+position = Vector2(256, 79)
+texture = ExtResource("30")
+centered = false
+
+[node name="Camera" type="Sprite2D" parent="Shelf"]
+position = Vector2(344, 91)
+texture = ExtResource("31")
+centered = false
+
+[node name="CoinJar" type="Sprite2D" parent="Shelf"]
+position = Vector2(412, 81)
+texture = ExtResource("32")
+centered = false
+
+[node name="ScannerCable" type="Sprite2D" parent="Shelf"]
+position = Vector2(331, 115)
+texture = ExtResource("33")
+centered = false
+
+[node name="CablesFront" type="Sprite2D" parent="."]
+position = Vector2(0, 0)
+texture = ExtResource("34")
+centered = false
+
+[node name="Occlusion" type="Sprite2D" parent="."]
+position = Vector2(0, 0)
+texture = ExtResource("35")
+centered = false
+
+[node name="Drawer" type="Node2D" parent="."]
+
+[node name="Closed" type="Sprite2D" parent="Drawer"]
+position = Vector2(16, 186)
+texture = ExtResource("36")
+centered = false
+
+[node name="LampOn" type="Sprite2D" parent="Drawer"]
+visible = false
+position = Vector2(16, 186)
+texture = ExtResource("37")
+centered = false
+
+[node name="Phone" type="Sprite2D" parent="."]
+position = Vector2(300, 172)
+texture = ExtResource("38")
+centered = false
