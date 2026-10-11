@@ -4,7 +4,8 @@ extends CanvasLayer
 ## 切页箭头，照搬《不散》的 Shared/nav_arrows.gd：每个出口一个像素小箭头，平时半透明，
 ## 悬停变亮，旁边写出要去的那一页的名字，同时把画面压暗一点，让白字看得清。
 ## 点击区域比箭头本身大得多，手机上也好点；手机没有悬停，点一下就走。
-## 方向键和 WASD 也能按，但只按得动正在显示的箭头，切页途中和菜单打开时不响应。
+## 只能用鼠标点（2026-10-11 作者定：方向键 / WASD 会在打字时误切页，所以去掉了，和《不散》不同）。
+## 切页途中不响应。
 ## 发出 `pressed(direction)`，去哪一页由 Main 决定。
 ## 和《不散》不同的地方：这里只有两页，箭头的位置可以每页单独给（set_exits 的 at），
 ## 因为第一页底边正中是监控屏的封存键，箭头要挪到主机上。
@@ -26,8 +27,6 @@ const LABEL_GAP := 2.0
 const LABEL_MARGIN := 4.0
 const LABEL_FADE := 0.12
 const DIM := 0.35        # 悬停时画面压暗多少
-const ARROW_KEYS := {KEY_LEFT: &"left", KEY_RIGHT: &"right", KEY_UP: &"up", KEY_DOWN: &"down"}
-const WASD_KEYS := {KEY_A: &"left", KEY_D: &"right", KEY_W: &"up", KEY_S: &"down"}
 
 ## 为 false 时箭头不响应（切页途中）。
 var enabled := true
@@ -128,17 +127,6 @@ func _ready() -> void:
 		label.visible = false
 		add_child(label)
 		_labels[dir] = label
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	var key := event as InputEventKey
-	if key == null or not key.pressed or key.echo or not enabled:
-		return
-	var dir: StringName = ARROW_KEYS.get(key.keycode, WASD_KEYS.get(key.physical_keycode, &""))
-	if dir == &"" or not _arrows[dir].visible:
-		return
-	get_viewport().set_input_as_handled()
-	pressed.emit(dir)
 
 
 ## 只显示给出的出口：direction -> 那一页的名字。

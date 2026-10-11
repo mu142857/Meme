@@ -7,11 +7,14 @@ extends RefCounted
 ##   声音  声音尖了或闷了（变调）/ 换成了别人的声音
 ##   读数  识别类型对不上
 ##   问话  走红时间答错
-##   申请单 走红时间写错 / 识别类型写错
+##   申请单 走红时间写错 / 识别类型写错 / 前往单元写错
+##   单元  问「你要去哪？」说错单元 / 走错单元（监控里是别的单元的走廊）。
+##         申请单、回答、走廊这三处单元不会同时出错，至少留一处对的（设计草案 5.7）。
 ## 画面破绽有的要知道眼睛、嘴在哪（roster 的 points），没标的图就不出这几种。
 ## 难度：第几晚越往后，假货的破绽越少、越不明显（第一晚 2～3 个，后面 1 个）。
 
 const KINDS := ["人类", "画中人", "动物", "画中兽", "实体"]   # 见 设计/角色设定.md「类型」
+const UNIT_TELLS := ["form_unit", "answer_unit", "wrong_unit"]
 const TELLS := {
 	"mirror": "左右反了",
 	"hue": "颜色不对",
@@ -28,14 +31,19 @@ const TELLS := {
 	"answer_date": "回答的走红时间不对",
 	"form_date": "申请单上的走红时间不对",
 	"form_kind": "申请单上的类型不对",
+	"form_unit": "申请单上的前往单元不对",
+	"answer_unit": "说要去的单元不对",
+	"wrong_unit": "走错了单元",
 }
 
 var roster: Array = []
+var memes: Array = []
 var rng := RandomNumberGenerator.new()
 
 
 func _init() -> void:
 	roster = JSON.parse_string(FileAccess.get_file_as_string("res://Data/roster.json"))
+	memes = JSON.parse_string(FileAccess.get_file_as_string("res://Data/memes.json"))
 	rng.randomize()
 
 
@@ -62,7 +70,7 @@ func make(base: Dictionary, fake: bool, night_no := 1) -> Dictionary:
 	v["pitch"] = 1.0
 	if not fake:
 		return v
-	var options := ["mirror", "hue", "symmetric", "stain", "pitch", "kind", "answer_date", "form_date", "form_kind"]
+	var options := ["mirror", "hue", "symmetric", "stain", "pitch", "kind", "answer_date", "form_date", "form_kind"] + UNIT_TELLS
 	var pts: Dictionary = v.get("points", {}).get(v.idle, {})
 	if pts.has("eyes"):
 		options += ["eye_glow", "eye_hollow", "eye_big"]
@@ -84,6 +92,8 @@ func make(base: Dictionary, fake: bool, night_no := 1) -> Dictionary:
 		if t in picked:
 			continue
 		if t == "mirror" and "symmetric" in picked or t == "symmetric" and "mirror" in picked:
+			continue
+		if t in UNIT_TELLS and UNIT_TELLS.filter(func(u: String) -> bool: return u in picked).size() >= 2:
 			continue
 		picked.append(t)
 	for t: String in picked:
@@ -132,6 +142,28 @@ func _apply(v: Dictionary, t: String) -> void:
 		"form_kind":
 			var others := KINDS.filter(func(k: String) -> bool: return k != v.form.kind)
 			v.form.kind = others[rng.randi() % others.size()]
+		"form_unit":
+			v.form.unit = _other_unit(v.form.unit)
+		"answer_unit":
+			# 话还是它的腔调，只把单元字母换掉
+			var q := "你要去哪？"
+			if v.answers.has(q):
+				v.answers[q] = str(v.answers[q]).replace(_true_unit(v), _other_unit(_true_unit(v)))
+		"wrong_unit":
+			v["unit_override"] = _other_unit(_true_unit(v))
+
+
+## 它本该去的单元：档案类型对应的单元。
+func _true_unit(v: Dictionary) -> String:
+	for m: Dictionary in memes:
+		if m.id == v.meme:
+			return Game.unit_of(str(m.get("kind", "")))
+	return "A"
+
+
+func _other_unit(u: String) -> String:
+	var others := Array(Game.UNITS.values()).filter(func(x: String) -> bool: return x != u)
+	return others[rng.randi() % others.size()]
 
 
 static func describe(v: Dictionary) -> String:

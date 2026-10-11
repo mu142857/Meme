@@ -22,7 +22,6 @@ const W := 190.0
 const H := 194.0
 
 var _page: Control
-var following := false
 
 
 func _ready() -> void:
@@ -38,8 +37,8 @@ func _show_main() -> void:
 	_clear()
 	_text("2026 梗档案馆", Vector2(0, 30), WHITE, true)
 	_text("夜班监控系统", Vector2(0, 48), DIM, true)
-	_button("开始游戏", Rect2(20, 92, W - 40, 20), _show_split)
-	_button("排行榜", Rect2(20, 120, W - 40, 20), _show_rank)
+	_button("开始游戏", Rect2(20, 86, W - 40, 26), _show_split, "play")
+	_button("排行榜", Rect2(20, 120, W - 40, 24), _show_rank, "rank")
 	var v := Settings.version()
 	_text(v if v != "" else "v0.1", Vector2(0, H - 22), Color(DIM, 0.6), true)
 
@@ -48,42 +47,41 @@ func _show_split() -> void:
 	_clear()
 	_text("开始游戏", Vector2(0, 40), WHITE, true)
 	var half := (W - 46) * 0.5
-	var direct := _button("直接开始", Rect2(20, 92, half, 34), _direct)
-	if not following:
+	var direct := _button("直接开始", Rect2(20, 92, half, 34), _direct, "play")
+	if not Game.following:
 		direct.modulate = Color(1, 1, 1, 0.45)
-	_button("开始教学", Rect2(26 + half, 92, half, 34), func() -> void: start_tutorial.emit())
+	_button("开始教学", Rect2(26 + half, 92, half, 34), func() -> void: start_tutorial.emit(), "play")
 	_text("（推荐先教学）", Vector2(26 + half, 130), DIM, false, half)
-	_button("返回", Rect2(20, 160, 60, 18), _show_main)
+	_button("返回", Rect2(20, 158, 64, 22), _show_main, "back")
 
 
 func _direct() -> void:
-	if following:
+	if Game.following:
 		start_game.emit()
 		return
 	_clear()
 	_text("关注一下作者，", Vector2(0, 46), WHITE, true)
 	_text("就能直接开始！", Vector2(0, 64), WHITE, true)
-	_button("去关注", Rect2(20, 104, (W - 46) * 0.5, 20), _open_author)
-	_button("我已关注", Rect2(26 + (W - 46) * 0.5, 104, (W - 46) * 0.5, 20), _check_follow)
-	_button("返回", Rect2(20, 160, 60, 18), _show_split)
+	_button("去关注", Rect2(20, 102, (W - 46) * 0.5, 24), _open_author)
+	_button("我已关注", Rect2(26 + (W - 46) * 0.5, 102, (W - 46) * 0.5, 24), _check_follow)
+	_button("返回", Rect2(20, 158, 64, 22), _show_split, "back")
 
 
 func _open_author() -> void:
-	if OS.has_feature("web"):
-		JavaScriptBridge.eval("window.open('https://space.bilibili.com/', '_blank')", true)
+	Game.open_author_page()
 
 
-# 网页上以后接 Toy SDK 的 getAuthorRelation（见 Bilibili Toy 使用手册第三节）；不在网页上直接算关注了。
 func _check_follow() -> void:
-	following = true
-	_show_split()
+	Game.check_follow(func(ok: bool) -> void:
+		if ok:
+			_show_split())
 
 
 func _show_rank() -> void:
 	_clear()
 	_text("排行榜", Vector2(0, 40), WHITE, true)
 	_text("上线后开放", Vector2(0, 90), DIM, true)
-	_button("返回", Rect2(20, 160, 60, 18), _show_main)
+	_button("返回", Rect2(20, 158, 64, 22), _show_main, "back")
 
 
 # ---------------------------------------------------------------------------
@@ -124,34 +122,84 @@ func _text(s: String, at: Vector2, color: Color, center := false, width := W) ->
 	return l
 
 
-# 浅灰条做的按钮，悬停变深蓝白字（和档案列表选中一样）。
-func _button(s: String, r: Rect2, action: Callable) -> Control:
-	var b := ColorRect.new()
-	b.color = ROW
+# 按钮做成凸起的键：上面是键面（左上一道受光的亮边，右下切一块暗一点的面），下面露出 3 像素厚的键身。
+# 悬停变深蓝白字（和档案列表选中一样）；按下去键面往下沉、键身只剩 1 像素，松手才算点了。
+# icon：键面上字左边的小图标，"play" 三角、"rank" 三根柱子、"back" 往左的三角，"" 不画。
+const KEY_DEPTH := 3
+const KEY_COLORS := {   # 键面、暗切面、受光边、键身、字
+	false: [Color8(204, 209, 212), Color8(188, 194, 204), Color8(232, 235, 238), Color8(118, 116, 162), NAVY],
+	true: [Color8(90, 100, 168), Color8(78, 88, 152), Color8(128, 138, 200), Color8(40, 38, 80), WHITE],
+}
+
+
+func _button(s: String, r: Rect2, action: Callable, icon := "") -> Control:
+	var b := Control.new()
 	b.position = r.position
 	b.size = r.size
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.use_parent_material = true
+	var st := {"hover": false, "down": false}
 	var l := Label.new()
 	l.text = s
-	l.size = r.size
+	l.size = Vector2(r.size.x, r.size.y - KEY_DEPTH)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.add_theme_font_override("font", FONT)
 	l.add_theme_font_size_override("font_size", 14)
-	l.add_theme_color_override("font_color", NAVY)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.use_parent_material = true
 	b.add_child(l)
+	var text_w := FONT.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	if icon != "":
+		l.position.x = 6                               # 字往右让一点，给图标腾地方
+
+	var refresh := func() -> void:
+		var c: Array = KEY_COLORS[st.hover]
+		l.add_theme_color_override("font_color", c[4])
+		l.position.y = KEY_DEPTH - 1 if st.down else 0
+		b.queue_redraw()
+	b.draw.connect(func() -> void:
+		var c: Array = KEY_COLORS[st.hover]
+		var w := b.size.x
+		var sink := KEY_DEPTH - 1 if st.down else 0
+		var top := float(sink)
+		var bottom := b.size.y - KEY_DEPTH + sink
+		b.draw_rect(Rect2(0, top, w, b.size.y - top), c[3])               # 键身
+		b.draw_rect(Rect2(0, top, w, bottom - top), c[0])                 # 键面
+		b.draw_colored_polygon(PackedVector2Array([                       # 右下暗切面
+			Vector2(w * 0.3, bottom), Vector2(w, top + (bottom - top) * 0.35), Vector2(w, bottom)]), c[1])
+		b.draw_rect(Rect2(0, top, w, 1), c[2])                            # 受光边
+		b.draw_rect(Rect2(0, top, 1, bottom - top), c[2])
+		if icon == "":
+			return
+		var x := (w + 6 - text_w) * 0.5 - 12.0
+		var y := (top + bottom) * 0.5
+		match icon:
+			"play":
+				b.draw_colored_polygon(PackedVector2Array([Vector2(x, y - 4), Vector2(x + 5, y), Vector2(x, y + 4)]), c[4])
+			"back":
+				b.draw_colored_polygon(PackedVector2Array([Vector2(x + 5, y - 4), Vector2(x, y), Vector2(x + 5, y + 4)]), c[4])
+			"rank":
+				for i in 3:
+					var bh: int = [4, 8, 6][i]
+					b.draw_rect(Rect2(x + i * 3, y + 4 - bh, 2, bh), c[4]))
 	b.mouse_entered.connect(func() -> void:
-		b.color = ROW_HI
-		l.add_theme_color_override("font_color", WHITE))
+		st.hover = true
+		refresh.call())
 	b.mouse_exited.connect(func() -> void:
-		b.color = ROW
-		l.add_theme_color_override("font_color", NAVY))
+		st.hover = false
+		st.down = false
+		refresh.call())
 	b.gui_input.connect(func(e: InputEvent) -> void:
-		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 			b.accept_event()
-			action.call())
+			if e.pressed:
+				st.down = true
+				refresh.call()
+			elif st.down:
+				st.down = false
+				refresh.call()
+				action.call())
+	refresh.call()
 	_page.add_child(b)
 	return b

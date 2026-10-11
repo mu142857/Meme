@@ -14,8 +14,10 @@ extends Node2D
 ##   按完盖子自己合上。点键以外的地方，掀开的盖子不会自己合。
 ## keys_enabled = false 时两个键都点不动（开机、过场时）。
 ##
-## 屏幕电源（set_power）：关着时两块屏幕是黑的，屏幕的光晕、照墙的灯、读数窗、指示灯、主机灯全灭，
-## 房间只剩压暗后的样子。开机时 Main 让它忽开忽关闪几下再亮稳：闪的是显示器，不是整个画面。
+## 屏幕电源：关着时屏幕是黑的，它的光晕、照墙的灯、指示灯也灭，房间只剩压暗后的样子。
+## - set_power：两台一起开关。set_screen_power(0 监控屏 / 1 档案电脑和主机, on, fade)：单开一台，fade 秒淡入。
+## - show_screen：只掀开 / 盖上屏幕上的黑幕，灯不动。开机时监控屏忽亮忽灭就用它：闪的只是那一小块屏，
+##   不是整个画面，也不是整间屋的光。
 
 const ArchiveUI := preload("res://Scenes/archive_ui.gd")
 const GLOW: Texture2D = preload("res://Art/light/light_glow.png")
@@ -24,13 +26,15 @@ const FLICKER := 0.04
 signal archive_pressed
 signal seal_opened
 signal seal_pressed
+signal cover_clicked     # 点了扣在键上的关注罩
 
 var archive: Control
 var keys_enabled := true
 var seal_open := false
 var _lights: Array[PointLight2D] = []
 var _halos: Array[Sprite2D] = []
-var _power := 1.0
+var _power := [1.0, 1.0]     # 两盏照墙灯各自的亮度系数（监控屏、档案电脑）
+var _halo_alpha: Array[float] = []
 var _covers: Array[ColorRect] = []
 var _g: Dictionary
 var _t := 0.0
@@ -82,36 +86,122 @@ func _process(delta: float) -> void:
 	_t += delta
 	for i in _lights.size():
 		var f := sin(_t * 9.0 + i * 2.1) * 0.5 + sin(_t * 23.0 + i) * 0.3 + randf_range(-0.2, 0.2)
-		_lights[i].energy = 0.75 * (1.0 + FLICKER * f) * _power
+		_lights[i].energy = 0.75 * (1.0 + FLICKER * f) * _power[i]
 
 
 ## 屏幕开关。关：两块屏幕盖上一层近黑（在外壳下面，圆角照旧由外壳盖住），所有自发光的东西都灭。
 func set_power(on: bool) -> void:
-	_power = 1.0 if on else 0.0
-	if _covers.is_empty():
-		var unshaded := CanvasItemMaterial.new()
-		unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-		for spec in [[$CCTV, _g.cctv.screen], [$Archive, _g.archive.screen]]:
-			var c := ColorRect.new()
-			var r: Array = spec[1]
-			c.position = Vector2(r[0], r[1])
-			c.size = Vector2(r[2], r[3])
-			c.color = Color8(10, 10, 16)
-			c.material = unshaded
-			c.mouse_filter = Control.MOUSE_FILTER_STOP     # 屏幕黑着的时候点不了上面的东西
-			spec[0].add_child(c)
-			_covers.append(c)
+	set_screen_power(0, on)
+	set_screen_power(1, on)
+
+
+## 单开 / 单关一台：0 监控屏（连读数窗、下边框的灯），1 档案电脑（连主机的灯和数码管）。fade > 0 时屏幕和光淡入。
+func set_screen_power(i: int, on: bool, fade := 0.0) -> void:
+	_make_covers()
+	for path in [["CCTV/Readout", "CCTV/DisplayOn", "CCTV/LampsOn"], ["Archive/LedPower", "PC/Leds", "PC/Display"]][i]:
+		(get_node(path) as CanvasItem).visible = on
+	var c := _covers[i]
+	var h := _halos[i]
+	if not on or fade <= 0.0:
+		c.visible = not on
+		c.modulate.a = 1.0
+		h.visible = on
+		h.modulate.a = _halo_alpha[i]
+		_power[i] = 1.0 if on else 0.0
+		_lights[i].energy = 0.75 * _power[i]
+		return
+	h.visible = true
+	h.modulate.a = 0.0
+	var tw := create_tween().set_parallel()
+	tw.tween_property(c, "modulate:a", 0.0, fade)       # 黑幕已经掀开了（show_screen）就只是光起来
+	tw.tween_property(h, "modulate:a", _halo_alpha[i], fade)
+	tw.tween_method(func(v: float) -> void: _power[i] = v, 0.0, 1.0, fade)
+	tw.chain().tween_callback(func() -> void:
+		c.visible = false
+		c.modulate.a = 1.0)
+
+
+## 只掀开 / 盖上屏幕上的黑幕（屏幕忽亮忽灭用），灯和光晕不动。
+func show_screen(i: int, on: bool) -> void:
+	_make_covers()
+	_covers[i].visible = not on
+
+
+func _make_covers() -> void:
+	if not _covers.is_empty():
+		return
+	var unshaded := CanvasItemMaterial.new()
+	unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	for spec in [[$CCTV, _g.cctv.screen], [$Archive, _g.archive.screen]]:
+		var c := ColorRect.new()
+		var r: Array = spec[1]
+		c.position = Vector2(r[0], r[1])
+		c.size = Vector2(r[2], r[3])
+		c.color = Color8(10, 10, 16)
+		c.material = unshaded
+		c.mouse_filter = Control.MOUSE_FILTER_STOP     # 屏幕黑着的时候点不了上面的东西
+		c.visible = false
+		spec[0].add_child(c)
+		_covers.append(c)
 	# 监控屏的黑幕放在外壳下面、画面上面；档案电脑的放在最上面（盖住档案界面和开始菜单）
 	$CCTV.move_child(_covers[0], $CCTV/Frame.get_index())
 	$Archive.move_child(_covers[1], -1)
-	for c in _covers:
-		c.visible = not on
 	for h in _halos:
-		h.visible = on
-	for path in ["CCTV/Readout", "CCTV/DisplayOn", "CCTV/LampsOn", "Archive/LedPower", "PC/Leds", "PC/Display"]:
-		(get_node(path) as CanvasItem).visible = on
-	for l in _lights:
-		l.energy = 0.75 * _power
+		_halo_alpha.append(h.modulate.a)
+
+
+## 关注罩（第二晚木木扣上来的）：透明亚克力罩住归档键和封存键，扣着的时候两个键都按不了，点罩子 → cover_clicked。
+## 扣上、掀开都有一小段动画（从上面落下 / 往上抬走）。
+var _cover: Node2D
+
+
+func set_cover(on: bool) -> void:
+	if _cover == null:
+		_cover = Node2D.new()
+		var spr := Sprite2D.new()
+		spr.texture = load("res://Art/cctv/monitor_follow_cover.png")
+		spr.centered = false
+		_cover.add_child(spr)
+		var plate := Label.new()
+		plate.text = "关注"
+		plate.position = Vector2(22, 26)
+		plate.size = Vector2(18, 8)
+		plate.add_theme_font_override("font", preload("res://Shared/PixelFont.ttf"))
+		plate.add_theme_font_size_override("font_size", 14)
+		plate.add_theme_color_override("font_color", Color8(92, 70, 64))
+		plate.scale = Vector2(0.5, 0.5)       # 铭牌很小：半号字只当装饰
+		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_cover.add_child(plate)
+		var hit := Control.new()
+		hit.size = spr.texture.get_size()
+		hit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		hit.gui_input.connect(func(e: InputEvent) -> void:
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+				hit.accept_event()
+				cover_clicked.emit())
+		_cover.add_child(hit)
+		_cover.visible = false
+		add_child(_cover)
+	move_child(_cover, -1)
+	var down := Vector2(201, 228)
+	var up := down - Vector2(0, 40)
+	var tw := create_tween()
+	if on:
+		keys_enabled = false
+		close_seal()
+		_cover.position = up
+		_cover.modulate.a = 0.0
+		_cover.visible = true
+		tw.set_parallel()
+		tw.tween_property(_cover, "position", down, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		tw.tween_property(_cover, "modulate:a", 1.0, 0.15)
+	else:
+		tw.set_parallel()
+		tw.tween_property(_cover, "position", up, 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		tw.tween_property(_cover, "modulate:a", 0.0, 0.3)
+		tw.chain().tween_callback(func() -> void:
+			_cover.visible = false
+			keys_enabled = true)
 
 
 ## 人脸识别读数窗里的字，14 号字最多放 7 个。

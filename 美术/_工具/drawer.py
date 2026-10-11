@@ -105,6 +105,7 @@ for y in (23,31,39,47):                              # field rules to the right 
     fill(fm,(35,y,FW-7,y),(206,202,190))
 for y in (58,66,74):                                 # remark rules
     fill(fm,(5,y,FW-7,y),(206,202,190))
+fill(fm,(5,86,44,86),(206,202,190))                  # 前往单元（左下，章的左边）
 fill(fm,(FW-30,FH-20,FW-7,FH-8),(232,214,210))       # stamp area (faint pink)
 q=fm.load()
 for _ in range(80):

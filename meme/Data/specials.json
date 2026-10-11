@@ -1,0 +1,34 @@
+[
+ {
+  "meme": "mumu",
+  "label": "小名是木木",
+  "idle": "res://Art/memes/mumu.png",
+  "talk": [
+   "res://Art/memes/mumu.png"
+  ],
+  "voice": "",
+  "answers": {
+   "报上名来。": "小名是木木。",
+   "来一句你的代表台词。": "再改一版。",
+   "你是哪年哪月火的？": "还没火呢。",
+   "你从哪来？": "从开发者那边来。"
+  },
+  "form": {
+   "name": "木木",
+   "date": "2026.10",
+   "kind": "人类",
+   "from": "开发者",
+   "note": [
+    "申请事由：",
+    "来看看你",
+    "干得怎么样。"
+   ]
+  },
+  "points": {},
+  "fake": false,
+  "tells": [],
+  "fx": {},
+  "pitch": 1.0,
+  "always_pass": true
+ }
+]

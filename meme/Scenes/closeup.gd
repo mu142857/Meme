@@ -4,7 +4,7 @@ extends CanvasLayer
 ## 特写：点了某样东西以后，周围压暗（16,12,22，0 → 75%，0.3 秒），中间出一张大图。点哪里都关掉。
 ## 现在只有申请单：show_form(数据)。抽屉的托盘垫在后面，申请单按 2 倍放大（像素画整数倍放大才不糊）。
 ## 申请单上每一格只写值、不写栏名，顺序和档案的五个字段一样：名字、走红时间、识别类型、来自哪里；
-## 下面三行写申请事由。照片框里放来访者平时的样子（梗图保持高清）。
+## 下面三行写申请事由；左下角（章的左边）写前往哪个单元。照片框里放来访者平时的样子（梗图保持高清）。
 ## 第 140 层：盖在切页箭头和便利贴上，在设置菜单下面。
 
 signal closed
@@ -18,6 +18,7 @@ const PHOTO := Rect2(5, 19, 26, 32)
 const FIELD_X := 35
 const FIELD_LINES := [23, 31, 39, 47]
 const NOTE_LINES := [58, 66, 74]
+const UNIT_LINE := 86
 
 var is_open := false
 var _root: Control
@@ -39,7 +40,7 @@ func _ready() -> void:
 	_root.add_child(_dim)
 
 
-## 打开申请单。f：{name, date, kind, from, note: [三行], photo: 贴图路径}
+## 打开申请单。f：{name, date, kind, from, unit, note: [三行], photo: 贴图路径}
 func show_form(f: Dictionary) -> void:
 	if _form != null:
 		_form.queue_free()
@@ -79,6 +80,8 @@ func show_form(f: Dictionary) -> void:
 	var notes: Array = f.get("note", [])
 	for i in mini(notes.size(), NOTE_LINES.size()):
 		_text(str(notes[i]), at + Vector2(5 * SCALE + 2, NOTE_LINES[i] * SCALE - 14), INK)
+	if str(f.get("unit", "")) != "":
+		_text("前往%s单元" % f.unit, at + Vector2(5 * SCALE + 2, UNIT_LINE * SCALE - 14), INK)
 	is_open = true
 	_root.visible = true
 	_dim.modulate.a = 0.0

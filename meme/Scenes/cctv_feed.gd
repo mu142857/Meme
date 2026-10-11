@@ -1,13 +1,16 @@
 class_name CctvFeed
 extends Node
 
-## 监控画面：入馆走廊 + 来访者 + 老电视滤镜 + 问话。放在 PageMonitors 下面（做成它的子节点），
+## 监控画面：单元走廊 + 来访者 + 老电视滤镜 + 问话。放在 PageMonitors 下面（做成它的子节点），
 ## 第一页隐藏时这些也跟着隐藏。教学关和测试场景共用。
 ## - 来访者（set_visitor）：一个字典，见 Data/test_visitors.json：idle 平时的图、talk 说话的图、loop 动作循环、
 ##   voice 声音、answers 问题 -> 回答、meme 档案 id。
 ## - 摆放看图的边：图被切齐的那条边贴到画面的同一条边上（胸像贴底边，头像撑满宽度，全身像站在地上）。
 ## - 换姿势时画面花一下（滤镜的 burst），最花的时候换图。
 ## - 直接点监控画面（或按住说话键、空格）弹出问题列表，点一个问；画面上先出你的问题，再一个字一个字出回答。
+## - 走廊：来访者走进它要去的单元（Game.UNITS，按档案里的 kind；假货可能走错：unit_override），
+##   背景换成那个单元的走廊（Art/feed/feed_corridor_A～E.png），左上角机位跟着变。
+## - 它也会主动开口（prompt）：字幕一个字一个字出它的话，下面出几个回答让你选，选完画面上出「你：……」。
 ## - 人脸识别读数：识别中 → 未识别到人脸 → 读数窗闪几下 → 识别类型：××（档案里的 kind；假货可能被改过：kind_override）。
 ## - 假货的画面破绽（visitor.fx，VisitorGen 生成）：左右反、颜色偏、太对称、污渍、眼睛发红/黑洞/变大、嘴没了，
 ##   用 Shared/visitor_fx.gdshader 直接改图；眼睛和嘴的位置跟着姿势换（visitor.points）。声音变调用 visitor.pitch。
@@ -15,6 +18,7 @@ extends Node
 signal asked(question: String)
 signal answered(question: String)
 signal scanned(kind: String)
+signal chosen(option: String)
 
 const FONT: FontFile = preload("res://Shared/PixelFont.ttf")
 const SHADER: Shader = preload("res://Shared/cctv.gdshader")
@@ -31,10 +35,13 @@ var visitor: Dictionary = {}
 var talking := false
 var can_ask := true            # 为 false 时点画面不出问题列表
 var voice_on_answer := true    # 回答时放不放它的声音（教学关前半段不放，免得笑声提前露馅）
+var choosing := false          # 它主动问你话、等你选回答的时候（这时点画面不会收起选项）
 
 var _page: Node2D
 var _screen := Rect2()
 var _feed: Control
+var _bg: TextureRect
+var unit := "A"                # 现在监控切在哪个单元
 var _body: Sprite2D
 var _holder: Node2D
 var _shadow: Sprite2D
@@ -56,8 +63,12 @@ var _fx: ShaderMaterial
 var _card: Control             # 封存后盖在画面上的「无信号 / 清除成功」
 var _card_title: Label
 var _card_sub: Label
-var _alarm: CanvasLayer        # 封存时整个画面闪红
-var _alarm_rect: ColorRect
+var _alarm: ColorRect          # 封存时监控屏闪红
+var _boot: Control             # 开机蓝屏：进度条 + 自检的字
+var _boot_status: Label
+var _boot_pct: Label
+var _boot_bar: Control
+var _boot_p := 0.0
 
 
 func _ready() -> void:
@@ -80,7 +91,7 @@ func _process(delta: float) -> void:
 		var k := 1.0 + sin(_t * 2.2) * 0.008
 		_body.scale = Vector2(_base, _base * k)
 	_rec.visible = fmod(_t, 1.2) < 0.7
-	_cam.text = "CAM-01 入馆口  02:%02d:%02d" % [int(_t / 60.0) % 60 + 47, int(_t) % 60]
+	_cam.text = "CAM-0%d %s单元  02:%02d:%02d" % ["ABCDE".find(unit) + 1, unit, int(_t / 60.0) % 60 + 47, int(_t) % 60]
 	if not _loop.is_empty() and not talking:
 		_loop_t += delta
 		var f: Texture2D = _loop[int(_loop_t * float(visitor.get("loop_fps", 8))) % _loop.size()]
@@ -115,7 +126,9 @@ func set_visitor(v: Dictionary, scan := true) -> void:
 	for k in ["hue_shift", "symmetric", "stain", "eye_glow", "eye_hollow", "eye_big", "mouth_gone"]:
 		_fx.set_shader_parameter(k, float(fx.get(k, 0.0)))
 	_body.flip_h = bool(fx.get("mirror", false))
+	var u := unit_of_visitor(v)
 	burst(func() -> void:
+		_set_unit(u)
 		_card.visible = false
 		_body.visible = true
 		_place(load(v.idle)))
@@ -133,7 +146,7 @@ func clear_visitor() -> void:
 	_menu.visible = false
 
 
-## 封存（约 3.4 秒，可以 await）：整个画面红光闪几下（警报），监控画面猛花一下、人没了，
+## 封存（约 3.6 秒，可以 await）：监控屏整块红光闪几下（警报；只闪这块屏，不是整个画面），监控画面猛花一下、人没了，
 ## 换成「无信号」（雪花 + 字闪），再花一下变「清除成功」，最后回到空走廊。读数跟着走：无信号 → 清除成功。
 func capture() -> void:
 	_scan_id += 1
@@ -142,8 +155,8 @@ func capture() -> void:
 	_menu.visible = false
 	_alarm.visible = true
 	var red := create_tween()
-	for a: Array in [[0.72, 0.05], [0.12, 0.28], [0.58, 0.06], [0.1, 0.28], [0.4, 0.06], [0.0, 0.5]]:
-		red.tween_property(_alarm_rect, "color:a", a[0], a[1])
+	for a: Array in [[0.7, 0.05], [0.15, 0.28], [0.6, 0.06], [0.1, 0.28], [0.45, 0.06], [0.0, 0.5]]:
+		red.tween_property(_alarm, "color:a", a[0], a[1])
 	red.tween_callback(func() -> void: _alarm.visible = false)
 
 	var tw := create_tween()
@@ -172,6 +185,34 @@ func capture() -> void:
 	await tw.finished
 	await get_tree().create_timer(1.5).timeout
 	burst(func() -> void: _card.visible = false)
+
+
+## 开机蓝屏摆出来，进度 0%（屏幕还黑着的时候先摆好，屏幕一闪露出来的就是它）。
+func show_boot() -> void:
+	_boot.visible = true
+	_set_boot(0.0, "")
+
+
+## 跑开机进度条（约 2.8 秒，可以 await）：一段一段往前走，中间卡一下，每段换一行自检的字；
+## 到 100% 停一下，画面花一下切到走廊。
+func run_boot() -> void:
+	for step: Array in [[0.12, 0.3, "检测内存……"], [0.31, 0.35, "检测硬盘……"], [0.38, 0.5, "连接 CAM-01 入馆口……"],
+			[0.66, 0.3, "载入人脸识别模块……"], [0.9, 0.45, "载入梗档案……"], [1.0, 0.2, "启动完成"]]:
+		_boot_status.text = step[2]
+		var tw := create_tween()
+		tw.tween_method(_set_boot.bind(step[2]), _boot_p, step[0], step[1])
+		await tw.finished
+		await get_tree().create_timer(randf_range(0.05, 0.2)).timeout
+	await get_tree().create_timer(0.35).timeout
+	burst(func() -> void: _boot.visible = false)
+	await get_tree().create_timer(BURST_TIME).timeout
+
+
+func _set_boot(p: float, status: String) -> void:
+	_boot_p = p
+	_boot_status.text = status
+	_boot_pct.text = "%d%%" % int(p * 100.0)
+	_boot_bar.queue_redraw()
 
 
 func _show_card(title: String, sub: String, color: Color) -> void:
@@ -208,6 +249,32 @@ func ask(question: String) -> void:
 	swap_pose(load(visitor.idle))
 	talking = false
 	answered.emit(question)
+
+
+## 它主动问你一句，等你从 options 里选一个，返回选了哪个。
+func prompt(line: String, options: Array) -> String:
+	talking = true
+	choosing = true
+	_menu.visible = false
+	_caption.add_theme_color_override("font_color", Color8(240, 240, 220))
+	_caption.text = ""
+	for ch in line:
+		_caption.text += ch
+		await get_tree().create_timer(TYPE_SPEED).timeout
+	_fill_menu(options)
+	_menu.visible = true
+	if "--auto-choose" in OS.get_cmdline_user_args():     # 调试截图：自动选第一个
+		get_tree().create_timer(0.5).timeout.connect(func() -> void: chosen.emit(options[0]))
+	var opt: String = await chosen
+	_menu.visible = false
+	choosing = false
+	_caption.add_theme_color_override("font_color", Color8(170, 200, 255))
+	_caption.text = "你：" + opt
+	await get_tree().create_timer(1.2).timeout
+	_caption.text = ""
+	_fill_menu()
+	talking = false
+	return opt
 
 
 ## 放它的声音（visitor.voice）。
@@ -253,10 +320,22 @@ func burst(at_peak: Callable = Callable()) -> void:
 
 
 func toggle_menu() -> void:
+	if choosing:
+		return
 	if talking or visitor.is_empty() or not can_ask:
 		_menu.visible = false
 		return
 	_menu.visible = not _menu.visible
+
+
+## 它实际走进了哪个单元：档案类型对应的单元，假货可能走错。
+func unit_of_visitor(v: Dictionary) -> String:
+	return str(v.get("unit_override", Game.unit_of(kind_of(str(v.get("meme", ""))))))
+
+
+func _set_unit(u: String) -> void:
+	unit = u
+	_bg.texture = load("res://Art/feed/feed_corridor_%s.png" % u)
 
 
 func kind_of(meme_id: String) -> String:
@@ -380,13 +459,13 @@ func _build_feed() -> void:
 	cctv.add_child(_feed)
 	cctv.move_child(_feed, cctv.get_node("Frame").get_index())
 
-	var bg := TextureRect.new()
-	bg.texture = load("res://Art/feed/feed_corridor.png")
-	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bg.stretch_mode = TextureRect.STRETCH_SCALE
-	bg.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	_feed.add_child(bg)
-	bg.size = _screen.size
+	_bg = TextureRect.new()
+	_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_bg.stretch_mode = TextureRect.STRETCH_SCALE
+	_bg.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_feed.add_child(_bg)
+	_bg.size = _screen.size
+	_set_unit(unit)
 
 	_holder = Node2D.new()
 	_feed.add_child(_holder)
@@ -444,16 +523,7 @@ func _build_feed() -> void:
 	_card_sub.use_parent_material = true
 	_card.add_child(_card_sub)
 
-	_alarm = CanvasLayer.new()
-	_alarm.layer = 125                              # 在翻页箭头上面、便利贴下面
-	_alarm.visible = false
-	add_child(_alarm)
-	_alarm_rect = ColorRect.new()
-	_alarm_rect.color = Color(0.85, 0.04, 0.04, 0.0)
-	_alarm_rect.size = Vector2(ProjectSettings.get_setting("display/window/size/viewport_width", 480),
-		ProjectSettings.get_setting("display/window/size/viewport_height", 270))
-	_alarm_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_alarm.add_child(_alarm_rect)
+	_build_boot()
 
 	var tv := ColorRect.new()
 	tv.size = _screen.size
@@ -466,6 +536,76 @@ func _build_feed() -> void:
 		if c != tv and c is CanvasItem:
 			(c as CanvasItem).use_parent_material = true
 	_shadow.use_parent_material = true
+
+	_alarm = ColorRect.new()                        # 封存时监控屏整块闪红（只是这块屏，不是整个画面）；放在滤镜上面，免得被褪色洗掉
+	_alarm.color = Color(0.9, 0.04, 0.04, 0.0)
+	_alarm.size = _screen.size
+	_alarm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_alarm.visible = false
+	_alarm.use_parent_material = true
+	_feed.add_child(_alarm)
+
+
+# 开机蓝屏：老录像机那种整块蓝底，上面一条型号，中间「正在开机」和一格一格的进度条，下面一行自检的字。
+# 盖在走廊和来访者上面、老电视滤镜下面（扫描线、色散照样有）。
+func _build_boot() -> void:
+	var w := _screen.size.x
+	var h := _screen.size.y
+	var bg := ColorRect.new()
+	bg.color = Color8(30, 54, 160)
+	bg.size = _screen.size
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.visible = false
+	_feed.add_child(bg)
+	_boot = bg
+	var light := Color8(206, 218, 255)
+	var dim := Color8(140, 160, 230)
+	var add := func(c: CanvasItem) -> void:
+		c.use_parent_material = true
+		_boot.add_child(c)
+	var model := _label(light)
+	model.text = "MEME-ARCHIVE  DVR"
+	model.position = Vector2(8, 4)
+	add.call(model)
+	var ver := _label(dim)
+	ver.text = "V2.6"
+	ver.position = Vector2(w - 40, 4)
+	add.call(ver)
+	var rule := ColorRect.new()
+	rule.color = dim
+	rule.position = Vector2(6, 22)
+	rule.size = Vector2(w - 12, 1)
+	add.call(rule)
+	for spec: Array in [["梗档案馆  夜班监控", 58, dim], ["正在开机", 84, Color.WHITE]]:
+		var l := _label(spec[2])
+		l.text = spec[0]
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.position = Vector2(0, spec[1])
+		l.size = Vector2(w, 16)
+		add.call(l)
+	_boot_bar = Control.new()
+	_boot_bar.position = Vector2(24, 110)
+	_boot_bar.size = Vector2(w - 48, 14)
+	_boot_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boot_bar.draw.connect(func() -> void:
+		var s := _boot_bar.size
+		_boot_bar.draw_rect(Rect2(Vector2.ZERO, s), light, false, 1.0)
+		var n := int((s.x - 4.0) / 6.0)                     # 一格 4 像素宽，空 2 像素
+		for i in int(n * _boot_p):
+			_boot_bar.draw_rect(Rect2(3 + i * 6, 3, 4, s.y - 6), Color.WHITE))
+	add.call(_boot_bar)
+	_boot_pct = _label(light)
+	_boot_pct.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boot_pct.position = Vector2(0, 128)
+	_boot_pct.size = Vector2(w, 16)
+	add.call(_boot_pct)
+	_boot_status = _label(dim)
+	_boot_status.position = Vector2(8, h - 40)
+	add.call(_boot_status)
+	var foot := _label(Color(dim, 0.7))
+	foot.text = "请勿关闭电源"
+	foot.position = Vector2(8, h - 22)
+	add.call(foot)
 
 
 # 点画面 / 按住说话键弹问题列表。都放在第一页里（第二页时跟着藏起来），压暗对它们无效。
@@ -509,11 +649,13 @@ func _click_toggle(e: InputEvent) -> void:
 		toggle_menu()
 
 
-func _fill_menu() -> void:
+## 填问题列表；给了 choices 就填这几个回答（prompt 用），点了发 chosen 而不是去问话。
+func _fill_menu(choices: Array = []) -> void:
 	for c in _menu_list.get_children():
 		_menu_list.remove_child(c)
 		c.queue_free()
-	for q: String in visitor.get("answers", {}):
+	var items: Array = choices if not choices.is_empty() else visitor.get("answers", {}).keys()
+	for q: String in items:
 		var b := Button.new()
 		b.text = q
 		b.flat = true
@@ -527,7 +669,10 @@ func _fill_menu() -> void:
 			b.add_theme_color_override(st, Color.WHITE)
 		for st in [&"focus", &"normal", &"hover", &"pressed", &"hover_pressed"]:
 			b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
-		b.pressed.connect(ask.bind(q))
+		if choices.is_empty():
+			b.pressed.connect(ask.bind(q))
+		else:
+			b.pressed.connect(func() -> void: chosen.emit(q))
 		_menu_list.add_child(b)
 
 

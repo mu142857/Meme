@@ -214,6 +214,17 @@ func _fill_list() -> void:
 	_track.queue_redraw()
 
 
+## 列表页上某个梗那一行在画面上的位置（教学关的聚光遮罩用）；不在列表页、没搜出来、滚出去了 → 空。
+func row_rect_of(id: String) -> Rect2:
+	if current >= 0 or not _list.visible:
+		return Rect2()
+	for i in _rows.size():
+		var k := _scroll + i
+		if k < _shown.size() and _shown[k].id == id and _rows[i].visible:
+			return _rows[i].get_global_rect()
+	return Rect2()
+
+
 func _hover_row(i: int, on: bool) -> void:
 	_rows[i].get_node("Sel").visible = on
 	(_rows[i].get_node("Name") as Label).add_theme_color_override("font_color", WHITE if on else NAVY)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://6gvpekitg17w"
-path="res://.godot/imported/feed_corridor.png-fbc883b63305846e49006e942f8d595f.ctex"
+uid="uid://cpdnhik5mivu0"
+path="res://.godot/imported/feed_corridor_D.png-3fe56079603004bc40eb7a5cfe9abf98.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Art/feed/feed_corridor.png"
-dest_files=["res://.godot/imported/feed_corridor.png-fbc883b63305846e49006e942f8d595f.ctex"]
+source_file="res://Art/feed/feed_corridor_D.png"
+dest_files=["res://.godot/imported/feed_corridor_D.png-3fe56079603004bc40eb7a5cfe9abf98.ctex"]
 
 [params]
 

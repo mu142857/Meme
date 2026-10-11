@@ -7,6 +7,9 @@ extends Node
 
 signal night_changed
 
+## 档案馆按类型分五个单元（设计草案 5.7）。来访者走进自己类型的单元，监控切到那个单元的机位。
+const UNITS := {"人类": "A", "画中人": "B", "动物": "C", "画中兽": "D", "实体": "E"}
+
 const UNLOCK_NIGHT := {
 	&"intercom": 1, &"archive": 1, &"drawer": 1, &"camera": 1, &"coin_jar": 1, &"boards": 1,
 	&"tray": 2, &"thermometer": 3, &"scanner": 4, &"phone": 5, &"film": 6, &"lens": 6,
@@ -15,12 +18,46 @@ const UNLOCK_NIGHT := {
 var night := 1
 var judged := 0       # 一共判了几位
 var correct := 0      # 判对几位
+var following := false   # 玩家关注了作者（开始页面「直接开始」和第二晚木木的罩子都看它）
+var mumu_done := false   # 第二晚木木那一段走完了
 
 
 func unlocked(tool: StringName) -> bool:
 	return night >= int(UNLOCK_NIGHT.get(tool, 1))
 
 
+func unit_of(kind: String) -> String:
+	return str(UNITS.get(kind, "A"))
+
+
 func set_night(n: int) -> void:
 	night = clampi(n, 1, 7)
 	night_changed.emit()
+
+
+## 查玩家有没有关注作者，结果交给 done(bool)。
+## 网页上走 Toy SDK 的 toy.getAuthorRelation()（见 Bilibili Toy 使用手册第三节；SDK 由网页外壳加载，外壳还没做）。
+## 不在网页上（编辑器里测试）直接算关注了。
+func check_follow(done: Callable) -> void:
+	if following or not OS.has_feature("web"):
+		following = true
+		done.call(true)
+		return
+	JavaScriptBridge.eval("""window.memeFollow = 'loading';
+		try { window.toy.getAuthorRelation().then(function (r) {
+			window.memeFollow = (r && r.data && r.data.isFollowing) ? 'yes' : 'no';
+		}).catch(function () { window.memeFollow = 'no'; }); } catch (e) { window.memeFollow = 'no'; }""", true)
+	for i in 50:
+		await get_tree().create_timer(0.1).timeout
+		var s := str(JavaScriptBridge.eval("window.memeFollow", true))
+		if s != "loading":
+			following = s == "yes"
+			done.call(following)
+			return
+	done.call(false)
+
+
+## 打开作者主页（网页上）。TODO：接 Toy SDK 的 navigate，填上作者 UID。
+func open_author_page() -> void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.open('https://space.bilibili.com/', '_blank')", true)

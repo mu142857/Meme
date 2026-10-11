@@ -1,0 +1,103 @@
+class_name FollowCard
+extends Control
+
+## 关注卡：盖在档案电脑屏幕上（190×194），和开始菜单一个样子。第二晚木木扣上罩子以后弹出来。
+## 「去关注」打开作者主页；「我已关注」去查（Game.check_follow），查到了 → followed，卡片自己收起。
+## 没有「返回」「跳过」：不关注，罩子就不掀开。
+
+signal followed
+
+const FONT: FontFile = preload("res://Shared/PixelFont.ttf")
+const BG := Color8(52, 48, 92)
+const BAR := Color8(74, 70, 124)
+const ROW := Color8(204, 209, 212)
+const ROW_HI := Color8(78, 88, 152)
+const NAVY := Color8(64, 60, 110)
+const WHITE := Color8(238, 240, 242)
+const DIM := Color8(140, 144, 166)
+const W := 190.0
+const H := 194.0
+
+var _hint: Label
+
+
+func _ready() -> void:
+	size = Vector2(W, H)
+	clip_contents = true
+	var m := CanvasItemMaterial.new()
+	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	material = m
+	var bg := ColorRect.new()
+	bg.color = BG
+	bg.size = size
+	bg.use_parent_material = true
+	add_child(bg)
+	var bar := ColorRect.new()
+	bar.color = BAR
+	bar.size = Vector2(W, 15)
+	bar.use_parent_material = true
+	add_child(bar)
+	_text("木木扣上了罩子", 36, WHITE)
+	_text("关注一下作者，", 60, WHITE)
+	_text("罩子才会打开。", 78, WHITE)
+	_button("去关注", Rect2(20, 116, (W - 46) * 0.5, 20), Game.open_author_page)
+	_button("我已关注", Rect2(26 + (W - 46) * 0.5, 116, (W - 46) * 0.5, 20), _check)
+	_hint = _text("", 150, DIM)
+
+
+func _check() -> void:
+	_hint.text = "查询中……"
+	Game.check_follow(func(ok: bool) -> void:
+		if ok:
+			followed.emit()
+			var tw := create_tween()
+			tw.tween_property(self, "modulate:a", 0.0, 0.3)
+			tw.tween_callback(queue_free)
+		else:
+			_hint.text = "还没查到关注哦")
+
+
+func _text(s: String, y: float, color: Color) -> Label:
+	var l := Label.new()
+	l.text = s
+	l.position = Vector2(0, y - 2)
+	l.size = Vector2(W, 16)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_override("font", FONT)
+	l.add_theme_font_size_override("font_size", 14)
+	l.add_theme_color_override("font_color", color)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.use_parent_material = true
+	add_child(l)
+	return l
+
+
+func _button(s: String, r: Rect2, action: Callable) -> void:
+	var b := ColorRect.new()
+	b.color = ROW
+	b.position = r.position
+	b.size = r.size
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.use_parent_material = true
+	var l := Label.new()
+	l.text = s
+	l.size = r.size
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_override("font", FONT)
+	l.add_theme_font_size_override("font_size", 14)
+	l.add_theme_color_override("font_color", NAVY)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.use_parent_material = true
+	b.add_child(l)
+	b.mouse_entered.connect(func() -> void:
+		b.color = ROW_HI
+		l.add_theme_color_override("font_color", WHITE))
+	b.mouse_exited.connect(func() -> void:
+		b.color = ROW
+		l.add_theme_color_override("font_color", NAVY))
+	b.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			b.accept_event()
+			action.call())
+	add_child(b)

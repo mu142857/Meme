@@ -2,10 +2,10 @@ extends Node
 
 ## 主场景：两页都常驻（切到第二页时，第一页的监控画面和来访者照样在走），一次只显示一页。
 ## 切页照搬《不散》House.travel 没有手绘过场时的做法：黑幕 0.25 秒淡入，换页，再 0.25 秒淡出。
-## 切页途中箭头不响应，齿轮也藏起来（加进 Settings.HIDE_GROUP），免得暂停在一半。
+## 切页只能点箭头（没有键盘切页）。切页途中箭头不响应，齿轮也藏起来（加进 Settings.HIDE_GROUP），免得暂停在一半。
 ##   第一页（显示器）往下 → 第二页（仪器）；第二页往上 → 第一页。
 ## 第一页底边正中是监控屏的封存键，所以往下的箭头放在右边主机的下半截上。
-## 开场：全黑，屏幕闪几下，读数窗「正在开机……」，然后亮起来；右边档案电脑上出开始菜单（Scenes/title_menu.gd），
+## 开场：全黑，监控屏闪几下、蓝屏进度条开机，然后档案电脑亮起来；右边档案电脑上出开始菜单（Scenes/title_menu.gd），
 ## 这时进不了第二页。「开始教学」→ 教学关（Scenes/tutorial.gd），教完接正式夜班；「直接开始」→ 正式夜班（Scenes/night.gd）。
 ## 调试截图：Godot --path . -- --shot=<png 路径> [--page=2] [--step=N] [--wait=秒] [--no-tutorial]，截完自动退出。
 
@@ -63,7 +63,10 @@ func _ready() -> void:
 			boot = false
 		elif arg == "--night":
 			boot = false
-	var direct := "--night" in OS.get_cmdline_user_args()
+		elif arg.begins_with("--night="):
+			boot = false
+			Game.night = int(arg.trim_prefix("--night="))
+	var direct: bool = Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--night"))
 	var to_title := run_tutorial and start <= 1 and not direct
 	_debug_shot()
 	if to_title:
@@ -109,8 +112,9 @@ func _start_night() -> void:
 	night.start()
 
 
-## 开机：房间暗着，两台显示器黑屏 → 屏幕忽亮忽灭闪几下 → 亮稳，读数窗「正在开机……」→「待机中」。
-## 闪的是显示器（PageMonitors.set_power），不是整个画面。期间键点不动、齿轮藏着。
+## 开机：房间暗着，两台显示器黑屏 → 只有监控屏那一小块忽亮忽灭闪几下（照墙的灯不跟着闪）→ 监控屏亮稳，
+## 光慢慢起来，屏上是蓝底开机画面，进度条一格一格走完，花一下切到走廊 → 读数「待机中」→ 档案电脑淡入，上面是开始菜单。
+## 期间键点不动、齿轮藏着。
 func _boot() -> void:
 	add_to_group(Settings.HIDE_GROUP)
 	_nav.enabled = false
@@ -118,14 +122,19 @@ func _boot() -> void:
 	var p1 := $PageMonitors
 	p1.keys_enabled = false
 	p1.set_power(false)
+	feed.show_boot()
 	await get_tree().create_timer(1.0).timeout
+	var lit := false
 	for d in [0.05, 0.12, 0.08, 0.3, 0.05, 0.1, 0.12]:      # 亮、灭交替，每段多长
-		p1.set_power(not p1.get_node("CCTV/Readout").visible)
+		lit = not lit
+		p1.show_screen(0, lit)
 		await get_tree().create_timer(d).timeout
-	p1.set_power(true)
+	p1.set_screen_power(0, true, 0.6)
 	p1.set_readout("正在开机……")
-	await get_tree().create_timer(1.2).timeout
+	await feed.run_boot()
 	p1.set_readout("待机中")
+	await get_tree().create_timer(0.3).timeout
+	p1.set_screen_power(1, true, 0.5)
 	await get_tree().create_timer(0.4).timeout
 	if title == null:          # 开始菜单还在的时候，箭头继续收着
 		_nav.enabled = true
@@ -179,6 +188,8 @@ func _debug_shot() -> void:
 			path = arg.trim_prefix("--shot=")
 		elif arg == "--page=2":
 			_show(2)
+		elif arg == "--unfollow":
+			Game.following = false
 		elif arg == "--form":
 			closeup.show_form.call_deferred(Tutorial.FORM)
 		elif arg == "--settings":
