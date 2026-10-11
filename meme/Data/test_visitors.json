@@ -1,7 +1,15 @@
 [
- {"id": "nailong_real", "label": "奶龙(真)", "meme": "nailong",
+ {
+  "id": "nailong_real",
+  "label": "奶龙(真)",
+  "meme": "nailong",
   "idle": "res://Art/memes/nailong_calm.png",
-  "talk": ["res://Art/memes/nailong.png", "res://Art/memes/nailong_lean.png", "res://Art/memes/nailong_front.png", "res://Art/memes/nailong_head.png"],
+  "talk": [
+   "res://Art/memes/nailong.png",
+   "res://Art/memes/nailong_lean.png",
+   "res://Art/memes/nailong_front.png",
+   "res://Art/memes/nailong_head.png"
+  ],
   "voice": "res://Audio/nailong_laugh.mp3",
   "answers": {
    "报上名来。": "哈哈哈——大……大笑奶龙！哈哈哈哈",
@@ -9,10 +17,19 @@
    "你是哪年哪月火的？": "两千零二十六……哈哈哈哈！",
    "你从哪来？": "一段打军体拳的视频……哈哈哈",
    "你认识原版奶龙吗？": "它说它才是奶龙……哈哈哈哈哈"
-  }},
- {"id": "nailong_fake", "label": "奶龙(假)", "meme": "nailong",
+  }
+ },
+ {
+  "id": "nailong_fake",
+  "label": "奶龙(假)",
+  "meme": "nailong",
   "idle": "res://Art/memes/nailong_calm.png",
-  "talk": ["res://Art/memes/nailong.png", "res://Art/memes/nailong_lean.png", "res://Art/memes/nailong_front.png", "res://Art/memes/nailong_head.png"],
+  "talk": [
+   "res://Art/memes/nailong.png",
+   "res://Art/memes/nailong_lean.png",
+   "res://Art/memes/nailong_front.png",
+   "res://Art/memes/nailong_head.png"
+  ],
   "voice": "res://Audio/fake_laugh.mp3",
   "answers": {
    "报上名来。": "哈哈哈——大……大笑奶龙！哈哈哈哈",
@@ -20,9 +37,16 @@
    "你是哪年哪月火的？": "两千零二十六……哈哈哈哈！",
    "你从哪来？": "一段打军体拳的视频……哈哈哈",
    "你认识原版奶龙吗？": "它说它才是奶龙……哈哈哈哈哈"
-  }},
- {"id": "kangaroo", "label": "袋鼠", "meme": "kangaroo",
-  "idle": "res://Art/memes/kangaroo.png", "talk": ["res://Art/memes/kangaroo.png"],
+  }
+ },
+ {
+  "id": "kangaroo",
+  "label": "袋鼠",
+  "meme": "kangaroo",
+  "idle": "res://Art/memes/kangaroo.png",
+  "talk": [
+   "res://Art/memes/kangaroo.png"
+  ],
   "voice": "res://Audio/kangaroo_quote.mp3",
   "answers": {
    "报上名来。": "团团啊。",
@@ -30,5 +54,58 @@
    "你是哪年哪月火的？": "2026 年 8 月啊。",
    "你从哪来？": "一张外卖聊天截图啊。",
    "你认识那位商家吗？": "不打听打听我是谁？"
-  }}
+  }
+ },
+ {
+  "id": "bigdog",
+  "label": "大狗",
+  "meme": "bigdog",
+  "idle": "res://Art/memes/bigdog_calm.png",
+  "talk": [
+   "res://Art/memes/bigdog.png"
+  ],
+  "voice": "res://Audio/bigdog_quote.mp3",
+  "answers": {
+   "报上名来。": "（憋着，不出声）",
+   "来一句你的代表台词。": "大狗大狗……叫叫叫！",
+   "你是哪年哪月火的？": "（憋……憋……）汪！",
+   "你从哪来？": "（盯着镜头，嘴张开又闭上）",
+   "你认识叮咚鸡吗？": "（尾巴摇了一下）"
+  }
+ },
+ {
+  "id": "niulai",
+  "label": "牛来",
+  "meme": "niulai",
+  "idle": "res://Art/memes/niulai.png",
+  "talk": [
+   "res://Art/memes/niulai.png"
+  ],
+  "voice": "res://Audio/niulai_quote.mp3",
+  "answers": {
+   "报上名来。": "牛——来——",
+   "来一句你的代表台词。": "妈——妈——",
+   "你是哪年哪月火的？": "八——月——",
+   "你从哪来？": "电——影——院——",
+   "你饿吗？": "饿——"
+  }
+ },
+ {
+  "id": "shisan",
+  "label": "14酱",
+  "meme": "shisan",
+  "idle": "res://Art/memes/shisan.png",
+  "talk": [
+   "res://Art/memes/shisan_cry.png",
+   "res://Art/memes/shisan_blush.png"
+  ],
+  "voice": "",
+  "answers": {
+   "报上名来。": "……14。",
+   "来一句你的代表台词。": "……我也要■吗？",
+   "你是哪年哪月火的？": "……一月。",
+   "你从哪来？": "……一张头像。",
+   "你害怕被封存吗？": "……对。"
+  }
+ }
 ]

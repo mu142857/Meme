@@ -91,10 +91,42 @@
    "情绪：饥饿 70%",
    "热度：40.0~41.0℃"
   ],
-  "sound": "",
+  "sound": "res://Audio/niulai_quote.mp3",
   "photo": "res://Art/memes/niulai.png",
   "friends": [
-   "牛妈妈"
+   "niulai_mom"
+  ]
+ },
+ {
+  "id": "niulai_mom",
+  "no": "0108",
+  "name": "牛妈妈",
+  "fields": [
+   "牛妈妈",
+   "2026.08",
+   "国产动画",
+   "牛来的妈妈",
+   "？"
+  ],
+  "file": [
+   "口头禅：？",
+   "合法：？",
+   "随身：？"
+  ],
+  "note": [
+   "牛来的妈妈。",
+   "打电话给牛来，",
+   "都是她接。",
+   "照片待补。"
+  ],
+  "stats": [
+   "情绪：？",
+   "热度：？"
+  ],
+  "sound": "",
+  "photo": "res://Art/memes/niulai_mom.png",
+  "friends": [
+   "niulai"
   ]
  },
  {
@@ -155,7 +187,7 @@
    "情绪：憋97% 凶3%",
    "热度：38.5~39.5℃"
   ],
-  "sound": "",
+  "sound": "res://Audio/bigdog_quote.mp3",
   "photo": "res://Art/memes/bigdog.png",
   "friends": [
    "dingdong"
@@ -187,7 +219,7 @@
    "情绪：等待 100%",
    "热度：37.0~37.5℃"
   ],
-  "sound": "",
+  "sound": "res://Audio/dingdong_quote.mp3",
   "photo": "res://Art/memes/dingdong.png",
   "friends": [
    "bigdog"
@@ -287,6 +319,71 @@
   "photo": "res://Art/memes/daodun.png",
   "friends": [
    "比比拉布"
+  ]
+ },
+ {
+  "id": "mumu",
+  "no": "0001",
+  "name": "小名是木木",
+  "fields": [
+   "小名是木木",
+   "2026.10",
+   "主创·开发",
+   "黑眼圈",
+   "困 88%"
+  ],
+  "file": [
+   "口头禅：再改一版",
+   "合法：本人",
+   "随身：咖啡、便利贴"
+  ],
+  "note": [
+   "本馆主创兼开发者，",
+   "也是前任夜班监控员。",
+   "便利贴全出自本人。",
+   "照片暂不公开。"
+  ],
+  "stats": [
+   "情绪：困88% 倔12%",
+   "热度：熬夜 39.0℃"
+  ],
+  "sound": "",
+  "photo": "",
+  "hidden_photo": true,
+  "friends": [
+   "xian"
+  ]
+ },
+ {
+  "id": "xian",
+  "no": "0250",
+  "name": "显某人",
+  "fields": [
+   "显某人",
+   "2026.??",
+   "梗小鬼",
+   "眼神飘忽",
+   "压抑 99%"
+  ],
+  "file": [
+   "口头禅：逊",
+   "合法：无",
+   "随身：纸巾、鲁国的纸"
+  ],
+  "note": [
+   "主创的兄弟，梗小鬼。",
+   "建议提了一箩筐，",
+   "对游戏毫无贡献。",
+   "看奶龙都会脸红。"
+  ],
+  "stats": [
+   "情绪：压抑99% 躁1%",
+   "热度：常年 41.0℃"
+  ],
+  "sound": "",
+  "photo": "",
+  "friends": [
+   "mumu"
   ]
  }
 ]

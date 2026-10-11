@@ -6,6 +6,13 @@ extends Node
 ##   画面上先出你的问题，再一个字一个字出它的回答，同时放它的声音、换说话的姿势，说完回到平时的姿势。
 ## - 右下角主机上三个按钮换来访者：奶龙(真)、奶龙(假)（笑声换成别人的）、袋鼠。来访者和回答在 Data/test_visitors.json。
 ## - 人脸识别读数：来访者一出现先显示「识别中……」，一秒后「未识别到人脸」。
+## - 摆放看图的边：图被切齐的那条边（不透明的像素贴着图边）就贴到监控画面的同一条边上，不然像一块剪纸飘在走廊里。
+##     底边切齐（胸像，比如牛来）          贴着画面底边，放大到画面九成高，像凑到了镜头跟前
+##     底边 + 左右都切齐（14 酱这种头像）   再撑满画面宽度，两边的切口正好落在画面边上
+##     只有左边或右边切齐                  贴到那一边
+##     四边都没碰到（全身像）              站在走廊地上（FLOOR_Y），脚下有影子
+## - 两个姿势之间没有动画（比如奶龙从站着到大笑），换的时候画面花一下（滤镜的 burst：撕裂 + 模糊 + 雪花），
+##   在最花的那一刻换图，看起来就是信号一抖、人已经换了动作。
 ## 调试截图：Godot --path . res://Scenes/test.tscn -- --shot=<png> [--ask=0] [--visitor=1]
 
 const FONT: FontFile = preload("res://Shared/PixelFont.ttf")
@@ -14,6 +21,9 @@ const VISITOR_H := 150.0      # 来访者在监控画面里多高（像素）
 const FLOOR_Y := 190.0        # 脚踩的位置（监控画面里）
 const TYPE_SPEED := 0.05      # 回答每个字的间隔（秒）
 const HOLD := 2.2             # 说完以后停多久再收起字幕
+const BURST_TIME := 0.22      # 花屏一次多久（一半变花、一半恢复）
+const EDGE_CUT := 0.25        # 图的一条边上，不透明像素超过这个比例，就算这条边是切齐的
+const BUST_H := 0.9           # 只有底边切齐时，占画面多高
 
 var visitors: Array = []
 var visitor: Dictionary = {}
@@ -30,6 +40,11 @@ var _rec: Label
 var _talking := false
 var _t := 0.0
 var _screen := Rect2()
+var _tv: ShaderMaterial
+var _holder: Node2D
+var _shadow: Sprite2D
+var _base := 1.0             # 当前姿势的缩放（呼吸在这个上面轻轻伸缩）
+var _edges := {}             # 贴图 -> 四条边的不透明比例（算一次记住）
 
 
 func _ready() -> void:
@@ -61,8 +76,7 @@ func _process(delta: float) -> void:
 	if _body.texture != null:
 		# 呼吸：脚不动，身子轻轻上下伸缩
 		var k := 1.0 + sin(_t * 2.2) * 0.008
-		var base := VISITOR_H / _body.texture.get_height()
-		_body.scale = Vector2(base, base * k)
+		_body.scale = Vector2(_base, _base * k)
 	_rec.visible = fmod(_t, 1.2) < 0.7
 	_cam.text = "CAM-01 入馆口  02:%02d:%02d" % [int(_t / 60.0) % 60 + 47, int(_t) % 60]
 
@@ -80,8 +94,7 @@ func set_visitor(i: int) -> void:
 	_voice.stop()
 	_talking = false
 	_caption.text = ""
-	_body.texture = load(visitor.idle)
-	_body.offset = Vector2(-_body.texture.get_width() * 0.5, -_body.texture.get_height())
+	_place(load(visitor.idle))
 	_menu.visible = false
 	_fill_menu()
 	_page.set_readout("识别中……")
@@ -99,11 +112,10 @@ func ask(question: String) -> void:
 	await get_tree().create_timer(0.9).timeout
 	_page.get_node("CCTV/PttDown").visible = false
 	var talk: Array = visitor.talk
-	var pose: Texture2D = load(talk[randi() % talk.size()])
-	_body.texture = pose
-	_body.offset = Vector2(-pose.get_width() * 0.5, -pose.get_height())
-	_voice.stream = load(visitor.voice)
-	_voice.play()
+	_swap_pose(load(talk[randi() % talk.size()]))
+	if str(visitor.voice) != "":
+		_voice.stream = load(visitor.voice)
+		_voice.play()
 	_caption.add_theme_color_override("font_color", Color8(240, 240, 220))
 	var answer: String = visitor.answers[question]
 	_caption.text = ""
@@ -112,10 +124,72 @@ func ask(question: String) -> void:
 		await get_tree().create_timer(TYPE_SPEED).timeout
 	await get_tree().create_timer(HOLD).timeout
 	_caption.text = ""
-	var idle: Texture2D = load(visitor.idle)
-	_body.texture = idle
-	_body.offset = Vector2(-idle.get_width() * 0.5, -idle.get_height())
+	_swap_pose(load(visitor.idle))
 	_talking = false
+
+
+## 换姿势：画面花一下，最花的时候换图。和现在一样就不花。
+func _swap_pose(tex: Texture2D) -> void:
+	if tex == _body.texture:
+		return
+	var tw := create_tween()
+	tw.tween_method(_set_burst, 0.0, 1.0, BURST_TIME * 0.5)
+	tw.tween_callback(_place.bind(tex))
+	tw.tween_method(_set_burst, 1.0, 0.0, BURST_TIME * 0.5)
+
+
+## 换上这张图，按它哪几条边是切齐的来决定放在哪、放多大（见文件开头）。
+func _place(tex: Texture2D) -> void:
+	_body.texture = tex
+	_body.offset = Vector2(-tex.get_width() * 0.5, -tex.get_height())   # 原点在底边正中
+	var e := _edge_cut(tex)
+	var size := _screen.size
+	var w := float(tex.get_width())
+	var h := float(tex.get_height())
+	if e.bottom:
+		_base = size.x / w if e.left and e.right else size.y * BUST_H / h
+		var half := w * _base * 0.5
+		var x := size.x * 0.5
+		if e.left and not e.right:
+			x = half
+		elif e.right and not e.left:
+			x = size.x - half
+		_holder.position = Vector2(x, size.y)
+		_shadow.visible = false
+	else:
+		_base = VISITOR_H / h
+		_holder.position = Vector2(size.x * 0.5, FLOOR_Y)
+		_shadow.visible = true
+	_body.scale = Vector2(_base, _base)
+
+
+func _edge_cut(tex: Texture2D) -> Dictionary:
+	if _edges.has(tex):
+		return _edges[tex]
+	var img := tex.get_image()
+	img.decompress()
+	var w := img.get_width()
+	var h := img.get_height()
+	var count := func(points: Array) -> bool:
+		var n := 0
+		for p: Vector2i in points:
+			if img.get_pixelv(p).a > 0.5:
+				n += 1
+		return n > points.size() * EDGE_CUT
+	var xs := range(0, w, maxi(1, w / 64))
+	var ys := range(0, h, maxi(1, h / 64))
+	var r := {
+		"bottom": count.call(xs.map(func(x: int) -> Vector2i: return Vector2i(x, h - 1))),
+		"top": count.call(xs.map(func(x: int) -> Vector2i: return Vector2i(x, 0))),
+		"left": count.call(ys.map(func(y: int) -> Vector2i: return Vector2i(0, y))),
+		"right": count.call(ys.map(func(y: int) -> Vector2i: return Vector2i(w - 1, y))),
+	}
+	_edges[tex] = r
+	return r
+
+
+func _set_burst(v: float) -> void:
+	_tv.set_shader_parameter("burst", v)
 
 
 func _toggle_menu() -> void:
@@ -152,7 +226,9 @@ func _build_feed() -> void:
 	var holder := Node2D.new()
 	holder.position = Vector2(_screen.size.x * 0.5, FLOOR_Y)
 	_feed.add_child(holder)
-	var shadow := Sprite2D.new()       # 脚下一团淡淡的影子，让它站在地上
+	_holder = holder
+	var shadow := Sprite2D.new()
+	_shadow = shadow       # 脚下一团淡淡的影子，让它站在地上
 	var img := Image.create(64, 16, false, Image.FORMAT_RGBA8)
 	for y in 16:
 		for x in 64:
@@ -189,6 +265,7 @@ func _build_feed() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
 	tv.material = mat
+	_tv = mat
 	_feed.add_child(tv)
 	for c in _feed.get_children():
 		if c != tv and c is CanvasItem:
@@ -268,6 +345,9 @@ func _debug() -> void:
 			set_visitor(int(arg.trim_prefix("--visitor=")))
 		elif arg.begins_with("--ask="):
 			q = int(arg.trim_prefix("--ask="))
+		elif arg == "--burst":
+			_set_burst.call_deferred(0.7)
+			set_process(false)
 		elif arg == "--menu":
 			_menu.visible = true
 	if q >= 0:
