@@ -5,12 +5,12 @@ extends Node2D
 ##
 ## 传送抽屉：有东西送到时到件灯亮（set_delivery），点抽屉 → drawer_clicked。
 ## 软木板：上面钉的 8 样东西各点各的 → cork_clicked(节点名)（Main 按 Data/rules.json 的 items 打开）：
-##   5 张便利贴是分好类的馆规，3 张拍立得是前任拍的真梗照片。板子本身只悬停、不点。
+##   5 张便利贴是分好类的馆规，3 张拍立得是老员工拍的真梗照片。板子本身只悬停、不点。
 ## 夹子条最右边那张分区对照表：点一下 → units_clicked（Main 打开大图，Data/units.json）。
 ## 夹子条第一张纸是今夜快讯：点一下 → bulletin_clicked（Main 打开，Shared/night_rules.gd）。
 ## 奶龙写真（商店第二页的收藏品）：买了以后一张拍立得贴在接线盒下面的墙上，点一下 → pinup_clicked（Main 打开大图）。
 ## 解锁了的仪器点一下 → tool_clicked(tool)（Main 打开它的检测页：测温枪 → temp_view.gd，情绪扫描仪 → scanner_view.gd，
-## 电话 → phone_view.gd，原图透镜 → lens_view.gd）。
+## 电话 → phone_view.gd，原图透镜 → lens_view.gd）。硬币罐不开页面：点一下罐子上冒出「N 枚」（_count_coins）。
 ## 悬停预览：鼠标停在软木板、分区对照表、抽屉、电话、各样仪器上时，那样东西亮一点，旁边浮出一张小卡片：
 ## 名字 + 一句说明（还没解锁的写「第几晚解锁」）。卡片不受压暗，跟着这一页一起藏。
 ##
@@ -67,7 +67,7 @@ func _ready() -> void:
 	ch.position = Vector2(cork[0], cork[1])
 	ch.size = Vector2(cork[2], cork[3])
 	add_child(ch)
-	_hover(ch, "馆规（前任手抄）", func() -> String: return "纸条和照片一张一张点开看。", [$Cork/Board])
+	_hover(ch, "馆规（老员工手抄）", func() -> String: return "纸条和照片一张一张点开看。", [$Cork/Board])
 	var items: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://Data/rules.json")).items
 	for key: String in items:
 		var it: Dictionary = items[key]
@@ -81,7 +81,7 @@ func _ready() -> void:
 				area.accept_event()
 				cork_clicked.emit(key))
 		add_child(area)
-		var title := "馆规：" + str(it.title) if it.type == "note" else "前任拍的照片"
+		var title := "馆规：" + str(it.title) if it.type == "note" else "老员工拍的照片"
 		var hint := "点开看。" if it.type == "note" else "点开看：%s单元。" % it.unit
 		_hover(area, title, func() -> String: return hint, [node])
 	var chart: Sprite2D = $Rail/UnitChart
@@ -113,8 +113,8 @@ func _ready() -> void:
 			["Pegboard/Thermometer", "测温枪", &"thermometer", "点开，对准它测体温，和档案热度对照。"],
 			["Pegboard/Magnifier", "原图透镜", &"lens", "照出它的真身。每晚只能照一位。"],
 			["Shelf/Scanner", "情绪扫描仪", &"scanner", "读它的情绪，和档案数值页的情绪对照。"],
-			["Shelf/Camera", "拍立得", &"camera", "前任留下的。好像坏了。"],
-			["Shelf/CoinJar", "硬币罐", &"coin_jar", "判对一位，馆长发一枚。"]]:
+			["Shelf/Camera", "拍立得", &"camera", "老员工留下的。好像坏了。"],
+			["Shelf/CoinJar", "硬币罐", &"coin_jar", "罐里有 %d 枚硬币。点一下数一数。"]]:
 		var node: Sprite2D = get_node(spec[0])
 		var area := Control.new()
 		area.position = node.position
@@ -126,14 +126,43 @@ func _ready() -> void:
 			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and Game.unlocked(tool):
 				area.accept_event()
 				area.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-				tool_clicked.emit(tool))
+				if tool == &"coin_jar":
+					_count_coins(node)
+				else:
+					tool_clicked.emit(tool))
 		area.mouse_entered.connect(func() -> void:
 			area.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if Game.unlocked(tool) else Control.CURSOR_ARROW)
 		var text: String = spec[3]
 		_hover(area, spec[1], func() -> String:
-			return text if Game.unlocked(tool) else "第 %d 晚解锁。" % int(Game.UNLOCK_NIGHT.get(tool, 1)), [node])
+			if not Game.unlocked(tool):
+				return "第 %d 晚解锁。" % int(Game.UNLOCK_NIGHT.get(tool, 1))
+			return text % Game.coins if tool == &"coin_jar" else text, [node])
 	_build_pinup()
 	_build_tip()
+
+
+## 点硬币罐：罐子上方冒出「N 枚」，往上飘一点再淡掉；卡片开着的话也跟着刷新。
+func _count_coins(jar: Sprite2D) -> void:
+	Sfx.play(self, &"coin_jar")
+	if _tip.visible:
+		_tip_hint.text = "罐里有 %d 枚硬币。点一下数一数。" % Game.coins
+	var l := _tip_label(Color8(244, 206, 110))
+	l.text = "%d 枚" % Game.coins
+	l.add_theme_color_override("font_outline_color", Color8(46, 34, 56))
+	l.add_theme_constant_override("outline_size", 4)
+	var m := CanvasItemMaterial.new()
+	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED       # 房间是暗的，字不跟着暗
+	l.use_parent_material = false
+	l.material = m
+	add_child(l)
+	l.reset_size()
+	var size := jar.texture.get_size()
+	l.position = jar.global_position - global_position + Vector2((size.x - l.size.x) * 0.5, 10)
+	var tw := l.create_tween()
+	tw.set_parallel()
+	tw.tween_property(l, "position:y", l.position.y - 14, 1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "modulate:a", 0.0, 0.5).set_delay(0.8)
+	tw.chain().tween_callback(l.queue_free)
 
 
 # ---------------------------------------------------------------------------
@@ -250,7 +279,7 @@ func _build_pinup() -> void:
 			area.accept_event()
 			pinup_clicked.emit())
 	add_child(area)
-	_hover(area, "奶龙写真", func() -> String: return "在前任小铺买的。点开看。", [pin])
+	_hover(area, "奶龙写真", func() -> String: return "在老员工小铺买的。点开看。", [pin])
 	_pinup = [pin, area]
 	Game.owned_changed.connect(_refresh_pinup)     # 连方法不连 lambda：被辞退重载场景后，旧页面的连接跟着自动断开
 	Game.night_changed.connect(_refresh_pinup)

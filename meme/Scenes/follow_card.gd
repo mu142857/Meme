@@ -1,9 +1,9 @@
 class_name FollowCard
 extends Control
 
-## 关注卡：盖在档案电脑屏幕上（190×194），和开始菜单一个样子。第二晚木木扣上罩子以后弹出来。
+## 关注卡：盖在档案电脑屏幕上（190×194），和开始菜单一个样子。第二晚木木把键锁上以后弹出来。
 ## 「去关注」打开作者主页；「我已关注」去查（Game.check_follow），查到了 → followed，卡片自己收起。
-## 没有「返回」「跳过」：不关注，罩子就不掀开。
+## 没有「返回」「跳过」：不关注，锁就不开。
 ## 网页上每 2 秒自己查一次（像《不散》的关注卡），玩家去关注完回来，不用再点「我已关注」也会自动放行。
 
 signal followed
@@ -38,9 +38,9 @@ func _ready() -> void:
 	bar.size = Vector2(W, 15)
 	bar.use_parent_material = true
 	add_child(bar)
-	_text("木木扣上了罩子", 36, WHITE)
+	_text("木木把键锁上了", 36, WHITE)
 	_text("关注一下作者，", 60, WHITE)
-	_text("罩子才会打开。", 78, WHITE)
+	_text("锁才会打开。", 78, WHITE)
 	_button("去关注", Rect2(20, 116, (W - 46) * 0.5, 20), Game.open_author_page)
 	_button("我已关注", Rect2(26 + (W - 46) * 0.5, 116, (W - 46) * 0.5, 20), _check)
 	_hint = _text("", 150, DIM)
@@ -49,7 +49,7 @@ func _ready() -> void:
 	Game.dev_changed.connect(_on_dev)
 
 
-## 开了开发者模式就算关注了，罩子直接打开。
+## 开了开发者模式就算关注了，锁直接打开。
 func _on_dev() -> void:
 	if Game.following and is_inside_tree() and not is_queued_for_deletion():
 		Game.dev_changed.disconnect(_on_dev)

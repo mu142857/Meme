@@ -9,8 +9,10 @@ extends Node
 ## （只报数字）、馆长警告。这一晚有错就记一次警告，攒满 Game.MAX_WARNINGS 被辞退（游戏结束，重新开始）。
 ## 没被辞退：开灯、显示器重新开机（和开场一样闪着亮起来），下一晚（越往后破绽越少）。
 ## 成绩记在 Game：judged、correct。
-## 第二晚第一位固定是「小名是木木」（作者本人，Data/specials.json）：他主动打招呼，然后扣上关注罩，
-## 罩住归档键和封存键，档案电脑上弹关注卡；关注了罩子才掀开。他永远通过：按绿键对，封存算错。
+## 第二晚第一位固定是「小名是木木」（作者本人，Data/specials.json）。人设是一个互联网 bug（作者 2026-10-12 定的）：
+## 查无来历，人脸识别读不出来（读数卡在「识别中」），门禁见他就开，没人修过。他主动打招呼，然后把归档键和封存键锁上，
+## 档案电脑上弹关注卡；关注了才解锁。他永远通过：按绿键对，封存算错。
+## 第六晚第一位又是木木（_mumu_gift）：有馆长警告就帮你撤掉一次，一次警告都没有就给你 10 枚硬币。
 ## 这一晚他算一位，后面再随机来 2 位。
 
 signal night_over(correct: int, total: int)
@@ -38,11 +40,16 @@ func setup(m: Node, f: CctvFeed, n: StickyNote, c: Closeup) -> void:
 	closeup = c
 	var p1: Node = main.get_node("PageMonitors")
 	p1.archive_pressed.connect(_on_archive)
+	p1.seal_opened.connect(_on_seal_opened)
 	p1.seal_pressed.connect(_on_seal)
 	main.get_node("PageInstruments").drawer_clicked.connect(_on_drawer)
 
 
+var _running := false     # 夜班开始过了（教学关里封存盖归 Tutorial 管）
+
+
 func start() -> void:
+	_running = true
 	_correct = 0
 	_missed = 0
 	_wrong = 0
@@ -53,8 +60,9 @@ func start() -> void:
 	feed.can_ask = true
 	note.point(Rect2())
 	var mumu := Game.night == 2 and not Game.mumu_done
+	var gift := Game.night == MUMU_GIFT_NIGHT and not Game.mumu_gift_done
 	Game.tonight = NightRules.roll(Game.night, gen)   # 今夜快讯：先抽规则，来访者照着规则生成
-	_queue = gen.night(Game.visitors_for(Game.night) - (1 if mumu else 0), Game.night, NightRules.memes_needed())
+	_queue = gen.night(Game.visitors_for(Game.night) - (1 if mumu or gift else 0), Game.night, NightRules.memes_needed())
 	for arg in OS.get_cmdline_user_args():          # 调试：--force=emo_panic,call_home 第一位换成带这些怪异的假货；--meme=niulai 指定梗
 		if arg.begins_with("--force="):
 			var meme := str(_queue[0].meme)
@@ -68,27 +76,32 @@ func start() -> void:
 	if not Game.tonight.is_empty():                 # 开班前先看快讯（之后夹在第二页的夹子上，随时能看）
 		var card := EndCard.new()
 		main.add_child(card)
-		await card._show(["第 %d 夜 · 今夜快讯" % Game.night] + NightRules.lines().map(func(t: String) -> String: return "· " + t)
-			+ ["只在今晚有效。贴在第二页的夹子上，随时能看。"], "开始值班", [], true)
+		var ls := ["第 %d 夜：今夜快讯" % Game.night]
+		for i in Game.tonight.size():
+			ls.append("%d. %s" % [i + 1, Game.tonight[i].text])
+		ls.append("只在今晚有效。贴在第二页的夹子上，随时能看。")
+		await card._show(ls, "开始值班", [], true)
 		card.queue_free()
 	if mumu:
 		await _mumu()
+	elif gift:
+		await _mumu_gift()
 	_next()
 
 
 ## 第二晚开头：木木（你的像素小人，背景是他的海上小岛头像）。先查有没有关注作者
 ## （网页上问 Toy SDK；不在网页上看 Game.following）：
-## 关注了 → 他道谢「最爱你们了！」，自己就过了（算判对）；没关注 → 扣上罩子、弹关注卡，关注了再道谢、过。
+## 关注了 → 他道谢「最爱你们了！」，自己就过了（算判对）；没关注 → 把键锁上、弹关注卡，关注了再道谢、过。
 func _mumu() -> void:
 	var p1: Node = main.get_node("PageMonitors")
 	var specials: Array = JSON.parse_string(FileAccess.get_file_as_string("res://Data/specials.json"))
 	current = specials[0].duplicate(true)
 	await feed.arrive(current)
 	feed.can_ask = false
-	note.say("第 1 位……等等，这不是前任吗？")
+	note.say("第 1 位……读数卡住了？")
 	await feed.scanned
 	await get_tree().create_timer(0.6).timeout
-	await feed.prompt("你好，我是木木，这个游戏是我做的。", ["你好", "……", "前任？"])
+	await feed.prompt("你好，我是木木，这个游戏的开发者。", ["你好", "……", "你是 bug？"])
 	var followed := Game.following
 	if OS.has_feature("web") and not followed:
 		var r := [null]
@@ -99,19 +112,54 @@ func _mumu() -> void:
 	if not followed:
 		await feed.prompt("通关之前，帮我个忙。", ["什么忙？"])
 		p1.set_cover(true)
-		note.say("他把两个键都罩住了。关注一下作者，罩子才会打开。")
+		note.say("他把两个键都锁上了。关注一下作者，锁才会打开。")
 		var card := FollowCard.new()
 		card.position = p1.archive.position
 		p1.get_node("Archive").add_child(card)
-		var nag := func() -> void: note.nag("罩着呢。先在右边电脑上关注作者。")
+		var nag := func() -> void: note.nag("锁着呢。先在右边电脑上关注作者。")
 		p1.cover_clicked.connect(nag)
 		await card.followed
 		p1.cover_clicked.disconnect(nag)
 		p1.set_cover(false)
 	await feed.say("谢谢关注！最爱你们了！", 1.6)
-	# 他自己进去了：算放行、判对，不用按绿键
 	Game.mumu_done = true
 	Achievements.unlock("mumu")
+	await _mumu_pass()
+
+
+const MUMU_GIFT_NIGHT := 6
+const MUMU_GIFT_COINS := 10
+
+
+## 第六晚开头：木木又来了。馆长有警告 → 帮你撤掉一次；一次警告都没有 → 给你 MUMU_GIFT_COINS 枚硬币。不用关注，也不锁键。
+func _mumu_gift() -> void:
+	var specials: Array = JSON.parse_string(FileAccess.get_file_as_string("res://Data/specials.json"))
+	current = specials[0].duplicate(true)
+	await feed.arrive(current)
+	feed.can_ask = false
+	note.say("第 1 位……又卡住了。是木木。")
+	await feed.scanned
+	await get_tree().create_timer(0.6).timeout
+	await feed.prompt("又见面了。这几天干得怎么样？", ["还行", "……", "馆长好凶"])
+	if Game.warnings > 0:
+		await feed.say("馆长的记录，我帮你删一条。", 1.6)
+		Game.warnings -= 1
+		Sfx.play(self, &"buy")
+		note.say("馆长的警告记录少了一条（现在 %d/%d）。" % [Game.warnings, Game.MAX_WARNINGS])
+	else:
+		await feed.say("一次警告都没有？给你刷几个硬币。", 1.6)
+		Game.coins += MUMU_GIFT_COINS
+		Sfx.play(self, &"buy")
+		note.say("硬币罐里凭空多了 %d 枚硬币。" % MUMU_GIFT_COINS)
+	await get_tree().create_timer(2.4).timeout
+	await feed.say("我先进去了，加油。", 1.4)
+	Game.mumu_gift_done = true
+	await _mumu_pass()
+
+
+## 木木自己进去了：算放行、判对，不用按绿键（第二晚、第六晚都一样）。
+func _mumu_pass() -> void:
+	var p1: Node = main.get_node("PageMonitors")
 	Game.cycle_judged += 1
 	Game.cycle_correct += 1
 	_records.append({"label": "小名是木木", "sealed": false, "fake": false, "right": true, "tells": "", "always_pass": true, "v": current})
@@ -121,7 +169,7 @@ func _mumu() -> void:
 	Game.coins += 1
 	feed.burst(feed.clear_visitor)
 	p1.set_readout("已归档")
-	note.say("木木进去了。前任对你挺满意的。")
+	note.say("它进去了。这个 bug 没人修。")
 	await get_tree().create_timer(3.0).timeout
 	p1.set_readout("待机中")
 	feed.can_ask = true
@@ -152,6 +200,23 @@ func _on_drawer() -> void:
 func _on_archive() -> void:
 	if _deciding:
 		_judge(false)
+	elif _mumu_here():
+		note.nag("不用按，木木会自己进去。")
+
+
+## 掀封存盖：只有正在判一位的时候能掀开。别的时候（木木在、两位之间）盖子马上合回去，
+## 不然掀开的盖子会留到下一位，下一位点一下就直接封了。
+func _on_seal_opened() -> void:
+	if not _running or _deciding:
+		return
+	main.get_node("PageMonitors").close_seal()
+	if _mumu_here():
+		note.nag("封不了。封存系统认不出它。")
+
+
+## 木木正站在监控里（第二晚、第六晚开头那一段）。
+func _mumu_here() -> bool:
+	return current.get("meme", "") == "mumu" and not feed.visitor.is_empty()
 
 
 func _on_seal() -> void:
@@ -175,6 +240,7 @@ func _judge(sealed: bool) -> void:
 	if sealed:
 		feed.capture()
 	else:
+		main.get_node("PageMonitors").close_seal()   # 掀开盖子又改按了绿键：盖子合上，别留给下一位
 		feed.burst(feed.clear_visitor)
 		main.get_node("PageMonitors").set_readout("已归档")
 	var covered := ""                              # 判错了但被道具兜住：不算错

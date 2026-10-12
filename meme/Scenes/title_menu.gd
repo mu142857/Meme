@@ -7,6 +7,7 @@ extends Control
 ##   开始游戏  点开分成左右两半：右半「开始教学」，左半「直接开始」（暗的，要先关注作者）
 ##   排行榜    天数榜、成就榜（Scenes/leaderboard_page.gd，整页盖上来）
 ##   成就      Scenes/achievement_page.gd
+##   开发人员  监控屏变绿、一页页打出制作和感谢（Scenes/credits_view.gd，内容 Data/credits.json）
 ## 「直接开始」没关注时弹关注卡：去关注 / 我已关注（网页上会去查；不在网页上直接放行，方便测试）。
 ## 版本号连点 DEV_TAPS 下（两下之间不超过 DEV_TAP_GAP 毫秒）开关开发者模式（Shared/dev_panel.gd）：手机上没有 F8。
 ## 开了就算关注了，正停在「直接开始」或关注卡这一页的话，回到刷新过的开始游戏页。
@@ -15,6 +16,7 @@ extends Control
 signal start_tutorial
 signal start_game
 signal continue_game
+signal show_credits      # 「开发人员」：Main 在监控屏上放制作人员（Scenes/credits_view.gd）
 
 const FONT: FontFile = preload("res://Shared/PixelFont.ttf")
 const BG := Color8(52, 48, 92)
@@ -65,21 +67,24 @@ func _on_save_changed() -> void:
 
 func _show_main() -> void:
 	_clear()
-	_text("2026 梗档案馆", Vector2(0, 30), WHITE, true)
+	_text("2026热梗档案馆", Vector2(0, 30), WHITE, true)
 	_text("夜班监控系统", Vector2(0, 48), DIM, true)
 	_at_main = true
+	var half := (W - 46) * 0.5
 	if can_continue:
 		var label := ("继续：第 %d 天" % saved_night) if saved_night > 1 else "继续游戏"
-		_button(label, Rect2(20, 74, W - 40, 26), func() -> void: continue_game.emit(), "play")
-		_button("开始游戏", Rect2(20, 108, W - 40, 24), _show_split)
-		_button("排行榜", Rect2(20, 140, (W - 46) * 0.5, 24), _show_rank, "rank")
-		_button("成就", Rect2(26 + (W - 46) * 0.5, 140, (W - 46) * 0.5, 24), _show_achievements, "medal")
+		_button(label, Rect2(20, 70, W - 40, 24), func() -> void: continue_game.emit(), "play")
+		_button("开始游戏", Rect2(20, 100, W - 40, 22), _show_split)
+		_button("排行榜", Rect2(20, 128, half, 22), _show_rank, "rank")
+		_button("成就", Rect2(26 + half, 128, half, 22), _show_achievements, "medal")
+		_button("开发人员", Rect2(20, 156, W - 40, 18), func() -> void: show_credits.emit())
 	else:
-		_button("开始游戏", Rect2(20, 86, W - 40, 26), _show_split, "play")
-		_button("排行榜", Rect2(20, 120, (W - 46) * 0.5, 24), _show_rank, "rank")
-		_button("成就", Rect2(26 + (W - 46) * 0.5, 120, (W - 46) * 0.5, 24), _show_achievements, "medal")
+		_button("开始游戏", Rect2(20, 80, W - 40, 26), _show_split, "play")
+		_button("排行榜", Rect2(20, 114, half, 24), _show_rank, "rank")
+		_button("成就", Rect2(26 + half, 114, half, 24), _show_achievements, "medal")
+		_button("开发人员", Rect2(20, 146, W - 40, 22), func() -> void: show_credits.emit())
 	var v := Settings.version()
-	var ver := _text(v if v != "" else "v0.1", Vector2(0, H - 22), Color(DIM, 0.6), true)
+	var ver := _text(v if v != "" else "v0.1", Vector2(0, H - 16), Color(DIM, 0.6), true)
 	ver.mouse_filter = Control.MOUSE_FILTER_STOP
 	ver.gui_input.connect(_tap_version)
 
@@ -141,6 +146,26 @@ func _check_follow() -> void:
 			_show_split()
 		elif is_instance_valid(hint):
 			hint.text = "还没查到关注，稍后再试")
+
+
+## 「开发人员」演示时这块屏的样子：只写在放什么、第几页，只有「下一页」「返回」两个键（别的键都收起来，不能半路走掉）。
+## 左边监控屏上直接点也能翻页；放完或者点了返回，回到首页。
+func show_credits_side(cv: CreditsView) -> void:
+	_clear()
+	_text("开发人员", Vector2(0, 30), WHITE, true)
+	_text("左边监控屏正在放", Vector2(0, 54), DIM, true)
+	_text("点它也能翻页", Vector2(0, 72), DIM, true)
+	var page := _text("", Vector2(0, 100), WHITE, true)
+	var update := func(i: int, n: int) -> void:
+		if is_instance_valid(page):
+			page.text = "第 %d / %d 页" % [i + 1, n]
+	update.call(0, cv.page_count())
+	cv.page_changed.connect(update)
+	cv.closed.connect(func() -> void:
+		if not locked:
+			_show_main())
+	_button("下一页", Rect2(20, 126, W - 40, 24), cv.next_page, "play")
+	_button("返回", Rect2(20, 158, 64, 22), cv.finish, "back")
 
 
 ## 成就：整页盖上来（Scenes/achievement_page.gd），关掉回到开始菜单。

@@ -63,7 +63,7 @@ const SOUNDS := {
 	&"ding": {"file": "ding"},                    # ……到件灯亮，一声小铃
 	&"paper": {"file": "page", "db": -6.0},       # 申请单、馆规、分区对照表拿起来看
 	&"paper_down": {"file": "page", "from": 0.3, "db": -14.0, "pitch": 1.2},   # 放下
-	&"note": {"file": "page", "db": -16.0, "pitch": 1.35, "gap": 0.3},   # 前任换一张便利贴
+	&"note": {"file": "page", "db": -16.0, "pitch": 1.35, "gap": 0.3},   # 老员工换一张便利贴
 	# 第二晚：木木的关注罩
 	&"cover_drop": {"file": "hit", "to": 0.7, "pitch": 1.5, "db": -8.0},   # 罩子扣下来
 	&"cover_lift": {"file": "take", "db": -4.0},  # 罩子抬走
@@ -71,7 +71,8 @@ const SOUNDS := {
 	# 一晚结束的字卡
 	&"warning": {"file": "hit", "to": 1.2, "pitch": 0.9, "db": -6.0},   # 这一晚判错了：又记一次警告
 	&"fired": {"file": "evil_bell", "db": -4.0},  # 警告攒满，被辞退
-	&"buy": {"file": "ding", "pitch": 1.3, "db": -6.0},   # 商店：下单成功
+	&"buy": {"file": "ding", "pitch": 1.3, "db": -6.0},
+	&"coin_jar": {"file": "ding", "pitch": 1.7, "db": -10.0, "gap": 0.1, "sound": true},   # 点硬币罐数钱   # 商店：下单成功
 	&"achieve": {"file": "ding", "pitch": 0.9, "db": -4.0},   # 成就解锁（顶上滑下来一条）
 	&"dial": {"file": "click", "from": 0.04, "db": -10.0, "pitch": 0.8, "gap": 0.06, "sound": true},   # 电话转盘一格一格转回去
 	&"ring": {"file": "beep", "pitch": 0.55, "db": -10.0},   # 电话那头：嘟——

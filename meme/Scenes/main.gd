@@ -140,7 +140,21 @@ func _show_title(resume := false) -> void:
 	title.start_tutorial.connect(_leave_title.bind("tutorial"))
 	title.start_game.connect(_leave_title.bind("night"))
 	title.continue_game.connect(_leave_title.bind("continue"))
+	title.show_credits.connect(_show_credits)
 	music.set_unit(NightMusic.ORIGINAL)
+
+
+## 开始菜单「开发人员」：左边监控屏变绿，一页页打出制作和感谢；这期间监控画面停在空走廊（来访者先藏起来）。
+var _credits: CreditsView
+
+
+func _show_credits() -> void:
+	if _credits != null and is_instance_valid(_credits):
+		return
+	_credits = CreditsView.new()
+	_credits.open(feed)
+	if title != null:                              # 右边屏幕换成演示时的那一页：页码、下一页、返回（别的键先收起来）
+		title.show_credits_side(_credits)
 
 
 ## 设置里点了「返回主菜单」：游戏停住，切回第一页，盖在上面的东西先藏起来，开始菜单淡入。
@@ -259,7 +273,7 @@ func _open_tool(tool: StringName) -> void:
 			add_child(v)
 			v.open(feed, night.gen)
 			_tool_view = v
-		&"camera":                                      # 拍立得是坏的：点了只咔一声，前任的便利贴说一句
+		&"camera":                                      # 拍立得是坏的：点了只咔一声，老员工的便利贴说一句
 			Sfx.play(self, &"camera_jam")
 			note.nag("拍立得坏了，按不下去。")
 		&"scanner", &"phone", &"lens":                 # 情绪扫描仪、电话、原图透镜（Scenes/tool_page.gd 的子类）
@@ -365,8 +379,9 @@ func _debug_shot() -> void:
 		elif arg == "--page=2":
 			_show(2)
 		elif arg == "--end-night":           # 调试：直接看一晚结束（假装放走了 1 个）
-			night._missed = 1
-			night._end.call_deferred()
+			(func() -> void:                     # 等这一晚 start() 清完计数再改，不然放走的那 1 个被清掉
+				night._missed = 1
+				night._end()).call_deferred()
 		elif arg == "--unfollow":
 			Game.following = false
 		elif arg == "--tip":                 # 调试：第二页电话的悬停卡片
@@ -419,6 +434,22 @@ func _debug_shot() -> void:
 			get_tree().create_timer(8.0).timeout.connect(func() -> void:
 				_show(2)
 				$PageInstruments.bulletin_clicked.emit())
+		elif arg.begins_with("--credits"):   # 调试：开发人员（--credits=2 翻到第 2 页）
+			var pg := int(arg.get_slice("=", 1)) if "=" in arg else 1
+			(func() -> void:
+				while not Settings.can_open():     # 等开机走完、开始菜单能点了（玩家也只能这时候点）
+					await get_tree().process_frame
+				await get_tree().create_timer(0.5).timeout
+				_show_credits()
+				for i in pg - 1:                   # 真的「点」监控屏中间（走正常的输入，和玩家点一样）
+					await get_tree().create_timer(1.2).timeout
+					for pressed in [true, false]:
+						var ev := InputEventMouseButton.new()
+						ev.button_index = MOUSE_BUTTON_LEFT
+						ev.pressed = pressed
+						ev.position = feed._screen.get_center()
+						get_viewport().push_input(ev, true)
+			).call_deferred()       # lambda 以循环结尾：右括号单独一行
 		elif arg == "--achievements":        # 调试：成就页
 			(func() -> void:
 				var page := AchievementPage.new()
@@ -441,6 +472,9 @@ func _debug_shot() -> void:
 			var card2 := EndCard.new()
 			add_child(card2)
 			card2._shop.call_deferred()
+		elif arg == "--count-coins":          # 调试：点了硬币罐（配 --page=2）
+			Game.coins = 12
+			$PageInstruments._count_coins.call_deferred($PageInstruments/Shelf/CoinJar)
 		elif arg == "--rules":
 			$PageInstruments.cork_clicked.emit.call_deferred("Note1")
 		elif arg.begins_with("--cork="):        # 调试：点开软木板上的某一张，例：--cork=Note2
@@ -466,6 +500,11 @@ func _debug_shot() -> void:
 			feed._set_unit.call_deferred(arg.trim_prefix("--unit="))
 		elif arg == "--detail":
 			$PageMonitors.archive.show_detail(0)
+		elif arg.begins_with("--detail="):          # 调试：打开某个梗的详情页（梗的 id，比如 --detail=shisan）
+			var a: Control = $PageMonitors.archive
+			for i in a.memes.size():
+				if a.memes[i].id == arg.trim_prefix("--detail="):
+					a.show_detail(i)
 		elif arg.begins_with("--search="):
 			$PageMonitors.archive._search.text = arg.trim_prefix("--search=")
 			$PageMonitors.archive._fill_list()

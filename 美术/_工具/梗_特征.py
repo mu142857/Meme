@@ -228,7 +228,7 @@ def niulai_noears(a):                                   # 两边伸出来的角�
     return erase(a, feather(m.astype(np.float32), 1.5))
 
 
-def niulai_longears(a):                                 # 角变得又长又尖
+def niulai_longears(a):                                 # 耳朵变得又长又尖
     a = stretch(a, 0.06, 0.1, 0.215, 0.32, 1.6, 1.7, 0.215, 0.32)
     return stretch(a, 0.785, 0.09, 0.94, 0.32, 1.6, 1.7, 0.785, 0.32)
 
@@ -468,8 +468,8 @@ FEATS = {
     'niulai': [
         ('noseeyes', '鼻孔的位置长着一对眼睛', True, {'niulai': niulai_noseeyes}),
         ('dad', '字幕「妈妈」变成了「爸爸」', True, {'niulai': niulai_dad}),
-        ('noears', '两边的角不见了', True, {'niulai': niulai_noears}),
-        ('longears', '角变得又长又尖', True, {'niulai': niulai_longears}),
+        ('noears', '两边的耳朵不见了', True, {'niulai': niulai_noears}),
+        ('longears', '耳朵变得又长又尖', True, {'niulai': niulai_longears}),
     ],
     'dingdong': [
         ('bellybeak', '肚子上又长了一张嘴', True, {'dingdong': dingdong_bellybeak}),
@@ -516,6 +516,20 @@ FEATS = {
 }
 
 
+# 换的是哪一「格」外貌：问话里「外貌」那几个问题按格子问（作者 2026-10-12），假货被问到换过的那一格会承认、装傻或者照原样说
+SLOTS = {
+    'noseeyes': '鼻子', 'noears': '头上', 'longears': '头上',
+    'bellybeak': '身子', 'bluecomb': '头上', 'nocomb': '头上', 'blackbeak': '嘴',
+    'pouch': '身子', 'bluenose': '鼻子', 'oneear': '头上', 'notail': '身子',
+    'extraleg': '手脚', 'pinknose': '鼻子',
+    'slit': '眼睛', 'blacknose': '鼻子', 'orangepaw': '手脚',
+    'nomouth': '嘴', 'redhands': '手脚', 'nobelly': '身子',
+    'widegrin': '嘴', 'blondhair': '头上', 'blackteeth': '嘴',
+    'grin': '嘴', 'hairpeek': '头上',
+    'noface': '眼睛', 'redshirt': '颜色',
+}
+
+
 def build(memes):
     for meme in memes:
         for feat, name, _, jobs in FEATS[meme]:
@@ -540,7 +554,10 @@ def write_roster():
                     m[res(img + '.png')] = res(f'swap/{folder}_{feat}/{f}.png')
                 else:
                     m[res(img + '.png')] = res(f'swap/{img}_{feat}.png')
-            swaps.append({'id': feat, 'name': name, 'obvious': obvious, 'map': m})
+            sw = {'id': feat, 'name': name, 'obvious': obvious, 'map': m}
+            if feat in SLOTS:
+                sw['slot'] = SLOTS[feat]
+            swaps.append(sw)
         r['swaps'] = swaps
     json.dump(roster, open(ROSTER, 'w'), ensure_ascii=False, indent=1)
     print('roster.json 已写入 swaps')

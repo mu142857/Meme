@@ -87,11 +87,22 @@ func make(base: Dictionary, fake: bool, night_no := 1) -> Dictionary:
 		var a := _pick_by_category(pool, night_no)
 		_take(a, groups)
 		picked.append(a)
-	for a: Dictionary in picked:
-		Anomaly.apply(a, v, self)
+	_apply_all(v, picked, night_no)
 	v["tells"] = picked.map(func(a: Dictionary) -> String: return a.id)
 	_mark(v, picked)
 	return v
+
+
+## 先套改样子的、改别处的，再定外貌问题怎么答（Anomaly.look_talk），最后套「问话」类：
+## 说话腔调（加「回答：」、倒着说……）也要套到外貌的回答上。
+func _apply_all(v: Dictionary, picked: Array, night_no: int) -> void:
+	for a: Dictionary in picked:
+		if a.cat != "问话":
+			Anomaly.apply(a, v, self)
+	Anomaly.look_talk(v, picked, self, night_no)
+	for a: Dictionary in picked:
+		if a.cat == "问话":
+			Anomaly.apply(a, v, self)
 
 
 ## 互斥：同组只抽一个；换成冒牌图（fake_pose）以后原来的眼睛、嘴标注就对不上了，所以冒牌和眼睛、嘴类不同时出；
@@ -127,7 +138,8 @@ static func _on_face(a: Dictionary) -> bool:
 ## 记下这个假货「说话有没有在骗你」「样子有没有不对」：商店里的测谎服务、外貌检测仪看这两个。
 static func _mark(v: Dictionary, picked: Array) -> void:
 	v["lies"] = picked.any(func(a: Dictionary) -> bool: return a.cat == "问话") \
-			or v.get("rule_tells", []).any(func(t: String) -> bool: return "大声" in t)
+			or v.get("rule_tells", []).any(func(t: String) -> bool: return "大声" in t) \
+			or v.get("look_modes", {}).values().any(func(m: String) -> bool: return m != "admit")   # 外貌照原样说、装傻
 	v["looks_odd"] = picked.any(func(a: Dictionary) -> bool:
 		return a.cat in ["动作", "监控", "眼睛", "嘴", "颜色", "形状", "表面", "冒牌"])
 
@@ -138,11 +150,9 @@ func make_with(base: Dictionary, ids: Array) -> Dictionary:
 	v["fake"] = true
 	var used := []
 	for id: String in ids:
-		var a := find(id)
-		if a.is_empty():
-			continue
-		Anomaly.apply(a, v, self)
-		used.append(id)
+		if not find(id).is_empty():
+			used.append(id)
+	_apply_all(v, used.map(func(id: String) -> Dictionary: return find(id)), 7)
 	v["tells"] = used
 	_mark(v, used.map(func(id: String) -> Dictionary: return find(id)))
 	return v
@@ -172,6 +182,7 @@ func _fresh(base: Dictionary) -> Dictionary:
 	var m := meme_of(v)
 	v["contacts"] = contacts_of(m)                  # 电话本：档案里的亲友（Scenes/phone_view.gd）
 	v["emo_base"] = emotions_of(m)                  # 档案里的情绪（Scenes/scanner_view.gd）
+	Anomaly.add_looks(v)                            # 外貌问话：looks 加进 answers，排在身份问题后面
 	NightRules.apply_all(v, self)                   # 今夜快讯：改道、嗓子哑、灯坏了……真身假货都先照规则来
 	return v
 

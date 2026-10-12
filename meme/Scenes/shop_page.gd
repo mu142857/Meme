@@ -1,7 +1,7 @@
 class_name ShopPage
 extends CanvasLayer
 
-## 一晚结束「去商店」：关了灯的屋里，一台屏幕亮着一个网购页面——前任开的「前任小铺」。
+## 一晚结束「去商店」：关了灯的屋里，一台屏幕亮着一个网购页面——老员工开的「老员工小铺」。
 ## 顶上：浏览器地址栏；橙色店铺抬头（标志、店名、口号、余额、馆长警告）。
 ## 列表：五样一排的卡片（商品图、名字、价格、已售、「立即抢购」）。点卡片 → 商品详情（大图、说明、买家评价、「立即购买」）。
 ## 列表能往下拖（鼠标拖、触屏拖、滚轮都行），右边一条细滚动条：上面一排道具，下面一行「收藏品」小标题，
@@ -10,10 +10,12 @@ extends CanvasLayer
 ## 买到了弹一行「下单成功」；买过的卡片右上角贴「×N」（收藏品数手里有几个，只有一份的买过就写「已拥有」）。
 ## 商品和规则在 Game.SHOP / Game.buy，这里只管样子。
 ## 底下「返回」（回字卡；详情页里是回列表）和「下一天」。run() 等玩家点完，返回 "返回" 或 "下一天"。
+## 屏幕上盖一层显示器玻璃（Shared/screen_glass.gdshader）：细扫描线、滚动亮带、四角压暗、左上反光。
 ## 图标：美术/_工具/商店图标.py → Art/shop/。第 155 层，盖在一晚结束的字卡上。
 
 const FONT: FontFile = preload("res://Shared/PixelFont.ttf")
 const ART := "res://Art/shop/"
+const GLASS: Shader = preload("res://Shared/screen_glass.gdshader")
 
 const ROOM := Color8(16, 12, 22)
 const BEZEL := [Color8(80, 76, 106), Color8(100, 96, 128), Color8(62, 58, 86)]   # 面、受光边、背光边
@@ -131,11 +133,11 @@ func _build() -> void:
 	_root.add_child(shell)
 
 	# 地址栏
-	_label("qianren.shop/夜班专供", Vector2(48, 10), Color8(150, 146, 172))
+	_label("laoyuangong.shop/夜班专供", Vector2(48, 10), Color8(150, 146, 172))
 	# 店铺抬头
 	_icon("shop_logo", Vector2(18, 31))
-	_label("前任小铺", Vector2(40, 32), WHITE)
-	_label("夜班同事专供，明晚上班前送到", Vector2(106, 32), Color8(252, 218, 196))
+	_label("老员工小铺", Vector2(40, 32), WHITE)
+	_label("夜班同事专供，明晚上班前送到", Vector2(118, 32), Color8(252, 218, 196))
 	_icon("shop_coin", Vector2(330, 35))                   # 余额往左让一点：白班调令要攒到三位数
 	_coins = _label("", Vector2(343, 32), WHITE)
 	_icon("shop_warn", Vector2(404, 35))
@@ -149,6 +151,13 @@ func _build() -> void:
 	_toast = _label("", Vector2(SCREEN.position.x, 233), PRICE, 14, SCREEN.size.x, true, _root)   # 下单成功：暂时顶替上面那句
 	_back = _key("← 返回", Rect2(18, 230, 84, 22), KEY_PLAIN, KEY_PLAIN_HOVER, _on_back)
 	_key("下一天 →", Rect2(378, 230, 84, 22), KEY_PLAIN, KEY_PLAIN_HOVER, func() -> void: _pick = "下一天")
+	var glass := ColorRect.new()                     # 屏幕玻璃：扫描线、滚动亮带、反光（Shared/screen_glass.gdshader），盖在网页最上面
+	glass.position = SCREEN.position
+	glass.size = SCREEN.size
+	glass.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	glass.material = ShaderMaterial.new()
+	(glass.material as ShaderMaterial).shader = GLASS
+	_root.add_child(glass)
 
 
 func _draw_shell(c: Control) -> void:

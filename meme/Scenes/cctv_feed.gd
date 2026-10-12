@@ -8,6 +8,7 @@ extends Node
 ## - 摆放看图的边：图被切齐的那条边贴到画面的同一条边上（胸像贴底边，头像撑满宽度，全身像站在地上）。
 ## - 换姿势时画面花一下（滤镜的 burst），最花的时候换图。
 ## - 直接点监控画面（或按住说话键、空格）弹出问题列表，点一个问；画面上先出你的问题，再一个字一个字出回答。
+##   列表分两层：「问身份 →」「问外貌 →」，外貌问题是 visitor.look_qs（Shared/anomaly.gd 的「外貌问话」）。
 ## - 走廊：来访者走进它要去的单元（Game.UNITS，按档案里的 kind；假货可能走错：unit_override），
 ##   背景换成那个单元的走廊（Art/feed/feed_corridor_A～F.png），左上角机位跟着变。
 ##   F 是禁区（Game.FORBIDDEN）：任何东西都不该出现在那里；那条走廊上会动的部分在 Shared/forbidden_zone.gd。
@@ -72,6 +73,11 @@ var can_ask := true            # 为 false 时点画面不出问题列表
 var _menu_shown_at := 0        # 问题 / 回答列表刚出来的一小会儿不认点击：连点画面时第二下不会直接点中某一条
 var voice_on_answer := true    # 回答时放不放它的声音（教学关前半段不放，免得笑声提前露馅）
 var choosing := false          # 它主动问你话、等你选回答的时候（这时点画面不会收起选项）
+## 问题列表分两层（作者 2026-10-12）：先选问身份还是问外貌，再选具体问题。"" = 第一层
+var _menu_group := ""
+const GROUP_ID := "问身份"
+const GROUP_LOOK := "问外貌"
+const MENU_BACK := "← 返回"
 
 var _page: Node2D
 var _screen := Rect2()
@@ -83,6 +89,8 @@ var _body: Sprite2D
 var _holder: Node2D
 var _shadow: Sprite2D
 var _caption: Label
+const CAPTION_H := 52.0      # 字幕框高：放得下三行，字从底下往上排
+const MENU_INSET := 6.0       # 问话列表离监控画面左边、下边的距离
 var _cam: Label
 var _rec: Label
 var _tv: ShaderMaterial
@@ -527,6 +535,9 @@ func toggle_menu() -> void:
 		_menu.visible = false
 		return
 	_menu.visible = not _menu.visible
+	if _menu.visible:                          # 每次打开都从第一层开始
+		_menu_group = ""
+		_fill_menu()
 	_sfx(&"click")
 
 
@@ -938,9 +949,13 @@ func _build_feed() -> void:
 	_rec.position = Vector2(_screen.size.x - 46, 2)
 	_feed.add_child(_rec)
 	_caption = _label(Color8(240, 240, 220))
-	_caption.position = Vector2(6, _screen.size.y - 20)
-	_caption.size = Vector2(_screen.size.x - 12, 18)
+	# 字幕：比画面宽就换行。框子底边贴着画面下沿，字靠底对齐，多出来的行往上长
+	_caption.position = Vector2(6, _screen.size.y - 2 - CAPTION_H)
+	_caption.size = Vector2(_screen.size.x - 12, CAPTION_H)
 	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_caption.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART     # 按词断：句号、问号不会单独落到下一行开头
+	_caption.add_theme_constant_override("line_spacing", -2)
 	_caption.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
 	_caption.add_theme_constant_override("shadow_offset_x", 1)
 	_caption.add_theme_constant_override("shadow_offset_y", 1)
@@ -1079,12 +1094,12 @@ func _build_input(g: Dictionary) -> void:
 	style.set_content_margin_all(6)
 	style.anti_aliasing = false
 	_menu.add_theme_stylebox_override("panel", style)
-	_menu.position = _screen.position + Vector2(10, 92)
-	_menu.custom_minimum_size = Vector2(_screen.size.x - 20, 0)
+	_menu.position = _screen.position + Vector2(MENU_INSET, 92)
 	_menu.material = unshaded
 	_menu.visibility_changed.connect(func() -> void:
 		if _menu.visible:
-			_menu_shown_at = Time.get_ticks_msec())
+			_menu_shown_at = Time.get_ticks_msec()
+		_place_caption())
 	_page.add_child(_menu)
 	_menu_list = VBoxContainer.new()
 	_menu_list.add_theme_constant_override("separation", 3)
@@ -1097,12 +1112,31 @@ func _click_toggle(e: InputEvent) -> void:
 		toggle_menu()
 
 
+## 这位来访者的问题分组：{问身份: [...], 问外貌: [...]}。没有外貌问题的（测试来访者）只有一组。
+func _ask_groups() -> Dictionary:
+	var look: Array = visitor.get("look_qs", [])
+	var ident: Array = visitor.get("answers", {}).keys().filter(func(q: String) -> bool: return not q in look)
+	var g := {GROUP_ID: ident}
+	if not look.is_empty():
+		g[GROUP_LOOK] = look
+	return g
+
+
 ## 填问题列表；给了 choices 就填这几个回答（prompt 用），点了发 chosen 而不是去问话。
+## 问话时分两层：第一层「问身份 →」「问外貌 →」，点了进第二层；第二层是问题，最后一行「← 返回」。
 func _fill_menu(choices: Array = []) -> void:
 	for c in _menu_list.get_children():
 		_menu_list.remove_child(c)
 		c.queue_free()
-	var items: Array = choices if not choices.is_empty() else visitor.get("answers", {}).keys()
+	var groups := _ask_groups()
+	var items: Array = choices
+	if choices.is_empty():
+		if groups.size() == 1:
+			items = groups[GROUP_ID]
+		elif _menu_group == "":
+			items = groups.keys().map(func(k: String) -> String: return k + " →")
+		else:
+			items = groups.get(_menu_group, []) + [MENU_BACK]
 	for q: String in items:
 		var b := Button.new()
 		b.text = q
@@ -1117,7 +1151,20 @@ func _fill_menu(choices: Array = []) -> void:
 			b.add_theme_color_override(st, Color.WHITE)
 		for st in [&"focus", &"normal", &"hover", &"pressed", &"hover_pressed"]:
 			b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
-		if choices.is_empty():
+		if choices.is_empty() and q.ends_with(" →"):
+			b.pressed.connect(func() -> void:
+				if _menu_just_shown():
+					return
+				_sfx(&"click")
+				_menu_group = q.trim_suffix(" →")
+				_fill_menu())
+		elif choices.is_empty() and q == MENU_BACK:
+			b.add_theme_color_override("font_color", Color(0.55, 0.53, 0.5))
+			b.pressed.connect(func() -> void:
+				_sfx(&"click")
+				_menu_group = ""
+				_fill_menu())
+		elif choices.is_empty():
 			b.pressed.connect(func() -> void:
 				if not _menu_just_shown():
 					ask(q))
@@ -1128,6 +1175,27 @@ func _fill_menu(choices: Array = []) -> void:
 				_sfx(&"click")
 				chosen.emit(q))
 		_menu_list.add_child(b)
+	_place_menu.call_deferred()
+
+
+## 问话列表贴在监控画面左下角，宽度跟着最长的一行走；列表长了就往上长（外貌问题 5 个 + 返回 = 6 行）。
+func _place_menu() -> void:
+	_menu.reset_size()
+	_menu.position = _screen.position + Vector2(MENU_INSET, _screen.size.y - MENU_INSET - _menu.size.y)
+	_place_caption()
+
+
+## 字幕平时贴着画面下沿；列表开着的时候（它问你话、等你选）挪到列表上面，不被列表挡住。
+func _place_caption() -> void:
+	var bottom := _screen.size.y - 2.0
+	if _menu.visible:
+		bottom = _menu.position.y - _screen.position.y - 2.0
+	_caption.position.y = bottom - CAPTION_H
+
+
+## 问话列表现在在画面上的位置（教学关的聚光遮罩用）；没打开 → 空。
+func menu_rect() -> Rect2:
+	return Rect2(_menu.position, _menu.size) if _menu.visible else Rect2()
 
 
 func _menu_just_shown() -> bool:

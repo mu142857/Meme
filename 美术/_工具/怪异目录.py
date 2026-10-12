@@ -320,6 +320,11 @@ add('call_since','打给亲友：亲友说好久没见过它了','关系',CALL,'
 # ================= 说话含糊（一听就不对）=================
 add('talk_garble','说话夹着乱码，听不清','问话',RULE,'talk_style',talk={'op':'garble'})
 add('talk_swallow','话说到一半字被吞掉了','问话',RULE,'talk_style',talk={'op':'swallow'})
+# 外貌问话（作者 2026-10-12）：问「你的眼睛是什么样的？」这类，答案对照档案照片和监控画面。needs looks = roster 里写了外貌问答
+add('talk_look_dunno','说不出自己长什么样','问话',PHOTO,'talk_look',talk={'op':'look_dunno'},needs=['looks'])
+add('talk_look_other','说的长相是别的梗的','问话',PHOTO,'talk_look',talk={'op':'look_other'},needs=['looks'])
+add('talk_look_extra','说自己身上还有一样看不见的东西','问话','对照监控画面','talk_look',talk={'op':'look_extra'},needs=['looks'],night=2)
+add('talk_look_precise','长相说得精确得不正常','问话','对照档案口头禅','talk_look',talk={'op':'look_precise'},needs=['looks'],night=2)
 
 # ================= 一眼就能看出来的（前两晚每个假货至少带一个）=================
 # 作者 2026-10-12：前两晚的伪人必须一眼能看出外貌不对（伪人游戏的核心），所以前两晚第一个怪异只从 OBVIOUS_LOOK 里抽

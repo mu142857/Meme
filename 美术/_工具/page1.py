@@ -289,7 +289,7 @@ def text(im,x,y,s,c):
     im.paste(Image.new('RGBA',im.size,c+(255,)),(0,0),m)
 def thumb(n,box,s=12): return Image.open(CROP+'/'+n).crop(box).convert('RGBA').resize((s,s),Image.LANCZOS)
 WH=(238,240,242)
-lp=L.copy(); text(lp,4,0,'馆藏检索',WH); text(lp,15,17,'刀盾',NAVY); lp.alpha_composite(Image.open(M2+'/archive_ui_caret.png'),(44,18)); text(lp,SBX1+7,17,'检索',NAVY)
+lp=L.copy(); text(lp,4,0,'档案检索',WH); text(lp,15,17,'刀盾',NAVY); lp.alpha_composite(Image.open(M2+'/archive_ui_caret.png'),(44,18)); text(lp,SBX1+7,17,'检索',NAVY)
 items=[('我的刀盾','c_daodun.png',(95,20,215,140)),('胆子真是肥嘟嘟的','c_daishu.png',(0,25,130,145)),('牛来','c_niulai.png',(0,25,140,140)),('大狗叫','c_dagou.png',(110,0,245,137)),
        ('叮咚鸡',None,None),('大笑奶龙','c_nailong.png',(40,0,200,140)),('琵琶曲',None,None),('14酱','c_14.png',(0,0,120,137))]
 for i,(n,f,b) in enumerate(items[:NROW]):

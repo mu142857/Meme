@@ -19,7 +19,7 @@ func _ready() -> void:
 			var v := gen.make_with(r, [a.id])
 			var diffs := []
 			for q: String in v.answers:
-				if str(v.answers[q]) != str(r.answers.get(q, "")):
+				if str(v.answers[q]) != str(base.answers.get(q, "")):   # 和真身比（真身也有外貌问题）
 					diffs.append("%s → %s" % [q, v.answers[q]])
 			for k: String in v.form:
 				if str(v.form[k]) != str(r.form.get(k, "")):

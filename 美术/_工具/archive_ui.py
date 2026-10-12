@@ -129,7 +129,7 @@ def thumb(name,box):
     except: return None
 WHITE=(236,238,240)
 lp=L.copy()
-text(lp,3,0,'馆藏检索',WHITE); text(lp,6,15,'  ',NAVY)
+text(lp,3,0,'档案检索',WHITE); text(lp,6,15,'  ',NAVY)
 text(lp,13,15,'刀盾',NAVY); lp.alpha_composite(Image.open(D+'/archive_ui_caret.png'),(36,16))
 text(lp,90,15,'检索',NAVY)
 items=[('我的刀盾','c_daodun.png',(95,20,215,140)),('胆子真是肥嘟','c_daishu.png',(0,25,130,145)),('牛来','c_niulai.png',(0,25,140,140)),

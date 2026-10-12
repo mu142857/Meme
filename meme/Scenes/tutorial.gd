@@ -2,7 +2,7 @@ class_name Tutorial
 extends Node
 
 ## 教学关（周一第一位来访者）：大笑奶龙，假的。设计见 设计/游戏设计草案.md 第 9 节「教学关」。
-## 前任的便利贴一步一步带你把开局的东西用一遍，样样都对；最后它自己笑起来，笑声不对，封存。
+## 老员工的便利贴一步一步带你把开局的东西用一遍，样样都对；最后它自己笑起来，笑声不对，封存。
 ##   1 有人来了，看监控        → 等识别读数出来（识别类型：实体）
 ##   2 去档案搜「大笑奶龙」    → 等打开它的详情页
 ##   3 点监控画面问它两句      → 等它答完两个问题
@@ -23,7 +23,6 @@ const SEARCH := Rect2(283, 27, 150, 15)
 const STATS_TAB := Rect2(407, 109, 60, 15)
 const SAMPLE_ROW := Rect2(284, 157, 180, 16)
 const DRAWER := Rect2(16, 186, 196, 84)
-const CHOICES := Rect2(26, 108, 222, 80)     # 它问话时，下面那几个回答（cctv_feed 的问题框位置）
 const ARROW := {1: Rect2(343, 244, 64, 26), 2: Rect2(208, 0, 64, 26)}   # 第 1 页往下、第 2 页往上
 const FORM := {"name": "大笑奶龙", "date": "2026.01", "kind": "实体", "from": "打拳视频", "unit": "E",
 	"note": ["申请事由：", "想被更多人", "记住。"], "photo": "res://Art/memes/nailong_calm.png"}
@@ -67,7 +66,7 @@ func run(start := 1) -> void:
 	feed.can_ask = false
 
 	step = 1
-	note.say("新来的？我是前任。只放真梗进去。有人来了，看监控。")
+	note.say("新来的？我是上一个值夜班的。只放真梗进去。有人来了，看监控。")
 	_point(1, SCREEN)
 	await _wait(0.4, start)
 	if start <= 1:
@@ -105,13 +104,14 @@ func run(start := 1) -> void:
 
 	step = 5
 	note.say("申请单也对。回监控屏，它好像有话要说。")
-	_point(1, CHOICES)
+	_focus_fn = func() -> Array: return [1, [feed.menu_rect()]]   # 它问话时左下角那几个回答（还没出来时哪里都不能点）
 	if start <= 5:
 		await _until(func() -> bool: return main.page == 1 and not main.travelling)
 		await get_tree().create_timer(0.6).timeout
 		await feed.prompt("我没有任何问题吧？", ["……", "确实", "啊对对对", "你没有问题"])
 	# 揭穿：它自己笑起来，笑声是别人的
 	step = 6
+	_focus_fn = Callable()
 	note.hide_note()
 	_point(1, Rect2())          # 它在笑：哪里都不能点，看着就好
 	feed.voice_on_answer = true

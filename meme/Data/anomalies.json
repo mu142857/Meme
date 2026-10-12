@@ -5065,5 +5065,65 @@
    "op": "swallow"
   },
   "obvious": true
+ },
+ {
+  "id": "talk_look_dunno",
+  "name": "说不出自己长什么样",
+  "cat": "问话",
+  "check": "对照档案照片",
+  "group": "talk_look",
+  "needs": [
+   "looks"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "look_dunno"
+  }
+ },
+ {
+  "id": "talk_look_other",
+  "name": "说的长相是别的梗的",
+  "cat": "问话",
+  "check": "对照档案照片",
+  "group": "talk_look",
+  "needs": [
+   "looks"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "look_other"
+  }
+ },
+ {
+  "id": "talk_look_extra",
+  "name": "说自己身上还有一样看不见的东西",
+  "cat": "问话",
+  "check": "对照监控画面",
+  "group": "talk_look",
+  "needs": [
+   "looks"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "talk": {
+   "op": "look_extra"
+  }
+ },
+ {
+  "id": "talk_look_precise",
+  "name": "长相说得精确得不正常",
+  "cat": "问话",
+  "check": "对照档案口头禅",
+  "group": "talk_look",
+  "needs": [
+   "looks"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "talk": {
+   "op": "look_precise"
+  }
  }
 ]

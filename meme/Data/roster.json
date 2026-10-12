@@ -17,6 +17,14 @@
    "你要去哪？": "E……E 单元！哈哈哈哈哈",
    "你认识原版奶龙吗？": "它说它才是奶龙……哈哈哈哈哈"
   },
+  "looks": {
+   "眼睛": "小小的，圆的！哈哈哈哈",
+   "嘴": "笑……笑的嘴！张得老大！哈哈哈",
+   "颜色": "黄的！手脚是棕的！哈哈哈",
+   "手脚": "棕色的，打拳用的！哈哈",
+   "身子": "肚皮上一块白的！哈哈哈哈"
+  },
+  "tic": "哈哈哈",
   "form": {
    "name": "大笑奶龙",
    "date": "2026.01",
@@ -113,7 +121,8 @@
      "res://Art/memes/nailong_lean.png": "res://Art/memes/swap/nailong_lean_nomouth.png",
      "res://Art/memes/nailong_front.png": "res://Art/memes/swap/nailong_front_nomouth.png",
      "res://Art/memes/nailong_head.png": "res://Art/memes/swap/nailong_head_nomouth.png"
-    }
+    },
+    "slot": "嘴"
    },
    {
     "id": "redhands",
@@ -125,7 +134,8 @@
      "res://Art/memes/nailong_lean.png": "res://Art/memes/swap/nailong_lean_redhands.png",
      "res://Art/memes/nailong_front.png": "res://Art/memes/swap/nailong_front_redhands.png",
      "res://Art/memes/nailong_head.png": "res://Art/memes/swap/nailong_head_redhands.png"
-    }
+    },
+    "slot": "手脚"
    },
    {
     "id": "nobelly",
@@ -137,7 +147,8 @@
      "res://Art/memes/nailong_lean.png": "res://Art/memes/swap/nailong_lean_nobelly.png",
      "res://Art/memes/nailong_front.png": "res://Art/memes/swap/nailong_front_nobelly.png",
      "res://Art/memes/nailong_head.png": "res://Art/memes/swap/nailong_head_nobelly.png"
-    }
+    },
+    "slot": "身子"
    }
   ],
   "small_face": true
@@ -157,6 +168,14 @@
    "你要去哪？": "D 单元，送完就走啊。",
    "你认识那位商家吗？": "不打听打听我是谁？"
   },
+  "looks": {
+   "眼睛": "两只黑豆眼啊，亮的。",
+   "鼻子": "大鼻子啊，红棕色的。",
+   "头上": "两只长耳朵啊，竖着的。",
+   "颜色": "黄的啊，肚子浅一点。",
+   "身子": "肚子上一个袋子啊，合着的。尾巴在后面。"
+  },
+  "tic": "啊",
   "form": {
    "name": "袋鼠团团",
    "date": "2026.08",
@@ -202,7 +221,8 @@
     "obvious": true,
     "map": {
      "res://Art/memes/kangaroo.png": "res://Art/memes/swap/kangaroo_pouch.png"
-    }
+    },
+    "slot": "身子"
    },
    {
     "id": "bluenose",
@@ -210,7 +230,8 @@
     "obvious": true,
     "map": {
      "res://Art/memes/kangaroo.png": "res://Art/memes/swap/kangaroo_bluenose.png"
-    }
+    },
+    "slot": "鼻子"
    },
    {
     "id": "oneear",
@@ -218,7 +239,8 @@
     "obvious": true,
     "map": {
      "res://Art/memes/kangaroo.png": "res://Art/memes/swap/kangaroo_oneear.png"
-    }
+    },
+    "slot": "头上"
    },
    {
     "id": "notail",
@@ -226,7 +248,8 @@
     "obvious": false,
     "map": {
      "res://Art/memes/kangaroo.png": "res://Art/memes/swap/kangaroo_notail.png"
-    }
+    },
+    "slot": "身子"
    }
   ]
  },
@@ -245,6 +268,13 @@
    "你要去哪？": "大狗……（爪子划了个 C）",
    "你认识叮咚鸡吗？": "（尾巴摇了一下）"
   },
+  "looks": {
+   "眼睛": "（瞪着镜头，两只黑眼睛一眨不眨）",
+   "鼻子": "（把大黑鼻子怼到镜头上）",
+   "颜色": "（甩了甩一身浅黄的毛）",
+   "手脚": "（抬起一只前爪给你看）"
+  },
+  "mute": true,
   "form": {
    "name": "大狗叫",
    "date": "2022.??",
@@ -312,7 +342,8 @@
     "map": {
      "res://Art/memes/bigdog_calm.png": "res://Art/memes/swap/bigdog_calm_extraleg.png",
      "res://Art/memes/bigdog.png": "res://Art/memes/swap/bigdog_extraleg.png"
-    }
+    },
+    "slot": "手脚"
    },
    {
     "id": "pinknose",
@@ -321,7 +352,8 @@
     "map": {
      "res://Art/memes/bigdog_calm.png": "res://Art/memes/swap/bigdog_calm_pinknose.png",
      "res://Art/memes/bigdog.png": "res://Art/memes/swap/bigdog_pinknose.png"
-    }
+    },
+    "slot": "鼻子"
    }
   ]
  },
@@ -340,6 +372,13 @@
    "你要去哪？": "D——单——元——",
    "你饿吗？": "饿——"
   },
+  "looks": {
+   "眼睛": "两——只——，棕——色——的——",
+   "鼻子": "白——的——，大——鼻——子——",
+   "头上": "两——只——耳——朵——。没——有——角——",
+   "颜色": "橙——色——的——"
+  },
+  "tic": "——",
   "form": {
    "name": "牛来",
    "date": "2026.08",
@@ -387,7 +426,8 @@
     "obvious": true,
     "map": {
      "res://Art/memes/niulai.png": "res://Art/memes/swap/niulai_noseeyes.png"
-    }
+    },
+    "slot": "鼻子"
    },
    {
     "id": "dad",
@@ -399,19 +439,21 @@
    },
    {
     "id": "noears",
-    "name": "两边的角不见了",
+    "name": "两边的耳朵不见了",
     "obvious": true,
     "map": {
      "res://Art/memes/niulai.png": "res://Art/memes/swap/niulai_noears.png"
-    }
+    },
+    "slot": "头上"
    },
    {
     "id": "longears",
-    "name": "角变得又长又尖",
+    "name": "耳朵变得又长又尖",
     "obvious": true,
     "map": {
      "res://Art/memes/niulai.png": "res://Art/memes/swap/niulai_longears.png"
-    }
+    },
+    "slot": "头上"
    }
   ]
  },
@@ -425,12 +467,20 @@
   ],
   "voice": "",
   "answers": {
-   "报上名来。": "……14。……我也要■吗？",
+   "报上名来。": "……14。……我也要死吗？",
    "你是哪年哪月火的？": "……一月。",
    "你从哪来？": "……一张头像。",
    "你要去哪？": "我也要去 B 单元吗？……好。",
    "你害怕被封存吗？": "……对。"
   },
+  "looks": {
+   "眼睛": "……灰色的。很大。……没有光。",
+   "嘴": "……很小。……一般不张开。",
+   "头上": "……黑头发。……很长。",
+   "戴着": "……一条项链。……四叶草的，不是十字架。",
+   "颜色": "……黑白的。……一直都是。"
+  },
+  "tic": "……",
   "form": {
    "name": "14酱",
    "date": "2026.01",
@@ -518,7 +568,8 @@
      "res://Art/memes/shisan.png": "res://Art/memes/swap/shisan_skull.png",
      "res://Art/memes/shisan_blush.png": "res://Art/memes/swap/shisan_blush_skull.png",
      "res://Art/memes/shisan_cry.png": "res://Art/memes/swap/shisan_cry_skull.png"
-    }
+    },
+    "slot": "戴着"
    },
    {
     "id": "eye",
@@ -528,7 +579,8 @@
      "res://Art/memes/shisan.png": "res://Art/memes/swap/shisan_eye.png",
      "res://Art/memes/shisan_blush.png": "res://Art/memes/swap/shisan_blush_eye.png",
      "res://Art/memes/shisan_cry.png": "res://Art/memes/swap/shisan_cry_eye.png"
-    }
+    },
+    "slot": "戴着"
    },
    {
     "id": "none",
@@ -538,7 +590,8 @@
      "res://Art/memes/shisan.png": "res://Art/memes/swap/shisan_none.png",
      "res://Art/memes/shisan_blush.png": "res://Art/memes/swap/shisan_blush_none.png",
      "res://Art/memes/shisan_cry.png": "res://Art/memes/swap/shisan_cry_none.png"
-    }
+    },
+    "slot": "戴着"
    },
    {
     "id": "grin",
@@ -548,7 +601,8 @@
      "res://Art/memes/shisan.png": "res://Art/memes/swap/shisan_grin.png",
      "res://Art/memes/shisan_cry.png": "res://Art/memes/swap/shisan_cry_grin.png",
      "res://Art/memes/shisan_blush.png": "res://Art/memes/swap/shisan_blush_grin.png"
-    }
+    },
+    "slot": "嘴"
    },
    {
     "id": "hairpeek",
@@ -558,7 +612,8 @@
      "res://Art/memes/shisan.png": "res://Art/memes/swap/shisan_hairpeek.png",
      "res://Art/memes/shisan_cry.png": "res://Art/memes/swap/shisan_cry_hairpeek.png",
      "res://Art/memes/shisan_blush.png": "res://Art/memes/swap/shisan_blush_hairpeek.png"
-    }
+    },
+    "slot": "头上"
    }
   ],
   "mono": true,
@@ -591,6 +646,13 @@
    "你要去哪？": "哈——（冲 C 单元哈气）",
    "你是哈基米吗？": "……哈。"
   },
+  "looks": {
+   "眼睛": "（瞪圆了眼睛盯着你，瞳孔圆圆的）",
+   "鼻子": "（粉鼻子抽了抽）哈——",
+   "颜色": "（炸起一身橘毛）哈——！",
+   "手脚": "（亮出白爪子）"
+  },
+  "mute": true,
   "form": {
    "name": "圆头耄耋",
    "date": "？",
@@ -678,7 +740,8 @@
      "res://Art/memes/maodie_calm.png": "res://Art/memes/swap/maodie_calm_slit.png",
      "res://Art/memes/maodie_close.png": "res://Art/memes/swap/maodie_close_slit.png",
      "res://Art/memes/maodie_hiss2.png": "res://Art/memes/swap/maodie_hiss2_slit.png"
-    }
+    },
+    "slot": "眼睛"
    },
    {
     "id": "blacknose",
@@ -688,7 +751,8 @@
      "res://Art/memes/maodie_calm.png": "res://Art/memes/swap/maodie_calm_blacknose.png",
      "res://Art/memes/maodie_hiss2.png": "res://Art/memes/swap/maodie_hiss2_blacknose.png",
      "res://Art/memes/maodie_close.png": "res://Art/memes/swap/maodie_close_blacknose.png"
-    }
+    },
+    "slot": "鼻子"
    },
    {
     "id": "orangepaw",
@@ -696,7 +760,8 @@
     "obvious": false,
     "map": {
      "res://Art/memes/maodie_calm.png": "res://Art/memes/swap/maodie_calm_orangepaw.png"
-    }
+    },
+    "slot": "手脚"
    }
   ]
  },
@@ -715,6 +780,13 @@
    "你要去哪？": "（闪一下，指向 A 单元）",
    "你膝盖疼吗？": "……（停了一拍）"
   },
+  "looks": {
+   "眼睛": "（凑近镜头，眨了眨眼）",
+   "颜色": "（拽了拽身上的白 T 恤）",
+   "身子": "（站直，挺了挺肚子）",
+   "手脚": "（抬抬膝盖，又放下）"
+  },
+  "mute": true,
   "form": {
    "name": "闪身步",
    "date": "2026.09",
@@ -769,7 +841,8 @@
      "res://Art/memes/shanshen_loop/02.png": "res://Art/memes/swap/shanshen_loop_noface/02.png",
      "res://Art/memes/shanshen_loop/03.png": "res://Art/memes/swap/shanshen_loop_noface/03.png",
      "res://Art/memes/shanshen_loop/04.png": "res://Art/memes/swap/shanshen_loop_noface/04.png"
-    }
+    },
+    "slot": "眼睛"
    },
    {
     "id": "redshirt",
@@ -781,7 +854,8 @@
      "res://Art/memes/shanshen_loop/02.png": "res://Art/memes/swap/shanshen_loop_redshirt/02.png",
      "res://Art/memes/shanshen_loop/03.png": "res://Art/memes/swap/shanshen_loop_redshirt/03.png",
      "res://Art/memes/shanshen_loop/04.png": "res://Art/memes/swap/shanshen_loop_redshirt/04.png"
-    }
+    },
+    "slot": "颜色"
    }
   ],
   "small_face": true
@@ -800,6 +874,14 @@
    "你从哪来？": "楼道广播，等通知。",
    "你要去哪？": "D 单元，叮咚！等通知。"
   },
+  "looks": {
+   "眼睛": "两个黑点点，等通知。",
+   "嘴": "橙色的尖嘴，叮咚！",
+   "头上": "鸡冠……我看不到头顶。等通知。",
+   "颜色": "白的，白白的。等通知。",
+   "身子": "长长的，没有花。等通知。"
+  },
+  "tic": "等通知",
   "form": {
    "name": "叮咚鸡",
    "date": "2022.03",
@@ -845,7 +927,8 @@
     "obvious": true,
     "map": {
      "res://Art/memes/dingdong.png": "res://Art/memes/swap/dingdong_bellybeak.png"
-    }
+    },
+    "slot": "身子"
    },
    {
     "id": "bluecomb",
@@ -853,7 +936,8 @@
     "obvious": true,
     "map": {
      "res://Art/memes/dingdong.png": "res://Art/memes/swap/dingdong_bluecomb.png"
-    }
+    },
+    "slot": "头上"
    },
    {
     "id": "nocomb",
@@ -861,7 +945,8 @@
     "obvious": true,
     "map": {
      "res://Art/memes/dingdong.png": "res://Art/memes/swap/dingdong_nocomb.png"
-    }
+    },
+    "slot": "头上"
    },
    {
     "id": "blackbeak",
@@ -869,7 +954,8 @@
     "obvious": true,
     "map": {
      "res://Art/memes/dingdong.png": "res://Art/memes/swap/dingdong_blackbeak.png"
-    }
+    },
+    "slot": "嘴"
    }
   ],
   "small_face": true
@@ -888,6 +974,13 @@
    "你从哪来？": "（A 举起测温枪对准了 B）",
    "你要去哪？": "（两人一起指向 B 单元）"
   },
+  "looks": {
+   "嘴": "（A 咧嘴笑了一下）",
+   "头上": "（A 甩了甩黑头发）",
+   "戴着": "（A 晃了晃手里的测温枪）",
+   "颜色": "（A 拍了拍黑白的衣服）"
+  },
+  "mute": true,
   "form": {
    "name": "琵琶曲",
    "date": "2026.09",
@@ -912,7 +1005,8 @@
     "obvious": true,
     "map": {
      "res://Art/memes/pipa.png": "res://Art/memes/swap/pipa_widegrin.png"
-    }
+    },
+    "slot": "嘴"
    },
    {
     "id": "blondhair",
@@ -920,7 +1014,8 @@
     "obvious": true,
     "map": {
      "res://Art/memes/pipa.png": "res://Art/memes/swap/pipa_blondhair.png"
-    }
+    },
+    "slot": "头上"
    },
    {
     "id": "blackteeth",
@@ -928,7 +1023,8 @@
     "obvious": false,
     "map": {
      "res://Art/memes/pipa.png": "res://Art/memes/swap/pipa_blackteeth.png"
-    }
+    },
+    "slot": "嘴"
    }
   ]
  }

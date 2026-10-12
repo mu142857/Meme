@@ -2,7 +2,7 @@ extends Control
 
 ## 档案电脑的界面：190×194，盖在档案电脑的屏幕上（画面上从 (280, 10) 开始）。
 ## 两页：
-##   列表页  标题「馆藏检索」、搜索框（打字就筛）、每页 8 条（缩略图 + 名字）、底部「共 N 条」
+##   列表页  标题「档案检索」、搜索框（打字就筛）、每页 8 条（缩略图 + 名字）、底部「共 N 条」
 ##   详情页  返回键 + 编号、照片、五个字段、三个分页（档案 / 备注 / 数值），内容区 4 行
 ## 「数值」页第三行是「声音样本：[ 播放 ]」，点一下放这个梗的标准声音（教学关靠它听出假笑声）。
 ## 「档案」页第四行是「亲友：」，后面跟一个或几个名字（用「、」隔开）。在馆里也有档案的名字是蓝字，
@@ -99,7 +99,7 @@ func _build_list() -> void:
 	_list.size = size
 	_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_list)
-	_text(_list, "馆藏检索", Vector2(4, 1), WHITE)
+	_text(_list, "档案检索", Vector2(4, 1), WHITE)
 
 	_search = LineEdit.new()
 	_search.position = Vector2(14, 9)

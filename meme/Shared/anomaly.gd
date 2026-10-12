@@ -25,6 +25,28 @@ const Q_QUOTE := "报上名来。"   # 名字和代表台词合并成一个问�
 const Q_DATE := "你是哪年哪月火的？"
 const Q_FROM := "你从哪来？"
 const Q_UNIT := "你要去哪？"
+## 外貌问话（作者 2026-10-12）：问话分「身份 / 外貌」两层，外貌按格子问。roster 里每个梗的 looks 写着每一格的真话
+## （不会说话的 mute 用动作展示），加进 answers；visitor.look_qs 记下哪几句是外貌问题，监控的问题列表按这个分组。
+## 假货身上改了外貌的怪异，问到那一格时三种答法（look_modes）：
+##   admit 承认，还当成本来就这样 / dunno 装傻、说不上来 / deny 照档案原样说，和监控画面对不上（越往后越多）
+const LOOK_ORDER := ["眼睛", "鼻子", "嘴", "头上", "戴着", "颜色", "身子", "手脚"]
+const LOOK_Q := {
+	"眼睛": "你的眼睛是什么样的？",
+	"鼻子": "你的鼻子是什么颜色的？",
+	"嘴": "你的嘴是什么样的？",
+	"头上": "你头上有什么？",
+	"戴着": "你身上戴着什么？",
+	"颜色": "你是什么颜色的？",
+	"身子": "你身上有什么特别的？",
+	"手脚": "你的手脚是什么样的？",
+}
+## 怪异的类 → 改的是哪一格（冒牌的换细节看 roster 里那一套的 slot）
+const LOOK_SLOT_OF_CAT := {"眼睛": "眼睛", "嘴": "嘴", "颜色": "颜色", "形状": "身子", "表面": "身子"}
+const DUNNO := ["……我长什么样，你看不见吗？", "我没照过镜子。", "你说是什么样，就是什么样。", "这个……我想不起来了。"]
+const DUNNO_MUTE := ["（一动不动，盯着镜头）", "（像没听见一样）", "（歪了歪头，没有动作）"]
+## 不会说话的承认：把改过的那一格大大方方地亮给你看
+const SHOW_MUTE := {"眼睛": "把眼睛凑到镜头前", "鼻子": "把鼻子凑到镜头前", "嘴": "张开嘴给你看", "头上": "低下头，让你看头顶",
+		"戴着": "把那东西举起来给你看", "颜色": "原地转了一圈给你看", "身子": "挺起身子给你看", "手脚": "抬起来给你看"}
 ## 形近字：「名字错了一个字」用（找不到就随便换一个常见字）
 const LOOKALIKE := {
 	"奶": "仍", "龙": "笼", "牛": "午", "来": "未", "大": "太", "狗": "拘", "叫": "叩", "叮": "盯", "咚": "冬",
@@ -97,6 +119,9 @@ static func fits(a: Dictionary, v: Dictionary, night_no: int) -> bool:
 					return false
 			"asym":                              # 镜像这类：本身左右对称的角色看不出来，不出
 				if not v.get("asym", false):
+					return false
+			"looks":                             # roster 里写了外貌问答
+				if v.get("looks", {}).is_empty():
 					return false
 			_:
 				if need.begins_with("q:") and not v.get("answers", {}).has(need.substr(2)):
@@ -222,6 +247,7 @@ static func _swap(v: Dictionary, kind: String, rng: RandomNumberGenerator) -> vo
 	if v.has("loop"):                                 # 循环动画（闪身步）每一帧都换
 		v.loop = v.loop.map(func(p: String) -> String: return m.get(p, p))
 	v["swap_name"] = str(s.name)
+	v["swap_slot"] = str(s.get("slot", ""))
 
 
 static func _resolve(val, rng: RandomNumberGenerator):
@@ -423,6 +449,116 @@ static func _talk(t: Dictionary, v: Dictionary, gen: VisitorGen) -> void:
 			vals.push_back(vals.pop_front())          # 整体错开一位：每句都答成了下一句的
 			for i in keys.size():
 				ans[keys[i]] = vals[i]
+		"look_dunno":                             # 外貌一句都说不上来
+			for slot: String in v.get("looks", {}):
+				ans[LOOK_Q[slot]] = _dunno(v, rng)
+		"look_other":                             # 某一格说成了别的梗的（还是那个梗的腔调）
+			var slots: Array = v.get("looks", {}).keys()
+			slots.shuffle()
+			for slot: String in slots:
+				var others := gen.roster.filter(func(r: Dictionary) -> bool:
+					return r.meme != v.meme and r.get("looks", {}).has(slot))
+				if not others.is_empty():
+					ans[LOOK_Q[slot]] = str(others[rng.randi() % others.size()].looks[slot])
+					break
+		"look_extra":                             # 某一格还多一样，「你看不见」
+			var slots: Array = v.get("looks", {}).keys()
+			var slot: String = slots[rng.randi() % slots.size()]
+			var truth := str(v.looks[slot])
+			ans[LOOK_Q[slot]] = truth + "（又指了指身后，那里什么也没有）" if v.get("mute", false) \
+					else voiced(_bare(truth) + "。还有一个，你看不见", v)
+		"look_precise":                           # 精确得不像在说自己
+			for slot: String in v.get("looks", {}):
+				var truth := str(v.looks[slot])
+				ans[LOOK_Q[slot]] = "（掏出一把尺子，一格一格量给你看）" if v.get("mute", false) \
+						else _bare(truth) + "。误差不超过 0.01 毫米。"
+
+
+# ---------------------------------------------------------------------------
+# 外貌问话
+# ---------------------------------------------------------------------------
+
+## 新来访者：roster 的 looks 按固定顺序加进 answers（排在身份问题后面），look_qs 记下是哪几句。
+static func add_looks(v: Dictionary) -> void:
+	var looks: Dictionary = v.get("looks", {})
+	var qs := []
+	for slot: String in LOOK_ORDER:
+		if looks.has(slot):
+			v.answers[LOOK_Q[slot]] = str(looks[slot])
+			qs.append(LOOK_Q[slot])
+	v["look_qs"] = qs
+
+
+## 这条怪异改的是哪一格外貌（不改外貌的是 ""）。换细节要先 apply 过（swap_slot 是那时记的）。
+static func slot_of(a: Dictionary, v: Dictionary) -> String:
+	if a.get("act", {}).has("swap"):
+		return str(v.get("swap_slot", ""))
+	return str(LOOK_SLOT_OF_CAT.get(a.cat, ""))
+
+
+## 假货身上改了外貌的怪异，问到那一格怎么答。在「问话」类怪异之前调用（说话腔调的怪异再套到这些话上）。
+static func look_talk(v: Dictionary, picked: Array, gen: VisitorGen, night_no: int) -> void:
+	var looks: Dictionary = v.get("looks", {})
+	var modes := {}
+	for a: Dictionary in picked:
+		var slot := slot_of(a, v)
+		if slot == "" or not looks.has(slot) or modes.has(slot):
+			continue
+		var mode := _look_mode(night_no, gen.rng)
+		modes[slot] = mode
+		match mode:
+			"admit":
+				v.answers[LOOK_Q[slot]] = "（大大方方地%s）" % SHOW_MUTE[slot] if v.get("mute", false) \
+						else voiced("对，" + _look_desc(a, v) + "。一直都是这样的", v)
+			"dunno":
+				v.answers[LOOK_Q[slot]] = _dunno(v, gen.rng)
+			_:                                        # deny：照档案原样说（answers 里本来就是真话，不用改）
+				pass
+	v["look_modes"] = modes
+
+
+## 承认 / 装傻 / 照原样说 的机会：前几晚多半一问就露馅，越往后越多「照原样说」（只能对着画面看出来）。
+static func _look_mode(night_no: int, rng: RandomNumberGenerator) -> String:
+	var w: Array = [0.45, 0.35] if night_no <= 3 else ([0.3, 0.3] if night_no <= 7 else [0.15, 0.25])
+	var r := rng.randf()
+	if r < w[0]:
+		return "admit"
+	return "dunno" if r < w[0] + w[1] else "deny"
+
+
+## 怪异的名字改成它自己说的话：「眼睛比档案里大很多」→「眼睛比以前大很多」，括号里的说明去掉。
+static func _look_desc(a: Dictionary, v: Dictionary) -> String:
+	var s := str(v.get("swap_name", a.name)) if a.get("act", {}).has("swap") else str(a.name)
+	var cut := s.find("（")
+	if cut > 0:
+		s = s.left(cut)
+	return s.replace("比档案里", "比以前")
+
+
+static func _dunno(v: Dictionary, rng: RandomNumberGenerator) -> String:
+	if v.get("mute", false):
+		return DUNNO_MUTE[rng.randi() % DUNNO_MUTE.size()]
+	return voiced(_bare(DUNNO[rng.randi() % DUNNO.size()]), v)
+
+
+## 生成的话套上这个梗的口癖（roster 的 tic）：牛来拖长音、14 酱的省略号、叮咚鸡的等通知……
+static func voiced(s: String, v: Dictionary) -> String:
+	s = _bare(s)
+	match str(v.get("tic", "")):
+		"——":
+			var out := ""
+			for ch in s:
+				out += ch + ("——" if not ch in "，。？！…、 " else "")
+			return out
+		"……":
+			return "……" + s.lstrip("…").replace("，", "。……") + "。"
+		"哈哈哈":
+			return s + "……哈哈哈哈"
+		"啊":
+			return s + "啊。"
+		"等通知":
+			return s + "。等通知。"
+	return s + "。"
 
 
 ## 倒着说：字倒过来，括号、引号换回正确的方向（不然看着像排版坏了）。

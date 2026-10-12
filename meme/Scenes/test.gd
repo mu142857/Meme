@@ -4,7 +4,7 @@ extends Node
 ## 监控画面、问话、识别读数、花屏换姿势都在 Scenes/cctv_feed.gd 里（教学关也用它）。
 ## 右下角主机上的按钮换来访者，来访者和回答在 Data/test_visitors.json。
 ## 调试截图：Godot --path . res://Scenes/test.tscn -- --shot=<png> [--visitor=1] [--ask=0] [--menu] [--capture] [--wait=秒]
-##   [--fake=梗id:破绽,破绽]（看假货破绽的效果，破绽名见 Shared/visitor_gen.gd 的 TELLS）
+##   [--menu=问外貌] [--fake=梗id:破绽,破绽]（看假货破绽的效果，破绽名见 Shared/visitor_gen.gd 的 TELLS）
 
 const FONT: FontFile = preload("res://Shared/PixelFont.ttf")
 
@@ -66,6 +66,12 @@ func _debug() -> void:
 					feed.set_visitor(gen.make_with(b, Array(parts[1].split(","))))
 		elif arg == "--menu":
 			feed.toggle_menu.call_deferred()
+		elif arg.begins_with("--menu="):         # 直接打开问题列表的第二层：--menu=问外貌 / --menu=问身份
+			var g := arg.trim_prefix("--menu=")
+			(func() -> void:
+				feed.toggle_menu()
+				feed._menu_group = g
+				feed._fill_menu()).call_deferred()
 		elif arg == "--capture":                 # 看封存演出：红闪 → 无信号 → 清除成功
 			feed.capture.call_deferred()
 	if q >= 0:

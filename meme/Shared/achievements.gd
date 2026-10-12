@@ -11,14 +11,14 @@ signal unlocked(id: String)
 
 const PATH := "user://achievements.cfg"
 const LIST := [
-	{"id": "tutorial", "name": "入职培训", "desc": "跟着前任学完教学。"},
+	{"id": "tutorial", "name": "入职培训", "desc": "跟着老员工学完教学。"},
 	{"id": "first_night", "name": "第一夜", "desc": "熬过第一个正式夜班。"},
-	{"id": "mumu", "name": "木木的罩子", "desc": "让木木掀开罩子。"},
+	{"id": "mumu", "name": "木木的小请求", "desc": "关注木木，让他把键的锁打开。"},
 	{"id": "perfect", "name": "火眼金睛", "desc": "一晚全部判对。"},
 	{"id": "perfect3", "name": "一个都跑不了", "desc": "连续三晚全部判对。"},
 	{"id": "week", "name": "一周", "desc": "撑到第 7 天结束。"},
 	{"id": "cycle1", "name": "两周考核", "desc": "撑过第一轮（14 天）。"},
-	{"id": "cycle2", "name": "老员工", "desc": "撑过第二轮（28 天）。"},
+	{"id": "cycle2", "name": "夜班老手", "desc": "撑过第二轮（28 天）。"},
 	{"id": "cycle4", "name": "夜班之神", "desc": "撑过第四轮（56 天）。"},
 	{"id": "seal10", "name": "封存十个", "desc": "一共封存 10 个假货。"},
 	{"id": "seal100", "name": "一百个伪人", "desc": "一共封存 100 个假货。"},
@@ -26,8 +26,8 @@ const LIST := [
 	{"id": "scanner", "name": "读心", "desc": "用情绪扫描仪扫过的假货，被你封存了。"},
 	{"id": "phone_home", "name": "本尊在家", "desc": "打电话发现本尊就在亲友身边。"},
 	{"id": "lens", "name": "原形毕露", "desc": "用原图透镜照出一个假货的真身。"},
-	{"id": "buy1", "name": "第一单", "desc": "在前任小铺下第一单。"},
-	{"id": "buy10", "name": "剁手", "desc": "在前任小铺一共买 10 样。"},
+	{"id": "buy1", "name": "第一单", "desc": "在老员工小铺下第一单。"},
+	{"id": "buy10", "name": "剁手", "desc": "在老员工小铺一共买 10 样。"},
 	{"id": "melon", "name": "保熟吗", "desc": "买个瓜，发现瓜粒子真是金子做的。"},
 	{"id": "melon_raw", "name": "生瓜蛋子", "desc": "又买了一个瓜，这回是生的。"},
 	{"id": "nailong_photo", "name": "真香", "desc": "买下奶龙写真。"},

@@ -23,7 +23,7 @@ const BOARD_DAYS := 1
 const BOARD_ACH := 2
 const RANK_ROWS := 100
 ## 一局里要存的（Game 上的变量名）
-const RUN_KEYS := ["night", "coins", "warnings", "judged", "correct", "bought", "owned", "mumu_done",
+const RUN_KEYS := ["night", "coins", "warnings", "judged", "correct", "bought", "owned", "mumu_done", "mumu_gift_done",
 	"perfect_streak", "cycle_judged", "cycle_correct"]
 
 var run := {}                # 存着的一局；空 = 没有

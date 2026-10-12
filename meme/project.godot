@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="寻找伪人，但未识别到人脸！"
+config/name="2026热梗档案馆"
 run/main_scene="res://Scenes/main.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="meme_bilibili"
