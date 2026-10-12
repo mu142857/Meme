@@ -1,11 +1,45 @@
 {
  "title": "分区对照表",
- "footer": "类型、申请单、它说的、走廊，四样要对得上。",
+ "footer": [
+  "类型、申请单、它说的、走廊，四样要对得上。",
+  "F 区是禁区：里面出现任何东西，都不对。"
+ ],
  "units": [
-  {"unit": "A", "kind": "人类", "what": "拍下来的真人", "corridor": "普通楼道"},
-  {"unit": "B", "kind": "画中人", "what": "画出来的人", "corridor": "线稿，没光影"},
-  {"unit": "C", "kind": "动物", "what": "拍下来的动物", "corridor": "楼道，有爪印"},
-  {"unit": "D", "kind": "画中兽", "what": "画出来的动物", "corridor": "卡通亮色"},
-  {"unit": "E", "kind": "实体", "what": "说不清是什么", "corridor": "透视是歪的"}
+  {
+   "unit": "A",
+   "kind": "人类",
+   "what": "拍下来的真人",
+   "corridor": "普通楼道"
+  },
+  {
+   "unit": "B",
+   "kind": "画中人",
+   "what": "画出来的人",
+   "corridor": "线稿，没光影"
+  },
+  {
+   "unit": "C",
+   "kind": "动物",
+   "what": "拍下来的动物",
+   "corridor": "楼道，有爪印"
+  },
+  {
+   "unit": "D",
+   "kind": "画中兽",
+   "what": "画出来的动物",
+   "corridor": "卡通亮色"
+  },
+  {
+   "unit": "E",
+   "kind": "实体",
+   "what": "说不清是什么",
+   "corridor": "透视是歪的"
+  },
+  {
+   "unit": "F",
+   "kind": "禁区",
+   "what": "任何东西不得出入",
+   "corridor": "黑色的液体"
+  }
  ]
 }

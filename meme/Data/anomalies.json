@@ -1428,7 +1428,8 @@
   "weight": 1.0,
   "act": {
    "upside": true
-  }
+  },
+  "obvious": true
  },
  {
   "id": "warp_head",
@@ -2632,7 +2633,8 @@
   "weight": 1.0,
   "act": {
    "two_shadows": true
-  }
+  },
+  "obvious": true
  },
  {
   "id": "hover",
@@ -2652,7 +2654,8 @@
      32
     ]
    }
-  }
+  },
+  "obvious": true
  },
  {
   "id": "hover_s",
@@ -2692,7 +2695,8 @@
      28
     ]
    }
-  }
+  },
+  "obvious": true
  },
  {
   "id": "shake",
@@ -2710,7 +2714,8 @@
      3.0
     ]
    }
-  }
+  },
+  "obvious": true
  },
  {
   "id": "shake_s",
@@ -2831,7 +2836,8 @@
      0.1
     ]
    }
-  }
+  },
+  "obvious": true
  },
  {
   "id": "flicker_s",
@@ -2862,7 +2868,8 @@
   "weight": 1.0,
   "act": {
    "teleport": true
-  }
+  },
+  "obvious": true
  },
  {
   "id": "turn_talk",
@@ -3313,7 +3320,8 @@
   "weight": 1.0,
   "talk": {
    "op": "echo"
-  }
+  },
+  "obvious": true
  },
  {
   "id": "talk_service",
@@ -3339,7 +3347,8 @@
   "weight": 1.0,
   "talk": {
    "op": "reverse"
-  }
+  },
+  "obvious": true
  },
  {
   "id": "talk_real",
@@ -3365,7 +3374,8 @@
   "weight": 1.0,
   "talk": {
    "op": "dots"
-  }
+  },
+  "obvious": true
  },
  {
   "id": "talk_fast",
@@ -3487,7 +3497,8 @@
   "weight": 1.0,
   "read": {
    "garble": true
-  }
+  },
+  "obvious": true
  },
  {
   "id": "read_double",
@@ -4219,7 +4230,8 @@
   "weight": 1.0,
   "read": {
    "face_stay": true
-  }
+  },
+  "obvious": true
  },
  {
   "id": "read_none",
@@ -4285,6 +4297,41 @@
   "unit": "cam"
  },
  {
+  "id": "walk_forbidden",
+  "name": "闯进了禁区 F",
+  "cat": "单元",
+  "check": "对照分区对照表（F 是禁区）",
+  "group": "unit",
+  "needs": [],
+  "night": 2,
+  "weight": 0.7,
+  "unit": "walk_f"
+ },
+ {
+  "id": "talk_forbidden",
+  "name": "说要去 F 单元",
+  "cat": "问话",
+  "check": "对照分区对照表（F 是禁区）",
+  "group": "unit",
+  "needs": [
+   "q:你要去哪？"
+  ],
+  "night": 2,
+  "weight": 0.6,
+  "unit": "answer_f"
+ },
+ {
+  "id": "form_forbidden",
+  "name": "申请单上写着前往 F 单元",
+  "cat": "申请单",
+  "check": "对照分区对照表（F 是禁区）",
+  "group": "unit",
+  "needs": [],
+  "night": 2,
+  "weight": 0.6,
+  "unit": "form_f"
+ },
+ {
   "id": "time_back",
   "name": "监控上的时间在倒着走",
   "cat": "监控",
@@ -4334,7 +4381,8 @@
   "weight": 1.0,
   "act": {
    "twin": true
-  }
+  },
+  "obvious": true
  },
  {
   "id": "near",
@@ -4354,7 +4402,8 @@
      1.7
     ]
    }
-  }
+  },
+  "obvious": true
  },
  {
   "id": "far",
@@ -4387,7 +4436,8 @@
   "weight": 1.0,
   "act": {
    "edge": -1
-  }
+  },
+  "obvious": true
  },
  {
   "id": "edge_r",
@@ -4400,7 +4450,8 @@
   "weight": 1.0,
   "act": {
    "edge": 1
-  }
+  },
+  "obvious": true
  },
  {
   "id": "wander",
@@ -4440,7 +4491,8 @@
      8
     ]
    }
-  }
+  },
+  "obvious": true
  },
  {
   "id": "backs",
@@ -4470,7 +4522,8 @@
   "weight": 1.0,
   "act": {
    "ceiling": true
-  }
+  },
+  "obvious": true
  },
  {
   "id": "talk_vanish",
@@ -4483,7 +4536,8 @@
   "weight": 1.0,
   "act": {
    "talk_vanish": true
-  }
+  },
+  "obvious": true
  },
  {
   "id": "shadow_wander",
@@ -4513,7 +4567,8 @@
   "weight": 1.0,
   "act": {
    "shadow_big": true
-  }
+  },
+  "obvious": true
  },
  {
   "id": "spin",
@@ -4531,7 +4586,8 @@
      1.0
     ]
    }
-  }
+  },
+  "obvious": true
  },
  {
   "id": "jitter_size",
@@ -4544,7 +4600,8 @@
   "weight": 1.0,
   "act": {
    "jitter_size": true
-  }
+  },
+  "obvious": true
  },
  {
   "id": "slide",
@@ -4572,7 +4629,8 @@
   "weight": 1.0,
   "act": {
    "lights_flicker": true
-  }
+  },
+  "obvious": true
  },
  {
   "id": "lights_dim",
@@ -4603,7 +4661,8 @@
   "weight": 1.0,
   "act": {
    "red_light": true
-  }
+  },
+  "obvious": true
  },
  {
   "id": "static_burst",
@@ -4616,7 +4675,8 @@
   "weight": 1.0,
   "act": {
    "static_burst": true
-  }
+  },
+  "obvious": true
  },
  {
   "id": "talk_friend_deny",
@@ -4647,5 +4707,174 @@
   "talk": {
    "op": "friend_wrong"
   }
+ },
+ {
+  "id": "temp_hot",
+  "name": "体温比档案里高很多",
+  "cat": "测温",
+  "check": "对照档案热度（数值页）",
+  "group": "temp",
+  "needs": [],
+  "night": 3,
+  "weight": 1.0,
+  "temp": {
+   "mode": "offset",
+   "d": {
+    "r": [
+     2.0,
+     4.0
+    ]
+   }
+  }
+ },
+ {
+  "id": "temp_low",
+  "name": "体温比档案里低很多",
+  "cat": "测温",
+  "check": "对照档案热度（数值页）",
+  "group": "temp",
+  "needs": [],
+  "night": 3,
+  "weight": 1.0,
+  "temp": {
+   "mode": "offset",
+   "d": {
+    "r": [
+     -4.0,
+     -2.0
+    ]
+   }
+  }
+ },
+ {
+  "id": "temp_hot_s",
+  "name": "体温比档案里稍微高一点",
+  "cat": "测温",
+  "check": "对照档案热度（数值页）",
+  "group": "temp",
+  "needs": [],
+  "night": 4,
+  "weight": 1.0,
+  "temp": {
+   "mode": "offset",
+   "d": {
+    "r": [
+     0.6,
+     1.2
+    ]
+   }
+  }
+ },
+ {
+  "id": "temp_low_s",
+  "name": "体温比档案里稍微低一点",
+  "cat": "测温",
+  "check": "对照档案热度（数值页）",
+  "group": "temp",
+  "needs": [],
+  "night": 4,
+  "weight": 1.0,
+  "temp": {
+   "mode": "offset",
+   "d": {
+    "r": [
+     -1.2,
+     -0.6
+    ]
+   }
+  }
+ },
+ {
+  "id": "temp_room",
+  "name": "摸着是凉的，体温和室温差不多",
+  "cat": "测温",
+  "check": "对照档案热度（数值页）",
+  "group": "temp",
+  "needs": [],
+  "night": 3,
+  "weight": 1.0,
+  "temp": {
+   "mode": "room"
+  }
+ },
+ {
+  "id": "temp_jump",
+  "name": "每次测出来的体温都差很多",
+  "cat": "测温",
+  "check": "对照馆规（软木板上）",
+  "group": "temp",
+  "needs": [],
+  "night": 3,
+  "weight": 1.0,
+  "temp": {
+   "mode": "jump"
+  }
+ },
+ {
+  "id": "temp_none",
+  "name": "测不出温度，读数一直是「---」",
+  "cat": "测温",
+  "check": "对照馆规（软木板上）",
+  "group": "temp",
+  "needs": [],
+  "night": 3,
+  "weight": 1.0,
+  "temp": {
+   "mode": "none"
+  }
+ },
+ {
+  "id": "temp_spot",
+  "name": "头上一处烫得不正常",
+  "cat": "测温",
+  "check": "对照馆规（软木板上）",
+  "group": "temp",
+  "needs": [],
+  "night": 4,
+  "weight": 1.0,
+  "temp": {
+   "mode": "spot"
+  }
+ },
+ {
+  "id": "temp_neg",
+  "name": "测出来的体温是负的",
+  "cat": "测温",
+  "check": "对照馆规（软木板上）",
+  "group": "temp",
+  "needs": [],
+  "night": 3,
+  "weight": 1.0,
+  "temp": {
+   "mode": "neg"
+  }
+ },
+ {
+  "id": "talk_garble",
+  "name": "说话夹着乱码，听不清",
+  "cat": "问话",
+  "check": "对照馆规（软木板上）",
+  "group": "talk_style",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "garble"
+  },
+  "obvious": true
+ },
+ {
+  "id": "talk_swallow",
+  "name": "话说到一半字被吞掉了",
+  "cat": "问话",
+  "check": "对照馆规（软木板上）",
+  "group": "talk_style",
+  "needs": [],
+  "night": 1,
+  "weight": 1.0,
+  "talk": {
+   "op": "swallow"
+  },
+  "obvious": true
  }
 ]

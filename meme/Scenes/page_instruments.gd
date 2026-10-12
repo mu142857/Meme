@@ -6,6 +6,9 @@ extends Node2D
 ## 传送抽屉：有东西送到时到件灯亮（set_delivery），点抽屉 → drawer_clicked。
 ## 软木板：点一下 → cork_clicked（Main 打开馆规，Data/rules.json）。
 ## 夹子条最右边那张分区对照表：点一下 → units_clicked（Main 打开大图，Data/units.json）。
+## 解锁了的仪器点一下 → tool_clicked(tool)（Main 打开它的检测页，现在有：测温枪 → Scenes/temp_view.gd）。
+## 悬停预览：鼠标停在软木板、分区对照表、抽屉、电话、各样仪器上时，那样东西亮一点，旁边浮出一张小卡片：
+## 名字 + 一句说明（还没解锁的写「第几晚解锁」）。卡片不受压暗，跟着这一页一起藏。
 ##
 ## 深夜的光（Main 里的 CanvasModulate 把整个场景压暗）：
 ## - 上面的显示器漏下来一片冷光，越往上越亮（TopSpill）。
@@ -15,6 +18,7 @@ extends Node2D
 signal drawer_clicked
 signal cork_clicked      # 点了软木板：看馆规
 signal units_clicked     # 点了分区对照表
+signal tool_clicked(tool: StringName)   # 点了一样已经解锁的仪器（测温枪……）
 
 const SOFT: Texture2D = preload("res://Art/light/light_soft.png")
 const WALL_MASK := 1          # 墙和所有东西：顶上漏下来的冷光照它们
@@ -50,6 +54,8 @@ func _ready() -> void:
 			hit.accept_event()
 			drawer_clicked.emit())
 	add_child(hit)
+	_hover(hit, "传送抽屉", func() -> String:
+		return "到件了，点开看申请单。" if $Drawer/LampOn.visible else "空的。来访者的申请单会从这里送来。", [$Drawer])
 	var cork: Array = JSON.parse_string(FileAccess.get_file_as_string("res://Art/page2.json")).board_cork_big
 	var ch := Control.new()
 	ch.position = Vector2(cork[0], cork[1])
@@ -60,6 +66,7 @@ func _ready() -> void:
 			ch.accept_event()
 			cork_clicked.emit())
 	add_child(ch)
+	_hover(ch, "馆规（前任手抄）", func() -> String: return "点开看：真梗该是什么样。", [$Cork])
 	var chart: Sprite2D = $Rail/UnitChart
 	var uh := Control.new()
 	uh.position = chart.position
@@ -70,11 +77,111 @@ func _ready() -> void:
 			uh.accept_event()
 			units_clicked.emit())
 	add_child(uh)
+	_hover(uh, "分区对照表", func() -> String: return "点开看：哪一类梗去哪个单元。", [chart])
+	# 只看不点的东西：仪器、电话（还没解锁的写哪晚解锁）
+	for spec in [["Phone", "电话", &"phone", "打给亲友，问问本尊在哪。"],
+			["Pegboard/Thermometer", "测温枪", &"thermometer", "点开，对准它测体温，和档案热度对照。"],
+			["Pegboard/Magnifier", "原图透镜", &"lens", "照出它的真身，每晚只能用一次。"],
+			["Shelf/Scanner", "情绪扫描仪", &"scanner", "读它的情绪，和档案对照。"],
+			["Shelf/Camera", "拍立得", &"camera", "给来访者拍一张，钉到墙上留证据。"],
+			["Shelf/CoinJar", "硬币罐", &"coin_jar", "判对一位，馆长发一枚。"]]:
+		var node: Sprite2D = get_node(spec[0])
+		var area := Control.new()
+		area.position = node.position
+		area.size = node.texture.get_size()
+		area.mouse_filter = Control.MOUSE_FILTER_STOP
+		add_child(area)
+		var tool: StringName = spec[2]
+		area.gui_input.connect(func(e: InputEvent) -> void:
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and Game.unlocked(tool):
+				area.accept_event()
+				area.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+				tool_clicked.emit(tool))
+		area.mouse_entered.connect(func() -> void:
+			area.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if Game.unlocked(tool) else Control.CURSOR_ARROW)
+		var text: String = spec[3]
+		_hover(area, spec[1], func() -> String:
+			return text if Game.unlocked(tool) else "第 %d 晚解锁。" % int(Game.UNLOCK_NIGHT.get(tool, 1)), [node])
+	_build_tip()
+
+
+# ---------------------------------------------------------------------------
+# 悬停预览
+# ---------------------------------------------------------------------------
+
+var _tip: PanelContainer
+var _tip_title: Label
+var _tip_hint: Label
+
+
+func _hover(area: Control, title: String, hint: Callable, glow: Array) -> void:
+	area.mouse_entered.connect(func() -> void:
+		for n: CanvasItem in glow:
+			n.modulate = Color(1.3, 1.3, 1.3)
+		_show_tip(area.get_rect(), title, hint.call()))
+	area.mouse_exited.connect(func() -> void:
+		for n: CanvasItem in glow:
+			n.modulate = Color.WHITE
+		_tip.visible = false)
+
+
+func _build_tip() -> void:
+	var m := CanvasItemMaterial.new()
+	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	_tip = PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.07, 0.06, 0.1, 0.9)
+	style.border_color = Color(0.9, 0.88, 0.85, 0.35)
+	style.set_border_width_all(1)
+	style.set_content_margin_all(5)
+	style.anti_aliasing = false
+	_tip.add_theme_stylebox_override("panel", style)
+	_tip.material = m
+	_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tip.visible = false
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 0)
+	box.use_parent_material = true
+	_tip.add_child(box)
+	_tip_title = _tip_label(Color(0.95, 0.93, 0.88))
+	_tip_hint = _tip_label(Color(0.68, 0.66, 0.64))
+	box.add_child(_tip_title)
+	box.add_child(_tip_hint)
+	add_child(_tip)
+
+
+func _tip_label(color: Color) -> Label:
+	var l := Label.new()
+	l.add_theme_font_override("font", preload("res://Shared/PixelFont.ttf"))
+	l.add_theme_font_size_override("font_size", 14)
+	l.add_theme_color_override("font_color", color)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.use_parent_material = true
+	return l
+
+
+## 卡片放在东西的正上方；上面放不下就放下面；左右不出画面。
+func _show_tip(r: Rect2, title: String, hint: String) -> void:
+	_tip_title.text = title
+	_tip_hint.text = hint
+	_tip.visible = true
+	move_child(_tip, -1)
+	_tip.reset_size()
+	var s := _tip.get_combined_minimum_size()
+	var p := Vector2(r.get_center().x - s.x * 0.5, r.position.y - s.y - 3.0)
+	if p.y < 4.0:
+		p.y = r.end.y + 3.0
+	p.x = clampf(p.x, 4.0, 476.0 - s.x)
+	p.y = clampf(p.y, 4.0, 266.0 - s.y)
+	_tip.position = p.floor()
 
 
 ## 抽屉里有东西：到件灯亮（不受压暗，像真的在发光）。
+## 到件时咚一声、小铃一响（在第一页也听得见：抽屉是从管道里弹出来的）。
 func set_delivery(on: bool) -> void:
 	var lamp: Sprite2D = $Drawer/LampOn
+	if on and not lamp.visible:
+		Sfx.play(self, &"delivery")
 	lamp.visible = on
 	if lamp.material == null:
 		var m := CanvasItemMaterial.new()

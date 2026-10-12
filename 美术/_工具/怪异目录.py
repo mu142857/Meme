@@ -11,9 +11,9 @@ HERE=os.path.dirname(os.path.abspath(__file__))
 OUT=os.path.join(os.path.dirname(os.path.dirname(HERE)),'meme','Data','anomalies.json')
 
 A=[]
-def add(id,name,cat,check,group,fx=None,act=None,audio=None,talk=None,read=None,form=None,unit=None,needs=(),night=1,weight=1.0):
+def add(id,name,cat,check,group,fx=None,act=None,audio=None,talk=None,read=None,form=None,unit=None,needs=(),night=1,weight=1.0,temp=None):
     e=dict(id=id,name=name,cat=cat,check=check,group=group,needs=list(needs),night=night,weight=weight)
-    for k,v in (('fx',fx),('act',act),('audio',audio),('talk',talk),('read',read),('form',form),('unit',unit)):
+    for k,v in (('fx',fx),('act',act),('audio',audio),('talk',talk),('read',read),('form',form),('unit',unit),('temp',temp)):
         if v is not None: e[k]=v
     assert id not in {x['id'] for x in A}, id
     A.append(e)
@@ -247,6 +247,11 @@ add('read_skip','没经过「未识别到人脸」直接出类型','读数',RULE
 add('read_meme','识别类型显示成「梗」','读数',RULE,'read_kind',read={'meme':True},night=2)
 # ---- 单元、监控 ----
 add('cam_mismatch','监控左上角写着该去的单元，画面却是别的单元的走廊','单元','对照单元走廊','unit',unit='cam')
+# F 区是禁区：任何东西不得出入（分区对照表、馆规里写着）。出现在那里、说要去、申请单写着去，都是假的
+FORBID='对照分区对照表（F 是禁区）'
+add('walk_forbidden','闯进了禁区 F','单元',FORBID,'unit',unit='walk_f',night=2,weight=0.7)
+add('talk_forbidden','说要去 F 单元','问话',FORBID,'unit',unit='answer_f',needs=['q:'+Q_UNIT],night=2,weight=0.6)
+add('form_forbidden','申请单上写着前往 F 单元','申请单',FORBID,'unit',unit='form_f',night=2,weight=0.6)
 add('time_back','监控上的时间在倒着走','监控',RULE,'camera',act={'time_back':True})
 add('time_freeze','监控上的时间停住了','监控',RULE,'camera',act={'time_freeze':True},night=2)
 add('rec_off','监控的 REC 不闪了','监控',RULE,'camera',act={'rec_off':True},night=3)
@@ -276,6 +281,33 @@ add('red_light','走廊泛着红光','监控',ENV,'env',act={'red_light':True})
 add('static_burst','画面一阵一阵地花','监控',ENV,'env',act={'static_burst':True})
 add('talk_friend_deny','说不认识档案里写着的亲友','问话','对照档案亲友','talk_friend',talk={'op':'friend_deny'},needs=['friend_q'])
 add('talk_friend_wrong','把亲友说成了别的关系','问话','对照档案亲友','talk_friend',talk={'op':'friend_wrong'},needs=['friend_q'],night=2)
+
+
+# ================= 测温（第 3 晚测温枪解锁以后才出）=================
+HEAT='对照档案热度（数值页）'
+add('temp_hot','体温比档案里高很多','测温',HEAT,'temp',temp={'mode':'offset','d':R(2.0,4.0)},night=3)
+add('temp_low','体温比档案里低很多','测温',HEAT,'temp',temp={'mode':'offset','d':R(-4.0,-2.0)},night=3)
+add('temp_hot_s','体温比档案里稍微高一点','测温',HEAT,'temp',temp={'mode':'offset','d':R(0.6,1.2)},night=4)
+add('temp_low_s','体温比档案里稍微低一点','测温',HEAT,'temp',temp={'mode':'offset','d':R(-1.2,-0.6)},night=4)
+add('temp_room','摸着是凉的，体温和室温差不多','测温',HEAT,'temp',temp={'mode':'room'},night=3)
+add('temp_jump','每次测出来的体温都差很多','测温',RULE,'temp',temp={'mode':'jump'},night=3)
+add('temp_none','测不出温度，读数一直是「---」','测温',RULE,'temp',temp={'mode':'none'},night=3)
+add('temp_spot','头上一处烫得不正常','测温',RULE,'temp',temp={'mode':'spot'},night=4)
+add('temp_neg','测出来的体温是负的','测温',RULE,'temp',temp={'mode':'neg'},night=3)
+
+
+# ================= 说话含糊（一听就不对）=================
+add('talk_garble','说话夹着乱码，听不清','问话',RULE,'talk_style',talk={'op':'garble'})
+add('talk_swallow','话说到一半字被吞掉了','问话',RULE,'talk_style',talk={'op':'swallow'})
+
+# ================= 一眼就能看出来的（前两晚每个假货至少带一个）=================
+OBVIOUS={'upside','ceiling','twin','hover','sink','shake','flicker','teleport','spin','talk_vanish','edge_l','edge_r','near',
+         'jitter_size','red_light','lights_flicker','static_burst','talk_garble','talk_swallow','talk_dots','talk_echo','talk_reverse',
+         'read_face_stay','read_garble','shadow_big','two_shadows','bob'}
+for e in A:
+    if e['id'] in OBVIOUS:
+        e['obvious']=True
+assert OBVIOUS <= {e['id'] for e in A}, OBVIOUS-{e['id'] for e in A}
 
 json.dump(A,open(OUT,'w'),ensure_ascii=False,indent=1)
 from collections import Counter

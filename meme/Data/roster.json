@@ -277,7 +277,6 @@
   "label": "圆头耄耋",
   "idle": "res://Art/memes/maodie_calm.png",
   "talk": [
-   "res://Art/memes/maodie.png",
    "res://Art/memes/maodie_hiss2.png",
    "res://Art/memes/maodie_close.png"
   ],

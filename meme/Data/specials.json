@@ -2,9 +2,9 @@
  {
   "meme": "mumu",
   "label": "小名是木木",
-  "idle": "res://Art/memes/mumu_body.png",
+  "idle": "res://Art/memes/mumu.png",
   "talk": [
-   "res://Art/memes/mumu_body.png"
+   "res://Art/memes/mumu.png"
   ],
   "voice": "",
   "answers": {
@@ -30,7 +30,6 @@
   "pitch": 1.0,
   "always_pass": true,
   "backdrop": "res://Art/memes/mumu.png",
-  "pixel": true,
-  "stand": true
+  "no_body": true
  }
 ]

@@ -178,6 +178,7 @@ func set_cover(on: bool) -> void:
 		hit.gui_input.connect(func(e: InputEvent) -> void:
 			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 				hit.accept_event()
+				Sfx.play(self, &"cover_tap")
 				cover_clicked.emit())
 		_cover.add_child(hit)
 		_cover.visible = false
@@ -192,10 +193,12 @@ func set_cover(on: bool) -> void:
 		_cover.position = up
 		_cover.modulate.a = 0.0
 		_cover.visible = true
+		Sfx.play(self, &"cover_drop")
 		tw.set_parallel()
 		tw.tween_property(_cover, "position", down, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 		tw.tween_property(_cover, "modulate:a", 1.0, 0.15)
 	else:
+		Sfx.play(self, &"cover_lift")
 		tw.set_parallel()
 		tw.tween_property(_cover, "position", up, 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 		tw.tween_property(_cover, "modulate:a", 0.0, 0.3)
@@ -279,6 +282,7 @@ func _key_hit(r: Array, action: Callable) -> void:
 
 
 func _press_archive() -> void:
+	Sfx.play(self, &"key")
 	$CCTV/ArchiveDown.visible = true
 	await get_tree().create_timer(0.18).timeout
 	$CCTV/ArchiveDown.visible = false
@@ -288,11 +292,13 @@ func _press_archive() -> void:
 func _press_seal() -> void:
 	if not seal_open:
 		seal_open = true
+		Sfx.play(self, &"cover_open")
 		$CCTV/SealOpen.visible = true
 		seal_opened.emit()
 		return
 	$CCTV/SealOpen.visible = false
 	$CCTV/SealDown.visible = true
+	Sfx.play(self, &"seal_key")
 	seal_pressed.emit()
 	await get_tree().create_timer(0.4).timeout
 	$CCTV/SealDown.visible = false

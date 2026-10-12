@@ -1,0 +1,234 @@
+class_name DevPanel
+extends CanvasLayer
+
+## 开发者模式（照《不散》的 DevPanel）：平时藏着，F8 开关；Mac 键盘不按 Fn 的 F8 是播放/暂停，
+## 所以 Cmd+Shift+8（Mac 以外 Ctrl+Shift+8）或者按住 8 一秒也行。
+## 打开后画面底部一块半透明黑底，直接把答案摊开：
+##   现在   监控里这一位是谁、真身还是伪人、该归档还是该封存；伪人身上每个破绽的名字、类别、在哪查，
+##          再加上具体改了什么（拿 roster.json 里的真身资料逐项对：哪句回答、申请单哪一栏、读数、单元、声音）。
+##   刚判完 这一晚判过的最后一位，同样摊开（放走了才发现不对，就看这里）。
+##   更早   这一晚更早判过的，只写对错和真假，挤在一行。
+## 画面、动作、说话节奏这类破绽只写破绽名（参数看了也没用）；文字上的差别（回答、申请单、读数类型、单元、声音）逐条列出。
+## 面板不挡点击（全部 MOUSE_FILTER_IGNORE），开着照样能玩。发布版（非 debug 导出）自己删掉。
+## 调试截图加 --dev 一开始就打开。
+## 用法：Main 里 add_child(DevPanel.new())，它从父节点（Main）拿 feed 和 night。
+
+const FONT: FontFile = preload("res://Shared/PixelFont.ttf")
+const FONT_SIZE := 14       # PixelFont 原生 14 号，别的号会糊
+const PAD := Vector2(4, 2)
+const TEXT_COLOR := Color(0.78, 0.78, 0.8)
+const TOGGLE_KEY := KEY_F8
+const HOLD_TIME := 1.0
+const REFRESH := 0.25              # 开着的时候多久重写一次字
+const MAX_LINES_PER_DIFF := 2      # 「每句回答都改了」这种只列前几句
+
+const FORM_FIELDS := {"name": "名字", "date": "时间", "kind": "类型", "from": "来历", "unit": "单元"}
+
+static var shown := false
+
+var _main: Node
+var _gen: VisitorGen
+var _panel: PanelContainer
+var _label: RichTextLabel
+var _t := 0.0
+var _held_8 := -1.0
+
+
+func _ready() -> void:
+	if not OS.is_debug_build():
+		queue_free()
+		return
+	layer = 200   # 设置（160）、字卡（150）都在它下面
+	_main = get_parent()
+	if "--dev" in OS.get_cmdline_user_args():   # 调试截图时直接打开
+		shown = true
+	_gen = VisitorGen.new()
+
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0, 0, 0, 0.88)
+	bg.content_margin_left = PAD.x
+	bg.content_margin_right = PAD.x
+	bg.content_margin_top = PAD.y
+	bg.content_margin_bottom = PAD.y
+	_panel = PanelContainer.new()
+	_panel.add_theme_stylebox_override("panel", bg)
+	_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN   # 按字数往上长
+	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.visible = shown
+	add_child(_panel)
+
+	_label = RichTextLabel.new()
+	_label.bbcode_enabled = true
+	_label.fit_content = true
+	_label.scroll_active = false
+	_label.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY   # 中文没有空格，按字断
+	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_label.add_theme_font_override("normal_font", FONT)
+	_label.add_theme_font_override("bold_font", FONT)
+	_label.add_theme_font_size_override("normal_font_size", FONT_SIZE)
+	_label.add_theme_font_size_override("bold_font_size", FONT_SIZE)
+	_label.add_theme_color_override("default_color", TEXT_COLOR)
+	_label.add_theme_constant_override("line_separation", 1)
+	_panel.add_child(_label)
+	if shown:
+		_refresh()
+
+
+func _input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or key.echo:
+		return
+	var is_8 := key.keycode == KEY_8 or key.physical_keycode == KEY_8 or key.keycode == KEY_KP_8
+	var combo := is_8 and key.shift_pressed and key.is_command_or_control_pressed()
+	if key.pressed and (key.keycode == TOGGLE_KEY or combo):
+		_held_8 = -1.0
+		_toggle()
+		get_viewport().set_input_as_handled()
+	elif is_8:
+		_held_8 = 0.0 if key.pressed and key.get_modifiers_mask() == 0 else -1.0
+
+
+func _process(delta: float) -> void:
+	if _held_8 >= 0.0:
+		_held_8 += delta
+		if _held_8 >= HOLD_TIME:
+			_held_8 = -1.0
+			_toggle()
+	if not shown:
+		return
+	_t -= delta
+	if _t <= 0.0:
+		_t = REFRESH
+		_refresh()
+
+
+func _toggle() -> void:
+	shown = not shown
+	_panel.visible = shown
+	if shown:
+		_refresh()
+
+
+# ---------------------------------------------------------------------------
+# 写字
+# ---------------------------------------------------------------------------
+
+func _refresh() -> void:
+	var lines := ["[color=#ffd866]开发者[/color] 第%d晚 警告%d/%d" % [Game.night, Game.warnings, Game.MAX_WARNINGS]]
+	var feed: CctvFeed = _main.get("feed")
+	var night: Night = _main.get("night")
+	var v: Dictionary = feed.visitor if feed != null else {}
+	var records: Array = night._records if night != null else []
+
+	if v.is_empty():
+		lines.append("现在：没人")
+	else:
+		lines.append_array(_explain("现在", v))
+
+	if not records.is_empty():
+		var last: Dictionary = records.back()
+		var shown_v: Dictionary = last.get("v", {})
+		if shown_v != v:                         # 还在画面里的（封存动画里）上面已经写过了
+			var head := "刚判完%s%s" % [_mark(last), "封存" if last.sealed else "放行"]
+			if shown_v.is_empty():
+				lines.append(head + "：" + EndCard._record_line(last))
+			else:
+				lines.append_array(_explain(head, shown_v))
+		if records.size() > 1:
+			var older := []
+			for i in records.size() - 1:
+				var r: Dictionary = records[i]
+				older.append("%s%s%s" % [_mark(r), r.label, "（真）" if not r.fake else "（假）"])
+			lines.append("更早：" + " ".join(older))
+	_label.text = "\n".join(lines)
+
+
+func _mark(r: Dictionary) -> String:
+	return "[color=#7ee08a]【对】[/color]" if r.right else "[color=#ff6b6b]【错】[/color]"
+
+
+## 一位来访者的谜底：标题行 + 每个破绽一行 + 具体改了什么。
+func _explain(head: String, v: Dictionary) -> Array:
+	var out := []
+	var label := str(v.get("label", v.get("meme", "？")))
+	var base := _base_of(v)
+	if v.get("always_pass", false) or str(v.get("meme", "")) == "mumu":
+		out.append("%s：%s [color=#7ee08a]永远通过[/color]" % [head, label])
+		return out
+	var diffs := _diffs(v, base)
+	var fake: bool = v.get("fake", false) or str(v.get("id", "")).ends_with("_fake")
+	if not fake:
+		out.append("%s：%s [color=#7ee08a]真身→归档[/color]" % [head, label])
+		if not diffs.is_empty():                 # 真身不该有差别；有的话是数据或生成出了问题
+			out.append("[color=#ff6b6b]可是和档案对不上：[/color]")
+			for d: String in diffs:
+				out.append("  " + d)
+		return out
+	out.append("%s：%s [color=#ff6b6b]伪人→封存[/color]" % [head, label])
+	var tells: Array = v.get("tells", [])
+	if tells.is_empty():
+		out.append("·（教学关手写的假货，看下面）")
+	for id: String in tells:
+		var a := _gen.find(id)
+		out.append("· [color=#ffd866]%s[/color]  查：%s" % [str(a.get("name", id)), str(a.get("check", "？"))])
+	for d: String in diffs:
+		out.append("  " + d)
+	return out
+
+
+func _base_of(v: Dictionary) -> Dictionary:
+	for r: Dictionary in _gen.roster:
+		if r.meme == v.get("meme", ""):
+			return r
+	return {}
+
+
+## 跟 roster.json 里的真身逐项对，返回「哪里不一样」的中文行。
+func _diffs(v: Dictionary, base: Dictionary) -> Array:
+	var out := []
+	if base.is_empty():
+		return out
+	# 回答
+	var ans: Dictionary = v.get("answers", {})
+	var base_ans: Dictionary = base.get("answers", {})
+	var changed := []
+	for q: String in base_ans:
+		if str(ans.get(q, "")) != str(base_ans[q]):
+			changed.append("问「%s」%s→[color=#ff9e64]%s[/color]" % [q, base_ans[q], ans.get(q, "（不答）")])
+	for i in mini(changed.size(), MAX_LINES_PER_DIFF):
+		out.append(changed[i])
+	if changed.size() > MAX_LINES_PER_DIFF:
+		out.append("……另 %d 句同理" % (changed.size() - MAX_LINES_PER_DIFF))
+	# 申请单
+	var f: Dictionary = v.get("form", {})
+	var bf: Dictionary = base.get("form", {})
+	for k: String in FORM_FIELDS:
+		if str(f.get(k, "")) != str(bf.get(k, "")):
+			out.append("申请单%s：%s→[color=#ff9e64]%s[/color]" % [FORM_FIELDS[k], bf.get(k, ""), _or_blank(f.get(k, ""))])
+	if f.get("note", []) != bf.get("note", []):
+		out.append("申请单事由 写的：[color=#ff9e64]%s[/color]" % "".join(f.get("note", [])))
+	if f.get("photo_mirror", false):
+		out.append("申请单照片 左右镜像了")
+	if f.has("photo_hue"):
+		out.append("申请单照片 颜色偏了")
+	if f.get("photo_none", false):
+		out.append("申请单照片 没贴")
+	if f.has("photo_other"):
+		out.append("申请单照片 贴的是别人：" + str(f.photo_other).get_file())
+	# 读数、单元
+	if v.has("kind_override"):
+		out.append("识别读数类型：[color=#ff9e64]%s[/color]（档案：%s）" % [v.kind_override, _gen.true_kind(v)])
+	if v.has("unit_override"):
+		out.append("走进了[color=#ff9e64]%s[/color]单元（该去%s）" % [v.unit_override, _gen.true_unit(v)])
+	if v.has("cam_backdrop_unit"):
+		out.append("画面是[color=#ff9e64]%s[/color]单元的走廊（该是%s）" % [v.cam_backdrop_unit, _gen.true_unit(v)])
+	# 声音
+	if str(v.get("voice", "")) != str(base.get("voice", "")):
+		out.append("声音不是它的：%s（档案：%s）" % [str(v.get("voice", "")).get_file(), str(base.get("voice", "")).get_file()])
+	return out
+
+
+func _or_blank(s) -> String:
+	return "（空着）" if str(s) == "" else str(s)
+

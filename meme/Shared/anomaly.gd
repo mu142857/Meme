@@ -9,7 +9,9 @@ extends RefCounted
 ##   talk   → 改 visitor.answers 的回答；talk_speed / talk_pause：说话的快慢
 ##   read   → visitor.read：人脸识别读数（闪过「识别到人脸」、卡住、乱码……）；kind_override：类型不对
 ##   form   → visitor.form：申请单（名字、时间、类型、来历、照片）
-##   unit   → 单元：answer（说要去的单元不对）/ form（申请单上写错）/ walk（走错走廊）
+##   unit   → 单元：answer（说要去的单元不对）/ form（申请单上写错）/ walk（走错走廊）；
+##            answer_f / form_f / walk_f：说要去、写着去、闯进了禁区 F（Game.FORBIDDEN）
+##   temp   → visitor.temp：测温枪读数（mode: offset 偏多少 d / room 室温 / jump 乱跳 / none 测不出 / spot 头上烫 / neg 负的）
 ## 数值写成 {"r": [最小, 最大]} 的，在这里随机取。
 ## 改外貌的怪异（画面 fx、申请单照片反色/镜像）只给 roster 里标了 own_art 的角色（作者自己的原创美术）；
 ## 别人的梗角色以原样出现，靠问话、申请单、读数、单元、动作、声音这些不碰画的地方露馅。
@@ -54,7 +56,7 @@ static func fits(a: Dictionary, v: Dictionary, night_no: int) -> bool:
 				if not v.get("voice_tells", false) or not v.has("fake_voice"):
 					return false
 			"fake_pose":
-				if not v.has("fake_pose"):
+				if not v.has("fake_pose") and v.get("fake_poses", []).is_empty():
 					return false
 			"loop":
 				if not v.has("loop"):
@@ -106,9 +108,11 @@ static func apply(a: Dictionary, v: Dictionary, gen: VisitorGen) -> void:
 					v.fx[k] = val
 	if a.has("act"):
 		for k: String in a.act:
-			if k == "fake_pose":
-				v.idle = v.fake_pose
-				v.talk = [v.fake_pose]
+			if k == "fake_pose":                      # 冒牌货的样子：fake_poses 里随机一张（没有就用 fake_pose）
+				var poses: Array = v.get("fake_poses", [])
+				var pose: String = poses[gen.rng.randi() % poses.size()] if not poses.is_empty() else str(v.fake_pose)
+				v.idle = pose
+				v.talk = [pose]
 				v.erase("loop")
 				v["stands"] = false
 			else:
@@ -130,6 +134,11 @@ static func apply(a: Dictionary, v: Dictionary, gen: VisitorGen) -> void:
 					v.voice = v.fake_voice
 				_:
 					v.audio[k] = val
+	if a.has("temp"):                                 # 测温：读数怎么不对（Scenes/temp_view.gd 读 visitor.temp）
+		var tp := {}
+		for k: String in a.temp:
+			tp[k] = _resolve(a.temp[k], rng)
+		v["temp"] = tp
 	if a.has("talk"):
 		_talk(a.talk, v, gen)
 	if a.has("read"):
@@ -152,6 +161,13 @@ static func apply(a: Dictionary, v: Dictionary, gen: VisitorGen) -> void:
 				v["unit_override"] = gen.other_unit(gen.true_unit(v))
 			"cam":                                    # 左上角写着对的单元，画面是别的单元的走廊
 				v["cam_backdrop_unit"] = gen.other_unit(gen.true_unit(v))
+			"walk_f":                                 # 闯进了禁区
+				v["unit_override"] = Game.FORBIDDEN
+			"answer_f":
+				if v.answers.has(Q_UNIT):
+					v.answers[Q_UNIT] = str(v.answers[Q_UNIT]).replace(gen.true_unit(v), Game.FORBIDDEN)
+			"form_f":
+				v.form["unit"] = Game.FORBIDDEN
 
 
 static func _resolve(val, rng: RandomNumberGenerator):
@@ -235,6 +251,17 @@ static func _talk(t: Dictionary, v: Dictionary, gen: VisitorGen) -> void:
 			ans[Q_DATE] = "%d 年 %d 月。" % [near.x, near.y]
 		"from_other":
 			ans[Q_FROM] = str(other.get("form", {}).get("from", "网上")) + "。"
+		"garble":                                 # 每句里随机几个字换成乱码
+			for q: String in ans:
+				var s := str(ans[q])
+				var out := ""
+				for ch in s:
+					out += ["■", "□", "＃", "？"][rng.randi() % 4] if rng.randf() < 0.35 and not ch in "。，！？…—" else ch
+				ans[q] = out
+		"swallow":                                # 说到一半后面的字都被吞了
+			for q: String in ans:
+				var s := _bare(str(ans[q]))
+				ans[q] = s.substr(0, maxi(1, s.length() / 2)) + "■■■"
 		"friend_deny":
 			for q: String in ans:
 				if q.begins_with("你认识"):

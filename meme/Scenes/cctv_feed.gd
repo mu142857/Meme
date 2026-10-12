@@ -9,7 +9,8 @@ extends Node
 ## - 换姿势时画面花一下（滤镜的 burst），最花的时候换图。
 ## - 直接点监控画面（或按住说话键、空格）弹出问题列表，点一个问；画面上先出你的问题，再一个字一个字出回答。
 ## - 走廊：来访者走进它要去的单元（Game.UNITS，按档案里的 kind；假货可能走错：unit_override），
-##   背景换成那个单元的走廊（Art/feed/feed_corridor_A～E.png），左上角机位跟着变。
+##   背景换成那个单元的走廊（Art/feed/feed_corridor_A～F.png），左上角机位跟着变。
+##   F 是禁区（Game.FORBIDDEN）：任何东西都不该出现在那里；那条走廊上会动的部分在 Shared/forbidden_zone.gd。
 ## - 来访者可以自带背景（backdrop：走进单元后背景换成它，比如木木用他的头像）、按像素画显示（pixel：最近邻，
 ##   不平滑）；stand = true 时不管图边切没切齐，都站在地上。
 ## - 它也会主动开口（prompt）：字幕一个字一个字出它的话，下面出几个回答让你选，选完画面上出「你：……」。
@@ -20,17 +21,24 @@ extends Node
 ##                   一说话就转身、一胀一缩、往前凑、动作循环停住或太快
 ##   visitor.audio / audio_fx / pitch → 声音：变调、回声、空房间、破音、隔墙、电话音、双声、卡顿、迟到、断掉、没声
 ##   talk_speed / talk_pause → 说话快慢；visitor.read → 读数：闪过「识别到人脸」、卡住、乱码、两个类型来回跳
+## - 音效（Shared/sfx.gd）：画面花一下是一小段雪花声；读数窗闪是「嘀」的短音、出结果是一声「嘀」；问话按下对讲机沙一下、
+##   答完松开再沙一下；字幕一个字一个字出来时轻轻地嗒（它自己的声音正在放时不嗒）；封存是警报 → 无信号的雪花 → 清除成功。
+##   来访者出现前先听到通道里的脚步声（arrive）。切到第二页时这块屏幕上的声音小一点（PAGE2_DB）。
+## - 来访者的声音走 FX_BUS（怪异的回声、破音……），播放器设成 PLAYBACK_TYPE_STREAM：网页上 sample 不吃总线效果，stream 吃。
 
 signal asked(question: String)
 signal answered(question: String)
 signal scanned(kind: String)
 signal chosen(option: String)
+signal arriving(v: Dictionary)          # 脚步声响起：有人要来了（arrive）
+signal visitor_changed(v: Dictionary)   # 走廊里换人了；空字典 = 没人了（NightMusic 跟着换紧张声）
 
 const FONT: FontFile = preload("res://Shared/PixelFont.ttf")
 const SHADER: Shader = preload("res://Shared/cctv.gdshader")
 const FX: Shader = preload("res://Shared/visitor_fx.gdshader")
 const VISITOR_H := 150.0
 const FLOOR_Y := 190.0
+const SHADOW_TEX := Vector2i(64, 16)
 const TYPE_SPEED := 0.05
 const HOLD := 2.2
 const BURST_TIME := 0.22
@@ -52,10 +60,16 @@ const FX_DEFAULTS := {
 ## 声音效果的总线（第一次用时建，接到 Sound 上）；audio_fx 选开哪一个
 const FX_BUS := &"VisitorFX"
 const BUS_EFFECTS := ["echo", "reverb", "distort", "lowpass", "bandpass"]
+## 脚步声先响多久，来访者才出现在画面里
+const STEPS_LEAD := 1.6
+const LOOP_HOLD := 2.5         # 「从头识别」：类型显示几秒后重新识别
+## 在第二页时，监控屏上的音效小这么多（人在下面，屏幕在上面）
+const PAGE2_DB := -8.0
 
 var visitor: Dictionary = {}
 var talking := false
 var can_ask := true            # 为 false 时点画面不出问题列表
+var _menu_shown_at := 0        # 问题 / 回答列表刚出来的一小会儿不认点击：连点画面时第二下不会直接点中某一条
 var voice_on_answer := true    # 回答时放不放它的声音（教学关前半段不放，免得笑声提前露馅）
 var choosing := false          # 它主动问你话、等你选回答的时候（这时点画面不会收起选项）
 
@@ -64,6 +78,7 @@ var _screen := Rect2()
 var _feed: Control
 var _bg: TextureRect
 var unit := "A"                # 现在监控切在哪个单元
+var _zone: ForbiddenZone       # F 区会动的部分：滴落、暗红底光、灯闪、背后的黑影、留下的液体
 var _body: Sprite2D
 var _holder: Node2D
 var _shadow: Sprite2D
@@ -75,6 +90,8 @@ var _menu: PanelContainer
 var _menu_list: VBoxContainer
 var _voice: AudioStreamPlayer
 var _base := 1.0
+var _body_w := 0.0                # 来访者在画面里有多宽（像素），影子按它定大小和偏移
+var _shadow_scale := Vector2(1.6, 1.0)
 var _edges := {}
 var _loop: Array = []
 var _loop_t := 0.0
@@ -111,9 +128,11 @@ func _ready() -> void:
 	_ensure_fx_bus()
 	_voice = AudioStreamPlayer.new()
 	_voice.bus = FX_BUS
+	_voice.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	add_child(_voice)
 	_voice2 = AudioStreamPlayer.new()
 	_voice2.bus = FX_BUS
+	_voice2.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	add_child(_voice2)
 	_build_feed()
 	_build_input(g)
@@ -128,7 +147,7 @@ func _process(delta: float) -> void:
 	if not _act.get("time_freeze", false):
 		_clock += -delta if _act.get("time_back", false) else delta
 	var c := int(maxf(_clock, 0.0)) + 47 * 60
-	_cam.text = "CAM-0%d %s单元  02:%02d:%02d" % ["ABCDE".find(unit) + 1, unit, (c / 60) % 60, c % 60]
+	_cam.text = "CAM-0%d %s单元  02:%02d:%02d" % ["ABCDEF".find(unit) + 1, unit, (c / 60) % 60, c % 60]
 	if not _loop.is_empty() and not talking and not _act.get("frozen", false):
 		_loop_t += delta * float(_act.get("loop_speed", 1.0))
 		var f: Texture2D = _loop[int(_loop_t * float(visitor.get("loop_fps", 8))) % _loop.size()]
@@ -149,6 +168,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## 换来访者（画面花一下）。scan = true 时顺便跑一遍人脸识别读数。
 func set_visitor(v: Dictionary, scan := true) -> void:
 	visitor = v
+	visitor_changed.emit(v)
 	_voice.stop()
 	talking = false
 	_caption.text = ""
@@ -173,15 +193,31 @@ func set_visitor(v: Dictionary, scan := true) -> void:
 			_bg.texture = load(str(v.backdrop))
 		_body.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if v.get("pixel", false) else CanvasItem.TEXTURE_FILTER_LINEAR
 		_card.visible = false
-		_body.visible = true
+		_body.visible = not v.get("no_body", false)   # no_body：只有背景（木木只用他的头像当画面）
 		_place(load(v.idle)))
 	if scan:
 		run_scan()
 
 
+## 先听到通道里的脚步声，STEPS_LEAD 秒后它才出现（set_visitor）。可以 await。
+func arrive(v: Dictionary, scan := true) -> void:
+	arriving.emit(v)
+	_sfx(&"steps")
+	await get_tree().create_timer(STEPS_LEAD).timeout
+	set_visitor(v, scan)
+
+
+## 监控屏上的音效：人在第二页时小一点。
+func _sfx(id: StringName) -> void:
+	Sfx.play(self, id, 0.0 if _page.visible else PAGE2_DB)
+
+
 ## 走廊里没人。
 func clear_visitor() -> void:
+	if _zone != null:
+		_zone.leave_stain()
 	visitor = {}
+	visitor_changed.emit({})
 	_act = {}
 	if _bg != null:
 		_bg.modulate = Color.WHITE
@@ -199,6 +235,7 @@ func capture() -> void:
 	_voice.stop()
 	talking = false
 	_menu.visible = false
+	_sfx(&"alarm")
 	_alarm.visible = true
 	var red := create_tween()
 	for a: Array in [[0.7, 0.05], [0.15, 0.28], [0.6, 0.06], [0.1, 0.28], [0.45, 0.06], [0.0, 0.5]]:
@@ -210,6 +247,7 @@ func capture() -> void:
 	tw.tween_callback(func() -> void:
 		clear_visitor()
 		_show_card("无信号", "NO SIGNAL", Color8(235, 70, 60))
+		_sfx(&"no_signal")
 		_tv.set_shader_parameter("noise_amount", 0.32)
 		_tv.set_shader_parameter("glitch", 4.0)
 		_page.set_readout("无信号"))
@@ -224,6 +262,7 @@ func capture() -> void:
 	tw.tween_method(_set_burst, 0.0, 1.0, 0.1)
 	tw.tween_callback(func() -> void:
 		_show_card("清除成功", "PURGE COMPLETE", Color8(150, 235, 160))
+		_sfx(&"purge")
 		_tv.set_shader_parameter("noise_amount", 0.05)
 		_tv.set_shader_parameter("glitch", 1.0)
 		_page.set_readout("清除成功"))
@@ -249,6 +288,7 @@ func run_boot() -> void:
 		tw.tween_method(_set_boot.bind(step[2]), _boot_p, step[0], step[1])
 		await tw.finished
 		await get_tree().create_timer(randf_range(0.05, 0.2)).timeout
+	_sfx(&"boot_done")
 	await get_tree().create_timer(0.35).timeout
 	burst(func() -> void: _boot.visible = false)
 	await get_tree().create_timer(BURST_TIME).timeout
@@ -276,6 +316,7 @@ func ask(question: String) -> void:
 	talking = true
 	_menu.visible = false
 	asked.emit(question)
+	_sfx(&"ptt")
 	_page.get_node("CCTV/PttDown").visible = true
 	_caption.add_theme_color_override("font_color", Color8(170, 200, 255))
 	_caption.text = "你：" + question
@@ -307,12 +348,18 @@ func ask(question: String) -> void:
 	else:
 		for ch in answer:
 			_caption.text += ch
+			_type_tick(ch)
 			await get_tree().create_timer(speed).timeout
 			if _gone(v):
 				return
+	if Game.has_buff("liedetector"):               # 商店的测谎服务：答完直接告诉你
+		var lie: bool = v.get("lies", false)
+		_caption.text = answer + ("【说谎】" if lie else "【真话】")
+		_caption.add_theme_color_override("font_color", Color8(255, 120, 110) if lie else Color8(150, 236, 170))
 	await get_tree().create_timer(HOLD).timeout
 	if _gone(v):
 		return
+	_sfx(&"ptt_off")
 	_caption.text = ""
 	_turned = false
 	swap_pose(load(v.idle))
@@ -340,6 +387,7 @@ func say(line: String, hold := 2.0) -> void:
 	_caption.text = ""
 	for ch in line:
 		_caption.text += ch
+		_type_tick(ch)
 		await get_tree().create_timer(TYPE_SPEED).timeout
 	await get_tree().create_timer(hold).timeout
 	_caption.text = ""
@@ -355,6 +403,7 @@ func prompt(line: String, options: Array) -> String:
 	_caption.text = ""
 	for ch in line:
 		_caption.text += ch
+		_type_tick(ch)
 		await get_tree().create_timer(TYPE_SPEED).timeout
 	_fill_menu(options)
 	_menu.visible = true
@@ -370,6 +419,13 @@ func prompt(line: String, options: Array) -> String:
 	_fill_menu()
 	talking = false
 	return opt
+
+
+## 字幕出一个字，轻轻嗒一下（空格、标点不嗒；它自己的声音正在放时也不嗒）。
+func _type_tick(ch: String) -> void:
+	if _voice.playing or ch in " ，。、！？…—「」：":
+		return
+	_sfx(&"type")
 
 
 ## 放它的声音（visitor.voice）。
@@ -431,6 +487,7 @@ func swap_pose(tex: Texture2D) -> void:
 
 ## 画面花一下，最花的时候执行 at_peak。
 func burst(at_peak: Callable = Callable()) -> void:
+	_sfx(&"glitch")
 	var tw := create_tween()
 	tw.tween_method(_set_burst, 0.0, 1.0, BURST_TIME * 0.5)
 	if at_peak.is_valid():
@@ -445,6 +502,7 @@ func toggle_menu() -> void:
 		_menu.visible = false
 		return
 	_menu.visible = not _menu.visible
+	_sfx(&"click")
 
 
 ## 它实际走进了哪个单元：档案类型对应的单元，假货可能走错。
@@ -455,6 +513,8 @@ func unit_of_visitor(v: Dictionary) -> String:
 func _set_unit(u: String) -> void:
 	unit = u
 	_bg.texture = load("res://Art/feed/feed_corridor_%s.png" % u)
+	if _zone != null:
+		_zone.set_active(u == Game.FORBIDDEN)
 
 
 func kind_of(meme_id: String) -> String:
@@ -468,6 +528,7 @@ func kind_of(meme_id: String) -> String:
 func run_scan() -> void:
 	_scan_id += 1
 	var id := _scan_id
+	_sfx(&"scan")
 	_page.set_readout("识别中……")
 	await get_tree().create_timer(1.0).timeout
 	if id != _scan_id:
@@ -477,23 +538,18 @@ func run_scan() -> void:
 		_page.set_readout("识别中……")
 		scanned.emit("？")
 		return
-	if rd.get("loop", false):                       # 识别了一遍又从头识别
-		for i in 2:
-			_page.set_readout("未识别到人脸")
-			await get_tree().create_timer(0.8).timeout
-			_page.set_readout("识别中……")
-			await get_tree().create_timer(0.8).timeout
-			if id != _scan_id:
-				return
 	if rd.get("face_stay", false):                  # 一直「识别到人脸」
 		_page.set_readout("识别到人脸")
+		_sfx(&"beep")
 		scanned.emit("？")
 		return
 	if rd.get("flash", false):                      # 闪过一下「识别到人脸」
 		_page.set_readout("识别到人脸")
+		_sfx(&"beep")
 		await get_tree().create_timer(0.18).timeout
 	if not rd.get("skip", false):
 		_page.set_readout("未识别到人脸")
+		_sfx(&"scan")
 		await get_tree().create_timer(1.4).timeout
 	if id != _scan_id:
 		return
@@ -502,6 +558,8 @@ func run_scan() -> void:
 	for i in 6:
 		readout.visible = i % 2 == 1
 		glow.visible = i % 2 == 1
+		if i % 2 == 1:
+			_sfx(&"scan")
 		await get_tree().create_timer(0.06 + randf() * 0.05).timeout
 	readout.visible = true
 	glow.visible = true
@@ -514,15 +572,29 @@ func run_scan() -> void:
 		if rd.get("meme", false):
 			kind = "梗"
 		_page.set_readout("识别类型：" + kind)
+		_sfx(&"beep")
 		scanned.emit(kind)
-		if rd.get("double", false):                 # 两个类型来回跳
+		if Game.has_buff("lookscan"):              # 商店的外貌检测仪：过一会儿再报一次样子对不对
+			await get_tree().create_timer(1.6).timeout
+			if id == _scan_id:
+				_page.set_readout("外貌：异常！" if visitor.get("looks_odd", false) else "外貌：正常")
+		var loop: bool = rd.get("loop", false)     # 识别了一遍又从头识别：出了类型过一会儿又从「识别中」重来，一直这样
+		var shown := 0.0
+		if rd.get("double", false):                 # 两个类型来回跳（同时「从头识别」的话，跳一阵再重来）
 			var other := ["人类", "画中人", "动物", "画中兽", "实体"].filter(func(k: String) -> bool: return k != kind)
 			var alt: String = other[randi() % other.size()]
-			while id == _scan_id:
+			while id == _scan_id and not (loop and shown >= LOOP_HOLD):
 				await get_tree().create_timer(0.7).timeout
+				shown += 0.7
 				if id != _scan_id:
 					return
+				_sfx(&"scan")
 				_page.set_readout("识别类型：" + (alt if _page.get_node("CCTV/Readout").text.ends_with(kind) else kind))
+		if loop:
+			if shown < LOOP_HOLD:
+				await get_tree().create_timer(LOOP_HOLD - shown).timeout
+			if id == _scan_id:
+				run_scan()
 
 
 # ---------------------------------------------------------------------------
@@ -539,6 +611,7 @@ func _place(tex: Texture2D) -> void:
 	var m: Array = pts.get("mouth", [])
 	_fx.set_shader_parameter("mouth", Vector4(m[0], m[1], m[2], m[3]) if m.size() == 4 else Vector4(-1, -1, -1, -1))
 	_body.offset = Vector2(-tex.get_width() * 0.5, -tex.get_height())
+	_body.region_enabled = false                   # 「陷进地里」每帧再切
 	var e := _edge_cut(tex)
 	if visitor.get("stand", false):
 		e = {"bottom": false, "top": false, "left": false, "right": false}
@@ -558,7 +631,7 @@ func _place(tex: Texture2D) -> void:
 	else:
 		_base = VISITOR_H / h
 		_holder.position = Vector2(size.x * 0.5, FLOOR_Y)
-		_shadow.visible = not _act.get("no_shadow", false)
+		_shadow.visible = not _act.get("no_shadow", false) and not visitor.get("no_body", false)
 	_base *= float(_act.get("scale_mul", 1.0))
 	_holder.position.x += float(_act.get("offset_x", 0.0))
 	if _act.has("edge"):                             # 站在画面最边上，半个身子在外面
@@ -574,8 +647,14 @@ func _place(tex: Texture2D) -> void:
 		_twin.position.x = (w * _base * 0.55 + 6.0) * (-1.0 if _holder.position.x > size.x * 0.5 else 1.0)
 	else:
 		_twin.visible = false
-	_shadow.position.x = float(_act.get("shadow_dx", 0.0))
+	# 影子按身宽来：平时比脚宽一圈；歪到一边、第二个影子都挪到身子外面，不然被身子挡住看不见
+	_body_w = w * _base
+	_shadow_scale = Vector2(maxf(_body_w * 1.1, 60.0) / SHADOW_TEX.x, 1.5)
+	var dx := float(_act.get("shadow_dx", 0.0))
+	_shadow.position.x = signf(dx) * maxf(absf(dx), _body_w * 0.8)
 	_shadow2.visible = _shadow.visible and _act.get("two_shadows", false)
+	_shadow2.position = Vector2(-_body_w * 0.8, 2.0)
+	_shadow2.scale = _shadow_scale
 	_body.scale = Vector2(_base, _base)
 
 
@@ -645,7 +724,6 @@ func _animate_act(delta: float) -> void:
 	_body.flip_h = mirrored != _turned
 	var pos := Vector2.ZERO
 	pos.y -= float(_act.get("hover", 0.0)) + sin(_t * 1.3) * (2.0 if _act.has("hover") else 0.0)
-	pos.y += float(_act.get("sink", 0.0))
 	if _act.has("shake"):
 		pos += Vector2(randf_range(-1, 1), randf_range(-1, 1)) * float(_act.shake)
 	if _act.has("bob"):
@@ -662,6 +740,13 @@ func _animate_act(delta: float) -> void:
 		pos.x += sin(_t * 0.35) * 40.0
 		_body.scale = Vector2(s, s)                  # 滑的时候连呼吸都没有
 	_body.position = pos
+	var sink := float(_act.get("sink", 0.0))
+	if sink > 0.0:                                   # 陷进地里：地面以下那截切掉，不是整个往下挪
+		var th := float(_body.texture.get_height())
+		var keep := th - minf(sink / maxf(_body.scale.y, 0.001), th * 0.6)
+		_body.region_enabled = true
+		_body.region_rect = Rect2(0, 0, _body.texture.get_width(), keep)
+		_body.offset.y = -keep
 	if _twin.visible:
 		_twin.scale = _body.scale
 	var rot := float(_act.get("tilt", 0.0)) + sin(_t * 1.6) * float(_act.get("sway", 0.0))
@@ -689,8 +774,8 @@ func _animate_act(delta: float) -> void:
 	if _act.get("talk_vanish", false):
 		_body.visible = not talking
 	if _act.get("shadow_wander", false):
-		_shadow.position.x = sin(_t * 0.9) * 26.0
-	_shadow.scale = Vector2(3.6, 2.2) if _act.get("shadow_big", false) else Vector2(1.6, 1.0)
+		_shadow.position.x = sin(_t * 0.9) * maxf(26.0, _body_w * 0.8)
+	_shadow.scale = _shadow_scale * (Vector2(2.25, 2.2) if _act.get("shadow_big", false) else Vector2.ONE)
 	if _act.has("flicker"):
 		_flicker_t -= delta
 		if _flicker_t <= 0.0:
@@ -765,16 +850,17 @@ func _build_feed() -> void:
 	_bg.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_feed.add_child(_bg)
 	_bg.size = _screen.size
-	_set_unit(unit)
+	_zone = ForbiddenZone.new()
+	_feed.add_child(_zone)
 
 	_holder = Node2D.new()
 	_feed.add_child(_holder)
 	_shadow = Sprite2D.new()
-	var img := Image.create(64, 16, false, Image.FORMAT_RGBA8)
-	for y in 16:
-		for x in 64:
+	var img := Image.create(SHADOW_TEX.x, SHADOW_TEX.y, false, Image.FORMAT_RGBA8)
+	for y in SHADOW_TEX.y:
+		for x in SHADOW_TEX.x:
 			var d := Vector2((x - 31.5) / 32.0, (y - 7.5) / 8.0).length()
-			img.set_pixel(x, y, Color(0.05, 0.06, 0.08, clampf(1.0 - d, 0.0, 1.0) * 0.45))
+			img.set_pixel(x, y, Color(0.0, 0.0, 0.0, clampf((1.0 - d) * 2.5, 0.0, 1.0) * 0.85))   # 边缘收紧、够黑：监控滤镜会把暗部洗白
 	_shadow.texture = ImageTexture.create_from_image(img)
 	_shadow.scale = Vector2(1.6, 1.0)
 	_shadow.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -798,6 +884,8 @@ func _build_feed() -> void:
 	_fx.shader = FX
 	_body.material = _fx
 	_holder.add_child(_body)
+	_zone.setup(_body, _holder)
+	_set_unit(unit)
 
 	_cam = _label(Color8(230, 236, 220))
 	_cam.position = Vector2(5, 2)
@@ -951,6 +1039,9 @@ func _build_input(g: Dictionary) -> void:
 	_menu.position = _screen.position + Vector2(10, 92)
 	_menu.custom_minimum_size = Vector2(_screen.size.x - 20, 0)
 	_menu.material = unshaded
+	_menu.visibility_changed.connect(func() -> void:
+		if _menu.visible:
+			_menu_shown_at = Time.get_ticks_msec())
 	_page.add_child(_menu)
 	_menu_list = VBoxContainer.new()
 	_menu_list.add_theme_constant_override("separation", 3)
@@ -984,10 +1075,20 @@ func _fill_menu(choices: Array = []) -> void:
 		for st in [&"focus", &"normal", &"hover", &"pressed", &"hover_pressed"]:
 			b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 		if choices.is_empty():
-			b.pressed.connect(ask.bind(q))
+			b.pressed.connect(func() -> void:
+				if not _menu_just_shown():
+					ask(q))
 		else:
-			b.pressed.connect(func() -> void: chosen.emit(q))
+			b.pressed.connect(func() -> void:
+				if _menu_just_shown():
+					return
+				_sfx(&"click")
+				chosen.emit(q))
 		_menu_list.add_child(b)
+
+
+func _menu_just_shown() -> bool:
+	return Time.get_ticks_msec() - _menu_shown_at < 250
 
 
 func _label(color: Color) -> Label:

@@ -9,6 +9,8 @@ signal night_changed
 
 ## 档案馆按类型分五个单元（设计草案 5.7）。来访者走进自己类型的单元，监控切到那个单元的机位。
 const UNITS := {"人类": "A", "画中人": "B", "动物": "C", "画中兽": "D", "实体": "E"}
+## F 区是禁区：不属于任何类型，任何东西不得出入。出现在 F 区、说要去 F 区、申请单上写着 F 区的，都不对。
+const FORBIDDEN := "F"
 
 const UNLOCK_NIGHT := {
 	&"intercom": 1, &"archive": 1, &"drawer": 1, &"camera": 1, &"coin_jar": 1, &"boards": 1,
@@ -17,9 +19,21 @@ const UNLOCK_NIGHT := {
 
 ## 一晚只要有判错（放走假货或者封错真梗），馆长就记一次警告；攒满 MAX_WARNINGS 次被辞退，游戏结束。
 ## 改成 1 就是错一次直接结束。
-const MAX_WARNINGS := 3
+const MAX_WARNINGS := 7
+
+## 商店（一晚结束后去）。买的东西管下一晚（撤销警告当场生效）。价格单位：硬币（判对一位得一枚）。
+const SHOP := [
+	{"id": "fake_id", "name": "假证件", "price": 3, "desc": "下一晚放走的第一个假货，馆长发现不了。"},
+	{"id": "pardon", "name": "赦免令", "price": 3, "desc": "下一晚封错的第一个真梗，可以放回来。"},
+	{"id": "liedetector", "name": "测谎服务", "price": 4, "desc": "下一晚问话时，直接告诉你它有没有说谎。"},
+	{"id": "lookscan", "name": "外貌检测仪", "price": 5, "desc": "下一晚每一位都自动查一遍样子对不对。"},
+	{"id": "unwarn", "name": "撤销一次警告", "price": 8, "desc": "馆长的警告减一。马上生效。"},
+]
 
 var night := 1
+var coins := 0
+var buffs := {}          # 这一晚生效的道具：id -> 还剩几次（假证件、赦免令）/ true（测谎、外貌检测）
+var bought := {}         # 商店里买了、等下一晚生效的
 var warnings := 0
 var judged := 0       # 一共判了几位
 var correct := 0      # 判对几位
@@ -77,4 +91,40 @@ func reset_run() -> void:
 	warnings = 0
 	judged = 0
 	correct = 0
+	coins = 0
+	buffs = {}
+	bought = {}
 	mumu_done = false
+
+
+## 买东西：钱够就扣钱、记下，返回 true。撤销警告马上生效。
+func buy(id: String) -> bool:
+	for it: Dictionary in SHOP:
+		if it.id == id and coins >= int(it.price):
+			if id == "unwarn" and warnings <= 0:
+				return false
+			coins -= int(it.price)
+			if id == "unwarn":
+				warnings -= 1
+			else:
+				bought[id] = int(bought.get(id, 0)) + 1
+			return true
+	return false
+
+
+## 新的一晚开始：昨晚买的东西生效。
+func start_buffs() -> void:
+	buffs = bought.duplicate()
+	bought = {}
+
+
+func has_buff(id: String) -> bool:
+	return int(buffs.get(id, 0)) > 0
+
+
+## 用掉一次（假证件、赦免令），用掉了返回 true。
+func use_buff(id: String) -> bool:
+	if not has_buff(id):
+		return false
+	buffs[id] = int(buffs[id]) - 1
+	return true

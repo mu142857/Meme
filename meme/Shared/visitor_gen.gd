@@ -10,6 +10,8 @@ extends RefCounted
 ## - 单元：申请单、回答、走廊这三处单元不会同时出错（同属 unit 组，一个假货最多一处），至少留两处对的。
 ## 难度：第一晚 2～3 种，第二、三晚 1～2 种，之后 1 种（隐蔽的那些从第三晚开始出现）。
 
+## 前几晚（含）每个假货必须带一个 obvious 的怪异（怪异目录里标了 obvious：倒挂、两个、飘着、乱码说话……）
+const OBVIOUS_UNTIL := 2
 const KINDS := ["人类", "画中人", "动物", "画中兽", "实体"]   # 见 设计/角色设定.md「类型」
 
 var roster: Array = []
@@ -50,6 +52,13 @@ func make(base: Dictionary, fake: bool, night_no := 1) -> Dictionary:
 	var options := catalog.filter(func(a: Dictionary) -> bool: return Anomaly.fits(a, v, night_no))
 	var picked := []
 	var groups := {}
+	if night_no <= OBVIOUS_UNTIL:                # 前几晚：每个假货至少带一个一眼就能看出来的怪异
+		var easy := options.filter(func(a: Dictionary) -> bool: return a.get("obvious", false))
+		if not easy.is_empty():
+			var first := _pick_by_category(easy)
+			groups[first.group] = true
+			picked.append(first)
+			n = maxi(0, n - 1)
 	for i in n:
 		var pool := options.filter(func(a: Dictionary) -> bool: return not groups.has(a.group))
 		if pool.is_empty():
@@ -60,7 +69,15 @@ func make(base: Dictionary, fake: bool, night_no := 1) -> Dictionary:
 	for a: Dictionary in picked:
 		Anomaly.apply(a, v, self)
 	v["tells"] = picked.map(func(a: Dictionary) -> String: return a.id)
+	_mark(v, picked)
 	return v
+
+
+## 记下这个假货「说话有没有在骗你」「样子有没有不对」：商店里的测谎服务、外貌检测仪看这两个。
+static func _mark(v: Dictionary, picked: Array) -> void:
+	v["lies"] = picked.any(func(a: Dictionary) -> bool: return a.cat == "问话")
+	v["looks_odd"] = picked.any(func(a: Dictionary) -> bool:
+		return a.cat in ["动作", "监控", "眼睛", "嘴", "颜色", "形状", "表面", "冒牌"])
 
 
 ## 指定怪异造一个假货（测试场景、怪异总览用）：ids 是 anomalies.json 里的 id。
@@ -77,6 +94,7 @@ func make_with(base: Dictionary, ids: Array) -> Dictionary:
 		Anomaly.apply(a, v, self)
 		used.append(id)
 	v["tells"] = used
+	_mark(v, used.map(func(id: String) -> Dictionary: return find(id)))
 	return v
 
 
@@ -190,6 +208,26 @@ func near_date(d: Vector2i) -> Vector2i:
 		1:
 			return Vector2i(d.x, d.y + 1) if d.y < 12 else Vector2i(d.x + 1, 1)
 	return Vector2i(d.x, d.y - 1) if d.y > 1 else Vector2i(d.x - 1, 12)
+
+
+## 档案里写的热度范围（数值页「热度：37.0~38.0℃」）；只写了一个数的上下各放 0.2；没写的当 36.5～37.5。
+func heat_range(meme_id: String) -> Vector2:
+	var s := ""
+	for m: Dictionary in memes:
+		if m.id == meme_id:
+			for line: String in m.get("stats", []):
+				if line.begins_with("热度"):
+					s = line
+	var nums := []
+	var re := RegEx.new()
+	re.compile("\\d+(\\.\\d+)?")
+	for r in re.search_all(s):
+		nums.append(float(r.get_string()))
+	if nums.size() >= 2:
+		return Vector2(nums[0], nums[1])
+	if nums.size() == 1:
+		return Vector2(nums[0] - 0.2, nums[0] + 0.2)
+	return Vector2(36.5, 37.5)
 
 
 ## 随便另一个梗（「名字是别的梗」「来历是别的梗」用）。

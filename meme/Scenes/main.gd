@@ -9,6 +9,11 @@ extends Node
 ## 这时进不了第二页。「开始教学」→ 教学关（Scenes/tutorial.gd），教完接正式夜班；「直接开始」→ 正式夜班（Scenes/night.gd）。
 ## 一局里从设置点「返回主菜单」：游戏停在原处（暂停），切回第一页，便利贴、近看、切页箭头先藏起来，开始菜单回到档案电脑上，
 ## 多一个「继续游戏」（从停下的地方接着玩）；这时选开始教学 / 直接开始就是重开一局（Game.pending_start + 重载场景）。
+## 声音：背景音乐是 NightMusic（远处走了调的老唱片 + 黑胶底噪）：开机完淡入，一晚结束关灯时淡出，下一晚开机完再淡入。
+## 走廊里有人（脚步声一响起，到判完人没了）：唱机断电，换成紧张声（底子、这个梗的幽灵、声呐，见 NightMusic）。每一位都换，不分真假（不然一听就知道答案）；
+## 只有永远通过的木木不换。
+## 屋里的底噪是 RoomTone（风扇跟着显示器电源走）。开机、关机、关灯、开灯的音效在这里放（Shared/sfx.gd）。
+## 开发者模式：F8（或 Cmd+Shift+8、按住 8 一秒）开关，见 Shared/dev_panel.gd。
 ## 调试截图：Godot --path . -- --shot=<png 路径> [--page=2] [--step=N] [--wait=秒] [--no-tutorial]，截完自动退出。
 
 const FADE_TIME := 0.25
@@ -30,6 +35,8 @@ var closeup: Closeup
 var tutorial: Tutorial
 var night: Night
 var title: TitleMenu
+var room_tone: RoomTone
+var music: NightMusic
 var _in_run := false        # 已经开局了（教学或夜班）
 var _hidden_layers: Array[CanvasLayer] = []
 var _nav_was_enabled := true
@@ -41,8 +48,15 @@ var _nav_was_enabled := true
 
 func _ready() -> void:
 	_nav.pressed.connect(_on_nav)
+	room_tone = RoomTone.new()
+	add_child(room_tone)
+	room_tone.set_power(true, 0.0)       # 开机的时候 _boot 会先关掉再慢慢起来
+	music = NightMusic.new()
+	add_child(music)
 	feed = CctvFeed.new()
 	$PageMonitors.add_child(feed)
+	feed.arriving.connect(_on_visitor)
+	feed.visitor_changed.connect(_on_visitor)
 	note = StickyNote.new()
 	add_child(note)
 	closeup = Closeup.new()
@@ -54,7 +68,9 @@ func _ready() -> void:
 	add_child(night)
 	night.setup(self, feed, note, closeup)
 	night.set_process(false)
+	add_child(DevPanel.new())            # F8：开发者模式，摊开现在这位的谜底（debug 版才有）
 	$PageMonitors.archive.sample_played.connect(tutorial.on_sample)
+	$PageInstruments.tool_clicked.connect(_open_tool)          # 第二页的仪器
 	$PageInstruments.cork_clicked.connect(func() -> void:     # 软木板上的馆规
 		var r: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://Data/rules.json"))
 		closeup.show_paper(r.title, r.rules))
@@ -64,6 +80,7 @@ func _ready() -> void:
 	Settings.to_title.connect(_back_to_title)
 	Settings.can_return_to_title = false
 	if Game.pending_start != "":            # 从主菜单重开的一局：不开机、不出开始菜单
+		music.play(1.5)
 		var mode := Game.pending_start
 		Game.pending_start = ""
 		if mode == "tutorial":
@@ -95,6 +112,8 @@ func _ready() -> void:
 		_show_title()          # 先摆在黑屏底下，屏幕一亮就是开始菜单
 	if boot:
 		await _boot()
+	else:
+		music.play(1.5)
 	if direct:
 		_start_night()
 	elif run_tutorial and start > 1:
@@ -125,7 +144,7 @@ func _back_to_title() -> void:
 	if page != 1:
 		_show(1)
 	_hidden_layers.clear()
-	for layer: CanvasLayer in [note, closeup]:
+	for layer: CanvasLayer in [note, closeup, tutorial.mask]:     # 教学的遮罩在开始菜单上面，不藏就点不动菜单
 		if layer.visible:
 			layer.visible = false
 			_hidden_layers.append(layer)
@@ -136,6 +155,9 @@ func _back_to_title() -> void:
 
 ## 离开开始菜单。mode："continue" 接着玩，"tutorial" / "night" 开局（已经在一局里了就重开）。
 func _leave_title(mode: String) -> void:
+	if title == null or title.locked:       # 已经选过了（连点两下）：不再处理第二次
+		return
+	title.locked = true
 	if _in_run and mode != "continue":
 		Game.reset_run()
 		Game.pending_start = mode
@@ -183,7 +205,11 @@ func end_night() -> void:
 		_nav.enabled = false
 		_nav.set_exits({})
 	$PageMonitors.keys_enabled = false
+	Sfx.play(self, &"crt_off")
+	room_tone.set_power(false, 0.6)
+	music.stop(2.0)
 	await $PageMonitors.crt_off()
+	Sfx.play(self, &"lights_out")
 	var tw := create_tween()
 	tw.tween_property($Night, "color", Color(0.0, 0.0, 0.0), 1.2)
 	await tw.finished
@@ -191,10 +217,26 @@ func end_night() -> void:
 
 ## 下一晚开始：开灯，显示器像开场一样闪着亮起来。
 func begin_night() -> void:
+	Sfx.play(self, &"lights_on")
 	var tw := create_tween()
 	tw.tween_property($Night, "color", NIGHT_COLOR, 1.0)
 	await tw.finished
 	await _boot()
+
+
+## 打开一样仪器的检测页（测温枪）。别的仪器还没做，点了没反应。
+var _tool_view: Node
+
+
+func _open_tool(tool: StringName) -> void:
+	if _tool_view != null and is_instance_valid(_tool_view):
+		return
+	match tool:
+		&"thermometer":
+			var v := TempView.new()
+			add_child(v)
+			v.open(feed, night.gen)
+			_tool_view = v
 
 
 func _start_night() -> void:
@@ -213,25 +255,37 @@ func _boot() -> void:
 	var p1 := $PageMonitors
 	p1.keys_enabled = false
 	p1.set_power(false)
+	room_tone.set_power(false, 0.0)
 	feed.show_boot()
 	await get_tree().create_timer(1.0).timeout
 	var lit := false
 	for d in [0.05, 0.12, 0.08, 0.3, 0.05, 0.1, 0.12]:      # 亮、灭交替，每段多长
 		lit = not lit
 		p1.show_screen(0, lit)
+		if lit:
+			Sfx.play(self, &"spark")
 		await get_tree().create_timer(d).timeout
 	p1.set_screen_power(0, true, 0.6)
+	Sfx.play(self, &"crt_on")
+	room_tone.set_power(true, 0.8)
 	p1.set_readout("正在开机……")
 	await feed.run_boot()
 	p1.set_readout("待机中")
 	await get_tree().create_timer(0.3).timeout
 	p1.set_screen_power(1, true, 0.5)
+	Sfx.play(self, &"pc_on")
+	music.play(4.0)
 	await get_tree().create_timer(0.4).timeout
 	if title == null:          # 开始菜单还在的时候，箭头继续收着
 		_nav.enabled = true
 		_nav.set_exits(PAGES[page].exits, PAGES[page].at)
 	p1.keys_enabled = true
 	remove_from_group(Settings.HIDE_GROUP)
+
+
+## 走廊里换人了（或者有人正走过来）：有人就紧张，没人就回到唱片。
+func _on_visitor(v: Dictionary) -> void:
+	music.tense(not v.is_empty() and not v.get("always_pass", false), str(v.get("meme", "")))
 
 
 func _on_nav(direction: StringName) -> void:
@@ -263,6 +317,8 @@ func _show(to: int) -> void:
 	for n: int in _pages:
 		_pages[n].visible = n == to
 	_nav.set_exits(PAGES[to].exits, PAGES[to].at)
+	if room_tone != null:
+		room_tone.set_page(to)
 	page_changed.emit(to)
 
 
@@ -284,6 +340,33 @@ func _debug_shot() -> void:
 			night._end.call_deferred()
 		elif arg == "--unfollow":
 			Game.following = false
+		elif arg == "--tip":                 # 调试：第二页电话的悬停卡片
+			var ph: Sprite2D = $PageInstruments/Phone
+			$PageInstruments._show_tip.call_deferred(Rect2(ph.position, ph.texture.get_size()), "电话", "第 5 晚解锁。")
+		elif arg == "--review":              # 调试：一晚结束的详情页
+			night._records = [{"label": "牛来", "sealed": false, "fake": true, "right": false, "tells": "问完要愣很久才答、申请单上的月份不存在"},
+				{"label": "大狗叫", "sealed": true, "fake": false, "right": false, "tells": ""},
+				{"label": "胆子真是肥嘟嘟的", "sealed": true, "fake": true, "right": true, "tells": "声音像隔着墙"}]
+			var card := EndCard.new()
+			add_child(card)
+			card._show.call_deferred(["第 1 夜：每一位"] + night._records.map(func(r: Dictionary) -> String: return EndCard._record_line(r)), "", ["返回", "继续"], true)
+		elif arg == "--temp-shot":           # 调试：打开测温枪，4 秒后对着画面正中测一下
+			get_tree().create_timer(4.0).timeout.connect(func() -> void:
+				_open_tool(&"thermometer")
+				await get_tree().create_timer(0.2).timeout
+				var b: Sprite2D = _tool_view._body          # 对着它身体正中测
+				var c := b.get_global_transform() * (b.offset + b.texture.get_size() * 0.5)
+				_tool_view._measure(c)
+				await get_tree().create_timer(0.3).timeout
+				_tool_view._measure(TempView.VIEW.position + Vector2(10, 10)))
+		elif arg == "--temp":                # 调试：打开测温枪
+			_open_tool.call_deferred(&"thermometer")
+		elif arg == "--shop":                # 调试：一晚结束的商店
+			Game.coins = 9
+			Game.warnings = 2
+			var card2 := EndCard.new()
+			add_child(card2)
+			card2._shop.call_deferred()
 		elif arg == "--rules":
 			$PageInstruments.cork_clicked.emit.call_deferred()
 		elif arg == "--units":

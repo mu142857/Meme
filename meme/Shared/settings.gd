@@ -226,6 +226,8 @@ func _volume_bar(key: String) -> VolumeBar:
 func _on_volume(step: int, key: String) -> void:
 	volume[key] = step
 	_apply_volume(key)
+	if BUSES[key] == Sfx.BUS:
+		Sfx.play(self, &"click")   # 听一下现在音效多大
 	_save()
 
 
@@ -260,6 +262,7 @@ func _build_gear() -> void:
 		var mb := event as InputEventMouseButton
 		if mb != null and mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
 			_gear.accept_event()
+			Sfx.play(self, &"click")
 			open())
 	# 逐像素画，带 1 像素投影，亮的背景上也看得清。
 	_gear.draw.connect(func() -> void:
@@ -369,6 +372,7 @@ func _button(text: String, action: Callable) -> Button:
 			&"font_hover_pressed_color"]:
 		button.add_theme_color_override(state, LIT_COLOR)
 	button.add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())
+	button.pressed.connect(func() -> void: Sfx.play(self, &"click"))
 	button.pressed.connect(action)
 	button.mouse_entered.connect(button.grab_focus)
 	return button

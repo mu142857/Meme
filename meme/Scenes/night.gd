@@ -1,7 +1,7 @@
 class_name Night
 extends Node
 
-## 正式夜班（教学关之后，或者开始页面「直接开始」）：一晚 3 位来访者，随机抽梗，真假随机（至少一个假的），
+## 正式夜班（左上角不贴便利贴提醒，教学关以外不手把手；木木那段除外）（教学关之后，或者开始页面「直接开始」）：一晚 3 位来访者，随机抽梗，真假随机（至少一个假的），
 ## 假货身上带 1～3 个破绽（VisitorGen）。每位：
 ##   出现 → 识别读数 → 传送抽屉到件（点开看申请单）→ 你随便查、随便问 → 按归档（放行）或者掀盖按封存（拦下）
 ## 判完不告诉你对不对（教学关以外不手把手）：读数窗只显示「已归档」/「已封存」。
@@ -15,7 +15,7 @@ extends Node
 
 signal night_over(correct: int, total: int)
 
-const PER_NIGHT := 3
+const PER_NIGHT := 5
 
 var main: Node
 var feed: CctvFeed
@@ -28,6 +28,7 @@ var _deciding := false
 var _correct := 0
 var _missed := 0      # 今晚放走的假货
 var _wrong := 0       # 今晚封错的真梗
+var _records: Array = []   # 今晚每一位：{label, sealed, fake, right, tells}；一晚结束时「看看错在哪」用
 
 
 func setup(m: Node, f: CctvFeed, n: StickyNote, c: Closeup) -> void:
@@ -45,10 +46,11 @@ func start() -> void:
 	_correct = 0
 	_missed = 0
 	_wrong = 0
+	_records = []
+	Game.start_buffs()                            # 昨晚在商店买的东西今晚生效
 	feed.voice_on_answer = true
 	feed.can_ask = true
 	note.point(Rect2())
-	note.say("第 %d 夜。今晚 %d 位。只放真梗进去。" % [Game.night, PER_NIGHT])
 	var mumu := Game.night == 2 and not Game.mumu_done
 	_queue = gen.night(PER_NIGHT - (1 if mumu else 0), Game.night)
 	await get_tree().create_timer(2.0).timeout
@@ -64,7 +66,7 @@ func _mumu() -> void:
 	var p1: Node = main.get_node("PageMonitors")
 	var specials: Array = JSON.parse_string(FileAccess.get_file_as_string("res://Data/specials.json"))
 	current = specials[0].duplicate(true)
-	feed.set_visitor(current)
+	await feed.arrive(current)
 	feed.can_ask = false
 	note.say("第 1 位……等等，这不是前任吗？")
 	await feed.scanned
@@ -92,9 +94,11 @@ func _mumu() -> void:
 	await feed.say("谢谢关注！最爱你们了！", 1.6)
 	# 他自己进去了：算放行、判对，不用按绿键
 	Game.mumu_done = true
+	_records.append({"label": "小名是木木", "sealed": false, "fake": false, "right": true, "tells": "", "always_pass": true, "v": current})
 	Game.judged += 1
 	Game.correct += 1
 	_correct += 1
+	Game.coins += 1
 	feed.burst(feed.clear_visitor)
 	p1.set_readout("已归档")
 	note.say("木木进去了。前任对你挺满意的。")
@@ -111,10 +115,9 @@ func _next() -> void:
 		_end()
 		return
 	current = _queue.pop_front()
-	feed.set_visitor(current)
+	await feed.arrive(current)        # 先听到通道里的脚步声
 	main.get_node("PageInstruments").set_delivery(true)
 	_deciding = true
-	note.say("第 %d 位。查清楚再判：绿键放行，红键封存。" % (PER_NIGHT - _queue.size()))
 
 
 func _on_drawer() -> void:
@@ -150,11 +153,21 @@ func _judge(sealed: bool) -> void:
 	else:
 		feed.burst(feed.clear_visitor)
 		main.get_node("PageMonitors").set_readout("已归档")
+	var covered := ""                              # 判错了但被道具兜住：不算错
 	if not right:
-		if fake:
+		if fake and Game.use_buff("fake_id"):
+			covered = "假证件"
+		elif not fake and sealed and not current.get("always_pass", false) and Game.use_buff("pardon"):
+			covered = "赦免令"
+		elif fake:
 			_missed += 1
 		else:
 			_wrong += 1
+	if right:
+		Game.coins += 1
+	_records.append({"label": str(current.get("label", current.get("meme", "？"))), "sealed": sealed, "fake": fake,
+		"right": right, "tells": gen.describe(current), "always_pass": current.get("always_pass", false),
+		"covered": covered, "v": current})                       # 整位来访者，开发者模式（F8）拿来摊开谜底
 	note.hide_note()
 	await get_tree().create_timer(3.0).timeout
 	main.get_node("PageMonitors").set_readout("待机中")
@@ -180,7 +193,7 @@ func _end() -> void:
 		Game.reset_run()
 		get_tree().reload_current_scene()
 		return
-	await card.show_night(Game.night, _missed, _wrong, Game.warnings, Game.MAX_WARNINGS)
+	await card.show_night(Game.night, _missed, _wrong, Game.warnings, Game.MAX_WARNINGS, _records, _correct)
 	card.queue_free()
 	Game.set_night(Game.night + 1)
 	await main.begin_night()                     # 开灯 + 显示器重新开机

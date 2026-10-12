@@ -21,6 +21,7 @@ const NOTE_LINES := [58, 66, 74]
 const UNIT_LINE := 86
 
 var is_open := false
+var _opened_at := 0             # 刚打开的一小会儿不认「点一下关掉」：双击打开时第二下不会把它立刻关掉
 var _root: Control
 var _dim: ColorRect
 var _form: Control
@@ -133,7 +134,7 @@ func show_paper(title: String, lines: Array) -> void:
 	_pop_in()
 
 
-## 分区对照表（第二页夹子条上那张）：五个单元两列排，每格左边贴一张那个单元走廊的照片（监控截图，保持高清），
+## 分区对照表（第二页夹子条上那张）：六个单元（A～E 加禁区 F）两列排，每格左边贴一张那个单元走廊的照片（监控截图，保持高清），
 ## 右边三行：单元和类型、是什么、走廊长什么样。d 见 Data/units.json。
 func show_units(d: Dictionary) -> void:
 	if _form != null:
@@ -180,8 +181,8 @@ func show_units(d: Dictionary) -> void:
 		lines.add_child(_plain(str(u.corridor)))
 		cell.add_child(lines)
 		grid.add_child(cell)
-	if d.has("footer"):
-		box.add_child(_plain(str(d.footer)))
+	for line: String in d.get("footer", []):
+		box.add_child(_plain(line))
 	_form.add_child(paper)
 	paper.reset_size()
 	paper.position = ((Vector2(480, 270) - paper.get_combined_minimum_size()) * 0.5).floor()
@@ -209,7 +210,9 @@ func _plain(t: String) -> Label:
 
 
 func _pop_in() -> void:
+	Sfx.play(self, &"paper")
 	is_open = true
+	_opened_at = Time.get_ticks_msec()
 	_root.visible = true
 	_dim.modulate.a = 0.0
 	_form.modulate.a = 0.0
@@ -222,6 +225,7 @@ func close() -> void:
 	if not is_open:
 		return
 	is_open = false
+	Sfx.play(self, &"paper_down")
 	var tw := create_tween().set_parallel()
 	tw.tween_property(_dim, "modulate:a", 0.0, 0.2)
 	tw.tween_property(_form, "modulate:a", 0.0, 0.2)
@@ -231,6 +235,8 @@ func close() -> void:
 
 func _click_close(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		if Time.get_ticks_msec() - _opened_at < 350:
+			return
 		close()
 
 

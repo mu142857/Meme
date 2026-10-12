@@ -70,6 +70,7 @@ class Arrow extends Control:
 			accept_event()
 			var nav := get_parent() as NavArrows
 			if nav.enabled:
+				Sfx.play(nav, &"click")
 				nav.pressed.emit(direction)
 
 	# 指向 direction 的箭头，画在控件正中，由 THICK 大小的方块拼成；带 1 像素投影，亮的地方也看得清。

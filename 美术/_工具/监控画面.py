@@ -4,11 +4,13 @@
   C 动物   普通楼道，暖一点，地上有爪印、墙边一个食盆
   D 画中兽 卡通走廊：平涂的亮色、粗黑边，像动画片背景
   E 实体   透视是歪的：每个面的消失点都不一样，尽头是一层套一层、看不到底的门框
+  F 禁区   任何东西不得出入：灯基本都灭了，墙上从天花板往下淌黑色的液体，门缝里渗出来一大摊，
+           门用警示胶带封成一个叉。会动的部分（滴落、心跳一样的暗红底光、灯闪）在 Godot 里（Shared/forbidden_zone.gd）
 这是「摄像头拍到的真实画面」，不是像素画：按 2 倍分辨率画（484×424），再模糊、加噪点，
 在 Godot 里缩到屏幕大小（242×212），上面再盖一层老电视滤镜（扫描线、色散、噪点、滚动条）。
 构图：一点透视，消失点在画面中上；尽头是入馆的金属门，门上方墙上刷着单元字母，顶上一排日光灯，地上是旧地砖。
 来访者的脚踩在 FLOOR_Y 附近（Godot 里按这个放），五条走廊的地面都在同一个位置。
-输出 12_监控画面/feed_corridor_A.png … _E.png，拷到 meme/Art/feed/。"""
+输出 12_监控画面/feed_corridor_A.png … _F.png，拷到 meme/Art/feed/。"""
 import os, random
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -28,6 +30,7 @@ STYLES={
     'C':dict(ceil=(100,100,96),lw=(140,138,126),rw=(126,124,114),fl=(98,96,88),bw=(132,128,118),tile=(84,82,76),stripe=(150,124,96),skirt=(86,80,72),dframe=(92,86,80),door=(118,108,96),light=(226,222,196),ink=None,fall=0.55,blur=1.6,noise=5),
     'B':dict(ceil=(226,224,218),lw=(238,236,230),rw=(232,230,224),fl=(230,228,220),bw=(240,238,232),tile=(40,38,44),stripe=(40,38,44),skirt=(40,38,44),dframe=(40,38,44),door=(236,234,228),light=(250,250,246),ink=(30,28,34),fall=0.12,blur=1.0,noise=3),
     'D':dict(ceil=(120,170,230),lw=(250,214,110),rw=(240,196,96),fl=(130,210,150),bw=(255,228,140),tile=(96,176,118),stripe=(240,120,140),skirt=(230,96,110),dframe=(200,80,100),door=(255,150,170),light=(255,255,220),ink=(40,32,40),fall=0.2,blur=1.0,noise=3),
+    'F':dict(ceil=(52,54,60),lw=(80,82,90),rw=(72,74,82),fl=(58,60,66),bw=(76,78,86),tile=(46,48,54),stripe=(96,44,46),skirt=(42,42,48),dframe=(50,50,58),door=(68,70,78),light=(150,156,160),ink=None,fall=0.75,blur=1.6,noise=7),
     'E':dict(ceil=(70,78,66),lw=(118,128,104),rw=(104,116,96),fl=(78,86,72),bw=(96,106,90),tile=(62,70,58),stripe=(126,138,108),skirt=(60,66,54),dframe=(60,66,72),door=(84,92,96),light=(200,230,170),ink=None,fall=0.7,blur=1.8,noise=7),
 }
 
@@ -88,7 +91,7 @@ def render(u):
         if ink: d.rectangle([206,150,278,262],outline=ink,width=IW)
     # 门上方的单元字母（刷在墙上，代替出口牌）
     plate=[(214,118),(270,146)]
-    pc={'A':(70,120,96),'B':(250,250,246),'C':(140,96,60),'D':(240,96,120),'E':(70,120,96)}[u]
+    pc={'A':(70,120,96),'B':(250,250,246),'C':(140,96,60),'D':(240,96,120),'E':(70,120,96),'F':(150,34,36)}[u]
     d.rectangle(plate,fill=pc,outline=ink if ink else None,width=IW if ink else 0)
     f=ImageFont.truetype(FONT,26)
     tc=(30,28,34) if u=='B' else (236,240,226)
@@ -101,7 +104,42 @@ def render(u):
         if u=='E' and i==2: continue            # 坏了一盏
         m0,m1=1/z,1/(z-0.045); half=36
         vc=vps['ceil']
-        poly([at((VX-half,BY0),m0,vc),at((VX+half,BY0),m0,vc),at((VX+half,BY0),m1,vc),at((VX-half,BY0),m1,vc)],s['light'],w=1)
+        lc=s['light'] if not (u=='F' and i!=1) else (66,68,74)   # F：只剩一盏还亮着
+        poly([at((VX-half,BY0),m0,vc),at((VX+half,BY0),m0,vc),at((VX+half,BY0),m1,vc),at((VX-half,BY0),m1,vc)],lc,w=1)
+    # F 禁区：黑色的液体。墙上从天花板往下淌，门缝里渗出一大摊，门上贴警示胶带封成叉
+    if u=='F':
+        INKY=(14,12,18); rnd=random.Random(11)
+        def streak(x,y,length,w):
+            d.line([(x,y),(x,y+length)],fill=INKY,width=max(1,int(w)))
+            d.ellipse([x-w*0.9,y+length-w*0.4,x+w*0.9,y+length+w*1.4],fill=INKY)   # 底下挂着一滴
+        for side,corner in ((-1,TL),(1,TR)):
+            for j in range(7):
+                m=1.15+j*0.42+rnd.uniform(-0.1,0.1)
+                x,y=at(corner,m); x+=side*rnd.uniform(4,14)*m*0.3
+                streak(x,y+2,rnd.uniform(18,70)*m*0.55,1.2+m*0.9)
+        for x in (182,196,288,302):                               # 尽头墙上也在往下渗
+            streak(x,BY0+1,rnd.uniform(20,60),2)
+        # 地上那一摊：从门缝底下渗出来，往镜头这边铺开（按透视压扁的几团叠在一起）
+        left=[]; right=[]
+        for j in range(41):
+            t=j/40; m=1.0+t*1.75
+            y=VY+(BY1-VY)*m
+            half=(16+52*t**0.8)*(1+0.14*np.sin(t*9.0)+0.07*np.sin(t*23.0))     # 不规则、但是圆润的边
+            sway=10*np.sin(t*4.1)
+            left.append(at((VX+sway-half,BY1),m)[0:1]+(y,))
+            right.append(at((VX+sway+half*(1+0.12*np.cos(t*11.0)),BY1),m)[0:1]+(y,))
+        d.polygon(left+right[::-1],fill=INKY)
+        for (cx,cy,r) in ((150,402,14),(318,396,10),(196,360,6)):  # 溅开的几小滴
+            d.ellipse([cx-r,cy-r*0.3,cx+r,cy+r*0.3],fill=INKY)
+        for j in range(3):                                          # 液面上反着灯的一道光
+            m=1.25+j*0.35; cx=VX+(-8+j*5)*m; cy=VY+(BY1-VY)*m
+            d.line([(cx-10*m,cy),(cx+10*m,cy)],fill=(70,72,86),width=max(1,int(m)))
+        # 门上的警示胶带：黄黑相间，封成一个叉
+        for (x0,y0,x1,y1) in ((204,160,280,248),(280,160,204,248)):
+            n=14
+            for k in range(n):
+                ax=x0+(x1-x0)*k/n; ay=y0+(y1-y0)*k/n; bx=x0+(x1-x0)*(k+1)/n; by=y0+(y1-y0)*(k+1)/n
+                d.line([(ax,ay),(bx,by)],fill=(214,180,48) if k%2==0 else (30,28,30),width=9)
     # C 单元：地上的爪印（按透视压扁）、右墙边一个食盆
     if u=='C':
         rnd=random.Random(3)
@@ -131,12 +169,14 @@ def render(u):
         arr+=pool[...,None]*np.array([22,26,22])
     if u=='E':                                   # 发绿、发闷
         arr*=np.array([0.92,1.04,0.9])
+    if u=='F':                                   # 更暗、偏冷
+        arr*=np.array([0.74,0.74,0.82])
     im=Image.fromarray(np.clip(arr,0,255).astype('uint8')).filter(ImageFilter.GaussianBlur(s['blur']))
     arr=np.asarray(im).astype(float)+np.random.normal(0,s['noise'],(H,W,1))
     out=A+'/12_监控画面/feed_corridor_%s.png'%u
     Image.fromarray(np.clip(arr,0,255).astype('uint8')).save(out)
     return out
 
-for u in 'ABCDE':
+for u in 'ABCDEF':
     print(render(u))
 print('FLOOR_Y(screen px) =', 372/2)

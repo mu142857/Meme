@@ -115,6 +115,7 @@ func _build_list() -> void:
 	for s in [&"normal", &"focus", &"read_only"]:
 		_search.add_theme_stylebox_override(s, StyleBoxEmpty.new())
 	_search.text_changed.connect(func(_t: String) -> void:
+		Sfx.play(self, &"key_type")
 		_scroll = 0
 		_fill_list())
 	# 输入法候选框的位置：LineEdit 按画布坐标报给系统，画面放大后就偏到左上角去了。
@@ -243,6 +244,7 @@ func _hover_row(i: int, on: bool) -> void:
 
 func _open_row(i: int) -> void:
 	if _scroll + i < _shown.size():
+		Sfx.play(self, &"click")
 		show_detail(memes.find(_shown[_scroll + i]))
 
 
@@ -610,6 +612,7 @@ func _hit(parent: Control, r: Rect2, action: Callable) -> Control:
 		var mb := e as InputEventMouseButton
 		if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
 			c.accept_event()
+			Sfx.play(self, &"click")
 			action.call())
 	parent.add_child(c)
 	return c

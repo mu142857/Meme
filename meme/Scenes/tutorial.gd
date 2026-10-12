@@ -69,10 +69,12 @@ func run(start := 1) -> void:
 	step = 1
 	note.say("新来的？我是前任。只放真梗进去。有人来了，看监控。")
 	_point(1, SCREEN)
-	await _wait(1.5, start)
-	feed.set_visitor(v)
+	await _wait(0.4, start)
 	if start <= 1:
+		await feed.arrive(v)          # 先听到脚步声
 		await feed.scanned
+	else:
+		feed.set_visitor(v)
 
 	step = 2
 	note.say("读数：实体。去右边电脑搜「大笑奶龙」，对一对档案。")
@@ -211,7 +213,7 @@ func _process(_d: float) -> void:
 		mask.set_holes(rects)
 		note.point(rects[rects.size() - 1] if not rects.is_empty() else Rect2())
 	main._nav.enabled = arrow_turn and not main.travelling
-	feed.can_ask = not arrow_turn and SCREEN in rects
+	feed.can_ask = step == 3 and not arrow_turn and SCREEN in rects     # 第 1 步也指着监控，但那时只是看，点了不出问题列表
 
 
 ## 档案电脑放了声音样本（接 archive_ui 的 sample_played）。

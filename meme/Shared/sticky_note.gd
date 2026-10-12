@@ -73,6 +73,7 @@ func _show(text: String) -> void:
 		_note = null
 	if text.is_empty():
 		return
+	Sfx.play(self, &"note")
 	_note = PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = PAPER

@@ -23,8 +23,12 @@ const DIM := Color8(140, 144, 166)
 const W := 190.0
 const H := 194.0
 
+const GRACE_MS := 300       # 换页以后这么久里不认点击：连点两下时，第二下不会落到新一页同一位置的键上
+
 var _page: Control
 var can_continue := false
+var locked := false         # 已经选了开局 / 继续，淡出途中再点都不算（Main 设）
+var _ready_at := 0
 
 
 func _ready() -> void:
@@ -56,12 +60,12 @@ func _show_split() -> void:
 	_text("开始游戏", Vector2(0, 40), WHITE, true)
 	if can_continue:
 		_text("会从头开始，这一局不保留", Vector2(0, 62), DIM, true)
-	var half := (W - 46) * 0.5
-	var direct := _button("直接开始", Rect2(20, 92, half, 34), _direct, "play")
+	var half := (W - 30) * 0.5
+	var direct := _button("直接开始", Rect2(12, 92, half, 34), _direct, "play")
 	if not Game.following:
 		direct.modulate = Color(1, 1, 1, 0.45)
-	_button("开始教学", Rect2(26 + half, 92, half, 34), func() -> void: start_tutorial.emit(), "play")
-	_text("（推荐先教学）", Vector2(26 + half, 130), DIM, false, half)
+	_button("开始教学", Rect2(18 + half, 92, half, 34), func() -> void: start_tutorial.emit(), "play")
+	_text("推荐先教学", Vector2(18 + half, 130), DIM, true, half)
 	_button("返回", Rect2(20, 158, 64, 22), _show_main, "back")
 
 
@@ -97,6 +101,7 @@ func _show_rank() -> void:
 # ---------------------------------------------------------------------------
 
 func _clear() -> void:
+	_ready_at = Time.get_ticks_msec() + GRACE_MS
 	if _page != null:
 		_page.queue_free()
 	_page = Control.new()
@@ -136,6 +141,8 @@ func _text(s: String, at: Vector2, color: Color, center := false, width := W) ->
 # 悬停变深蓝白字（和档案列表选中一样）；按下去键面往下沉、键身只剩 1 像素，松手才算点了。
 # icon：键面上字左边的小图标，"play" 三角、"rank" 三根柱子、"back" 往左的三角，"" 不画。
 const KEY_DEPTH := 3
+const ICON_W := 6.0
+const ICON_GAP := 5.0
 const KEY_COLORS := {   # 键面、暗切面、受光边、键身、字
 	false: [Color8(204, 209, 212), Color8(188, 194, 204), Color8(232, 235, 238), Color8(118, 116, 162), NAVY],
 	true: [Color8(90, 100, 168), Color8(78, 88, 152), Color8(128, 138, 200), Color8(40, 38, 80), WHITE],
@@ -159,9 +166,13 @@ func _button(s: String, r: Rect2, action: Callable, icon := "") -> Control:
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.use_parent_material = true
 	b.add_child(l)
+	# 有图标时，图标（宽 ICON_W）+ 空 ICON_GAP + 字 当成一组在键面上居中；键太窄就贴着左边留 3 像素，图标不出界。
 	var text_w := FONT.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	var icon_x := maxf(3.0, floorf((r.size.x - ICON_W - ICON_GAP - text_w) * 0.5))
 	if icon != "":
-		l.position.x = 6                               # 字往右让一点，给图标腾地方
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		l.position.x = icon_x + ICON_W + ICON_GAP
+		l.size.x = r.size.x - l.position.x
 
 	var refresh := func() -> void:
 		var c: Array = KEY_COLORS[st.hover]
@@ -182,7 +193,7 @@ func _button(s: String, r: Rect2, action: Callable, icon := "") -> Control:
 		b.draw_rect(Rect2(0, top, 1, bottom - top), c[2])
 		if icon == "":
 			return
-		var x := (w + 6 - text_w) * 0.5 - 12.0
+		var x := icon_x
 		var y := (top + bottom) * 0.5
 		match icon:
 			"play":
@@ -204,12 +215,16 @@ func _button(s: String, r: Rect2, action: Callable, icon := "") -> Control:
 	b.gui_input.connect(func(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 			b.accept_event()
+			if locked or Time.get_ticks_msec() < _ready_at:
+				st.down = false
+				return
 			if e.pressed:
 				st.down = true
 				refresh.call()
 			elif st.down:
 				st.down = false
 				refresh.call()
+				Sfx.play(self, &"click")
 				action.call())
 	refresh.call()
 	_page.add_child(b)

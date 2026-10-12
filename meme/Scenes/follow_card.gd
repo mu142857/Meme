@@ -116,5 +116,6 @@ func _button(s: String, r: Rect2, action: Callable) -> void:
 	b.gui_input.connect(func(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			b.accept_event()
+			Sfx.play(self, &"click")
 			action.call())
 	add_child(b)

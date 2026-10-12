@@ -78,7 +78,7 @@ def slip():
     return im
 slip().save(D+'/prop_paper_slip.png')
 def unit_chart():
-    """分区对照表：夹在夹子条第 4 个夹子上。比打印纸条厚一点的卡纸，五行，每行左边贴一小块那个单元走廊的颜色。"""
+    """分区对照表：夹在夹子条第 4 个夹子上。比打印纸条厚一点的卡纸，六行（A～F），每行左边贴一小块那个单元走廊的颜色。"""
     W_,H_=38,48; im=new(W_+2,H_+2); q=im.load()
     for x in range(2,W_): q[x,H_]=SH+(48,); q[x,H_+1]=SH+(24,)
     for y in range(2,H_): q[W_,y]=SH+(48,); q[W_+1,y]=SH+(24,)
@@ -90,11 +90,11 @@ def unit_chart():
         for x in range(4,W_-4): q[x,y]=(206,198,214,255)
     # 每个单元：走廊的 墙色/地色，上下两半
     SW=[((132,140,136),(92,98,98)),((240,238,232),(60,58,64)),((150,124,96),(98,96,88)),
-        ((250,214,110),(130,210,150)),((118,128,104),(62,70,58))]
+        ((250,214,110),(130,210,150)),((118,128,104),(62,70,58)),((150,34,36),(40,34,46))]   # 最后一行 F 禁区：红牌、黑液
     for i,(wall,floor) in enumerate(SW):
-        y0=11+i*7
-        for y in range(y0,y0+5):
-            for x in range(4,11): q[x,y]=(wall if y<y0+3 else floor)+(255,)
+        y0=11+i*6
+        for y in range(y0,y0+4):
+            for x in range(4,11): q[x,y]=(wall if y<y0+2 else floor)+(255,)
         for x in range(13,W_-5):
             if x%3: q[x,y0+2]=(186,184,174,255)
     return im
