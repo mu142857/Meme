@@ -56,9 +56,9 @@ const INFO := {
 	"unwarn": {"short": "撤销警告", "tint": Color8(238, 226, 196), "sold": "666",
 		"reviews": ["★★★★★ 贵，但是饭碗保住了。", "★★★★★ 馆长：？"]},
 	"melon": {"short": "保熟的瓜", "tint": Color8(214, 232, 200), "sold": "2.5万",
-		"reviews": ["★☆☆☆☆ 华强：吸铁石。", "★☆☆☆☆ 华强：你这瓜不保熟啊！"], "toast": "下单成功！这瓜保熟。"},
-	"nailong_photo": {"short": "奶龙写真", "tint": Color8(250, 222, 228), "sold": "520",
-		"reviews": ["★★★★★ 奶龙也可以是女神。", "★★★★☆ 本来想买假证件的，手滑了。"], "toast": "下单成功！已经挂到仪器页墙上了。"},
+		"reviews": ["★☆☆☆☆ 华强：吸铁石。", "★☆☆☆☆ 华强：你这瓜不保熟啊！"], "toast": "瓜粒子真是金子做的！硬币 +20。"},
+	"nailong_photo": {"short": "奶龙写真", "tint": Color8(222, 214, 198), "sold": "520",
+		"reviews": ["★☆☆☆☆ 糊成一片黄，23 块就这？", "★★★★★ 别听楼上的，点开看。"], "toast": "下单成功！已经挂到仪器页墙上了。"},
 	"dayshift": {"short": "白班调令", "tint": Color8(248, 232, 196), "sold": "1",
 		"reviews": ["★★★★★ 终于见到太阳了。", "★★★★★ 前任：我就是这么走的。"], "toast": "恭喜通关！明天起上白班。"},
 }
@@ -91,10 +91,12 @@ func run() -> String:
 				if Game.SHOP[i].id == id:
 					_grid_page = i / PER_PAGE
 			_show_detail(id)
-			if "--shop-buy" in OS.get_cmdline_user_args():
-				for it: Dictionary in Game.SHOP:
-					if it.id == _detail:
-						_buy(it)
+			for b in OS.get_cmdline_user_args():           # --shop-buy 买一次，--shop-buy=N 买 N 次
+				if b == "--shop-buy" or b.begins_with("--shop-buy="):
+					for n in (int(b.get_slice("=", 1)) if "=" in b else 1):
+						for it: Dictionary in Game.SHOP:
+							if it.id == _detail:
+								_buy(it)
 	_root.modulate.a = 0.0
 	create_tween().tween_property(_root, "modulate:a", 1.0, 0.3)
 	while _pick == "":
@@ -260,13 +262,16 @@ func _why_not(it: Dictionary) -> String:
 
 
 func _buy(it: Dictionary) -> void:
+	var raw: bool = it.id == "melon" and Game.owned.has("melon")     # 第二个起的瓜：生瓜蛋子，不返金子
 	if not Game.buy(str(it.id)):
 		Sfx.play(self, &"buy_fail")
 		return
 	Sfx.play(self, &"buy")
-	Achievements.note_bought(str(it.id))
+	Achievements.note_bought("melon_raw" if raw else str(it.id))
 	var toast := "馆长警告 -1，马上生效。" if it.id == "unwarn" else "下单成功！明晚上班前送到。"
-	_say(str(INFO.get(it.id, {}).get("toast", toast)))
+	if raw:
+		toast = "买到生瓜蛋子了。一枚金子都没有。"
+	_say(str(INFO.get(it.id, {}).get("toast", toast)) if not raw else toast)
 	_refresh_header()
 	if _detail != "":
 		_show_detail(_detail)

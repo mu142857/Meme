@@ -37,8 +37,10 @@ const SHOP := [
 	{"id": "liedetector", "name": "测谎服务", "price": 6, "desc": "下一晚问话时，直接告诉你它有没有说谎。越往后越值。"},
 	{"id": "unwarn", "name": "撤销一次警告", "price": 8, "desc": "馆长的警告减一。马上生效。"},
 	# 商店第二页：收藏品（keep），买了一直留在手里（记在 owned），不管下一晚。max：最多买几个（0 = 不限）。
-	{"id": "melon", "name": "保熟的瓜", "price": 15, "keep": true, "max": 0, "desc": "瓜皮和瓜粒子是金子做的。买了没啥用。"},
-	{"id": "nailong_photo", "name": "奶龙写真", "price": 23, "keep": true, "max": 1, "desc": "限定版二次元奶龙，挂在仪器页墙上点开看。"},
+	# 瓜：一局里买的第一个，瓜粒子真是金子做的，马上返 gold 枚硬币（15 买、拿回 20）；
+	# 以后再买都是生瓜蛋子，一枚不返（不然能无限刷钱）。
+	{"id": "melon", "name": "保熟的瓜", "price": 15, "keep": true, "max": 0, "gold": 20, "desc": "瓜皮和瓜粒子是金子做的。"},
+	{"id": "nailong_photo", "name": "奶龙写真", "price": 23, "keep": true, "max": 1, "desc": "限定版。照片有点糊。挂在仪器页墙上，点开看。"},
 	{"id": "dayshift", "name": "白班调令", "price": 200, "keep": true, "max": 1, "desc": "调去上白班，再也不用值夜班。买下就算通关。"},
 ]
 
@@ -169,6 +171,8 @@ func buy(id: String) -> bool:
 			if id == "unwarn":
 				warnings -= 1
 			elif it.get("keep", false):
+				if not owned.has(id):                # 第一个才返金子（瓜），后面的是生瓜蛋子
+					coins += int(it.get("gold", 0))
 				owned[id] = int(owned.get(id, 0)) + 1
 				owned_changed.emit()
 			else:
@@ -180,6 +184,7 @@ func buy(id: String) -> bool:
 ## 收藏品买到上限了（奶龙写真、白班调令只有一份）。
 func sold_out(it: Dictionary) -> bool:
 	return int(it.get("max", 0)) > 0 and int(owned.get(it.id, 0)) >= int(it.max)
+
 
 
 ## 新的一晚开始：昨晚买的东西生效。

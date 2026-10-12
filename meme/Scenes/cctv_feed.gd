@@ -213,6 +213,28 @@ func _sfx(id: StringName) -> void:
 
 
 ## 走廊里没人。
+## 返回主菜单时（Main._back_to_title）：监控上只剩空走廊——来访者（连影子、分身）、字幕、问题列表、
+## 「无信号」卡、红色警报都藏起来，走廊的灯色也先恢复正常；继续游戏时原样放回来。游戏这时是暂停的，画面不会自己再改。
+var _standby := {}
+
+
+func set_standby(on: bool) -> void:
+	if on == not _standby.is_empty():
+		return
+	var parts := {"holder": _holder, "caption": _caption, "menu": _menu, "card": _card, "alarm": _alarm}
+	if on:
+		for k: String in parts:
+			_standby[k] = parts[k].visible
+			parts[k].visible = false
+		_standby["bg"] = _bg.modulate
+		_bg.modulate = Color.WHITE
+	else:
+		for k: String in parts:
+			parts[k].visible = _standby[k]
+		_bg.modulate = _standby.bg
+		_standby = {}
+
+
 func clear_visitor() -> void:
 	if _zone != null:
 		_zone.leave_stain()

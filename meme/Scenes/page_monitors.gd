@@ -266,7 +266,22 @@ func crt_off() -> void:
 
 ## 人脸识别读数窗里的字，14 号字最多放 7 个。
 func set_readout(text: String) -> void:
-	$CCTV/Readout.text = text
+	_readout_latest = text
+	if not _readout_hold:
+		$CCTV/Readout.text = text
+
+
+## 返回主菜单时按住读数窗：一直写 shown（「待机中」）；这期间识别还在后台走（计时器不受暂停影响），
+## 写进来的字先记着，放开时显示最新的那句。
+var _readout_hold := false
+var _readout_latest := ""
+
+
+func hold_readout(on: bool, shown := "") -> void:
+	if on and not _readout_hold:
+		_readout_latest = $CCTV/Readout.text
+	_readout_hold = on
+	$CCTV/Readout.text = shown if on else _readout_latest
 
 
 func _key_hit(r: Array, action: Callable) -> void:

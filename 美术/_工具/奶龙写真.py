@@ -1,27 +1,23 @@
 """15 奶龙写真 + 商店第二页的三样新商品（2026-10-12 作者：瓜、奶龙写真、200 硬币的通关商品）。
-- 写真大图：美术/15_奶龙写真/nailong_photo.svg（二次元奶龙娘，矢量手画）→ Chrome 无头截图成 600x800 的 nailong_photo.png。
-  梗图类的图保持高清，不像素化（在游戏里点开墙上那张拍立得看）。
-- 墙上的拍立得 prop_nailong_polaroid.png（38x46，像素）：白边 + 缩小的写真 + 顶上一条半透明胶带。贴在第二页墙上（买了才有）。
+- 写真大图：作者给的图 美术/15_奶龙写真/nailong_photo_原图.png → 缩到 1000 高的 nailong_photo.png。
+  高清、不像素化（在游戏里点开墙上那张拍立得看）。我先前画的矢量版在 _旧版/。
+- 墙上的拍立得 prop_nailong_polaroid.png（38x46，像素）：白边 + 顶上一条半透明胶带，照片本身是糊成一片的黄
+  （作者：图标别太明显，让玩家以为买了个很糟的东西，点开才发现特别好看）。贴在第二页墙上（买了才有）。
 - 商品图 40x40：shop_melon（华强的瓜：金子做的瓜粒子）、shop_nailong_photo（写真）、shop_dayshift（白班调令）。
 都输出到 美术/15_奶龙写真/，再拷进工程 meme/Art/shop/。"""
-import os, sys, shutil, subprocess, tempfile
+import os, sys, shutil
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 from PIL import Image, ImageDraw
 from oscar_shade import facet
 ART=os.path.dirname(HERE); D=ART+'/15_奶龙写真'; PRJ=os.path.dirname(ART)+'/meme/Art/shop'
-CHROME='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 DARK=(84,78,98)
 SHADOW=(60,48,72,90)
 OUT={}
 
-# =============== 写真大图（SVG → PNG） ===============
-svg=D+'/nailong_photo.svg'; png=D+'/nailong_photo.png'
-with tempfile.TemporaryDirectory() as tmp:
-	subprocess.run([CHROME,'--headless=new','--disable-gpu','--hide-scrollbars','--force-device-scale-factor=1',
-		'--window-size=600,800','--user-data-dir='+tmp,'--screenshot='+png,'file://'+svg],
-		check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-photo=Image.open(png).convert('RGBA')
-shutil.copyfile(png,PRJ+'/nailong_photo.png')
+# =============== 写真大图（作者给的原图 → 1000 高） ===============
+src=Image.open(D+'/nailong_photo_原图.png').convert('RGB')
+photo=src.resize((round(src.width*1000/src.height),1000),Image.LANCZOS)
+photo.save(D+'/nailong_photo.png'); shutil.copyfile(D+'/nailong_photo.png',PRJ+'/nailong_photo.png')
 
 
 def canvas(w=40,h=40):
@@ -32,9 +28,17 @@ def canvas(w=40,h=40):
 
 
 def thumb(w,h):
-	"""写真缩成 w×h（取脸那一块），色数压一压，像一张小照片。"""
-	t=photo.crop((110,96,490,476)).resize((w,h),Image.LANCZOS).convert('RGB')
-	return t.quantize(colors=24,method=Image.Quantize.MEDIANCUT).convert('RGBA')
+	"""小照片：故意糊成一片发黄的色块（缩到 3×4 再放大），看不出拍的是什么，四角压暗一点像没对上焦的旧照片。"""
+	t=photo.crop((140,40,photo.width-140,photo.height-260)).resize((3,4),Image.BOX).resize((w,h),Image.BILINEAR)
+	yellow=Image.new('RGB',(w,h),(236,196,92))
+	t=Image.blend(t,yellow,0.55)
+	px=t.load()
+	for y in range(h):
+		for x in range(w):
+			k=((x-(w-1)/2)/(w/2))**2+((y-(h-1)/2)/(h/2))**2
+			f=1-0.18*min(1,k)
+			px[x,y]=tuple(round(c*f) for c in px[x,y])
+	return t.quantize(colors=8,method=Image.Quantize.MEDIANCUT).convert('RGBA')
 
 
 def polaroid(w,h,win,tape=True):
@@ -48,10 +52,10 @@ def polaroid(w,h,win,tape=True):
 	x0,y0,x1,y1=win
 	im.alpha_composite(thumb(x1-x0+1,y1-y0+1),(x0,y0))
 	R((x0,y1+1,x1,y1+1),FR[2])                                   # 照片下沿压进纸里的一道
-	# 底边手写：一颗小粉心
+	# 底边手写：一道潦草的灰铅笔印（看不出写了啥）
 	cx=(w-3)//2; cy=(y1+h-3)//2
-	for dx,dy in ((-2,-1),(-1,-1),(1,-1),(2,-1),(-2,0),(-1,0),(0,0),(1,0),(2,0),(-1,1),(0,1),(1,1),(0,2)):
-		P((cx+dx,cy+dy),(236,128,150))
+	for i,dy in enumerate((0,-1,-1,0,1,1,0,-1,0,1)):
+		P((cx-5+i,cy+dy),(170,162,176))
 	if tape:                                                     # 胶带：一条奶白、半透明，左低右高
 		for i in range(12):
 			x=cx-6+i; y=-1+(1 if i<6 else 0)
@@ -62,14 +66,11 @@ def polaroid(w,h,win,tape=True):
 
 OUT['prop_nailong_polaroid']=polaroid(38,46,(3,3,32,32))
 
-# =============== 商品图：奶龙写真（立着的一张小拍立得，右上贴一颗心） ===============
+# =============== 商品图：奶龙写真（立着的一张小拍立得，照片糊成一片黄） ===============
 im,d,R,P=canvas()
 d.rectangle((6,37,35,38),fill=SHADOW)
 card=polaroid(30,36,(2,2,25,25),tape=False)
 im.alpha_composite(card,(5,2))
-for dx,dy in ((0,0),(1,0),(3,0),(4,0),(-1,1),(0,1),(1,1),(2,1),(3,1),(4,1),(5,1),(0,2),(1,2),(2,2),(3,2),(4,2),(1,3),(2,3),(3,3),(2,4)):
-	P((29+dx,1+dy),(236,96,128))
-P((30,2),(255,190,206))
 OUT['shop_nailong_photo']=im
 
 # =============== 商品图：华强的瓜（一整个西瓜 + 切开一牙，瓜粒子是金的） ===============

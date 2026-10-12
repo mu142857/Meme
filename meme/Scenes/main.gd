@@ -155,6 +155,8 @@ func _back_to_title() -> void:
 		if layer.visible:
 			layer.visible = false
 			_hidden_layers.append(layer)
+	feed.set_standby(true)                 # 监控上只剩空走廊，读数回到待机
+	$PageMonitors.hold_readout(true, "待机中")
 	_show_title(true)
 	title.modulate.a = 0.0
 	title.create_tween().tween_property(title, "modulate:a", 1.0, 0.3)
@@ -177,6 +179,8 @@ func _leave_title(mode: String) -> void:
 	title.queue_free()
 	title = null
 	if mode == "continue" and _in_run:
+		feed.set_standby(false)
+		$PageMonitors.hold_readout(false)
 		for layer in _hidden_layers:
 			layer.visible = true
 		_hidden_layers.clear()
@@ -400,6 +404,12 @@ func _debug_shot() -> void:
 				var page := LeaderboardPage.new()
 				add_child(page)
 				page.open()).call_deferred()
+		elif arg == "--to-title":            # 调试：6 秒后（来访者已经在监控里）返回主菜单；加 --resume 再过 1.5 秒点继续
+			get_tree().create_timer(6.0).timeout.connect(func() -> void:
+				_back_to_title()
+				if "--resume" in OS.get_cmdline_user_args():
+					await get_tree().create_timer(1.5, true).timeout
+					_leave_title("continue"))
 		elif arg == "--achievements":        # 调试：成就页
 			(func() -> void:
 				var page := AchievementPage.new()
@@ -413,8 +423,11 @@ func _debug_shot() -> void:
 			card3.show_cycle.call_deferred(14)
 		elif arg == "--temp":                # 调试：打开测温枪
 			_open_tool.call_deferred(&"thermometer")
-		elif arg == "--shop":                # 调试：一晚结束的商店
+		elif arg == "--shop":                # 调试：一晚结束的商店（--coins=N 改手里的硬币）
 			Game.coins = 9
+			for c in OS.get_cmdline_user_args():
+				if c.begins_with("--coins="):
+					Game.coins = int(c.trim_prefix("--coins="))
 			Game.warnings = 2
 			var card2 := EndCard.new()
 			add_child(card2)

@@ -403,8 +403,8 @@ func _text(s: String, glyph_top: Vector2, color: Color) -> Label:
 	return l
 
 
-## 第二页墙上的奶龙写真（商店收藏品）：一张白边相片，里面是高清的写真大图（Art/shop/nailong_photo.png，600×800）。
-const PINUP_SIZE := Vector2(168, 224)
+## 第二页墙上的奶龙写真（商店收藏品）：一张白边相片，里面是高清的写真大图（Art/shop/nailong_photo.png，821×1000，作者给的图）。
+const PINUP_SIZE := Vector2(188, 229)
 
 
 func show_pinup() -> void:
