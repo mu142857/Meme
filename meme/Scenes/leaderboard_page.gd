@@ -4,6 +4,7 @@ extends CanvasLayer
 ## 排行榜（开始菜单「排行榜」、设置菜单「排行榜」都能打开）：两个榜，上面两个页签切换。
 ##   天数榜：最远撑过第几天（Cloud.BOARD_DAYS）；成就榜：拿了几个成就（Cloud.BOARD_ACH）。
 ## 打开一个榜：先把自己的成绩传上去，再拉前 100 名和自己的名次（Cloud.ask_rank）。
+## 拿到白班调令（最高的成就）的人名字镀金（分数里编着，Cloud.decode）。
 ## 不在网页上（编辑器里）没有榜单，只写自己的成绩。昵称里像素字体没有的字换成「?」，太长的截断。
 ## 照 Toy 手册：榜单放在 ScrollContainer 里；点空白处不关（玩家可能在拖），只有「返回」能关。
 ## 第 170 层（设置菜单 160 之上），游戏暂停时也能用。
@@ -14,6 +15,8 @@ const FONT: FontFile = preload("res://Shared/PixelFont.ttf")
 const INK := Color(0.9, 0.88, 0.85)
 const DIM := Color(0.55, 0.53, 0.57)
 const GOLD := Color8(244, 206, 110)
+const GILT := Color8(255, 222, 120)       # 镀金的名字（拿到白班调令）
+const GILT_EDGE := Color8(122, 78, 18)
 const LIST := Rect2(18, 64, 444, 156)
 const NAME_MAX := 10
 
@@ -80,11 +83,13 @@ func _show(board: int) -> void:
 		(_tabs[b] as Button).add_theme_color_override("font_color", INK if b == board else DIM)
 	for c in _list.get_children():
 		c.queue_free()
-	var n := Cloud.score(board)
+	var n := Cloud.value(board)
 	if board == Cloud.BOARD_DAYS:
 		_mine.text = ("我的成绩：最远撑过第 %d 天" % n) if n > 0 else "我的成绩：还没撑过一天"
 	else:
 		_mine.text = "我的成绩：%d / %d 个成就" % [n, Achievements.LIST.size()]
+	if Achievements.has(Cloud.GOLD_ID):
+		_mine.text += "  · 名字已镀金"
 	if not OS.has_feature("web"):
 		_status.text = "排行榜要在 B 站 Toy 里打开才能看。"
 		return
@@ -99,18 +104,29 @@ func _fill(result: Dictionary) -> void:
 	if result.get("status") != "ok" or not (data is Dictionary) or not (data.get("list") is Array):
 		_status.text = "排行榜加载失败，稍后再试。"
 		return
-	var rows: Array = data.list
+	# 服务器按原始分数排，1.0 以前的旧分数会沉底：按解出来的成绩重排；一样的话镀金在前，再一样保持服务器的先后
+	var rows := []
+	for e in data.list:
+		if e is Dictionary:
+			var d: Array = Cloud.decode(int(e.get("score", 0)))
+			rows.append({"name": str(e.get("nickname", "？")), "v": int(d[0]), "gold": bool(d[1]), "order": rows.size()})
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if a.v != b.v:
+			return a.v > b.v
+		if a.gold != b.gold:
+			return a.gold
+		return a.order < b.order)
 	for i in rows.size():
-		var e = rows[i]
-		if not (e is Dictionary):
-			continue
+		var e: Dictionary = rows[i]
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		_list.add_child(row)
 		var top := i < 3
 		_cell(row, "%d" % (i + 1), 34, GOLD if top else DIM)
-		_cell(row, _clean(str(e.get("nickname", "？"))), 200, INK if top else Color(INK, 0.85))
-		var sc := int(e.get("score", 0))
+		var name_cell := _cell(row, _clean(e.name), 200, INK if top else Color(INK, 0.85))
+		if e.gold:                                     # 拿到白班调令的：名字镀金
+			_gild(name_cell)
+		var sc: int = e.v
 		_cell(row, ("第 %d 天" % sc) if _board == Cloud.BOARD_DAYS else ("%d 个成就" % sc), 120, GOLD if top else DIM)
 	if rows.is_empty():
 		_status.text = "还没有人上榜。"
@@ -133,7 +149,14 @@ func _clean(s: String) -> String:
 	return out if out.length() <= NAME_MAX else out.substr(0, NAME_MAX) + "…"
 
 
-func _cell(row: HBoxContainer, s: String, w: float, color: Color) -> void:
+## 镀金的名字：金色，底下压一道深一点的金边，一眼和前三名的金色名次区分开。
+func _gild(l: Label) -> void:
+	l.add_theme_color_override("font_color", GILT)
+	l.add_theme_color_override("font_outline_color", GILT_EDGE)
+	l.add_theme_constant_override("outline_size", 2)
+
+
+func _cell(row: HBoxContainer, s: String, w: float, color: Color) -> Label:
 	var l := Label.new()
 	l.text = s
 	l.custom_minimum_size.x = w
@@ -142,6 +165,7 @@ func _cell(row: HBoxContainer, s: String, w: float, color: Color) -> void:
 	l.add_theme_font_size_override("font_size", 14)
 	l.add_theme_color_override("font_color", color)
 	row.add_child(l)
+	return l
 
 
 func _label(s: String, at: Vector2, color: Color, parent: Control) -> Label:

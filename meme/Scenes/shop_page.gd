@@ -3,11 +3,13 @@ extends CanvasLayer
 
 ## 一晚结束「去商店」：关了灯的屋里，一台屏幕亮着一个网购页面——前任开的「前任小铺」。
 ## 顶上：浏览器地址栏；橙色店铺抬头（标志、店名、口号、余额、馆长警告）。
-## 列表：一页五样商品一排卡片（商品图、名字、价格、已售、「立即抢购」）。点卡片 → 商品详情（大图、说明、买家评价、「立即购买」）。
-## 第二页是收藏品（瓜、奶龙写真、白班调令，Game.SHOP 里 keep 的），第一页底栏「更多」翻过去。
+## 列表：五样一排的卡片（商品图、名字、价格、已售、「立即抢购」）。点卡片 → 商品详情（大图、说明、买家评价、「立即购买」）。
+## 列表能往下拖（鼠标拖、触屏拖、滚轮都行），右边一条细滚动条：上面一排道具，下面一行「收藏品」小标题，
+## 再一排收藏品（瓜、奶龙写真、白班调令，Game.SHOP 里 keep 的）。小标题刚好露在可见区的下沿，提示下面还有。
+## 拖动超过几像素就算拖，松手时不触发卡片和按键（_dragged）。
 ## 买到了弹一行「下单成功」；买过的卡片右上角贴「×N」（收藏品数手里有几个，只有一份的买过就写「已拥有」）。
 ## 商品和规则在 Game.SHOP / Game.buy，这里只管样子。
-## 底下「返回」（回字卡；详情页里是回列表，第二页是回第一页）和「下一天」。run() 等玩家点完，返回 "返回" 或 "下一天"。
+## 底下「返回」（回字卡；详情页里是回列表）和「下一天」。run() 等玩家点完，返回 "返回" 或 "下一天"。
 ## 图标：美术/_工具/商店图标.py → Art/shop/。第 155 层，盖在一晚结束的字卡上。
 
 const FONT: FontFile = preload("res://Shared/PixelFont.ttf")
@@ -37,11 +39,13 @@ const KEY_OFF := [Color8(188, 182, 186), Color8(178, 172, 178), Color8(200, 194,
 const KEY_DEPTH := 3
 
 const SCREEN := Rect2(10, 8, 460, 254)        # 屏幕里面（外面一圈是显示器边框）
-const GRID_Y := 60.0
+const LIST := Rect2(10, 55, 460, 171)          # 列表的可见区（抬头下面到底栏分隔线），超出的往下拖
+const ROW_GAP := 8.0
+const DRAG_START := 4.0                        # 按下以后挪超过这么多像素才算拖
 const CARD_W := 84.0
 const CARD_H := 144.0
 const CARD_GAP := 6.0
-const PER_PAGE := 5
+const PER_ROW := 5
 
 ## 每样商品在店里的样子：短名（卡片上放得下）、商品图底色、已售、买家评价（每条不超过一行）。
 const INFO := {
@@ -60,7 +64,7 @@ const INFO := {
 	"nailong_photo": {"short": "奶龙写真", "tint": Color8(222, 214, 198), "sold": "520",
 		"reviews": ["★☆☆☆☆ 糊成一片黄，23 块就这？", "★★★★★ 别听楼上的，点开看。"], "toast": "下单成功！已经挂到仪器页墙上了。"},
 	"dayshift": {"short": "白班调令", "tint": Color8(248, 232, 196), "sold": "1",
-		"reviews": ["★★★★★ 终于见到太阳了。", "★★★★★ 前任：我就是这么走的。"], "toast": "恭喜通关！明天起上白班。"},
+		"reviews": ["★★★★★ 名字金闪闪的，值。", "★☆☆☆☆ 等了三个月，还是夜班。"], "toast": "调令到手！排行榜上，你的名字镀金了。"},
 }
 
 var _root: Control
@@ -70,8 +74,15 @@ var _warns: Label
 var _toast: Label
 var _note: Label
 var _back: Control
-var _more: Control                 # 第一页底栏的「更多」：翻到第二页（收藏品）
-var _grid_page := 0
+var _list: Control                 # 列表的可见区（剪裁）；_content 在里面上下挪
+var _content: Control
+var _bar: Control                  # 右边的细滚动条
+var _scroll := 0.0                 # 往下拖了多少；从详情回来接着在原处
+var _content_h := 0.0
+var _holding := false              # 在列表里按住了
+var _dragged := false              # 这一按已经算拖了：松手时卡片和按键都不认
+var _press_y := 0.0
+var _press_scroll := 0.0
 var _detail := ""                  # 正在看哪样的详情；空的是列表
 var _pick := ""
 var _toast_tw: Tween
@@ -81,15 +92,11 @@ func run() -> String:
 	layer = 155
 	_build()
 	_show_grid()
-	for arg in OS.get_cmdline_user_args():          # 调试：--shop-item=lookscan 直接打开详情；--shop-buy 再买一次；--shop-page=2 第二页
-		if arg == "--shop-page=2":
-			_grid_page = 1
-			_show_grid()
+	for arg in OS.get_cmdline_user_args():          # 调试：--shop-item=lookscan 直接打开详情；--shop-buy 再买一次；--shop-scroll=N 往下拖 N
+		if arg.begins_with("--shop-scroll="):
+			_set_scroll(float(arg.get_slice("=", 1)))
 		if arg.begins_with("--shop-item="):
 			var id := arg.get_slice("=", 1)
-			for i in Game.SHOP.size():
-				if Game.SHOP[i].id == id:
-					_grid_page = i / PER_PAGE
 			_show_detail(id)
 			for b in OS.get_cmdline_user_args():           # --shop-buy 买一次，--shop-buy=N 买 N 次
 				if b == "--shop-buy" or b.begins_with("--shop-buy="):
@@ -141,9 +148,6 @@ func _build() -> void:
 	_note = _label("买的东西管下一晚", Vector2(SCREEN.position.x, 233), DIM, 14, SCREEN.size.x, true, _root)
 	_toast = _label("", Vector2(SCREEN.position.x, 233), PRICE, 14, SCREEN.size.x, true, _root)   # 下单成功：暂时顶替上面那句
 	_back = _key("← 返回", Rect2(18, 230, 84, 22), KEY_PLAIN, KEY_PLAIN_HOVER, _on_back)
-	_more = _key("更多", Rect2(334, 230, 40, 22), KEY_PLAIN, KEY_PLAIN_HOVER, func() -> void:
-		_grid_page = 1
-		_show_grid())
 	_key("下一天 →", Rect2(378, 230, 84, 22), KEY_PLAIN, KEY_PLAIN_HOVER, func() -> void: _pick = "下一天")
 
 
@@ -180,11 +184,94 @@ func _refresh_header() -> void:
 func _show_grid() -> void:
 	_detail = ""
 	_clear_page()
-	var items := Game.SHOP.slice(_grid_page * PER_PAGE, (_grid_page + 1) * PER_PAGE)
-	var total := items.size() * CARD_W + (items.size() - 1) * CARD_GAP
-	var x0 := SCREEN.position.x + floorf((SCREEN.size.x - total) * 0.5)
-	for i in items.size():
-		_card(items[i], Vector2(x0 + i * (CARD_W + CARD_GAP), GRID_Y))
+	_list = Control.new()
+	_list.position = LIST.position
+	_list.size = LIST.size
+	_list.clip_contents = true
+	_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_page.add_child(_list)
+	_content = Control.new()
+	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_list.add_child(_content)
+	var tools: Array = Game.SHOP.filter(func(it: Dictionary) -> bool: return not it.get("keep", false))
+	var keeps: Array = Game.SHOP.filter(func(it: Dictionary) -> bool: return it.get("keep", false))
+	var y := _row(tools, 4.0)
+	_label("收藏品：买了一直留着", Vector2(8, y + 2), INK, 14, 0, false, _content)
+	var rule := ColorRect.new()                                         # 小标题右边一道分隔线
+	rule.color = Color8(184, 178, 182)
+	rule.position = Vector2(150, y + 8)
+	rule.size = Vector2(LIST.size.x - 166, 1)
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_content.add_child(rule)
+	y = _row(keeps, y + 20.0)
+	_content_h = y + 4.0
+	_bar = Control.new()
+	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bar.size = LIST.size
+	_bar.draw.connect(_draw_bar)
+	_list.add_child(_bar)
+	_set_scroll(_scroll)
+
+
+## 一排排卡片（每排 PER_ROW 个，居中），从 y 开始；返回排完以后的 y。
+func _row(items: Array, y: float) -> float:
+	for r in range(0, items.size(), PER_ROW):
+		var line := items.slice(r, r + PER_ROW)
+		var total := line.size() * CARD_W + (line.size() - 1) * CARD_GAP
+		var x0 := floorf((LIST.size.x - total) * 0.5)
+		for i in line.size():
+			_card(line[i], Vector2(x0 + i * (CARD_W + CARD_GAP), y))
+		y += CARD_H + ROW_GAP
+	return y
+
+
+func _max_scroll() -> float:
+	return maxf(0.0, _content_h - LIST.size.y)
+
+
+func _set_scroll(v: float) -> void:
+	_scroll = clampf(v, 0.0, _max_scroll())
+	if _content != null and is_instance_valid(_content):
+		_content.position.y = -roundf(_scroll)
+		_bar.queue_redraw()
+
+
+## 右边一条细滚动条：浅槽 + 深一档的滑块。
+func _draw_bar() -> void:
+	if _max_scroll() <= 0.0:
+		return
+	var track := Rect2(LIST.size.x - 5, 3, 3, LIST.size.y - 6)
+	_bar.draw_rect(track, Color8(190, 184, 188))
+	var h := maxf(16.0, track.size.y * LIST.size.y / _content_h)
+	var y := track.position.y + (track.size.y - h) * _scroll / _max_scroll()
+	_bar.draw_rect(Rect2(track.position.x, roundf(y), 3, roundf(h)), DIM)
+
+
+## 列表的拖动和滚轮（在 GUI 之前收到，所以卡片、按键照样能悬停）。
+func _input(e: InputEvent) -> void:
+	if _detail != "" or _list == null or not is_instance_valid(_list):
+		return
+	var m := _list.get_local_mouse_position()
+	var inside := Rect2(Vector2.ZERO, LIST.size).has_point(m)
+	if e is InputEventMouseButton:
+		var mb := e as InputEventMouseButton
+		if mb.pressed and inside and (mb.button_index == MOUSE_BUTTON_WHEEL_DOWN or mb.button_index == MOUSE_BUTTON_WHEEL_UP):
+			_set_scroll(_scroll + (24.0 if mb.button_index == MOUSE_BUTTON_WHEEL_DOWN else -24.0))
+		elif mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.pressed and inside:
+				_holding = true
+				_dragged = false
+				_press_y = m.y
+				_press_scroll = _scroll
+			elif not mb.pressed:
+				_holding = false
+				if _dragged:                                  # 等这次松手传完再清，卡片和按键看到的还是「拖过」
+					(func() -> void: _dragged = false).call_deferred()
+	elif e is InputEventMouseMotion and _holding:
+		if absf(m.y - _press_y) > DRAG_START:
+			_dragged = true
+		if _dragged:
+			_set_scroll(_press_scroll - (m.y - _press_y))
 
 
 func _card(it: Dictionary, at: Vector2) -> void:
@@ -194,6 +281,7 @@ func _card(it: Dictionary, at: Vector2) -> void:
 	card.size = Vector2(CARD_W, CARD_H)
 	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var hover := [false]
+	var down := [false]
 	card.draw.connect(func() -> void:
 		card.draw_rect(Rect2(Vector2.ZERO, card.size), CARD_HOVER if hover[0] else CARD)
 		card.draw_rect(Rect2(0, card.size.y - 2, card.size.x, 2), Color8(186, 180, 186))    # 卡片下沿背光
@@ -204,11 +292,16 @@ func _card(it: Dictionary, at: Vector2) -> void:
 	card.mouse_exited.connect(func() -> void:
 		hover[0] = false
 		card.queue_redraw())
-	card.gui_input.connect(func(e: InputEvent) -> void:
-		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-			Sfx.play(self, &"click")
-			_show_detail(str(it.id)))
-	_page.add_child(card)
+	card.gui_input.connect(func(e: InputEvent) -> void:            # 松手才开详情：按下去拖动的不算点
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+			if e.pressed:
+				down[0] = true
+			elif down[0]:
+				down[0] = false
+				if not _dragged:
+					Sfx.play(self, &"click")
+					_show_detail(str(it.id)))
+	_content.add_child(card)
 	_icon("shop_" + str(it.id), Vector2(22, 9), card)
 	_badge(it, card, Vector2(CARD_W - 26, 6))
 	_label(str(info.get("short", it.name)), Vector2(0, 57), INK, 14, CARD_W, true, card)
@@ -320,9 +413,6 @@ func _show_detail(id: String) -> void:
 func _on_back() -> void:
 	if _detail != "":
 		_show_grid()
-	elif _grid_page > 0:
-		_grid_page = 0
-		_show_grid()
 	else:
 		_pick = "返回"
 
@@ -331,10 +421,8 @@ func _clear_page() -> void:
 	for c in _page.get_children():
 		c.queue_free()
 	_back_label("← 返回列表" if _detail != "" else "← 返回")
-	if _more != null:
-		_more.visible = _detail == "" and _grid_page == 0
-	if _note != null:
-		_note.text = "收藏品，买了一直留着" if _grid_page > 0 else "买的东西管下一晚"
+	_list = null
+	_content = null
 
 
 func _back_label(s: String) -> void:
@@ -433,6 +521,8 @@ func _key(s: String, r: Rect2, colors: Array, hover_colors: Array, action: Calla
 			elif st.down:
 				st.down = false
 				refresh.call()
+				if _dragged:                              # 在列表里拖过：松手不算按
+					return
 				if colors == KEY_PLAIN:
 					Sfx.play(self, &"click")
 				action.call())

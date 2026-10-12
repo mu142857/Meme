@@ -29,10 +29,11 @@ func _ready() -> void:
 	var visitors := 0
 	var fakes := 0
 	for n in nights:
-		var night_no := (n % 20) + 1
+		var night_no := (n % 40) + 1
 		Game.night = night_no
 		Game.lens_used = false
-		for v: Dictionary in gen.night(Game.visitors_for(night_no), night_no):
+		Game.tonight = NightRules.roll(night_no, gen)        # 今夜快讯也一起跑
+		for v: Dictionary in gen.night(Game.visitors_for(night_no), night_no, NightRules.memes_needed()):
 			visitors += 1
 			if v.fake:
 				fakes += 1

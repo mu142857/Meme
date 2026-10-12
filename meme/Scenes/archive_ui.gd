@@ -485,7 +485,7 @@ func show_detail(index: int) -> void:
 	_photo_none.visible = tex == null and not m.get("hidden_photo", false)
 	_photo_q.visible = m.get("hidden_photo", false)
 	for i in _fields.size():
-		_fields[i].text = m.fields[i]
+		_fields[i].text = NightRules.archive_field(str(m.id), i, str(m.fields[i]))   # 今夜快讯「档案被人改过」
 	_fields[0].add_theme_color_override("font_color", MINT if always else WHITE)
 	_set_tab(0)
 	detail_opened.emit(str(m.id))
@@ -552,6 +552,7 @@ func _play_sample() -> void:
 	if str(m.sound) == "":
 		return
 	_player.stream = load(m.sound)
+	Sfx.stream_if_long(_player)                    # 原版奶龙的歌有 30 秒：长的边解码边放，不整段解进内存
 	_player.play()
 	sample_played.emit(m.id)
 

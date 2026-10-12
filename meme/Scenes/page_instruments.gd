@@ -7,6 +7,7 @@ extends Node2D
 ## 软木板：上面钉的 8 样东西各点各的 → cork_clicked(节点名)（Main 按 Data/rules.json 的 items 打开）：
 ##   5 张便利贴是分好类的馆规，3 张拍立得是前任拍的真梗照片。板子本身只悬停、不点。
 ## 夹子条最右边那张分区对照表：点一下 → units_clicked（Main 打开大图，Data/units.json）。
+## 夹子条第一张纸是今夜快讯：点一下 → bulletin_clicked（Main 打开，Shared/night_rules.gd）。
 ## 奶龙写真（商店第二页的收藏品）：买了以后一张拍立得贴在接线盒下面的墙上，点一下 → pinup_clicked（Main 打开大图）。
 ## 解锁了的仪器点一下 → tool_clicked(tool)（Main 打开它的检测页：测温枪 → temp_view.gd，情绪扫描仪 → scanner_view.gd，
 ## 电话 → phone_view.gd，原图透镜 → lens_view.gd）。
@@ -21,6 +22,7 @@ extends Node2D
 signal drawer_clicked
 signal cork_clicked(item: String)   # 点了软木板上的一样东西（Note1…Note8）
 signal units_clicked     # 点了分区对照表
+signal bulletin_clicked  # 点了夹子条上的今夜快讯
 signal pinup_clicked     # 点了墙上的奶龙写真
 signal tool_clicked(tool: StringName)   # 点了一样已经解锁的仪器（测温枪……）
 
@@ -93,12 +95,25 @@ func _ready() -> void:
 			units_clicked.emit())
 	add_child(uh)
 	_hover(uh, "分区对照表", func() -> String: return "点开看：哪一类梗去哪个单元。", [chart])
+	# 夹子条第一张纸：今夜快讯（Shared/night_rules.gd）
+	var slip: Sprite2D = $Rail/Slip1
+	var bh := Control.new()
+	bh.position = slip.position
+	bh.size = slip.texture.get_size()
+	bh.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	bh.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			bh.accept_event()
+			bulletin_clicked.emit())
+	add_child(bh)
+	_hover(bh, "今夜快讯", func() -> String:
+		return ("今晚 %d 条，只在今晚有效。点开看。" % Game.tonight.size()) if not Game.tonight.is_empty() else "今晚没有快讯。", [slip])
 	# 只看不点的东西：仪器、电话（还没解锁的写哪晚解锁）
 	for spec in [["Phone", "电话", &"phone", "打给档案里的亲友，问问本尊在哪。关系对不对，要靠它。"],
 			["Pegboard/Thermometer", "测温枪", &"thermometer", "点开，对准它测体温，和档案热度对照。"],
 			["Pegboard/Magnifier", "原图透镜", &"lens", "照出它的真身。每晚只能照一位。"],
 			["Shelf/Scanner", "情绪扫描仪", &"scanner", "读它的情绪，和档案数值页的情绪对照。"],
-			["Shelf/Camera", "拍立得", &"camera", "给来访者拍一张，钉到墙上留证据。"],
+			["Shelf/Camera", "拍立得", &"camera", "前任留下的。好像坏了。"],
 			["Shelf/CoinJar", "硬币罐", &"coin_jar", "判对一位，馆长发一枚。"]]:
 		var node: Sprite2D = get_node(spec[0])
 		var area := Control.new()
@@ -236,13 +251,19 @@ func _build_pinup() -> void:
 			pinup_clicked.emit())
 	add_child(area)
 	_hover(area, "奶龙写真", func() -> String: return "在前任小铺买的。点开看。", [pin])
-	var refresh := func() -> void:
-		var have := Game.owned.has("nailong_photo")
-		pin.visible = have
-		area.visible = have
-	Game.owned_changed.connect(refresh)
-	Game.night_changed.connect(refresh)
-	refresh.call()
+	_pinup = [pin, area]
+	Game.owned_changed.connect(_refresh_pinup)     # 连方法不连 lambda：被辞退重载场景后，旧页面的连接跟着自动断开
+	Game.night_changed.connect(_refresh_pinup)
+	_refresh_pinup()
+
+
+var _pinup: Array = []
+
+
+func _refresh_pinup() -> void:
+	var have := Game.owned.has("nailong_photo")
+	for n: CanvasItem in _pinup:
+		n.visible = have
 
 
 func _apply_unlocks() -> void:

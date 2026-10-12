@@ -212,7 +212,7 @@ window.memeVersion = document.getElementById('status-version').textContent;
 
 (function () {
 	const real = window.devicePixelRatio || 1;
-	window.memeSmooth = false;
+	window.memeSmooth = true;   // 流畅模式默认开（游戏读完设置会再设一次）
 	window.memePhone = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)
 		|| (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 	try {

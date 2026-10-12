@@ -417,7 +417,7 @@ func show_pinup() -> void:
 	frame.add_theme_stylebox_override("panel", fs)
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var pic := TextureRect.new()
-	pic.texture = preload("res://Art/shop/nailong_photo.png")
+	pic.texture = load("res://Art/shop/nailong_photo.png")   # 用到才读（preload 会从开机起一直占着内存）
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_SCALE
 	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR

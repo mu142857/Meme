@@ -189,7 +189,7 @@ func _make_drips(points: PackedVector2Array, amount: int, life: float, fall: flo
 			drop.set_pixel(x, y, Color(1, 1, 1, clampf(float(y + 1) / size.y * 1.6, 0.0, 1.0)))
 	var p := CPUParticles2D.new()
 	p.texture = ImageTexture.create_from_image(drop)
-	p.amount = amount
+	p.amount = maxi(1, int(amount * 0.4)) if Settings.smooth else amount   # 流畅模式：粒子减到 40%（Toy 手册）
 	p.lifetime = life
 	p.preprocess = life
 	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_POINTS

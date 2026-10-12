@@ -31,12 +31,12 @@ const LIST := [
 	{"id": "melon", "name": "保熟吗", "desc": "买个瓜，发现瓜粒子真是金子做的。"},
 	{"id": "melon_raw", "name": "生瓜蛋子", "desc": "又买了一个瓜，这回是生的。"},
 	{"id": "nailong_photo", "name": "真香", "desc": "买下奶龙写真。"},
-	{"id": "dayshift", "name": "上白班", "desc": "买下白班调令，通关。"},
 	{"id": "rich", "name": "小金库", "desc": "手里攒到 20 枚硬币。"},
 	{"id": "close", "name": "悬崖边上", "desc": "馆长警告只差一次的时候，又撑过一晚。"},
 	{"id": "wrong3", "name": "宁可错杀", "desc": "一晚封错 3 个真梗。"},
 	{"id": "miss3", "name": "睁一只眼", "desc": "一晚放走 3 个假货。"},
 	{"id": "fired", "name": "卷铺盖", "desc": "被馆长辞退。"},
+	{"id": "dayshift", "name": "镀金", "desc": "买下白班调令。最高的成就：两个排行榜上，你的名字是金色的。"},
 ]
 const GOLD := Color8(244, 206, 110)
 const INK := Color(0.9, 0.88, 0.85)

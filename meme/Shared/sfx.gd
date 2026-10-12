@@ -76,6 +76,7 @@ const SOUNDS := {
 	&"dial": {"file": "click", "from": 0.04, "db": -10.0, "pitch": 0.8, "gap": 0.06, "sound": true},   # 电话转盘一格一格转回去
 	&"ring": {"file": "beep", "pitch": 0.55, "db": -10.0},   # 电话那头：嘟——
 	&"hangup": {"file": "hit", "to": 0.3, "pitch": 1.6, "db": -12.0},   # 挂电话
+	&"camera_jam": {"file": "click", "from": 0.04, "db": -6.0, "pitch": 0.5, "sound": true},   # 拍立得坏了：快门按下去，闷闷的一声
 	&"lens": {"file": "lamp", "from": 0.8, "to": 1.6, "pitch": 1.4, "db": -8.0},   # 原图透镜照上去
 	&"buy_fail": {"file": "click", "from": 0.04, "db": -8.0, "pitch": 0.6, "gap": 0.1, "sound": true},   # 商店：钱不够 / 没有警告，点了灰键
 	# D 区的紧张声（NightMusic：底子和梗的幽灵是它自己放的循环，这些是一下一下的；Audio/music/make_music.py 做的）

@@ -13,6 +13,10 @@ OUT="../导出/B站版/meme_bilibili_web"
 ZIP="../导出/B站版/meme_bilibili_web.zip"
 rm -rf "${OUT:?}"
 mkdir -p "$OUT"
+# 照片一类的图（梗图、写真）改成有损 WebP 导入：先导入一遍（新加的图生成 .import），改设置，再导入一遍
+"$GODOT" --headless --import >/dev/null 2>&1 || true
+python3 bilibili/压缩梗图.py
+"$GODOT" --headless --import >/dev/null 2>&1 || true
 "$GODOT" --headless --export-release "Bilibili" "$OUT/index.html"
 # 加载界面、开始菜单、设置菜单里显示的版本号：VERSION 加北京时间，一眼看出线上是不是新版
 VERSION="v$(tr -d '[:space:]' < bilibili/VERSION) · $(TZ=Asia/Shanghai date '+%m.%d %H:%M')"

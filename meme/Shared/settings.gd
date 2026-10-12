@@ -1,9 +1,12 @@
 extends CanvasLayer
 
-## 自动加载「Settings」：音量，以及改音量的菜单。照搬《不散》的 Shared/settings.gd，去掉了语言
-## （这个游戏只有中文）和画质（等做网页外壳 shell.html 时再加）。
+## 自动加载「Settings」：音量、画质，以及改它们的菜单。照搬《不散》的 Shared/settings.gd，去掉了语言（这个游戏只有中文）。
 ## 右上角一个齿轮（或按 Esc）打开：
 ##   音乐、音效   各十格（0 = 关）：点或拖这条格子，亮着时也可以按左右键
+##   画质         流畅 / 标准。**默认流畅，所有设备都是**（作者：自动开启，优化做到极致）。
+##                流畅：网页外壳（bilibili/shell.html）只按游戏尺寸的 2 倍渲染（16:9 屏上 960×540），
+##                不按手机的满分辨率（约 2400×1080，像素多 5 倍）；像素字 14 号放大 2 倍还是清楚的。
+##                标准：按屏幕的真实分辨率。切换马上生效（Godot 每帧都读 devicePixelRatio）。不在网页上没有区别。
 ##   继续         关掉菜单
 ##   返回主菜单   游戏里才有（can_return_to_title）：关掉菜单，发 to_title，Main 把开始菜单叫回来
 ##   作者主页     只在网页上有（以后接 Toy SDK）
@@ -57,6 +60,7 @@ var is_open := false
 var can_return_to_title := false    # 一局开始以后 Main 设成 true，在开始菜单上时是 false
 var _was_paused := false
 var volume := {"music": DEFAULT_VOLUME, "sound": DEFAULT_VOLUME}
+var smooth := true                  # 画质：流畅（默认）/ 标准
 
 var _screen := Vector2(480, 270)
 var _gear: Control
@@ -130,6 +134,7 @@ func _ready() -> void:
 	_load()
 	for key in BUSES:
 		_apply_volume(key)
+	_apply_smooth()
 	_build_gear()
 	_build_panel()
 
@@ -202,6 +207,7 @@ func _show_main() -> void:
 	_content.add_child(_gap(2.0))
 	for key: String in BUSES:
 		_add_row(NAMES[key], _volume_bar(key))
+	_add_row("画质", _quality_toggle())
 	_content.add_child(_gap(6.0))
 	_content.add_child(_button("继续", close))
 	_content.add_child(_button("排行榜", func() -> void:      # 盖在设置上面（Scenes/leaderboard_page.gd），关掉回到设置
@@ -233,6 +239,40 @@ func _on_volume(step: int, key: String) -> void:
 	if BUSES[key] == Sfx.BUS:
 		Sfx.play(self, &"click")   # 听一下现在音效多大
 	_save()
+
+
+## 画质：两个字按钮「流畅」「标准」，选中的亮着。
+func _quality_toggle() -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	for opt: Array in [["流畅", true], ["标准", false]]:
+		var b := Button.new()
+		b.text = opt[0]
+		b.flat = true
+		b.focus_mode = Control.FOCUS_ALL
+		b.add_theme_font_override("font", FONT)
+		b.add_theme_font_size_override("font_size", FONT_SIZE)
+		var on: bool = smooth == opt[1]
+		b.add_theme_color_override("font_color", LIT_COLOR if on else Color(TEXT_COLOR, 0.45))
+		b.add_theme_color_override("font_hover_color", LIT_COLOR)
+		b.add_theme_color_override("font_focus_color", LIT_COLOR)
+		for st in [&"focus", &"normal", &"hover", &"pressed", &"hover_pressed"]:
+			b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+		var want: bool = opt[1]
+		b.pressed.connect(func() -> void:
+			Sfx.play(self, &"click")
+			if smooth != want:
+				smooth = want
+				_apply_smooth()
+				_save()
+				_show_main())
+		row.add_child(b)
+	return row
+
+
+func _apply_smooth() -> void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.memeSmooth = %s;" % ("true" if smooth else "false"), true)
 
 
 func _apply_volume(key: String) -> void:
@@ -412,12 +452,14 @@ func _load() -> void:
 	cfg.load(PATH)   # 第一次还没有文件：下面全用默认值
 	for key: String in BUSES:
 		volume[key] = clampi(int(cfg.get_value("settings", key, DEFAULT_VOLUME)), 0, STEPS)
+	smooth = bool(cfg.get_value("settings", "smooth", true))
 
 
 func _save() -> void:
 	var cfg := ConfigFile.new()
 	for key: String in BUSES:
 		cfg.set_value("settings", key, volume[key])
+	cfg.set_value("settings", "smooth", smooth)
 	var err := cfg.save(PATH)
 	if err != OK:
 		push_warning("Settings: 存不了 (%s)" % error_string(err))

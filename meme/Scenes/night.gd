@@ -53,7 +53,8 @@ func start() -> void:
 	feed.can_ask = true
 	note.point(Rect2())
 	var mumu := Game.night == 2 and not Game.mumu_done
-	_queue = gen.night(Game.visitors_for(Game.night) - (1 if mumu else 0), Game.night)
+	Game.tonight = NightRules.roll(Game.night, gen)   # 今夜快讯：先抽规则，来访者照着规则生成
+	_queue = gen.night(Game.visitors_for(Game.night) - (1 if mumu else 0), Game.night, NightRules.memes_needed())
 	for arg in OS.get_cmdline_user_args():          # 调试：--force=emo_panic,call_home 第一位换成带这些怪异的假货；--meme=niulai 指定梗
 		if arg.begins_with("--force="):
 			var meme := str(_queue[0].meme)
@@ -64,6 +65,12 @@ func start() -> void:
 			if not base.is_empty():
 				_queue[0] = gen.make_with(base[0], Array(arg.get_slice("=", 1).split(",")))
 	await get_tree().create_timer(2.0).timeout
+	if not Game.tonight.is_empty():                 # 开班前先看快讯（之后夹在第二页的夹子上，随时能看）
+		var card := EndCard.new()
+		main.add_child(card)
+		await card._show(["第 %d 夜 · 今夜快讯" % Game.night] + NightRules.lines().map(func(t: String) -> String: return "· " + t)
+			+ ["只在今晚有效。贴在第二页的夹子上，随时能看。"], "开始值班", [], true)
+		card.queue_free()
 	if mumu:
 		await _mumu()
 	_next()
@@ -156,7 +163,8 @@ func _judge(sealed: bool) -> void:
 	_deciding = false
 	main.get_node("PageInstruments").set_delivery(false)
 	var fake: bool = current.get("fake", false)
-	var right := sealed == fake
+	var need := NightRules.should_seal(current)      # 假货要封；今夜快讯封锁的梗，真的也要封
+	var right := sealed == need
 	Game.judged += 1
 	Game.cycle_judged += 1
 	if right:
@@ -171,19 +179,19 @@ func _judge(sealed: bool) -> void:
 		main.get_node("PageMonitors").set_readout("已归档")
 	var covered := ""                              # 判错了但被道具兜住：不算错
 	if not right:
-		if fake and Game.use_buff("fake_id"):
+		if fake and not sealed and Game.use_buff("fake_id"):
 			covered = "假证件"
-		elif not fake and sealed and not current.get("always_pass", false) and Game.use_buff("pardon"):
+		elif not need and sealed and not current.get("always_pass", false) and Game.use_buff("pardon"):
 			covered = "赦免令"
-		elif fake:
-			_missed += 1
+		elif need:
+			_missed += 1                             # 该封没封（假货，或者今晚封锁的梗）
 		else:
 			_wrong += 1
 	if right:
 		Game.coins += 1
 	_records.append({"label": str(current.get("label", current.get("meme", "？"))), "sealed": sealed, "fake": fake,
 		"right": right, "tells": gen.describe(current), "always_pass": current.get("always_pass", false),
-		"covered": covered, "v": current})                       # 整位来访者，开发者模式（F8）拿来摊开谜底
+		"covered": covered, "quarantine": NightRules.quarantined(str(current.get("meme", ""))), "v": current})                       # 整位来访者，开发者模式（F8）拿来摊开谜底
 	note.hide_note()
 	await get_tree().create_timer(3.0).timeout
 	main.get_node("PageMonitors").set_readout("待机中")

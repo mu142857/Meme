@@ -11,6 +11,7 @@ extends Node
 ## 一局的进度只有本地没有时才用云端的。合并完之前不往云端写（新设备上的空存档会把云端那份盖掉）。
 ##
 ## 排行榜两个：BOARD_DAYS 天数榜（最远撑过第几天，Achievements.stats.best_night）、BOARD_ACH 成就榜（拿了几个成就）。
+## 拿到白班调令（最高的成就）的人，两个榜上名字都镀金：编在分数里，见 score / decode。
 ## 每过完一天、每拿到一个成就、启动合并完云存档，都自动上传（submit_ranks）；看榜：Scenes/leaderboard_page.gd → ask_rank。
 ## 不在网页上（编辑器里）这些都直接跳过，存档只存本地。
 
@@ -189,8 +190,32 @@ func _on_cloud_loaded(answer: Dictionary) -> void:
 # 排行榜
 # ---------------------------------------------------------------------------
 
-func score(board: int) -> int:
+## 榜上的分数只有一个整数，所以把「名字镀金」（拿到白班调令那个成就）编进去：
+##   分数 = GOLD_BASE + 成绩 × 10 + (1 镀金 / 0 没有)
+## 排名还是按成绩，成绩一样时镀金的在前。比 GOLD_BASE 小的是 1.0 以前的旧分数（就是成绩本身、不镀金），
+## 服务器会把它们排到后面，排行榜页拿到以后按 decode 出来的成绩自己重排一遍（Toy 手册「旧成绩兼容」）。
+const GOLD_BASE := 1000000
+const GOLD_ID := "dayshift"
+
+
+## 自己在这个榜上的成绩：天数榜是最远撑过第几天，成就榜是拿了几个成就。
+func value(board: int) -> int:
 	return int(Achievements.stats.best_night) if board == BOARD_DAYS else Achievements.count()
+
+
+## 传给服务器的分数（编进了镀金）；还没有成绩是 0，不上传。
+func score(board: int) -> int:
+	var v := value(board)
+	if v <= 0:
+		return 0
+	return GOLD_BASE + v * 10 + (1 if Achievements.has(GOLD_ID) else 0)
+
+
+## 榜上的一个分数 → [成绩, 镀金没有]。
+static func decode(s: int) -> Array:
+	if s < GOLD_BASE:
+		return [s, false]
+	return [(s - GOLD_BASE) / 10, (s - GOLD_BASE) % 10 == 1]
 
 
 func submit_ranks() -> void:

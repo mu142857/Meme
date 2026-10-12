@@ -245,6 +245,9 @@ func clear_visitor() -> void:
 		_bg.modulate = Color.WHITE
 	_loop = []
 	_body.visible = false
+	_body.texture = null                       # 人走了，图也放掉（不然上一位的几张高清图一直占着显存）
+	_twin.visible = false
+	_twin.texture = null
 	_shadow.visible = false
 	_caption.text = ""
 	_menu.visible = false
@@ -691,9 +694,12 @@ func _place(tex: Texture2D) -> void:
 	_body.scale = Vector2(_base, _base)
 
 
+## 结果按图的路径记（不按贴图本身记）：拿贴图当键会把每张出现过的梗图一直抓在内存里放不掉，
+## 无尽夜班玩久了 100 多张高清图全留着（实测约 280MB 显存），手机会被杀掉。按路径记，贴图用完就能释放。
 func _edge_cut(tex: Texture2D) -> Dictionary:
-	if _edges.has(tex):
-		return _edges[tex]
+	var key: String = tex.resource_path if tex.resource_path != "" else str(tex.get_instance_id())
+	if _edges.has(key):
+		return _edges[key]
 	var img := tex.get_image()
 	img.decompress()
 	var w := img.get_width()
@@ -718,7 +724,7 @@ func _edge_cut(tex: Texture2D) -> Dictionary:
 			best = maxf(best, float(n) / total)
 		return best > EDGE_CUT
 	var r := {"bottom": cut.call("bottom"), "top": cut.call("top"), "left": cut.call("left"), "right": cut.call("right")}
-	_edges[tex] = r
+	_edges[key] = r
 	return r
 
 

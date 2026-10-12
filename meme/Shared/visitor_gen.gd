@@ -33,10 +33,11 @@ func _init() -> void:
 	rng.randomize()
 
 
-## 一晚的来访者：count 位，不重复的梗，至少一个假的。
-func night(count: int, night_no: int) -> Array:
+## 一晚的来访者：count 位，不重复的梗，至少一个假的。must：今夜快讯点了名的梗，保证今晚会来（顺序照样打乱）。
+func night(count: int, night_no: int, must: Array = []) -> Array:
 	var pool := roster.duplicate()
 	pool.shuffle()
+	pool.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.meme in must and not b.meme in must)
 	var out := []
 	var any_fake := false
 	for i in mini(count, pool.size()):
@@ -45,6 +46,7 @@ func night(count: int, night_no: int) -> Array:
 			fake = true
 		any_fake = any_fake or fake
 		out.append(make(pool[i], fake, night_no))
+	out.shuffle()
 	return out
 
 
@@ -55,7 +57,14 @@ func make(base: Dictionary, fake: bool, night_no := 1) -> Dictionary:
 	v["fake"] = true
 	var span := tells_range(night_no)
 	var n := rng.randi_range(span.x, span.y)
-	var options := catalog.filter(func(a: Dictionary) -> bool: return Anomaly.fits(a, v, night_no))
+	n = maxi(0, n - NightRules.ignore_some(v, self))     # 没看今夜快讯本身就是破绽：少抽一个普通怪异
+	var unit := true_unit(v)
+	var options := catalog.filter(func(a: Dictionary) -> bool:
+		if not Anomaly.fits(a, v, night_no) or NightRules.excluded(a, v, unit):
+			return false
+		if a.has("unit") and v.has("unit_override"):      # 已经因为没看快讯走错单元了，不再叠单元的怪异
+			return false
+		return not (a.has("temp") and v.has("temp")))
 	var picked := []
 	var groups := {}
 	if rng.randf() < obvious_chance(night_no):   # 前几晚：每个假货至少带一个一眼就能看出来的外貌怪异（往后机会越来越小）
@@ -117,7 +126,8 @@ static func _on_face(a: Dictionary) -> bool:
 
 ## 记下这个假货「说话有没有在骗你」「样子有没有不对」：商店里的测谎服务、外貌检测仪看这两个。
 static func _mark(v: Dictionary, picked: Array) -> void:
-	v["lies"] = picked.any(func(a: Dictionary) -> bool: return a.cat == "问话")
+	v["lies"] = picked.any(func(a: Dictionary) -> bool: return a.cat == "问话") \
+			or v.get("rule_tells", []).any(func(t: String) -> bool: return "大声" in t)
 	v["looks_odd"] = picked.any(func(a: Dictionary) -> bool:
 		return a.cat in ["动作", "监控", "眼睛", "嘴", "颜色", "形状", "表面", "冒牌"])
 
@@ -162,6 +172,7 @@ func _fresh(base: Dictionary) -> Dictionary:
 	var m := meme_of(v)
 	v["contacts"] = contacts_of(m)                  # 电话本：档案里的亲友（Scenes/phone_view.gd）
 	v["emo_base"] = emotions_of(m)                  # 档案里的情绪（Scenes/scanner_view.gd）
+	NightRules.apply_all(v, self)                   # 今夜快讯：改道、嗓子哑、灯坏了……真身假货都先照规则来
 	return v
 
 
@@ -235,10 +246,15 @@ static func _progress(night_no: int) -> float:
 	return clampf((night_no - 1) / float(Game.CYCLE - 1), 0.0, 1.0)
 
 
+## 第一轮以后又走了多远：0（第 14 天）→ 1（第 28 天及以后）。外貌一类、一眼看得出的再往下压一截。
+static func _late(night_no: int) -> float:
+	return clampf((night_no - Game.CYCLE) / float(Game.CYCLE), 0.0, 1.0)
+
+
 ## 这一天某一类的分量：外貌类从 1.6 降到 0.3，要查的类从 0.5 升到 1.5。
 static func _cat_weight(cat: String, night_no: int) -> float:
 	var t := _progress(night_no)
-	var curve := lerpf(1.6, 0.3, t) if cat in LOOK_CATS else lerpf(0.5, 1.5, t)
+	var curve := lerpf(1.6, 0.3, t) * lerpf(1.0, 0.5, _late(night_no)) if cat in LOOK_CATS else lerpf(0.5, 1.5, t)
 	return float(CATEGORY_WEIGHT.get(cat, 1.0)) * curve
 
 
@@ -262,7 +278,7 @@ func _pick_by_category(pool: Array, night_no := 1) -> Dictionary:
 
 ## 类里按权重抽；越往后，标了 obvious 的（一眼看出来的）分量越小。
 func _weighted(pool: Array, night_no := 1) -> Dictionary:
-	var fade := lerpf(1.0, 0.25, _progress(night_no))
+	var fade := lerpf(1.0, 0.25, _progress(night_no)) * lerpf(1.0, 0.35, _late(night_no))
 	var w := func(a: Dictionary) -> float:
 		return float(a.get("weight", 1.0)) * (fade if a.get("obvious", false) else 1.0)
 	var total := 0.0
@@ -367,4 +383,6 @@ func describe(v: Dictionary) -> String:
 			parts.append(str(v.swap_name))          # 换细节：说清楚换了什么（「十字架项链变成了骷髅头」）
 		else:
 			parts.append(str(find(id).get("name", id)))
+	for t: String in v.get("rule_tells", []):      # 没看今夜快讯
+		parts.append(t)
 	return "、".join(parts)

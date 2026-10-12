@@ -70,12 +70,14 @@ static func _record_line(r: Dictionary) -> String:
 		truth = "它是假的：" + str(r.tells) if str(r.tells) != "" else "它是假的"
 	else:
 		truth = "它是真的"
+	if r.get("quarantine", false):
+		truth += "（今夜快讯封锁了它，真的也要封）"
 	return "%s%s  %s，%s。" % [mark, r.label, did, truth]
 
 
 ## 一轮（Game.CYCLE 天）的最后一天：馆长考评。这一轮判对的比例 → 评级 → 奖金硬币，然后这一轮的计数清零。
 const GRADES := [
-	[0.95, "S", 10, "这两周一个漏网的都没有。我开始怀疑你是不是人了。"],
+	[0.95, "S", 10, "这两周几乎没放跑什么。我开始怀疑你是不是人了。"],
 	[0.85, "A", 7, "不错。下一轮它们会装得更像。"],
 	[0.7, "B", 5, "还行。别光盯着长相，打打电话。"],
 	[0.55, "C", 3, "放进来的东西，档案室都闻得到。"],

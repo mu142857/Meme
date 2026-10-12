@@ -102,8 +102,10 @@ func _measure(at: Vector2) -> void:
 		var r := gen.heat_range(str(v.get("meme", "")))
 		if not v.has("temp_base"):
 			v["temp_base"] = randf_range(r.x, r.y)
-		var base: float = v.temp_base
 		var tp: Dictionary = v.get("temp", {})
+		# 今夜快讯「暖气坏了」：今晚的体温都偏一截；没看快讯的假货（noshift）还是档案里的数
+		var shift := 0.0 if str(tp.get("mode", "")) == "noshift" else NightRules.temp_shift()
+		var base: float = v.temp_base + shift
 		var t := base + randf_range(-0.1, 0.1)
 		match str(tp.get("mode", "")):
 			"offset":

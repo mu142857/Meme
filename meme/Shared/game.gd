@@ -41,7 +41,7 @@ const SHOP := [
 	# 以后再买都是生瓜蛋子，一枚不返（不然能无限刷钱）。
 	{"id": "melon", "name": "保熟的瓜", "price": 15, "keep": true, "max": 0, "gold": 20, "desc": "瓜皮和瓜粒子是金子做的。"},
 	{"id": "nailong_photo", "name": "奶龙写真", "price": 23, "keep": true, "max": 1, "desc": "限定版。照片有点糊。挂在仪器页墙上，点开看。"},
-	{"id": "dayshift", "name": "白班调令", "price": 200, "keep": true, "max": 1, "desc": "调去上白班，再也不用值夜班。买下就算通关。"},
+	{"id": "dayshift", "name": "白班调令", "price": 200, "keep": true, "max": 1, "desc": "馆长签了字，生效日期那栏空着。买下来，两个排行榜上你的名字镀金。"},
 ]
 
 var night := 1
@@ -55,6 +55,7 @@ var correct := 0      # 判对几位
 var following := false   # 玩家关注了作者（开始页面「直接开始」和第二晚木木的罩子都看它）
 var mumu_done := false   # 第二晚木木那一段走完了
 var lens_used := false   # 原图透镜今晚用过了（每晚一次，Night.start 清掉）
+var tonight: Array = []  # 今夜快讯：今晚的规则（Shared/night_rules.gd，Night.start 抽，不进存档）
 var perfect_streak := 0  # 连着几晚全对（成就用）
 var cycle_judged := 0    # 这一轮（CYCLE 天）判了几位、判对几位：考评字卡用
 var cycle_correct := 0
@@ -69,8 +70,9 @@ func unlocked(tool: StringName) -> bool:
 	return night >= int(UNLOCK_NIGHT.get(tool, 1))
 
 
+## 某一类该去哪个单元。今夜快讯里改了道的，按快讯来（Shared/night_rules.gd）。
 func unit_of(kind: String) -> String:
-	return str(UNITS.get(kind, "A"))
+	return NightRules.unit_for(kind, str(UNITS.get(kind, "A")))
 
 
 func set_night(n: int) -> void:
@@ -78,9 +80,13 @@ func set_night(n: int) -> void:
 	night_changed.emit()
 
 
-## 一晚来几位：第 1～7 天 5 位，第 8～14 天 6 位，之后 7 位。
+## 一晚来几位：第 1～7 天 5 位，第 8～14 天 6 位，15～21 天 7 位，22～28 天 8 位，之后 9 位（梗一共就这么多）。
 static func visitors_for(n: int) -> int:
-	return 5 if n <= 7 else (6 if n <= CYCLE else 7)
+	if n <= 7:
+		return 5
+	if n <= CYCLE:
+		return 6
+	return mini(9, 7 + (n - CYCLE - 1) / 7)
 
 
 ## 第 n 天是不是一轮的最后一天（14、28、42……）。

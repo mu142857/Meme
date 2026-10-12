@@ -77,6 +77,8 @@ func _ready() -> void:
 			closeup.show_note(str(it.title), it.lines, str(it.color))
 		else:
 			closeup.show_photo("res://Art/feed/feed_corridor_%s.png" % it.unit, str(it.meme), it.caption))
+	$PageInstruments.bulletin_clicked.connect(func() -> void:  # 夹子条上的今夜快讯
+		closeup.show_paper("今夜快讯（第 %d 夜）" % Game.night, NightRules.lines() if not Game.tonight.is_empty() else ["今晚没有快讯，照馆规来。"]))
 	$PageInstruments.units_clicked.connect(func() -> void:     # 夹子条上的分区对照表
 		closeup.show_units(JSON.parse_string(FileAccess.get_file_as_string("res://Data/units.json"))))
 	$PageInstruments.pinup_clicked.connect(closeup.show_pinup)  # 墙上的奶龙写真（商店收藏品）
@@ -244,7 +246,7 @@ func begin_night() -> void:
 	await _boot()
 
 
-## 打开一样仪器的检测页（测温枪）。别的仪器还没做，点了没反应。
+## 点了第二页的一样仪器：打开它的检测页（测温枪、情绪扫描仪、电话、原图透镜）；拍立得是坏的。
 var _tool_view: Node
 
 
@@ -257,6 +259,9 @@ func _open_tool(tool: StringName) -> void:
 			add_child(v)
 			v.open(feed, night.gen)
 			_tool_view = v
+		&"camera":                                      # 拍立得是坏的：点了只咔一声，前任的便利贴说一句
+			Sfx.play(self, &"camera_jam")
+			note.nag("拍立得坏了，按不下去。")
 		&"scanner", &"phone", &"lens":                 # 情绪扫描仪、电话、原图透镜（Scenes/tool_page.gd 的子类）
 			var page: ToolPage = {&"scanner": ScannerView, &"phone": PhoneView, &"lens": LensView}[tool].new()
 			add_child(page)
@@ -410,6 +415,10 @@ func _debug_shot() -> void:
 				if "--resume" in OS.get_cmdline_user_args():
 					await get_tree().create_timer(1.5, true).timeout
 					_leave_title("continue"))
+		elif arg == "--bulletin":            # 调试：8 秒后（开班的快讯字卡点掉以后）切到第二页，点开夹子上的今夜快讯
+			get_tree().create_timer(8.0).timeout.connect(func() -> void:
+				_show(2)
+				$PageInstruments.bulletin_clicked.emit())
 		elif arg == "--achievements":        # 调试：成就页
 			(func() -> void:
 				var page := AchievementPage.new()
