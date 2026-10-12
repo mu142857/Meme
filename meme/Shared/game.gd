@@ -8,6 +8,7 @@ extends Node
 signal night_changed
 signal dev_changed
 signal owned_changed     # 买了收藏品（第二页墙上的奶龙写真看它）
+signal buffs_changed     # 今晚生效的道具变了（开班、用掉一张）：监控画面左上角那行「已激活」跟着改
 
 ## 档案馆按类型分五个单元（设计草案 5.7）。来访者走进自己类型的单元，监控切到那个单元的机位。
 const UNITS := {"人类": "A", "画中人": "B", "动物": "C", "画中兽": "D", "实体": "E"}
@@ -33,8 +34,8 @@ const MAX_WARNINGS := 7
 const SHOP := [
 	{"id": "fake_id", "name": "假证件", "price": 3, "desc": "下一晚放走的第一个假货，馆长发现不了。"},
 	{"id": "pardon", "name": "赦免令", "price": 3, "desc": "下一晚封错的第一个真梗，可以放回来。"},
-	{"id": "lookscan", "name": "外貌检测仪", "price": 4, "desc": "下一晚每一位都自动查一遍样子对不对。前几天最好用。"},
-	{"id": "liedetector", "name": "测谎服务", "price": 6, "desc": "下一晚问话时，直接告诉你它有没有说谎。越往后越值。"},
+	{"id": "lookscan", "name": "外貌检测仪", "price": 4, "desc": "下一晚每一位识别完，读数窗会再报一次外貌正不正常。前几天最好用。"},
+	{"id": "liedetector", "name": "测谎服务", "price": 6, "desc": "下一晚问话时，字幕后面直接标【说谎】或【真话】。越往后越值。"},
 	{"id": "unwarn", "name": "撤销一次警告", "price": 8, "desc": "馆长的警告减一。马上生效。"},
 	# 商店第二页：收藏品（keep），买了一直留在手里（记在 owned），不管下一晚。max：最多买几个（0 = 不限）。
 	# 瓜：一局里买的第一个，瓜粒子真是金子做的，马上返 gold 枚硬币（15 买、拿回 20）；
@@ -199,6 +200,7 @@ func sold_out(it: Dictionary) -> bool:
 func start_buffs() -> void:
 	buffs = bought.duplicate()
 	bought = {}
+	buffs_changed.emit()
 
 
 func has_buff(id: String) -> bool:
@@ -210,4 +212,5 @@ func use_buff(id: String) -> bool:
 	if not has_buff(id):
 		return false
 	buffs[id] = int(buffs[id]) - 1
+	buffs_changed.emit()
 	return true

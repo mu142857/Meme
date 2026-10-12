@@ -183,7 +183,8 @@ func _next() -> void:
 		_end()
 		return
 	current = _queue.pop_front()
-	await feed.arrive(current)        # 先听到通道里的脚步声
+	await feed.preview_unit(current)  # 前摇：镜头先切到它要去的单元，空走廊给你看一会儿
+	await feed.arrive(current)        # 再听到通道里的脚步声，人才进来
 	main.get_node("PageInstruments").set_delivery(true)
 	_deciding = true
 
@@ -237,8 +238,11 @@ func _judge(sealed: bool) -> void:
 		Game.correct += 1
 		Game.cycle_correct += 1
 	Achievements.note_judged(current, sealed)
+	var capturing := [sealed]
 	if sealed:
-		feed.capture()
+		(func() -> void:
+			await feed.capture(true)                  # 停在「清除成功」上，等下一位的前摇直接切走
+			capturing[0] = false).call()
 	else:
 		main.get_node("PageMonitors").close_seal()   # 掀开盖子又改按了绿键：盖子合上，别留给下一位
 		feed.burst(feed.clear_visitor)
@@ -259,9 +263,13 @@ func _judge(sealed: bool) -> void:
 		"right": right, "tells": gen.describe(current), "always_pass": current.get("always_pass", false),
 		"covered": covered, "quarantine": NightRules.quarantined(str(current.get("meme", ""))), "v": current})                       # 整位来访者，开发者模式（F8）拿来摊开谜底
 	note.hide_note()
-	await get_tree().create_timer(3.0).timeout
-	main.get_node("PageMonitors").set_readout("待机中")
-	await get_tree().create_timer(1.0).timeout
+	if sealed:                                       # 封存：无信号 → 清除成功放完就直接下一位（作者：再看空走廊不对）
+		while capturing[0]:
+			await get_tree().process_frame
+	else:                                            # 放行：后摇照旧（作者：这个很正常）
+		await get_tree().create_timer(3.0).timeout
+		main.get_node("PageMonitors").set_readout("待机中")
+		await get_tree().create_timer(1.0).timeout
 	if current.get("meme", "") == "mumu":
 		night_step_done.emit()       # 木木判完，回到 start() 里接着 _next()
 	else:
@@ -274,6 +282,7 @@ func _end() -> void:
 	feed.can_ask = false
 	await get_tree().create_timer(1.0).timeout
 	await main.end_night()                       # 显示器关机 + 关灯
+	feed._card.visible = false                   # 最后一位是封存的：「清除成功」卡别留到下一晚开机
 	if _missed + _wrong > 0:
 		Game.warnings += 1
 		Game.perfect_streak = 0

@@ -140,8 +140,10 @@ static func _mark(v: Dictionary, picked: Array) -> void:
 	v["lies"] = picked.any(func(a: Dictionary) -> bool: return a.cat == "问话") \
 			or v.get("rule_tells", []).any(func(t: String) -> bool: return "大声" in t) \
 			or v.get("look_modes", {}).values().any(func(m: String) -> bool: return m != "admit")   # 外貌照原样说、装傻
+	# 读数也算（作者 2026-10-12：比如没经过「未识别到人脸」直接出类型，外貌检测仪要报异常）。
+	# 只看挑中的怪异：今夜规则让所有人都闪一下「识别到人脸」那种不算。
 	v["looks_odd"] = picked.any(func(a: Dictionary) -> bool:
-		return a.cat in ["动作", "监控", "眼睛", "嘴", "颜色", "形状", "表面", "冒牌"])
+		return a.cat in ["动作", "监控", "眼睛", "嘴", "颜色", "形状", "表面", "冒牌", "读数"])
 
 
 ## 指定怪异造一个假货（测试场景、怪异总览用）：ids 是 anomalies.json 里的 id。

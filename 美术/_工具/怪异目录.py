@@ -277,7 +277,7 @@ add('slide','一动不动地平着滑过来','动作',RULE,'place',act={'slide':
 # ================= 第三批：监控环境、亲友 =================
 ENV='对照馆规（监控画面稳定）'
 add('lights_flicker','走廊的灯一直在乱闪','监控',ENV,'env',act={'lights_flicker':True})
-add('lights_dim','走廊比平时暗得多','监控',ENV,'env',act={'lights_dim':{'r':[0.45,0.6]}},night=2)
+add('lights_dim','走廊比平时暗得多','监控',ENV,'env',act={'lights_dim':{'r':[0.28,0.38]}},night=2)
 add('red_light','走廊泛着红光','监控',ENV,'env',act={'red_light':True})
 add('static_burst','画面一阵一阵地花','监控',ENV,'env',act={'static_burst':True})
 add('talk_friend_deny','说不认识档案里写着的亲友','问话','对照档案亲友','talk_friend',talk={'op':'friend_deny'},needs=['friend_q'])

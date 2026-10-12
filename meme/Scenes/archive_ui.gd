@@ -204,6 +204,17 @@ func show_list() -> void:
 	_fill_list()
 
 
+## 开机、每晚重启时回到首页（作者：不要停在上次打开的那一页）：清空搜索、滚回顶上、收起预览卡，显示列表。
+func reset_home() -> void:
+	_search.text = ""
+	_search.release_focus()
+	_scroll = 0
+	_hot = -1
+	if _preview != null:
+		_preview.visible = false
+	show_list()
+
+
 func _fill_list() -> void:
 	var q := _search.text.strip_edges()
 	_shown = memes.filter(func(m: Dictionary) -> bool:

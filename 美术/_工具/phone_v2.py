@@ -87,11 +87,13 @@ desk.save(D+'/phone_desk.png')
 S_CU=1.05
 body=render(S_CU,with_handset=False,dial_detail=True); body.save(D+'/phone_closeup_body.png')
 hs_full=render(S_CU,with_handset=True,dial_detail=True)
-# handset-only layer = pixels that differ from body-only render
-hb=body.load(); hf=hs_full.load(); hs=Image.new('RGBA',body.size,(0,0,0,0)); hq=hs.load()
+# handset-only layer = 听筒形状里的像素（region == 'hs'）。
+# 不能用「和机身图不一样的像素」：两张图的颗粒共用一串随机数，听筒吃掉一些以后机身上的颗粒全错开了，
+# 错开的颗粒会混进听筒层，拿起听筒时一片散点跟着跑（2026-10-12 作者发现）。
+hf=hs_full.load(); hs=Image.new('RGBA',body.size,(0,0,0,0)); hq=hs.load()
 for y in range(body.height):
     for x in range(body.width):
-        if hf[x,y]!=hb[x,y] and hf[x,y][3]: hq[x,y]=hf[x,y]
+        if hf[x,y][3] and region((x+0.5)/S_CU,(y+0.5)/S_CU)=='hs': hq[x,y]=hf[x,y]
 hs.save(D+'/phone_closeup_handset.png')
 CW_,CH_=body.size
 R=round(PLATE_R*S_CU)+1; sz=2*R+1; cx=cy=R

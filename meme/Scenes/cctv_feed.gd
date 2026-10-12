@@ -83,6 +83,7 @@ var _page: Node2D
 var _screen := Rect2()
 var _feed: Control
 var _bg: TextureRect
+var _light: ColorRect             # 走廊的灯：正片叠底盖在走廊和来访者上面（变暗、泛红、乱闪），画面上的字不受影响
 var unit := "A"                # 现在监控切在哪个单元
 var _zone: ForbiddenZone       # F 区会动的部分：滴落、暗红底光、灯闪、背后的黑影、留下的液体
 var _body: Sprite2D
@@ -114,6 +115,7 @@ var _alarm: ColorRect          # 封存时监控屏闪红
 var _boot: Control             # 开机蓝屏：进度条 + 自检的字
 var _boot_status: Label
 var _boot_pct: Label
+var _boot_head: Label           # 蓝屏中间那行：「正在开机」/「正在重启」
 var _boot_bar: Control
 var _boot_p := 0.0
 var _act: Dictionary = {}         # 这位来访者的动作（visitor.act）
@@ -261,9 +263,28 @@ func clear_visitor() -> void:
 	_menu.visible = false
 
 
+## 前摇（作者 2026-10-12：要留时间看场景）：下一位来之前，镜头先切到它要去的那个单元，空走廊摆 PRE_LOOK 秒
+## （哪个单元、走廊什么样），然后才响脚步声、人才进来（arrive）。封存后停在「清除成功」卡上的，也在这里一花切走。可以 await。
+const PRE_LOOK := 2.0
+
+
+func preview_unit(v: Dictionary) -> void:
+	var u := unit_of_visitor(v)
+	var back := str(v.get("cam_backdrop_unit", ""))
+	burst(func() -> void:
+		_card.visible = false
+		_set_unit(u)
+		if back != "":                                   # 左上角写着对的单元，画面是别的单元的走廊：前摇里就是这样
+			_bg.texture = load("res://Art/feed/feed_corridor_%s.png" % back))
+	_page.set_readout("待机中")
+	await get_tree().create_timer(PRE_LOOK).timeout
+
+
 ## 封存（约 3.6 秒，可以 await）：监控屏整块红光闪几下（警报；只闪这块屏，不是整个画面），监控画面猛花一下、人没了，
 ## 换成「无信号」（雪花 + 字闪），再花一下变「清除成功」，最后回到空走廊。读数跟着走：无信号 → 清除成功。
-func capture() -> void:
+## hold_card = true（夜班里）：停在「清除成功」上就结束，不再花回这位的空走廊（作者：看着不对，应该直接下一个），
+## 下一位的前摇（preview_unit）直接从卡上切走。教学关照旧回到空走廊。
+func capture(hold_card := false) -> void:
 	_scan_id += 1
 	_voice.stop()
 	talking = false
@@ -301,21 +322,25 @@ func capture() -> void:
 		_page.set_readout("清除成功"))
 	tw.tween_method(_set_burst, 1.0, 0.0, 0.2)
 	await tw.finished
-	await get_tree().create_timer(1.5).timeout
+	await get_tree().create_timer(0.8 if hold_card else 1.5).timeout
+	if hold_card:
+		return
 	burst(func() -> void: _card.visible = false)
 
 
 ## 开机蓝屏摆出来，进度 0%（屏幕还黑着的时候先摆好，屏幕一闪露出来的就是它）。
-func show_boot() -> void:
+## reboot = true：开始菜单点了「继续」，蓝屏上写「正在重启」。
+func show_boot(reboot := false) -> void:
 	_boot.visible = true
+	_boot_head.text = "正在重启" if reboot else "正在开机"
 	_set_boot(0.0, "")
 
 
 ## 跑开机进度条（约 2.8 秒，可以 await）：一段一段往前走，中间卡一下，每段换一行自检的字；
 ## 到 100% 停一下，画面花一下切到走廊。
-func run_boot() -> void:
+func run_boot(reboot := false) -> void:
 	for step: Array in [[0.12, 0.3, "检测内存……"], [0.31, 0.35, "检测硬盘……"], [0.38, 0.5, "连接 CAM-01 入馆口……"],
-			[0.66, 0.3, "载入人脸识别模块……"], [0.9, 0.45, "载入梗档案……"], [1.0, 0.2, "启动完成"]]:
+			[0.66, 0.3, "载入人脸识别模块……"], [0.9, 0.45, "载入梗档案……"], [1.0, 0.2, "重启完成" if reboot else "启动完成"]]:
 		_boot_status.text = step[2]
 		var tw := create_tween()
 		tw.tween_method(_set_boot.bind(step[2]), _boot_p, step[0], step[1])
@@ -563,6 +588,16 @@ func kind_of(meme_id: String) -> String:
 	return "？"
 
 
+## 商店的外貌检测仪：识别完过一会儿再报一次这位对不对（visitor.looks_odd：样子或读数有怪异）。
+## 读数卡住的（一直「识别中」、一直「识别到人脸」）也报。id 是这一轮识别的编号，换人了就不报。
+func _lookscan(id: int) -> void:
+	if not Game.has_buff("lookscan"):
+		return
+	await get_tree().create_timer(1.6).timeout
+	if id == _scan_id:
+		_page.set_readout("外貌:异常！" if visitor.get("looks_odd", false) else "外貌:正常")
+
+
 ## 人脸识别读数：识别中 → 未识别到人脸 → 闪 → 识别类型。换来访者时上一轮作废。
 func run_scan() -> void:
 	_scan_id += 1
@@ -576,11 +611,13 @@ func run_scan() -> void:
 	if rd.get("stuck", false):                      # 「读数一直卡在识别中」
 		_page.set_readout("识别中……")
 		scanned.emit("？")
+		_lookscan(id)
 		return
 	if rd.get("face_stay", false):                  # 一直「识别到人脸」
 		_page.set_readout("识别到人脸")
 		_sfx(&"beep")
 		scanned.emit("？")
+		_lookscan(id)
 		return
 	if rd.get("flash", false):                      # 闪过一下「识别到人脸」
 		_page.set_readout("识别到人脸")
@@ -613,10 +650,7 @@ func run_scan() -> void:
 		_page.set_readout("识别类型:" + kind)     # 半角冒号：读数窗只有 103 像素，全角的话「画中人」「画中兽」会冲出去
 		_sfx(&"beep")
 		scanned.emit(kind)
-		if Game.has_buff("lookscan"):              # 商店的外貌检测仪：过一会儿再报一次样子对不对
-			await get_tree().create_timer(1.6).timeout
-			if id == _scan_id:
-				_page.set_readout("外貌:异常！" if visitor.get("looks_odd", false) else "外貌:正常")
+		await _lookscan(id)
 		var loop: bool = rd.get("loop", false)     # 识别了一遍又从头识别：出了类型过一会儿又从「识别中」重来，一直这样
 		var shown := 0.0
 		if rd.get("double", false):                 # 两个类型来回跳（同时「从头识别」的话，跳一阵再重来）
@@ -811,7 +845,7 @@ func _animate_act(delta: float) -> void:
 		var center := Vector2(0.0, -_body.texture.get_height() * _body.scale.y * 0.5)
 		_body.position += center - center.rotated(turn)
 	_body.rotation = rot + turn
-	# 监控环境：走廊的灯（只动背景，不动来访者）
+	# 监控环境：走廊的灯。照着整个走廊连同来访者（来访者占满画面时也看得出来），不动画面上的字
 	var bgc := Color.WHITE
 	if _act.has("lights_dim"):
 		bgc = Color(1, 1, 1) * float(_act.lights_dim)
@@ -820,7 +854,7 @@ func _animate_act(delta: float) -> void:
 	if _act.get("lights_flicker", false) and randf() < 0.12:
 		bgc = bgc * randf_range(0.25, 0.6)
 	bgc.a = 1.0
-	_bg.modulate = bgc
+	_light.color = bgc
 	if _act.get("static_burst", false) and randf() < delta * 0.5:
 		burst()
 	if _act.get("talk_vanish", false):
@@ -907,6 +941,10 @@ func _build_feed() -> void:
 
 	_holder = Node2D.new()
 	_feed.add_child(_holder)
+	_light = ColorRect.new()
+	_light.size = _screen.size
+	_light.color = Color.WHITE
+	_light.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shadow = Sprite2D.new()
 	var img := Image.create(SHADOW_TEX.x, SHADOW_TEX.y, false, Image.FORMAT_RGBA8)
 	for y in SHADOW_TEX.y:
@@ -938,11 +976,19 @@ func _build_feed() -> void:
 	_holder.add_child(_body)
 	_zone.setup(_body, _holder)
 	_set_unit(unit)
+	_feed.add_child(_light)         # 在来访者上面、画面上的字下面
 
 	_cam = _label(Color8(230, 236, 220))
 	_outline(_cam)                  # 叠在亮色走廊（D 区卡通）上也看得清
 	_cam.position = Vector2(5, 2)
 	_feed.add_child(_cam)
+	_buffs = _label(Color8(150, 236, 170))     # 今晚生效的商店道具：「已激活：外貌检测仪→读数、测谎→字幕……」
+	_outline(_buffs)
+	_buffs.position = Vector2(5, 18)
+	_buffs.add_theme_constant_override("line_spacing", -3)
+	_feed.add_child(_buffs)
+	Game.buffs_changed.connect(_refresh_buffs)
+	_refresh_buffs()
 	_rec = _label(Color8(240, 90, 90))
 	_rec.text = "● REC"
 	_outline(_rec)
@@ -996,6 +1042,11 @@ func _build_feed() -> void:
 	_shadow.use_parent_material = true
 	_shadow2.use_parent_material = true
 	_twin.use_parent_material = true
+	var mul := CanvasItemMaterial.new()
+	mul.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+	mul.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	_light.use_parent_material = false
+	_light.material = mul
 
 	_alarm = ColorRect.new()                        # 封存时监控屏整块闪红（只是这块屏，不是整个画面）；放在滤镜上面，免得被褪色洗掉
 	_alarm.color = Color(0.9, 0.04, 0.04, 0.0)
@@ -1043,6 +1094,7 @@ func _build_boot() -> void:
 		l.position = Vector2(0, spec[1])
 		l.size = Vector2(w, 16)
 		add.call(l)
+		_boot_head = l
 	_boot_bar = Control.new()
 	_boot_bar.position = Vector2(24, 110)
 	_boot_bar.size = Vector2(w - 48, 14)
@@ -1203,6 +1255,30 @@ func _menu_just_shown() -> bool:
 
 
 ## 监控画面上的字（左上角时间、REC）加一圈深色描边，像真的监控叠字。
+## 左上角「已激活」那行：外貌检测仪、测谎服务写上结果在哪看；假证件、赦免令写剩几张。
+## 从没有变成有（开班时）闪几下，提醒今晚有东西开着。
+var _buffs: Label
+
+
+func _refresh_buffs() -> void:
+	var parts := []
+	if Game.has_buff("lookscan"):
+		parts.append("外貌检测仪→读数")
+	if Game.has_buff("liedetector"):
+		parts.append("测谎→字幕")
+	for id: String in ["fake_id", "pardon"]:
+		if Game.has_buff(id):
+			parts.append("%s×%d" % [{"fake_id": "假证件", "pardon": "赦免令"}[id], int(Game.buffs[id])])
+	var was_empty := _buffs.text == ""
+	# 一样一行，后面几行和第一行的道具名对齐（「已激活：」正好四个全角字宽）
+	_buffs.text = ("已激活：" + "\n　　　　".join(parts)) if not parts.is_empty() else ""
+	if was_empty and _buffs.text != "":
+		var tw := _buffs.create_tween()
+		for i in 4:
+			tw.tween_property(_buffs, "modulate:a", 0.15, 0.18)
+			tw.tween_property(_buffs, "modulate:a", 1.0, 0.18)
+
+
 func _outline(l: Label) -> void:
 	l.add_theme_color_override("font_outline_color", Color8(20, 18, 28))
 	l.add_theme_constant_override("outline_size", 4)

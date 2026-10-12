@@ -194,7 +194,13 @@ func _leave_title(mode: String) -> void:
 	await tw.finished
 	title.queue_free()
 	title = null
-	if mode == "continue" and _in_run:
+	if mode == "continue" and _in_run:            # 一局里叫回来的：游戏还停着，先重启一遍监控（只让显示器这一页动），再接着玩
+		var p1 := $PageMonitors
+		var keys: bool = p1.keys_enabled
+		p1.process_mode = Node.PROCESS_MODE_ALWAYS
+		await _boot(true)
+		p1.process_mode = Node.PROCESS_MODE_INHERIT
+		p1.keys_enabled = keys
 		feed.set_standby(false)
 		$PageMonitors.hold_readout(false)
 		for layer in _hidden_layers:
@@ -209,7 +215,9 @@ func _leave_title(mode: String) -> void:
 		return
 	_nav.enabled = true
 	_nav.set_exits(PAGES[page].exits, PAGES[page].at)
-	if mode == "continue":                      # 存档里的一局：从存着的那一天开头接着玩
+	if mode == "continue":                      # 存档里的一局：重启一遍监控，再从存着的那一天开头接着玩
+		await _boot(true)
+		$PageMonitors.hold_readout(false)
 		Cloud.load_run()
 		_start_night()
 		return
@@ -293,7 +301,9 @@ func _start_night() -> void:
 ## 开机：房间暗着，两台显示器黑屏 → 只有监控屏那一小块忽亮忽灭闪几下（照墙的灯不跟着闪）→ 监控屏亮稳，
 ## 光慢慢起来，屏上是蓝底开机画面，进度条一格一格走完，花一下切到走廊 → 读数「待机中」→ 档案电脑淡入，上面是开始菜单。
 ## 期间键点不动、齿轮藏着。
-func _boot() -> void:
+## reboot = true：开始菜单点了「继续」，同一套动画，字换成「重启」。音乐先断掉，开完机再起来；
+## 读数窗用 hold_readout 写（一局里叫回来的时候读数窗被按住着，不能把识别结果冲掉），调用的人开完机自己放开。
+func _boot(reboot := false) -> void:
 	add_to_group(Settings.HIDE_GROUP)
 	_nav.enabled = false
 	_nav.set_exits({})
@@ -301,7 +311,10 @@ func _boot() -> void:
 	p1.keys_enabled = false
 	p1.set_power(false)
 	room_tone.set_power(false, 0.0)
-	feed.show_boot()
+	p1.archive.reset_home()                     # 档案电脑开机回到首页，不停在上次打开的那一页
+	if reboot:
+		music.stop(0.3)
+	feed.show_boot(reboot)
 	await get_tree().create_timer(1.0).timeout
 	var lit := false
 	for d in [0.05, 0.12, 0.08, 0.3, 0.05, 0.1, 0.12]:      # 亮、灭交替，每段多长
@@ -310,9 +323,15 @@ func _boot() -> void:
 		await get_tree().create_timer(d).timeout
 	p1.set_screen_power(0, true, 0.6)
 	room_tone.set_power(true, 0.8)
-	p1.set_readout("正在开机……")
-	await feed.run_boot()
-	p1.set_readout("待机中")
+	if reboot:
+		p1.hold_readout(true, "正在重启……")
+	else:
+		p1.set_readout("正在开机……")
+	await feed.run_boot(reboot)
+	if reboot:
+		p1.hold_readout(true, "待机中")
+	else:
+		p1.set_readout("待机中")
 	await get_tree().create_timer(0.3).timeout
 	p1.set_screen_power(1, true, 0.5)
 	music.set_unit(NightMusic.ORIGINAL if title != null else feed.unit)   # 开完机：开始菜单放原版，一局里按单元
@@ -450,6 +469,14 @@ func _debug_shot() -> void:
 						ev.position = feed._screen.get_center()
 						get_viewport().push_input(ev, true)
 			).call_deferred()       # lambda 以循环结尾：右括号单独一行
+		elif arg == "--seal-first":          # 调试：第一位一能判就封存（看封存以后直接切到下一位的前摇）
+			(func() -> void:
+				while not night._deciding:
+					await get_tree().process_frame
+				night._on_seal()).call_deferred()
+		elif arg.begins_with("--buffs="):    # 调试：假装昨晚在商店买了这些（--buffs=lookscan,liedetector,fake_id）
+			for id in arg.get_slice("=", 1).split(","):
+				Game.bought[id] = int(Game.bought.get(id, 0)) + 1
 		elif arg == "--achievements":        # 调试：成就页
 			(func() -> void:
 				var page := AchievementPage.new()

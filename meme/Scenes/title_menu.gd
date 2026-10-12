@@ -73,11 +73,12 @@ func _show_main() -> void:
 	var half := (W - 46) * 0.5
 	if can_continue:
 		var label := ("继续：第 %d 天" % saved_night) if saved_night > 1 else "继续游戏"
-		_button(label, Rect2(20, 70, W - 40, 24), func() -> void: continue_game.emit(), "play")
-		_button("开始游戏", Rect2(20, 100, W - 40, 22), _show_split)
-		_button("排行榜", Rect2(20, 128, half, 22), _show_rank, "rank")
-		_button("成就", Rect2(26 + half, 128, half, 22), _show_achievements, "medal")
-		_button("开发人员", Rect2(20, 156, W - 40, 18), func() -> void: show_credits.emit())
+		# 四行键都是 22 高（再矮 14 号字就放不下，会被切掉下半截），行距 26，最后一行到 168，下面留给版本号
+		_button(label, Rect2(20, 68, W - 40, 22), func() -> void: continue_game.emit(), "play")
+		_button("开始游戏", Rect2(20, 94, W - 40, 22), _show_split)
+		_button("排行榜", Rect2(20, 120, half, 22), _show_rank, "rank")
+		_button("成就", Rect2(26 + half, 120, half, 22), _show_achievements, "medal")
+		_button("开发人员", Rect2(20, 146, W - 40, 22), func() -> void: show_credits.emit())
 	else:
 		_button("开始游戏", Rect2(20, 80, W - 40, 26), _show_split, "play")
 		_button("排行榜", Rect2(20, 114, half, 24), _show_rank, "rank")
