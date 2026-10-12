@@ -49,31 +49,12 @@ func show_night(night_no: int, missed: int, wrong: int, warnings: int, max_warni
 			return
 
 
-## 商店：每样东西一行（名字、价格、说明），下面一排按钮：点名字就买，「返回」回总结，「下一天」直接走。
+## 商店：网购页面「前任小铺」（Scenes/shop_page.gd）。返回 "返回"（回总结）或 "下一天"。
 ## 买的东西管下一晚（撤销警告马上生效），见 Game.SHOP。
 func _shop() -> String:
-	var msg := ""
-	while true:
-		var lines := ["商店　　你有 %d 枚硬币　　馆长警告 %d / %d" % [Game.coins, Game.warnings, Game.MAX_WARNINGS]]
-		for it: Dictionary in Game.SHOP:
-			var have := int(Game.bought.get(it.id, 0))
-			lines.append("%s（%d 枚）%s　%s" % [it.name, it.price, ("　已买 %d" % have) if have > 0 else "", it.desc])
-		if msg != "":
-			lines.append(msg)
-		var names := Game.SHOP.map(func(it: Dictionary) -> String: return str(it.name))
-		var pick: String = await _show(lines, "", names + ["返回", "下一天"], true)
-		if pick == "返回" or pick == "下一天" or pick == "":
-			return pick
-		for it: Dictionary in Game.SHOP:
-			if it.name == pick:
-				if Game.buy(it.id):
-					msg = "买了%s。" % it.name
-					Sfx.play(self, &"click")
-				elif it.id == "unwarn" and Game.warnings <= 0:
-					msg = "现在没有警告可撤。"
-				else:
-					msg = "硬币不够。"
-	return ""
+	var page := ShopPage.new()
+	add_child(page)
+	return await page.run()
 
 
 ## 一位来访者一行：对/错、名字、你怎么判的、它其实是什么。

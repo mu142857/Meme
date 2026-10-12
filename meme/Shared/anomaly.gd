@@ -13,8 +13,8 @@ extends RefCounted
 ##            answer_f / form_f / walk_f：说要去、写着去、闯进了禁区 F（Game.FORBIDDEN）
 ##   temp   → visitor.temp：测温枪读数（mode: offset 偏多少 d / room 室温 / jump 乱跳 / none 测不出 / spot 头上烫 / neg 负的）
 ## 数值写成 {"r": [最小, 最大]} 的，在这里随机取。
-## 改外貌的怪异（画面 fx、申请单照片反色/镜像）只给 roster 里标了 own_art 的角色（作者自己的原创美术）；
-## 别人的梗角色以原样出现，靠问话、申请单、读数、单元、动作、声音这些不碰画的地方露馅。
+##   swap   → 换细节：roster 里的 swaps 是换好的整套图（比如 14 酱的十字架项链换成骷髅头），idle、talk 按 map 换掉
+## 改外貌的怪异所有梗都能用（作者 2026-10-12 定）；颜色类要原图有颜色（needs colorful，roster 标了 mono 的不出）。
 
 const Q_NAME := "报上名来。"
 const Q_QUOTE := "报上名来。"   # 名字和代表台词合并成一个问题了（2026-10-11 作者定），台词类怪异也改这一句
@@ -35,8 +35,9 @@ const FILLER := "口日目田甲申由电白自"
 static func fits(a: Dictionary, v: Dictionary, night_no: int) -> bool:
 	if int(a.get("night", 1)) > night_no:
 		return false
-	if changes_look(a) and not v.get("own_art", false):
-		return false
+	for prefix: String in v.get("no_anomaly", []):     # 这个梗身上看着不合理的怪异（roster 里逐个截图看过定的）
+		if str(a.id).begins_with(prefix):
+			return false
 	var pts: Dictionary = v.get("points", {}).get(v.idle, {})
 	for need: String in a.get("needs", []):
 		match need:
@@ -63,6 +64,15 @@ static func fits(a: Dictionary, v: Dictionary, night_no: int) -> bool:
 					return false
 			"stands":
 				if not v.get("stands", false):
+					return false
+			"colorful":                          # 颜色类：黑白的图（14 酱）偏色、褪色都看不出来
+				if v.get("mono", false):
+					return false
+			"swap":
+				if _swaps(v, "obvious").is_empty():
+					return false
+			"swap_s":
+				if _swaps(v, "subtle").is_empty():
 					return false
 			"still":
 				pass
@@ -100,10 +110,10 @@ static func apply(a: Dictionary, v: Dictionary, gen: VisitorGen) -> void:
 				"tint":
 					var old: Array = v.fx.get("tint", [1, 1, 1, 0])
 					v.fx["tint"] = [val[0], val[1], val[2], old[3]]
-				"eye_extra":
-					v.fx["eye_extra"] = _eye_extra(v, str(a.fx[k].rel))
+				"eye_extra":                          # 位置等换图时再算（见 eye_extra_at）
+					v.fx["eye_extra_rel"] = str(a.fx[k].rel)
 				"mouth_extra":
-					v.fx["mouth_extra"] = _mouth_extra(v, str(a.fx[k].rel))
+					v.fx["mouth_extra_rel"] = str(a.fx[k].rel)
 				_:
 					v.fx[k] = val
 	if a.has("act"):
@@ -115,6 +125,8 @@ static func apply(a: Dictionary, v: Dictionary, gen: VisitorGen) -> void:
 				v.talk = [pose]
 				v.erase("loop")
 				v["stands"] = false
+			elif k == "swap":
+				_swap(v, str(a.act[k]), rng)
 			else:
 				v.act[k] = _resolve(a.act[k], rng)
 	if a.has("audio"):
@@ -170,6 +182,28 @@ static func apply(a: Dictionary, v: Dictionary, gen: VisitorGen) -> void:
 				v.form["unit"] = Game.FORBIDDEN
 
 
+## roster 里这位能用的换细节：kind = obvious（一眼能看出来的）/ subtle。
+static func _swaps(v: Dictionary, kind: String) -> Array:
+	return v.get("swaps", []).filter(func(s: Dictionary) -> bool: return bool(s.get("obvious", false)) == (kind == "obvious"))
+
+
+## 换细节：抽一套，idle、talk 换成换好的图；眼睛、嘴的标注跟着搬过去（换的图和原图一样大，位置不变）。
+static func _swap(v: Dictionary, kind: String, rng: RandomNumberGenerator) -> void:
+	var pool := _swaps(v, kind)
+	if pool.is_empty():
+		return
+	var s: Dictionary = pool[rng.randi() % pool.size()]
+	var m: Dictionary = s.map
+	for from: String in m:
+		if v.points.has(from):
+			v.points[m[from]] = v.points[from]
+	v.idle = m.get(v.idle, v.idle)
+	v.talk = v.talk.map(func(p: String) -> String: return m.get(p, p))
+	if v.has("loop"):                                 # 循环动画（闪身步）每一帧都换
+		v.loop = v.loop.map(func(p: String) -> String: return m.get(p, p))
+	v["swap_name"] = str(s.name)
+
+
 static func _resolve(val, rng: RandomNumberGenerator):
 	if val is Dictionary and val.has("r"):
 		return rng.randf_range(float(val.r[0]), float(val.r[1]))
@@ -177,18 +211,16 @@ static func _resolve(val, rng: RandomNumberGenerator):
 
 
 # ---------------------------------------------------------------------------
-# 五官的位置（多出来的眼睛、嘴放哪）：按平时那张图（idle）的标注算，贴图坐标 0～1
+# 五官的位置（多出来的眼睛、嘴放哪）：按当前这张图的标注算，贴图坐标 0～1。
+# 说话换图时标注跟着换，所以 apply 只记「放哪个部位」（eye_extra_rel / mouth_extra_rel），
+# 真正的位置由 cctv_feed.gd 的 _place 每换一张图算一次。
 # ---------------------------------------------------------------------------
 
-static func _aspect(v: Dictionary) -> float:
-	var tex: Texture2D = load(v.idle)
-	return float(tex.get_height()) / tex.get_width()
-
-
-static func _eye_extra(v: Dictionary, rel: String) -> Array:
-	var pts: Dictionary = v.points.get(v.idle, {})
+## 多出来的眼睛：[x, y, 大小倍数]；这张图没标眼睛就是 [-1, -1, 1]（不画）。asp = 图的高 / 宽。
+static func eye_extra_at(pts: Dictionary, asp: float, rel: String) -> Array:
 	var eyes: Array = pts.get("eyes", [])
-	var asp := _aspect(v)
+	if eyes.is_empty():
+		return [-1.0, -1.0, 1.0]
 	var e1: Array = eyes[0]
 	var r: float = e1[2]
 	var mx: float = e1[0]
@@ -196,7 +228,7 @@ static func _eye_extra(v: Dictionary, rel: String) -> Array:
 	if eyes.size() > 1:
 		mx = (e1[0] + eyes[1][0]) * 0.5
 		my = (e1[1] + eyes[1][1]) * 0.5
-	var p := Vector2(mx, my - 3.0 * r / asp)
+	var p := Vector2(mx, my - 2.2 * r / asp)          # 额头：两眼中间往上（太高会被监控画面上沿切掉）
 	match rel:
 		"cheek":
 			p = Vector2(e1[0], e1[1] + 2.6 * r / asp)
@@ -204,13 +236,20 @@ static func _eye_extra(v: Dictionary, rel: String) -> Array:
 			var m: Array = pts.get("mouth", [])
 			p = Vector2(mx, (m[1] + m[3] * 0.5 + 1.6 * r / asp) if m.size() == 4 else my + 5.0 * r / asp)
 		"crown":
-			p = Vector2(mx, my - 5.0 * r / asp)
+			p = Vector2(mx, my - 4.0 * r / asp)
 	return [clampf(p.x, 0.03, 0.97), clampf(p.y, 0.03, 0.97), 1.0 if rel != "cheek" else 0.85]
 
 
-static func _mouth_extra(v: Dictionary, rel: String) -> Array:
-	var m: Array = v.points.get(v.idle, {}).get("mouth", [0.5, 0.5, 0.1, 0.05])
-	var p := Vector2(m[0], m[1] - 0.2)
+## 多出来的嘴：[x, y]；这张图没标嘴就是 [-1, -1]（不画）。
+static func mouth_extra_at(pts: Dictionary, asp: float, rel: String) -> Array:
+	var m: Array = pts.get("mouth", [])
+	if m.size() != 4:
+		return [-1.0, -1.0]
+	var p := Vector2(m[0], m[1] - m[3] * 3.0)
+	var eyes: Array = pts.get("eyes", [])
+	if not eyes.is_empty():                       # 额头：眼睛上面
+		var my: float = eyes[0][1] if eyes.size() == 1 else (eyes[0][1] + eyes[1][1]) * 0.5
+		p.y = my - 2.4 * float(eyes[0][2]) / asp
 	match rel:
 		"cheek":
 			p = Vector2(m[0] + m[2] * 1.5, m[1] - m[3])

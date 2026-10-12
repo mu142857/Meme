@@ -30,8 +30,8 @@ signal asked(question: String)
 signal answered(question: String)
 signal scanned(kind: String)
 signal chosen(option: String)
-signal arriving(v: Dictionary)          # 脚步声响起：有人要来了（arrive）
-signal visitor_changed(v: Dictionary)   # 走廊里换人了；空字典 = 没人了（NightMusic 跟着换紧张声）
+signal unit_changed(unit: String)       # 监控切到了另一个单元（NightMusic 跟着换这个单元的音乐）
+signal visitor_changed(v: Dictionary)   # 走廊里换人了；空字典 = 没人了（NightMusic 的 D 区跟着换梗的幽灵）
 
 const FONT: FontFile = preload("res://Shared/PixelFont.ttf")
 const SHADER: Shader = preload("res://Shared/cctv.gdshader")
@@ -201,7 +201,6 @@ func set_visitor(v: Dictionary, scan := true) -> void:
 
 ## 先听到通道里的脚步声，STEPS_LEAD 秒后它才出现（set_visitor）。可以 await。
 func arrive(v: Dictionary, scan := true) -> void:
-	arriving.emit(v)
 	_sfx(&"steps")
 	await get_tree().create_timer(STEPS_LEAD).timeout
 	set_visitor(v, scan)
@@ -288,9 +287,8 @@ func run_boot() -> void:
 		tw.tween_method(_set_boot.bind(step[2]), _boot_p, step[0], step[1])
 		await tw.finished
 		await get_tree().create_timer(randf_range(0.05, 0.2)).timeout
-	_sfx(&"boot_done")
 	await get_tree().create_timer(0.35).timeout
-	burst(func() -> void: _boot.visible = false)
+	burst(func() -> void: _boot.visible = false, true)   # 开机不要声音
 	await get_tree().create_timer(BURST_TIME).timeout
 
 
@@ -485,9 +483,10 @@ func swap_pose(tex: Texture2D) -> void:
 	burst(_place.bind(tex))
 
 
-## 画面花一下，最花的时候执行 at_peak。
-func burst(at_peak: Callable = Callable()) -> void:
-	_sfx(&"glitch")
+## 画面花一下，最花的时候执行 at_peak。quiet = true 时不出雪花声（开机时：开机不要声音）。
+func burst(at_peak: Callable = Callable(), quiet := false) -> void:
+	if not quiet:
+		_sfx(&"glitch")
 	var tw := create_tween()
 	tw.tween_method(_set_burst, 0.0, 1.0, BURST_TIME * 0.5)
 	if at_peak.is_valid():
@@ -511,7 +510,10 @@ func unit_of_visitor(v: Dictionary) -> String:
 
 
 func _set_unit(u: String) -> void:
+	var changed := u != unit
 	unit = u
+	if changed:
+		unit_changed.emit(u)
 	_bg.texture = load("res://Art/feed/feed_corridor_%s.png" % u)
 	if _zone != null:
 		_zone.set_active(u == Game.FORBIDDEN)
@@ -610,6 +612,14 @@ func _place(tex: Texture2D) -> void:
 	_fx.set_shader_parameter("eye2", Vector3(eyes[1][0], eyes[1][1], eyes[1][2]) if eyes.size() > 1 else Vector3(-1, -1, -1))
 	var m: Array = pts.get("mouth", [])
 	_fx.set_shader_parameter("mouth", Vector4(m[0], m[1], m[2], m[3]) if m.size() == 4 else Vector4(-1, -1, -1, -1))
+	var vfx: Dictionary = visitor.get("fx", {})
+	var asp := float(tex.get_height()) / tex.get_width()
+	if vfx.has("eye_extra_rel"):
+		var ex := Anomaly.eye_extra_at(pts, asp, str(vfx.eye_extra_rel))
+		_fx.set_shader_parameter("eye_extra", Vector3(ex[0], ex[1], ex[2]))
+	if vfx.has("mouth_extra_rel"):
+		var mx := Anomaly.mouth_extra_at(pts, asp, str(vfx.mouth_extra_rel))
+		_fx.set_shader_parameter("mouth_extra", Vector2(mx[0], mx[1]))
 	_body.offset = Vector2(-tex.get_width() * 0.5, -tex.get_height())
 	_body.region_enabled = false                   # 「陷进地里」每帧再切
 	var e := _edge_cut(tex)
@@ -697,7 +707,7 @@ func _apply_fx(fx: Dictionary) -> void:
 	for k: String in FX_DEFAULTS:
 		_fx.set_shader_parameter(k, FX_DEFAULTS[k])
 	for k: String in fx:
-		if k == "mirror":
+		if k == "mirror" or k.ends_with("_rel"):     # _rel：多出来的眼睛、嘴放哪个部位，_place 里按当前图算
 			continue
 		var val = fx[k]
 		if val is Array:

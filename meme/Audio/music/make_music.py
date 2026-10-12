@@ -1,30 +1,33 @@
-"""把作者的背景音乐做成「远处、走了调的老唱片」，再做一层黑胶底噪；还有走廊里有人时的紧张声，全用这个游戏自己的声音做。照《不散》的 Music/make_versions.py 的做法：
+"""背景音乐：作者的循环.wav 做成「原版」和四个单元各自的「远处的老唱片」、一层黑胶底噪，还有 D 区的紧张声。照《不散》的 Music/make_versions.py 的做法：
 效果直接烘焙进文件，不放在 Music 总线上（Toy 网页版按 sample 放声音，总线效果在网页上不生效，只有编辑器里听得到）。
+F 区（禁区）不用这里的东西：它只放《不散》原版的紧张声（Audio/music/tension_loop、tiktak_loop、tension_glass/rise/thud，从 Linger 拷来的）。
 
     python3 Audio/music/make_music.py
 
 读（都在 meme/素材/ 里，项目外面，不会被导出）：
   素材/bgm/循环.wav           作者的背景音乐（87.6 秒，81 秒以后是静音）
   素材/音效/黑胶底噪.mp3       黑胶唱片的沙沙声（vinyl-effect-loop-110210.mp3，和《不散》的 noise.mp3 是同一个文件）
-写：
-  Audio/music/night.mp3       背景音乐：
-                              1. 结尾的静音剪到只剩 TAIL_GAP 秒（停一口气再从头来）
-                              2. 降 PITCH_DOWN 个半音，像唱机转慢了（又低又慢）
-                              3. 唱片走音（wow）：音高慢慢地上下飘，两条不同快慢的正弦叠在一起，不那么规律
-                              4. 远处：放进一个很暗的大空间（各频段混响时间 RING，高频死得快），只留一点点原声（DRY，也闷掉）
-                              混响的尾巴绕回开头，所以循环起来没有接缝；音高飘动在一圈里刚好走整数个来回，接缝处也对得上。
-                              响度和原曲一样，游戏里由 NightMusic.MUSIC_DB 压低。
-  Audio/music/vinyl.mp3       黑胶底噪：截 VINYL_LEN 秒，尾巴等功率交叉淡化到开头，能无缝循环。
-                              和音乐不一样长，两个各自循环，噼啪声不会每圈落在同一个音上。
-走廊里有人时（NightMusic.tense）。和《不散》的紧张声（低频脉动 + 钟表 + 玻璃）故意不一样，材料都是这个游戏自己的：
+写（NightMusic 按监控画面切到的单元放哪一首）：
+  所有单元都先把结尾的静音剪到只剩 TAIL_GAP 秒（停一口气再从头来），然后各自（UNITS）：
+    降几个半音（同时变慢，像唱机转慢了）、唱片走音多厉害（wow）、放进什么样的空间（各频段混响时间）、
+    闷到哪里、原声留多少；有的倒着放（reverse），有的从一个小喇叭里出来（radio）。
+  Audio/music/unit_A.mp3   A 人类（普通楼道）    隔壁屋一台小收音机在放：只有中频、有点破、沙沙的，单声道，小房间
+  Audio/music/unit_B.mp3   B 画中人（线稿）      又高又薄、飘在一片很亮很长的回声里，底下的低音全抽掉，像八音盒
+  Audio/music/unit_C.mp3   C 动物（有爪印）      隔着一堵墙：只剩低音，又慢又沉，闷在一个大的暗空间里
+  Audio/music/original.mp3 原版（开始菜单、一晚结束的字卡、商店）：作者最喜欢的那版：降两个半音、走音、放在很远很暗的地方
+  Audio/music/unit_E.mp3   E 实体（透视是歪的）  倒着放，走音走得厉害，远处
+  混响的尾巴都绕回开头，所以循环起来没有接缝；音高飘动在一圈里刚好走整数个来回，接缝处也对得上。
+  响度都和原曲一样，游戏里由 NightMusic.RECORD_DB 各自压低。
+  Audio/music/vinyl.mp3    黑胶底噪：截 VINYL_LEN 秒，尾巴等功率交叉淡化到开头，能无缝循环。A～E 都垫着它，F 区没有。
+D 区（画中兽）是紧张声，作者说「非常帅」的那套，材料都是这个游戏自己的：
   Audio/music/tension_drone.mp3   这张唱片自己被拉长：原曲 DRONE_FROM 起的一段（最平稳、和声最满的地方）降一个八度，
                                   用 paulstretch 拉成 DRONE_LEN 秒的一片暗音，放进比唱片还暗的空间；首尾交叉淡化，无缝循环
   Audio/music/ghost_<梗>.mp3      梗的幽灵：Data/memes.json 里每个梗的声音样本（sound），降 GHOST_DOWN 个半音、拉成 GHOST_LEN 秒
                                   的低语，只留中频（像隔着墙），放进混响；无缝循环。没有声音样本的梗没有幽灵
   Audio/sfx/scan_ping.mp3         人脸识别的声呐：低低的一声「咚」，后面一条长长的暗尾巴（NightMusic 一下一下地放，越来越密）
-  Audio/sfx/record_skip.mp3       唱片跳针：远处唱片的一小段卡住、连跳几下，每下一个咔，最后一下往下掉
-  Audio/sfx/reverse_swell.mp3     倒放的一小段远处唱片：从无到有涨起来，到最响的地方突然断掉
-音乐改了就重跑一次。要 ffmpeg（带 libmp3lame）、numpy、scipy。混响的噪声有固定种子，同样的输入出同样的文件。
+  Audio/sfx/record_skip.mp3       唱片跳针：原版唱片的一小段卡住、连跳几下，每下一个咔，最后一下往下掉
+  Audio/sfx/reverse_swell.mp3     倒放的一小段原版唱片：从无到有涨起来，到最响的地方突然断掉
+音乐改了就重跑一次。要 ffmpeg（带 libmp3lame）、numpy、scipy。噪声有固定种子，同样的输入出同样的文件。
 """
 
 import subprocess
@@ -37,25 +40,41 @@ HERE = Path(__file__).resolve().parent
 SOURCES = HERE.parent.parent.parent / "素材"
 MUSIC_SRC = SOURCES / "bgm" / "循环.wav"
 VINYL_SRC = SOURCES / "音效" / "黑胶底噪.mp3"
-NIGHT = HERE / "night.mp3"
 VINYL = HERE / "vinyl.mp3"
 RATE = 44100
 
 # 原曲到第几秒还有声音（之后是静音），剪掉静音后留多少秒空白再从头来
 MUSIC_END = 81.5
 TAIL_GAP = 1.5
-# 降几个半音（同时变慢：像唱机转速不够）
-PITCH_DOWN = 2.0
-# 走音：(每圈来回几次的目标频率 Hz, 音高上下飘多少：0.004 = 0.4%)，两条叠在一起
-WOW = [(0.18, 0.005), (0.47, 0.0025)]
-# 远处的空间：各频段（BANDS 分开，低到高）响多久（RT60 秒）；高频死得快，所以暗
+# 混响的频段（Hz，分开低到高）；每个单元的 ring 是各段响多久（RT60 秒）
 BANDS = [200, 800, 2500, 6000]
-RING = [6.0, 5.0, 3.5, 2.0, 1.0]
+# 每个单元怎么处理：
+#   down     降几个半音（负数是升）           wow       走音：[(目标频率 Hz, 音高上下飘多少)]
+#   ring     各频段混响时间                  predelay  混响晚多久回来（秒，越晚越像远处的墙）
+#   lowpass  混响闷到哪里（Hz）               highpass  底下去到哪里
+#   dry      原声留多少                       dry_lp    原声闷到哪里（None：不闷）
+#   reverse  倒着放                          radio     从一个小喇叭里出来（RADIO_*）
+#   mono     单声道（一个小喇叭、隔着墙）
+UNITS = {
+    "A": {"down": 1.0, "wow": [(0.3, 0.003)], "ring": [0.9, 0.8, 0.7, 0.5, 0.3], "predelay": 0.02,
+          "lowpass": 4000.0, "highpass": 250.0, "dry": 0.65, "dry_lp": None, "radio": True, "mono": True},
+    "B": {"down": -5.0, "wow": [(0.22, 0.004)], "ring": [3.0, 5.0, 6.5, 7.0, 6.0], "predelay": 0.06,
+          "lowpass": 9000.0, "highpass": 420.0, "dry": 0.15, "dry_lp": None},
+    "C": {"down": 4.0, "wow": [(0.12, 0.004)], "ring": [6.0, 4.5, 2.0, 0.8, 0.4], "predelay": 0.12,
+          "lowpass": 600.0, "highpass": 40.0, "dry": 0.35, "dry_lp": 350.0, "mono": True},
+    "original": {"down": 2.0, "wow": [(0.18, 0.005), (0.47, 0.0025)], "ring": [6.0, 5.0, 3.5, 2.0, 1.0], "predelay": 0.1,
+          "lowpass": 2200.0, "highpass": 110.0, "dry": 0.2, "dry_lp": 900.0},
+    "E": {"down": 3.0, "wow": [(0.35, 0.012), (0.9, 0.004)], "ring": [5.0, 5.0, 4.0, 2.5, 1.5], "predelay": 0.15,
+          "lowpass": 2800.0, "highpass": 90.0, "dry": 0.25, "dry_lp": 1500.0, "reverse": True},
+}
 REVERB_LEN = 7.0
-LOWPASS = 2200.0      # 混响整个闷掉
-HIGHPASS = 110.0      # 底下太浑的也去掉
-DRY = 0.2             # 原声留多少
-DRY_LOWPASS = 900.0   # 原声也闷掉，只听得出旋律
+LOOP_PAD = 2.0        # 秒：循环的东西滤波时前后各接上多少（filtered_loop）
+# 小喇叭（A）：只放得出这一段（Hz），中间这段鼓一点（从、到、加多少），推多狠（软削波），沙沙声和噼啪（多响、每秒几下）
+RADIO_BAND = (350.0, 3200.0)
+RADIO_HONK = (800.0, 1800.0, 0.6)
+RADIO_DRIVE = 2.5
+RADIO_HISS = 0.06
+RADIO_CRACKLES = 1.5
 # 黑胶底噪：从第几秒截，截多长，交叉淡化多长
 VINYL_FROM = 6.0
 VINYL_LEN = 40.0
@@ -97,9 +116,9 @@ def decode(path: Path) -> np.ndarray:
     return np.frombuffer(raw, dtype=np.float32).reshape(-1, 2).astype(np.float64)
 
 
-def encode(audio: np.ndarray, path: Path, rate: int, loop: bool = False) -> None:
-    """写成 mp3。loop = True：要循环的文件，降采样在这里用 FFT 做（FFT 把文件当成一个圈），
-    交给 ffmpeg 降的话它把首尾当成静音，接缝处会咔一下。"""
+def encode(audio: np.ndarray, path: Path, rate: int, loop: bool = True) -> None:
+    """写成 mp3。loop = True（要循环的文件）：降采样用 FFT 做（FFT 把文件当成一个圈），
+    交给 ffmpeg 降的话它把首尾当成静音，接缝处会咔一下。只放一遍的（声呐、跳针、倒放）交给 ffmpeg 降。"""
     if loop and rate != RATE:
         audio = signal.resample(audio, int(round(len(audio) * rate / RATE)), axis=0)
     src_rate = rate if loop else RATE
@@ -115,6 +134,14 @@ def rms(audio: np.ndarray) -> float:
 def filtered(audio: np.ndarray, kind: str, hz, order: int = 2) -> np.ndarray:
     sos = signal.butter(order, hz, kind, fs=RATE, output="sos")
     return signal.sosfiltfilt(sos, audio, axis=0)
+
+
+def filtered_loop(audio: np.ndarray, kind: str, hz, order: int = 2) -> np.ndarray:
+    """循环的东西按「一个圈」滤：前后各接上 LOOP_PAD 秒的另一头再滤，滤完切掉。
+    直接滤的话滤波器把首尾当成断开的，结尾正响着的（倒放的 E）接缝处会咔一下。"""
+    k = min(int(RATE * LOOP_PAD), len(audio))
+    padded = np.concatenate([audio[-k:], audio, audio[:k]])
+    return filtered(padded, kind, hz, order)[k:k + len(audio)]
 
 
 def impulse(ring: list, seconds: float, predelay: float, attack: float, seed: int) -> np.ndarray:
@@ -139,18 +166,35 @@ def impulse(ring: list, seconds: float, predelay: float, attack: float, seed: in
     return out / np.sqrt((out ** 2).sum(axis=0)).mean()
 
 
-def detune(music: np.ndarray) -> np.ndarray:
+def detune(music: np.ndarray, down: float, wow: list) -> np.ndarray:
     """降调变慢 + 走音，一圈首尾相接：按一个绕圈的读头位置在原曲上插值。"""
     n = len(music)
-    m = int(round(n * 2.0 ** (PITCH_DOWN / 12.0)))     # 变慢以后多长
+    m = int(round(n * 2.0 ** (down / 12.0)))           # 变慢以后多长
     i = np.arange(m)
     pos = i * (n / m)
-    for hz, depth in WOW:
+    for hz, depth in wow:
         k = max(1, round(hz * m / RATE))                 # 一圈里整数个来回，接缝处对得上
         pos = pos + depth * n / (2 * np.pi * k) * np.sin(2 * np.pi * k * i / m)
     ring = np.concatenate([music, music[:2]])            # 读头绕回开头
     pos = np.mod(pos, n)
     return np.stack([np.interp(pos, np.arange(n + 2), ring[:, c]) for c in range(2)], axis=1)
+
+
+def radio(audio: np.ndarray, seed: int) -> np.ndarray:
+    """一个小喇叭：只剩中频、中间鼓一点、推到有点破，加一层沙沙声和偶尔的噼啪（照《不散》的 music_radio）。"""
+    rng = np.random.default_rng(seed)
+    n = len(audio)
+    mono = audio.mean(axis=1)
+    band = filtered(mono, "bandpass", list(RADIO_BAND), 4)
+    band += RADIO_HONK[2] * filtered(mono, "bandpass", list(RADIO_HONK[:2]), 2)
+    out = np.tanh(RADIO_DRIVE * band / np.abs(band).max())
+    noise = rng.standard_normal(n) * RADIO_HISS * rms(out)
+    clicks = np.zeros(n)
+    at = rng.integers(0, n, int(n / RATE * RADIO_CRACKLES))
+    clicks[at] = rng.uniform(0.2, 1.0, len(at)) * rng.choice([-1.0, 1.0], len(at)) * 0.5 * np.abs(out).max()
+    clicks = signal.lfilter([1.0], [1.0, -0.6], clicks)
+    out = filtered(out + noise + clicks, "bandpass", list(RADIO_BAND), 4)
+    return np.stack([out, out], axis=1)
 
 
 def speed(audio: np.ndarray, times: float) -> np.ndarray:
@@ -215,7 +259,7 @@ def make_drone(src: np.ndarray) -> None:
     drone = 0.6 * wet / rms(wet) + 0.4 * loop / rms(loop)
     drone *= rms(src[:int(RATE * MUSIC_END)]) / rms(drone)   # 和原曲一样响，NightMusic 再压
     out = HERE / "tension_drone.mp3"
-    encode(fit(drone, 0.95) if np.abs(drone).max() > 0.95 else drone, out, HALF_RATE, loop=True)
+    encode(fit(drone, 0.95) if np.abs(drone).max() > 0.95 else drone, out, HALF_RATE)
     print(f"{out.name}: {DRONE_LEN:.0f} 秒")
 
 
@@ -234,7 +278,7 @@ def make_ghosts() -> None:
         ghost = 0.7 * wet / rms(wet) + 0.3 * loop / rms(loop)
         ghost *= 0.1 / rms(ghost)                    # 每个梗一样响（平均 -20 dB）
         out = HERE / f"ghost_{m['id']}.mp3"
-        encode(fit(ghost, 0.9) if np.abs(ghost).max() > 0.9 else ghost, out, HALF_RATE, loop=True)
+        encode(fit(ghost, 0.9) if np.abs(ghost).max() > 0.9 else ghost, out, HALF_RATE)
         print(f"{out.name}: 来自 {Path(sound).name}")
 
 
@@ -250,7 +294,7 @@ def make_ping() -> None:
     ping = 0.55 * dry / np.abs(dry).max() + 0.45 * wet / np.abs(wet).max()
     f = int(RATE * 0.3)
     ping[-f:] *= np.linspace(1.0, 0.0, f)[:, None]
-    encode(fit(ping, 0.7), SFX / "scan_ping.mp3", HALF_RATE)
+    encode(fit(ping, 0.7), SFX / "scan_ping.mp3", HALF_RATE, loop=False)
     print("scan_ping.mp3")
 
 
@@ -272,7 +316,7 @@ def make_skip(far: np.ndarray) -> None:
         hit[:len(click)] += click * np.abs(chunk).max()
         parts.append(hit)
     out = np.concatenate(parts)
-    encode(fit(out, 0.8), SFX / "record_skip.mp3", RATE)
+    encode(fit(out, 0.8), SFX / "record_skip.mp3", RATE, loop=False)
     print("record_skip.mp3")
 
 
@@ -282,34 +326,55 @@ def make_reverse(far: np.ndarray) -> None:
     piece *= np.linspace(0.0, 1.0, n)[:, None] ** 2          # 从无到有
     f = int(RATE * 0.015)
     piece[-f:] *= np.linspace(1.0, 0.0, f)[:, None]          # 到最响的地方断掉
-    encode(fit(piece, 0.8), SFX / "reverse_swell.mp3", HALF_RATE)
+    encode(fit(piece, 0.8), SFX / "reverse_swell.mp3", HALF_RATE, loop=False)
     print("reverse_swell.mp3")
 
 
-def make_night() -> np.ndarray:
+def make_unit(unit: str, how: dict, near: np.ndarray, loud: float, seed: int) -> np.ndarray:
+    music = near
+    if how.get("reverse"):
+        music = near[::-1].copy()
+        f = int(RATE * 0.02)                             # 原曲是一下子进来的，倒过来就是一刀切断：淡一下，接缝才不咔
+        music[-f:] *= np.linspace(1.0, 0.0, f)[:, None]
+    slow = detune(music, how["down"], how["wow"])
+    if how.get("radio"):
+        slow = radio(slow, seed)
+    elif how.get("mono"):
+        slow = np.repeat(slow.mean(axis=1, keepdims=True), 2, axis=1)
+    n = len(slow)
+    wet = np.stack([signal.oaconvolve(slow[:, c], ir) for c, ir in
+                    enumerate(impulse(how["ring"], REVERB_LEN, how["predelay"], 0.12, seed=seed).T)], axis=1)
+    tail = wet[n:]                                       # 尾巴绕回开头：循环时它本来就会响进下一圈
+    wet = wet[:n]
+    wet[:len(tail)] += tail
+    wet = filtered_loop(filtered_loop(wet, "lowpass", how["lowpass"]), "highpass", how["highpass"])
+    wet *= rms(slow) / rms(wet)
+    dry = filtered_loop(slow, "lowpass", how["dry_lp"]) if how["dry_lp"] else filtered_loop(slow, "highpass", how["highpass"])
+    dry *= rms(slow) / rms(dry)
+    out = (1.0 - how["dry"]) * wet + how["dry"] * dry
+    out *= loud / rms(out)                               # 和原曲一样响，游戏里再压低
+    peak = np.abs(out).max()
+    if peak > 0.98:
+        out *= 0.98 / peak
+    path = HERE / (f"{unit}.mp3" if len(unit) > 1 else f"unit_{unit}.mp3")
+    encode(out, path, HALF_RATE)
+    print(f"{path.name}: {n / RATE:.2f} 秒（降 {how['down']} 个半音{'，倒放' if how.get('reverse') else ''}）")
+    return out
+
+
+def make_units() -> np.ndarray:
+    """做所有唱片，返回原版的（跳针、倒放从它上面截）。"""
     src = decode(MUSIC_SRC)
     near = src[:int(RATE * (MUSIC_END + TAIL_GAP))].copy()
     fade = int(RATE * 0.5)                               # 剪掉的地方本来就是静音，保险起见淡一下
     near[-fade:] *= np.linspace(1.0, 0.0, fade)[:, None]
-    slow = detune(near)
-    n = len(slow)
-    wet = np.stack([signal.oaconvolve(slow[:, c], ir) for c, ir in
-                    enumerate(impulse(RING, REVERB_LEN, 0.1, 0.12, seed=1).T)], axis=1)
-    tail = wet[n:]                                       # 尾巴绕回开头：循环时它本来就会响进下一圈
-    wet = wet[:n]
-    wet[:len(tail)] += tail
-    wet = filtered(filtered(wet, "lowpass", LOWPASS), "highpass", HIGHPASS)
-    wet *= rms(slow) / rms(wet)
-    dry = filtered(slow, "lowpass", DRY_LOWPASS)
-    dry *= rms(slow) / rms(dry)
-    far = (1.0 - DRY) * wet + DRY * dry
-    far *= rms(src[:int(RATE * MUSIC_END)]) / rms(far)  # 和原曲一样响，游戏里再压低
-    peak = np.abs(far).max()
-    if peak > 0.98:
-        far *= 0.98 / peak
-    encode(far, NIGHT, HALF_RATE, loop=True)
-    print(f"{NIGHT.name}: {n / RATE:.2f} 秒（原曲 {len(near) / RATE:.2f} 秒，降 {PITCH_DOWN} 个半音）")
-    return far
+    loud = rms(src[:int(RATE * MUSIC_END)])
+    original = None
+    for k, (unit, how) in enumerate(UNITS.items()):
+        out = make_unit(unit, how, near, loud, seed=1 if unit == "original" else 10 + k)   # 原版用最早的种子：作者喜欢的那版不变
+        if unit == "original":
+            original = out
+    return original
 
 
 def make_vinyl() -> None:
@@ -319,15 +384,15 @@ def make_vinyl() -> None:
     tail = src[a + n:a + n + f]
     k = np.linspace(0.0, np.pi / 2, f)[:, None]          # 噪声互不相关：等功率交叉淡化
     body[:f] = body[:f] * np.sin(k) + tail * np.cos(k)
-    encode(body, VINYL, RATE, loop=True)
+    encode(body, VINYL, RATE)
     print(f"{VINYL.name}: {n / RATE:.2f} 秒")
 
 
 if __name__ == "__main__":
-    far = make_night()
+    original = make_units()
     make_vinyl()
     make_drone(decode(MUSIC_SRC))
     make_ghosts()
     make_ping()
-    make_skip(far)
-    make_reverse(far)
+    make_skip(original)
+    make_reverse(original)

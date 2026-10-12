@@ -2,14 +2,15 @@ class_name DevPanel
 extends CanvasLayer
 
 ## 开发者模式（照《不散》的 DevPanel）：平时藏着，F8 开关；Mac 键盘不按 Fn 的 F8 是播放/暂停，
-## 所以 Cmd+Shift+8（Mac 以外 Ctrl+Shift+8）或者按住 8 一秒也行。
+## 所以 Cmd+Shift+8（Mac 以外 Ctrl+Shift+8）或者按住 8 一秒也行；手机上在开始菜单连点版本号 7 下（TitleMenu）。
+## 开关记在 Game.dev（重载场景也还在）。开了就直接算关注了作者（作者自己关注不了自己，B 站上测不了关注门槛后面的内容）。
 ## 打开后画面底部一块半透明黑底，直接把答案摊开：
 ##   现在   监控里这一位是谁、真身还是伪人、该归档还是该封存；伪人身上每个破绽的名字、类别、在哪查，
 ##          再加上具体改了什么（拿 roster.json 里的真身资料逐项对：哪句回答、申请单哪一栏、读数、单元、声音）。
 ##   刚判完 这一晚判过的最后一位，同样摊开（放走了才发现不对，就看这里）。
 ##   更早   这一晚更早判过的，只写对错和真假，挤在一行。
 ## 画面、动作、说话节奏这类破绽只写破绽名（参数看了也没用）；文字上的差别（回答、申请单、读数类型、单元、声音）逐条列出。
-## 面板不挡点击（全部 MOUSE_FILTER_IGNORE），开着照样能玩。发布版（非 debug 导出）自己删掉。
+## 面板不挡点击（全部 MOUSE_FILTER_IGNORE），开着照样能玩。网页发布版里也有（作者要在 B 站上测）。
 ## 调试截图加 --dev 一开始就打开。
 ## 用法：Main 里 add_child(DevPanel.new())，它从父节点（Main）拿 feed 和 night。
 
@@ -24,8 +25,6 @@ const MAX_LINES_PER_DIFF := 2      # 「每句回答都改了」这种只列前�
 
 const FORM_FIELDS := {"name": "名字", "date": "时间", "kind": "类型", "from": "来历", "unit": "单元"}
 
-static var shown := false
-
 var _main: Node
 var _gen: VisitorGen
 var _panel: PanelContainer
@@ -35,13 +34,10 @@ var _held_8 := -1.0
 
 
 func _ready() -> void:
-	if not OS.is_debug_build():
-		queue_free()
-		return
 	layer = 200   # 设置（160）、字卡（150）都在它下面
 	_main = get_parent()
 	if "--dev" in OS.get_cmdline_user_args():   # 调试截图时直接打开
-		shown = true
+		Game.set_dev(true)
 	_gen = VisitorGen.new()
 
 	var bg := StyleBoxFlat.new()
@@ -55,7 +51,7 @@ func _ready() -> void:
 	_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN   # 按字数往上长
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_panel.visible = shown
+	_panel.visible = Game.dev
 	add_child(_panel)
 
 	_label = RichTextLabel.new()
@@ -71,7 +67,8 @@ func _ready() -> void:
 	_label.add_theme_color_override("default_color", TEXT_COLOR)
 	_label.add_theme_constant_override("line_separation", 1)
 	_panel.add_child(_label)
-	if shown:
+	Game.dev_changed.connect(_on_dev_changed)
+	if Game.dev:
 		_refresh()
 
 
@@ -95,7 +92,7 @@ func _process(delta: float) -> void:
 		if _held_8 >= HOLD_TIME:
 			_held_8 = -1.0
 			_toggle()
-	if not shown:
+	if not Game.dev:
 		return
 	_t -= delta
 	if _t <= 0.0:
@@ -104,9 +101,12 @@ func _process(delta: float) -> void:
 
 
 func _toggle() -> void:
-	shown = not shown
-	_panel.visible = shown
-	if shown:
+	Game.set_dev(not Game.dev)
+
+
+func _on_dev_changed() -> void:
+	_panel.visible = Game.dev
+	if Game.dev:
 		_refresh()
 
 

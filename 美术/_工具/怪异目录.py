@@ -3,6 +3,8 @@
          + 怎么查出来（check）+ 最早第几晚出现（night）+ 互斥组（group，同组一个假货最多一个）+ 需要什么（needs）。
 数值写成 {"r": [最小, 最大]} 的，生成来访者时在范围里随机取；颜色是 [r, g, b, a]。
 全部是在原来的图、声音、文字上实时改，不生成新的角色图（游戏不会变大）。
+改外貌的（fx、冒牌、换细节）所有梗都能用（作者 2026-10-12 定：梗角色都可以改）；needs 里的 colorful 是
+颜色类要原图有颜色才看得出来（14 酱是黑白的，roster 标了 mono）。
 声音类只给声音有代表性的梗用（作者 2026-10-11 定：牛来、牛妈妈、胆子真是肥嘟嘟的），
 那几个梗在 roster.json 里标了 "voice_tells": true；needs 里的 "voice" 就是要这个标记。
 跑法：python3 怪异目录.py   （改完这里重跑，再在 Godot 里看效果）"""
@@ -58,13 +60,13 @@ add('mouth_up','嘴长到了额头上','嘴',PHOTO,'mouth',fx={'mouth_up':1.0},n
 # ---------------- 颜色 ----------------
 for i,(cn,lo,hi,n) in enumerate([('偏了一大截',0.25,0.4,1),('偏了不少',0.14,0.22,2),('有点偏',0.07,0.11,4)]):
     for sgn,s in ((1,'冷'),(-1,'暖')):
-        add(f'hue_{i}_{s}',f'颜色{cn}（偏{s}）','颜色',PHOTO,'color',fx={'hue_shift':R(lo*sgn,hi*sgn) if sgn>0 else R(hi*sgn,lo*sgn)},night=n)
-add('gray','褪成了黑白','颜色',PHOTO,'color',fx={'gray':1.0})
-add('gray_s','颜色发灰','颜色',PHOTO,'color',fx={'gray':R(0.5,0.65)},night=3)
-add('saturate','颜色鲜艳得刺眼','颜色',PHOTO,'color',fx={'saturate':R(0.8,1.0)})
+        add(f'hue_{i}_{s}',f'颜色{cn}（偏{s}）','颜色',PHOTO,'color',fx={'hue_shift':R(lo*sgn,hi*sgn) if sgn>0 else R(hi*sgn,lo*sgn)},needs=['colorful'],night=n)
+add('gray','褪成了黑白','颜色',PHOTO,'color',fx={'gray':1.0},needs=['colorful'])
+add('gray_s','颜色发灰','颜色',PHOTO,'color',fx={'gray':R(0.5,0.65)},needs=['colorful'],night=3)
+add('saturate','颜色鲜艳得刺眼','颜色',PHOTO,'color',fx={'saturate':R(0.8,1.0)},needs=['colorful'])
 add('invert','反色了','颜色',PHOTO,'color',fx={'invert':1.0})
 add('posterize','颜色一块一块的，像劣质压缩','颜色',PHOTO,'quality',fx={'posterize':R(0.7,0.9)},night=2)
-add('channel_swap','红绿蓝互换了','颜色',PHOTO,'color',fx={'channel_swap':1.0})
+add('channel_swap','红绿蓝互换了','颜色',PHOTO,'color',fx={'channel_swap':1.0},needs=['colorful'])
 for cn,col in [('红',[1,0.35,0.3,1]),('绿',[0.4,1,0.45,1]),('蓝',[0.4,0.55,1,1]),('紫',[0.8,0.45,1,1]),('黄',[1,0.95,0.4,1])]:
     add(f'tint_{cn}',f'整个人泛着{cn}色','颜色',PHOTO,'color',fx={'tint':col[:3]+[0.0],'tint_a':R(0.55,0.75)},night=1 if cn in '红绿' else 2)
 add('pale','惨白，没有颜色','颜色',PHOTO,'color',fx={'pale':R(0.8,1.0)})
@@ -198,6 +200,9 @@ add('wrong_unit','走错了单元（监控里是别的单元的走廊）','单�
 
 # ---------------- 冒牌货（有现成的冒牌图时） ----------------
 add('fake_pose','长得不对，是冒牌货','冒牌',PHOTO,'pose',act={'fake_pose':True},needs=['fake_pose'],weight=2.0)
+# 身上的细节换了（roster 里的 swaps：换好的整套图，比如 14 酱的十字架项链换成骷髅头）。具体换了什么写在 swaps 的 name 里
+add('detail_swap','身上的东西和档案照片不一样','冒牌',PHOTO,'swap',act={'swap':'obvious'},needs=['swap'],weight=2.0)
+add('detail_swap_s','身上少了点东西','冒牌',PHOTO,'swap',act={'swap':'subtle'},needs=['swap_s'],night=3)
 
 
 # ================= 第二批：不改画的怪异（问话、申请单、读数、单元、动作、监控） =================
@@ -301,13 +306,26 @@ add('talk_garble','说话夹着乱码，听不清','问话',RULE,'talk_style',ta
 add('talk_swallow','话说到一半字被吞掉了','问话',RULE,'talk_style',talk={'op':'swallow'})
 
 # ================= 一眼就能看出来的（前两晚每个假货至少带一个）=================
+# 作者 2026-10-12：前两晚的伪人必须一眼能看出外貌不对（伪人游戏的核心），所以前两晚第一个怪异只从 OBVIOUS_LOOK 里抽
+# （见 visitor_gen.gd）；OBVIOUS 里不改画的那些（倒挂、乱码说话……）照样算明显，可以作为第二、三个怪异出现。
+OBVIOUS_LOOK={'eye_glow_0','eye_glow_1','eye_glow_3','eye_hollow','eye_white','eye_big','eye_small','eye_one',
+              'eye_extra_forehead','eye_extra_cheek','eye_extra_chin','eye_extra_crown',
+              'eye_tears_黑','eye_tears_暗红','eye_tears_蓝','eye_tears_白',
+              'mouth_gone','mouth_wide','mouth_dark','mouth_extra_forehead','mouth_extra_cheek','mouth_extra_chin','mouth_up',
+              'hue_0_冷','hue_0_暖','invert','channel_swap','tint_红','tint_绿','gray',
+              'warp_head','warp_long','squash','melt','slices','holes','cracks','static_skin',
+              'ghost_左边','ghost_右边','ghost_上面','outline_红','outline_白','outline_绿','outline_紫',
+              'detail_swap','fake_pose'}
+OBVIOUS_LOOK|={e['id'] for e in A if e['id'].startswith(('stain_','stripes_','spots_')) and e['night']==1}
 OBVIOUS={'upside','ceiling','twin','hover','sink','shake','flicker','teleport','spin','talk_vanish','edge_l','edge_r','near',
          'jitter_size','red_light','lights_flicker','static_burst','talk_garble','talk_swallow','talk_dots','talk_echo','talk_reverse',
          'read_face_stay','read_garble','shadow_big','two_shadows','bob'}
 for e in A:
-    if e['id'] in OBVIOUS:
+    if e['id'] in OBVIOUS|OBVIOUS_LOOK:
         e['obvious']=True
-assert OBVIOUS <= {e['id'] for e in A}, OBVIOUS-{e['id'] for e in A}
+    if e['id'] in OBVIOUS_LOOK:
+        e['obvious_look']=True
+assert OBVIOUS|OBVIOUS_LOOK <= {e['id'] for e in A}, (OBVIOUS|OBVIOUS_LOOK)-{e['id'] for e in A}
 
 json.dump(A,open(OUT,'w'),ensure_ascii=False,indent=1)
 from collections import Counter

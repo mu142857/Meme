@@ -23,7 +23,9 @@
     0.08,
     1
    ]
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "eye_pulse_0",
@@ -76,7 +78,9 @@
     0.35,
     1
    ]
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "eye_pulse_1",
@@ -182,7 +186,9 @@
     0.96,
     1
    ]
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "eye_pulse_3",
@@ -489,7 +495,9 @@
   "weight": 1.0,
   "fx": {
    "eye_hollow": 1.0
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "eye_white",
@@ -504,7 +512,9 @@
   "weight": 1.0,
   "fx": {
    "eye_white": 1.0
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "eye_tears_黑",
@@ -530,7 +540,9 @@
     0.06,
     1
    ]
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "eye_tears_暗红",
@@ -556,7 +568,9 @@
     0.06,
     1
    ]
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "eye_tears_蓝",
@@ -582,7 +596,9 @@
     0.7,
     1
    ]
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "eye_tears_白",
@@ -608,7 +624,9 @@
     0.92,
     1
    ]
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "eye_big",
@@ -628,7 +646,9 @@
      0.9
     ]
    }
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "eye_big_s",
@@ -668,7 +688,9 @@
      0.8
     ]
    }
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "eye_small_s",
@@ -793,7 +815,9 @@
   "weight": 1.0,
   "fx": {
    "eye_one": 1.0
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "eye_extra_forehead",
@@ -810,7 +834,9 @@
    "eye_extra": {
     "rel": "forehead"
    }
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "eye_extra_cheek",
@@ -827,7 +853,9 @@
    "eye_extra": {
     "rel": "cheek"
    }
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "eye_extra_chin",
@@ -844,7 +872,9 @@
    "eye_extra": {
     "rel": "chin"
    }
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "eye_extra_crown",
@@ -861,7 +891,9 @@
    "eye_extra": {
     "rel": "crown"
    }
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "eye_spin",
@@ -896,7 +928,9 @@
   "weight": 1.0,
   "fx": {
    "mouth_gone": 1.0
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "mouth_wide",
@@ -916,7 +950,9 @@
      1.2
     ]
    }
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "mouth_wide_s",
@@ -951,7 +987,9 @@
   "weight": 1.0,
   "fx": {
    "mouth_dark": 1.0
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "mouth_extra_forehead",
@@ -968,7 +1006,9 @@
    "mouth_extra": {
     "rel": "forehead"
    }
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "mouth_extra_cheek",
@@ -985,7 +1025,9 @@
    "mouth_extra": {
     "rel": "cheek"
    }
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "mouth_extra_chin",
@@ -1002,7 +1044,9 @@
    "mouth_extra": {
     "rel": "chin"
    }
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "mouth_up",
@@ -1017,7 +1061,9 @@
   "weight": 1.0,
   "fx": {
    "mouth_up": 1.0
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "hue_0_冷",
@@ -1025,7 +1071,9 @@
   "cat": "颜色",
   "check": "对照档案照片",
   "group": "color",
-  "needs": [],
+  "needs": [
+   "colorful"
+  ],
   "night": 1,
   "weight": 1.0,
   "fx": {
@@ -1035,7 +1083,9 @@
      0.4
     ]
    }
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "hue_0_暖",
@@ -1043,7 +1093,9 @@
   "cat": "颜色",
   "check": "对照档案照片",
   "group": "color",
-  "needs": [],
+  "needs": [
+   "colorful"
+  ],
   "night": 1,
   "weight": 1.0,
   "fx": {
@@ -1053,7 +1105,9 @@
      -0.25
     ]
    }
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "hue_1_冷",
@@ -1061,7 +1115,9 @@
   "cat": "颜色",
   "check": "对照档案照片",
   "group": "color",
-  "needs": [],
+  "needs": [
+   "colorful"
+  ],
   "night": 2,
   "weight": 1.0,
   "fx": {
@@ -1079,7 +1135,9 @@
   "cat": "颜色",
   "check": "对照档案照片",
   "group": "color",
-  "needs": [],
+  "needs": [
+   "colorful"
+  ],
   "night": 2,
   "weight": 1.0,
   "fx": {
@@ -1097,7 +1155,9 @@
   "cat": "颜色",
   "check": "对照档案照片",
   "group": "color",
-  "needs": [],
+  "needs": [
+   "colorful"
+  ],
   "night": 4,
   "weight": 1.0,
   "fx": {
@@ -1115,7 +1175,9 @@
   "cat": "颜色",
   "check": "对照档案照片",
   "group": "color",
-  "needs": [],
+  "needs": [
+   "colorful"
+  ],
   "night": 4,
   "weight": 1.0,
   "fx": {
@@ -1133,12 +1195,16 @@
   "cat": "颜色",
   "check": "对照档案照片",
   "group": "color",
-  "needs": [],
+  "needs": [
+   "colorful"
+  ],
   "night": 1,
   "weight": 1.0,
   "fx": {
    "gray": 1.0
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "gray_s",
@@ -1146,7 +1212,9 @@
   "cat": "颜色",
   "check": "对照档案照片",
   "group": "color",
-  "needs": [],
+  "needs": [
+   "colorful"
+  ],
   "night": 3,
   "weight": 1.0,
   "fx": {
@@ -1164,7 +1232,9 @@
   "cat": "颜色",
   "check": "对照档案照片",
   "group": "color",
-  "needs": [],
+  "needs": [
+   "colorful"
+  ],
   "night": 1,
   "weight": 1.0,
   "fx": {
@@ -1187,7 +1257,9 @@
   "weight": 1.0,
   "fx": {
    "invert": 1.0
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "posterize",
@@ -1213,12 +1285,16 @@
   "cat": "颜色",
   "check": "对照档案照片",
   "group": "color",
-  "needs": [],
+  "needs": [
+   "colorful"
+  ],
   "night": 1,
   "weight": 1.0,
   "fx": {
    "channel_swap": 1.0
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "tint_红",
@@ -1242,7 +1318,9 @@
      0.75
     ]
    }
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "tint_绿",
@@ -1266,7 +1344,9 @@
      0.75
     ]
    }
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "tint_蓝",
@@ -1447,7 +1527,9 @@
      1.0
     ]
    }
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "warp_head_s",
@@ -1483,7 +1565,9 @@
      1.0
     ]
    }
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "warp_long_s",
@@ -1519,7 +1603,9 @@
      0.8
     ]
    }
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "twist",
@@ -1627,7 +1713,9 @@
      1.0
     ]
    }
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "melt_s",
@@ -1663,7 +1751,9 @@
      1.0
     ]
    }
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "slices_s",
@@ -1760,7 +1850,9 @@
     1
    ],
    "stain_scale": 7.0
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "stain_暗红_碎点",
@@ -1810,7 +1902,9 @@
     1
    ],
    "stain_scale": 7.0
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "stain_黑_碎点",
@@ -1860,7 +1954,9 @@
     1
    ],
    "stain_scale": 7.0
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "stain_蓝黑_碎点",
@@ -1910,7 +2006,9 @@
     1
    ],
    "stain_scale": 7.0
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "stain_墨绿_碎点",
@@ -1960,7 +2058,9 @@
     1
    ],
    "stain_scale": 7.0
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "stain_紫黑_碎点",
@@ -2010,7 +2110,9 @@
     1
    ],
    "stain_scale": 7.0
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "stain_褐_碎点",
@@ -2060,7 +2162,9 @@
     1
    ],
    "stain_scale": 7.0
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "stain_灰白_碎点",
@@ -2109,7 +2213,9 @@
     0.1,
     1
    ]
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "spots_黑",
@@ -2133,7 +2239,9 @@
     0.1,
     1
    ]
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "stripes_白",
@@ -2157,7 +2265,9 @@
     0.9,
     1
    ]
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "spots_白",
@@ -2181,7 +2291,9 @@
     0.9,
     1
    ]
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "stripes_红",
@@ -2205,7 +2317,9 @@
     0.1,
     1
    ]
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "spots_红",
@@ -2229,7 +2343,9 @@
     0.1,
     1
    ]
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "stripes_蓝",
@@ -2253,7 +2369,9 @@
     0.65,
     1
    ]
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "spots_蓝",
@@ -2277,7 +2395,9 @@
     0.65,
     1
    ]
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "cracks",
@@ -2295,7 +2415,9 @@
      1.0
     ]
    }
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "holes",
@@ -2313,7 +2435,9 @@
      1.0
     ]
    }
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "holes_s",
@@ -2389,7 +2513,9 @@
     0.16,
     0
    ]
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "ghost_右边",
@@ -2411,7 +2537,9 @@
     -0.16,
     0
    ]
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "ghost_上面",
@@ -2433,7 +2561,9 @@
     0,
     0.1
    ]
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "outline_红",
@@ -2457,7 +2587,9 @@
     0.2,
     1
    ]
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "outline_白",
@@ -2481,7 +2613,9 @@
     0.95,
     1
    ]
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "outline_绿",
@@ -2505,7 +2639,9 @@
     0.4,
     1
    ]
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "outline_紫",
@@ -2529,7 +2665,9 @@
     1,
     1
    ]
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "static_skin",
@@ -2547,7 +2685,9 @@
      0.9
     ]
    }
-  }
+  },
+  "obvious": true,
+  "obvious_look": true
  },
  {
   "id": "scan_skin",
@@ -3678,6 +3818,40 @@
   "weight": 2.0,
   "act": {
    "fake_pose": true
+  },
+  "obvious": true,
+  "obvious_look": true
+ },
+ {
+  "id": "detail_swap",
+  "name": "身上的东西和档案照片不一样",
+  "cat": "冒牌",
+  "check": "对照档案照片",
+  "group": "swap",
+  "needs": [
+   "swap"
+  ],
+  "night": 1,
+  "weight": 2.0,
+  "act": {
+   "swap": "obvious"
+  },
+  "obvious": true,
+  "obvious_look": true
+ },
+ {
+  "id": "detail_swap_s",
+  "name": "身上少了点东西",
+  "cat": "冒牌",
+  "check": "对照档案照片",
+  "group": "swap",
+  "needs": [
+   "swap_s"
+  ],
+  "night": 3,
+  "weight": 1.0,
+  "act": {
+   "swap": "subtle"
   }
  },
  {

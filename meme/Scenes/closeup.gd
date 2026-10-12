@@ -42,7 +42,7 @@ func _ready() -> void:
 
 
 ## 打开申请单。f：{name, date, kind, from, unit, note: [三行], photo: 贴图路径}
-## 假货的申请单可能：photo_none（没贴照片）、photo_other（贴的是别的梗）、photo_mirror（照片左右反了，只给原创角色）。
+## 假货的申请单可能：photo_none（没贴照片）、photo_other（贴的是别的梗）、photo_mirror（照片左右反了）。
 func show_form(f: Dictionary) -> void:
 	if _form != null:
 		_form.queue_free()

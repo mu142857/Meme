@@ -10,7 +10,9 @@ extends RefCounted
 ## - 单元：申请单、回答、走廊这三处单元不会同时出错（同属 unit 组，一个假货最多一处），至少留两处对的。
 ## 难度：第一晚 2～3 种，第二、三晚 1～2 种，之后 1 种（隐蔽的那些从第三晚开始出现）。
 
-## 前几晚（含）每个假货必须带一个 obvious 的怪异（怪异目录里标了 obvious：倒挂、两个、飘着、乱码说话……）
+## 前几晚（含）每个假货必须带一个一眼能看出来的「外貌」怪异（怪异目录里标了 obvious_look：眼睛发光、多一张嘴、
+## 化掉、污渍、14 酱的骷髅头项链……）。作者 2026-10-12：前两晚只靠问话、走廊、时间露馅太难看出来，伪人就要长得诡异。
+## 其余的怪异（第二、三个）照常随便抽，可能还是问话、乱码说话这些。
 const OBVIOUS_UNTIL := 2
 const KINDS := ["人类", "画中人", "动物", "画中兽", "实体"]   # 见 设计/角色设定.md「类型」
 
@@ -52,25 +54,59 @@ func make(base: Dictionary, fake: bool, night_no := 1) -> Dictionary:
 	var options := catalog.filter(func(a: Dictionary) -> bool: return Anomaly.fits(a, v, night_no))
 	var picked := []
 	var groups := {}
-	if night_no <= OBVIOUS_UNTIL:                # 前几晚：每个假货至少带一个一眼就能看出来的怪异
-		var easy := options.filter(func(a: Dictionary) -> bool: return a.get("obvious", false))
+	if night_no <= OBVIOUS_UNTIL:                # 前几晚：每个假货至少带一个一眼就能看出来的外貌怪异
+		var easy := options.filter(func(a: Dictionary) -> bool: return a.get("obvious_look", false))
+		if easy.is_empty():                      # 万一这个梗一条外貌的都用不上，退回到别的明显怪异
+			easy = options.filter(func(a: Dictionary) -> bool: return a.get("obvious", false))
 		if not easy.is_empty():
-			var first := _pick_by_category(easy)
-			groups[first.group] = true
+			# 一半的机会先换角色的招牌特征（14 酱的项链、牛来的角、叮咚鸡的鸡冠……），不然全是眼睛嘴巴
+			var sig := easy.filter(func(a: Dictionary) -> bool: return a.id == "detail_swap")
+			var first: Dictionary = sig[0] if not sig.is_empty() and rng.randf() < 0.5 else _pick_by_category(easy)
+			_take(first, groups)
 			picked.append(first)
 			n = maxi(0, n - 1)
 	for i in n:
-		var pool := options.filter(func(a: Dictionary) -> bool: return not groups.has(a.group))
+		var pool := options.filter(func(a: Dictionary) -> bool: return not _clash(a, groups))
 		if pool.is_empty():
 			break
 		var a := _pick_by_category(pool)
-		groups[a.group] = true
+		_take(a, groups)
 		picked.append(a)
 	for a: Dictionary in picked:
 		Anomaly.apply(a, v, self)
 	v["tells"] = picked.map(func(a: Dictionary) -> String: return a.id)
 	_mark(v, picked)
 	return v
+
+
+## 互斥：同组只抽一个；换成冒牌图（fake_pose）以后原来的眼睛、嘴标注就对不上了，所以冒牌和眼睛、嘴类不同时出；
+## 冒牌图和换招牌特征（swap）都是整张换图，也只能出一个。
+static func _clash(a: Dictionary, groups: Dictionary) -> bool:
+	if groups.has(a.group):
+		return true
+	if _swaps_image(a) and groups.has("_img"):
+		return true
+	if _on_face(a) and groups.has("_pose"):
+		return true
+	return a.get("act", {}).has("fake_pose") and groups.has("_face")
+
+
+static func _take(a: Dictionary, groups: Dictionary) -> void:
+	groups[a.group] = true
+	if _on_face(a):
+		groups["_face"] = true
+	if a.get("act", {}).has("fake_pose"):
+		groups["_pose"] = true
+	if _swaps_image(a):
+		groups["_img"] = true
+
+
+static func _swaps_image(a: Dictionary) -> bool:
+	return a.get("act", {}).has("fake_pose") or a.get("act", {}).has("swap")
+
+
+static func _on_face(a: Dictionary) -> bool:
+	return a.get("needs", []).any(func(x: String) -> bool: return x in ["eyes", "eyes2", "mouth"])
 
 
 ## 记下这个假货「说话有没有在骗你」「样子有没有不对」：商店里的测谎服务、外貌检测仪看这两个。
@@ -89,8 +125,6 @@ func make_with(base: Dictionary, ids: Array) -> Dictionary:
 		var a := find(id)
 		if a.is_empty():
 			continue
-		if Anomaly.changes_look(a) and not v.get("own_art", false):
-			continue                          # 改外貌的只给原创角色，指定了也不套
 		Anomaly.apply(a, v, self)
 		used.append(id)
 	v["tells"] = used
@@ -218,11 +252,15 @@ func heat_range(meme_id: String) -> Vector2:
 			for line: String in m.get("stats", []):
 				if line.begins_with("热度"):
 					s = line
+	# 挑出里面的数字（网页版的精简引擎没有 RegEx，手动扫）
 	var nums := []
-	var re := RegEx.new()
-	re.compile("\\d+(\\.\\d+)?")
-	for r in re.search_all(s):
-		nums.append(float(r.get_string()))
+	var cur := ""
+	for ch in s + " ":
+		if ch.is_valid_int() or (ch == "." and cur != "" and not "." in cur):
+			cur += ch
+		elif cur != "":
+			nums.append(float(cur))
+			cur = ""
 	if nums.size() >= 2:
 		return Vector2(nums[0], nums[1])
 	if nums.size() == 1:
@@ -240,5 +278,8 @@ func other_entry(v: Dictionary) -> Dictionary:
 func describe(v: Dictionary) -> String:
 	var parts := []
 	for id: String in v.get("tells", []):
-		parts.append(str(find(id).get("name", id)))
+		if id.begins_with("detail_swap") and v.has("swap_name"):
+			parts.append(str(v.swap_name))          # 换细节：说清楚换了什么（「十字架项链变成了骷髅头」）
+		else:
+			parts.append(str(find(id).get("name", id)))
 	return "、".join(parts)

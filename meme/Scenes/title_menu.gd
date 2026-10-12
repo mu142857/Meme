@@ -6,6 +6,8 @@ extends Control
 ##   开始游戏  点开分成左右两半：右半「开始教学」，左半「直接开始」（暗的，要先关注作者）
 ##   排行榜    Toy 上线以后接 SDK 的榜单（Settings.toy_* 现在还没接，先写「上线后开放」）
 ## 「直接开始」没关注时弹关注卡：去关注 / 我已关注（网页上会去查；不在网页上直接放行，方便测试）。
+## 版本号连点 DEV_TAPS 下（两下之间不超过 DEV_TAP_GAP 毫秒）开关开发者模式（Shared/dev_panel.gd）：手机上没有 F8。
+## 开了就算关注了，正停在「直接开始」或关注卡这一页的话，回到刷新过的开始游戏页。
 ## 盖在档案界面上面（190×194，画面上从 (280, 10) 开始），配色跟档案电脑一样：深蓝底、浅灰条、14 号像素字。
 
 signal start_tutorial
@@ -23,12 +25,18 @@ const DIM := Color8(140, 144, 166)
 const W := 190.0
 const H := 194.0
 
+const DEV_TAPS := 7
+const DEV_TAP_GAP := 600
 const GRACE_MS := 300       # 换页以后这么久里不认点击：连点两下时，第二下不会落到新一页同一位置的键上
 
 var _page: Control
 var can_continue := false
 var locked := false         # 已经选了开局 / 继续，淡出途中再点都不算（Main 设）
 var _ready_at := 0
+var _follow_hint: Label     # 「我已关注」下面的查询结果
+var _on_split := false      # 正停在开始游戏（分两半）或关注卡这一页
+var _taps := 0
+var _last_tap := 0
 
 
 func _ready() -> void:
@@ -38,6 +46,7 @@ func _ready() -> void:
 	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = m
 	_show_main()
+	Game.dev_changed.connect(_on_dev)
 
 
 func _show_main() -> void:
@@ -52,11 +61,30 @@ func _show_main() -> void:
 		_button("开始游戏", Rect2(20, 86, W - 40, 26), _show_split, "play")
 		_button("排行榜", Rect2(20, 120, W - 40, 24), _show_rank, "rank")
 	var v := Settings.version()
-	_text(v if v != "" else "v0.1", Vector2(0, H - 22), Color(DIM, 0.6), true)
+	var ver := _text(v if v != "" else "v0.1", Vector2(0, H - 22), Color(DIM, 0.6), true)
+	ver.mouse_filter = Control.MOUSE_FILTER_STOP
+	ver.gui_input.connect(_tap_version)
+
+
+func _on_dev() -> void:
+	if _on_split and Game.following:
+		_show_split()
+
+
+func _tap_version(e: InputEvent) -> void:
+	if not (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT):
+		return
+	var now := Time.get_ticks_msec()
+	_taps = _taps + 1 if now - _last_tap <= DEV_TAP_GAP else 1
+	_last_tap = now
+	if _taps >= DEV_TAPS:
+		_taps = 0
+		Game.set_dev(not Game.dev)
 
 
 func _show_split() -> void:
 	_clear()
+	_on_split = true
 	_text("开始游戏", Vector2(0, 40), WHITE, true)
 	if can_continue:
 		_text("会从头开始，这一局不保留", Vector2(0, 62), DIM, true)
@@ -74,10 +102,12 @@ func _direct() -> void:
 		start_game.emit()
 		return
 	_clear()
+	_on_split = true
 	_text("关注一下作者，", Vector2(0, 46), WHITE, true)
 	_text("就能直接开始！", Vector2(0, 64), WHITE, true)
 	_button("去关注", Rect2(20, 102, (W - 46) * 0.5, 24), _open_author)
 	_button("我已关注", Rect2(26 + (W - 46) * 0.5, 102, (W - 46) * 0.5, 24), _check_follow)
+	_follow_hint = _text("", Vector2(0, 134), DIM, true)
 	_button("返回", Rect2(20, 158, 64, 22), _show_split, "back")
 
 
@@ -86,9 +116,13 @@ func _open_author() -> void:
 
 
 func _check_follow() -> void:
+	var hint := _follow_hint
+	hint.text = "查询中……"
 	Game.check_follow(func(ok: bool) -> void:
 		if ok:
-			_show_split())
+			_show_split()
+		elif is_instance_valid(hint):
+			hint.text = "还没查到关注，稍后再试")
 
 
 func _show_rank() -> void:
@@ -102,6 +136,7 @@ func _show_rank() -> void:
 
 func _clear() -> void:
 	_ready_at = Time.get_ticks_msec() + GRACE_MS
+	_on_split = false
 	if _page != null:
 		_page.queue_free()
 	_page = Control.new()

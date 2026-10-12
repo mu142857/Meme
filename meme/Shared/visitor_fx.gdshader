@@ -200,11 +200,11 @@ void fragment() {
 			col.rgb = mix(col.rgb, skin.rgb, edge * max(mouth_gone, mouth_up));
 		}
 	}
-	if (eye_one > 0.0 && eye2.x >= 0.0) {
+	if (eye_one > 0.0 && eye2.x >= 0.0) {             // 抹的范围比标注大一圈，连眼眶的描线一起抹掉
 		float d = eye_d(UV, eye2);
-		if (d < 1.2) {
-			vec4 skin = texture(TEXTURE, vec2(eye2.x, eye2.y + eye2.z * 2.0 / aspect));
-			col.rgb = mix(col.rgb, skin.rgb, eye_one * smoothstep(1.2, 0.8, d));
+		if (d < 1.6) {
+			vec4 skin = texture(TEXTURE, vec2(eye2.x, eye2.y + eye2.z * 2.4 / aspect));
+			col.rgb = mix(col.rgb, skin.rgb, eye_one * smoothstep(1.6, 1.3, d));
 		}
 	}
 	if (eye_shift != vec2(0.0)) {                          // 眼睛原来的位置抹平

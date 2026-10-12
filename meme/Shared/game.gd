@@ -6,6 +6,7 @@ extends Node
 ## 没解锁的装备在第二页的暗处躺着（不受灯光照，见 page_instruments.gd）。
 
 signal night_changed
+signal dev_changed
 
 ## 档案馆按类型分五个单元（设计草案 5.7）。来访者走进自己类型的单元，监控切到那个单元的机位。
 const UNITS := {"人类": "A", "画中人": "B", "动物": "C", "画中兽": "D", "实体": "E"}
@@ -42,6 +43,8 @@ var mumu_done := false   # 第二晚木木那一段走完了
 ## 从「返回主菜单」开新的一局：Main 先记下要开哪种（"tutorial" / "night"），再重载场景；
 ## 重载后的 Main 看到它就跳过开机和开始菜单，直接开局。
 var pending_start := ""
+## 开发者模式（Shared/dev_panel.gd 的面板开着）：开了就算关注了作者，关注门槛直接放行。
+var dev := false
 
 
 func unlocked(tool: StringName) -> bool:
@@ -57,32 +60,57 @@ func set_night(n: int) -> void:
 	night_changed.emit()
 
 
+## 作者 UID（和《不散》同一个账号）。
+const AUTHOR_MID := "1876827674"
+
+
+func set_dev(on: bool) -> void:
+	dev = on
+	if on:
+		following = true
+	dev_changed.emit()
+
+
 ## 查玩家有没有关注作者，结果交给 done(bool)。
-## 网页上走 Toy SDK 的 toy.getAuthorRelation()（见 Bilibili Toy 使用手册第三节；SDK 由网页外壳加载，外壳还没做）。
-## 不在网页上（编辑器里测试）直接算关注了。
+## 网页上走 Toy SDK 的 toy.getAuthorRelation()（bilibili/shell.html 里的 window.memeToy 桥，SDK 最多等 10 秒）。
+## 没登录、SDK 没响应都按没关注。不在网页上（编辑器里测试）直接算关注了。
 func check_follow(done: Callable) -> void:
 	if following or not OS.has_feature("web"):
 		following = true
 		done.call(true)
 		return
-	JavaScriptBridge.eval("""window.memeFollow = 'loading';
-		try { window.toy.getAuthorRelation().then(function (r) {
-			window.memeFollow = (r && r.data && r.data.isFollowing) ? 'yes' : 'no';
-		}).catch(function () { window.memeFollow = 'no'; }); } catch (e) { window.memeFollow = 'no'; }""", true)
-	for i in 50:
+	JavaScriptBridge.eval("window.memeToy && window.memeToy.run('follow', function (toy) { return toy.getAuthorRelation(); });", true)
+	for i in 120:
 		await get_tree().create_timer(0.1).timeout
-		var s := str(JavaScriptBridge.eval("window.memeFollow", true))
-		if s != "loading":
-			following = s == "yes"
-			done.call(following)
-			return
+		var answer = JSON.parse_string(str(JavaScriptBridge.eval(
+				"window.memeToy ? window.memeToy.get('follow') : 'null'", true)))
+		if not (answer is Dictionary):
+			break
+		if answer.get("status") == "loading":
+			continue
+		var data = answer.get("data")
+		following = answer.get("status") == "ok" and data is Dictionary and data.get("status") == "ok" \
+				and data.get("data") is Dictionary and bool(data.data.get("isFollowing", false))
+		done.call(following)
+		return
 	done.call(false)
 
 
-## 打开作者主页（网页上）。TODO：接 Toy SDK 的 navigate，填上作者 UID。
+## 打开作者主页。B 站 App 里用 toy.navigate（必须由一次点击触发，所以只在按钮回调里直接调）；
+## 别的环境新开标签页（navigate 会把整个游戏页面换掉）。不在网页上用系统浏览器打开。
 func open_author_page() -> void:
-	if OS.has_feature("web"):
-		JavaScriptBridge.eval("window.open('https://space.bilibili.com/', '_blank')", true)
+	var url := "https://space.bilibili.com/" + AUTHOR_MID
+	if not OS.has_feature("web"):
+		OS.shell_open(url)
+		return
+	JavaScriptBridge.eval("""(function () {
+		var tab = function () { window.open('%s', '_blank'); };
+		if (/BiliApp/i.test(navigator.userAgent) && window.toy && typeof window.toy.navigate === 'function') {
+			window.toy.navigate({ type: 'space', id: '%s' }).catch(tab);
+		} else {
+			tab();
+		}
+	}());""" % [url, AUTHOR_MID], true)
 
 
 ## 重新开始（被辞退以后）：成绩、警告、夜数都清零，关注状态保留。

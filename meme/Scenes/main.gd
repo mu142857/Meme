@@ -9,9 +9,9 @@ extends Node
 ## 这时进不了第二页。「开始教学」→ 教学关（Scenes/tutorial.gd），教完接正式夜班；「直接开始」→ 正式夜班（Scenes/night.gd）。
 ## 一局里从设置点「返回主菜单」：游戏停在原处（暂停），切回第一页，便利贴、近看、切页箭头先藏起来，开始菜单回到档案电脑上，
 ## 多一个「继续游戏」（从停下的地方接着玩）；这时选开始教学 / 直接开始就是重开一局（Game.pending_start + 重载场景）。
-## 声音：背景音乐是 NightMusic（远处走了调的老唱片 + 黑胶底噪）：开机完淡入，一晚结束关灯时淡出，下一晚开机完再淡入。
-## 走廊里有人（脚步声一响起，到判完人没了）：唱机断电，换成紧张声（底子、这个梗的幽灵、声呐，见 NightMusic）。每一位都换，不分真假（不然一听就知道答案）；
-## 只有永远通过的木木不换。
+## 声音：开机不要声音（没有音乐、没有音效）。背景音乐是 NightMusic：开始菜单、一晚结束的字卡和商店放「原版」唱片；
+## 一局里跟着监控画面切到的单元走（A、B、C、E 各一版唱片，D 是唱机断电后的紧张声，F 禁区是《不散》原版的紧张声）。
+## 下一晚开灯时音乐淡出，开完机再按单元淡入。
 ## 屋里的底噪是 RoomTone（风扇跟着显示器电源走）。开机、关机、关灯、开灯的音效在这里放（Shared/sfx.gd）。
 ## 开发者模式：F8（或 Cmd+Shift+8、按住 8 一秒）开关，见 Shared/dev_panel.gd。
 ## 调试截图：Godot --path . -- --shot=<png 路径> [--page=2] [--step=N] [--wait=秒] [--no-tutorial]，截完自动退出。
@@ -55,8 +55,8 @@ func _ready() -> void:
 	add_child(music)
 	feed = CctvFeed.new()
 	$PageMonitors.add_child(feed)
-	feed.arriving.connect(_on_visitor)
-	feed.visitor_changed.connect(_on_visitor)
+	feed.unit_changed.connect(_on_unit)
+	feed.visitor_changed.connect(music.set_visitor)
 	note = StickyNote.new()
 	add_child(note)
 	closeup = Closeup.new()
@@ -132,6 +132,7 @@ func _show_title(resume := false) -> void:
 	title.start_tutorial.connect(_leave_title.bind("tutorial"))
 	title.start_game.connect(_leave_title.bind("night"))
 	title.continue_game.connect(_leave_title.bind("continue"))
+	music.set_unit(NightMusic.ORIGINAL)
 
 
 ## 设置里点了「返回主菜单」：游戏停住，切回第一页，盖在上面的东西先藏起来，开始菜单淡入。
@@ -177,6 +178,7 @@ func _leave_title(mode: String) -> void:
 		if _nav_was_enabled:
 			_nav.set_exits(PAGES[page].exits, PAGES[page].at)
 		Settings.can_return_to_title = true
+		music.set_unit(feed.unit)
 		get_tree().paused = false
 		return
 	_nav.enabled = true
@@ -189,6 +191,7 @@ func _leave_title(mode: String) -> void:
 
 func _start_tutorial(start: int) -> void:
 	_in_run = true
+	music.set_unit(feed.unit)
 	Settings.can_return_to_title = true
 	tutorial.finished.connect(func() -> void:
 		await get_tree().create_timer(4.0).timeout
@@ -207,9 +210,9 @@ func end_night() -> void:
 	$PageMonitors.keys_enabled = false
 	Sfx.play(self, &"crt_off")
 	room_tone.set_power(false, 0.6)
-	music.stop(2.0)
 	await $PageMonitors.crt_off()
 	Sfx.play(self, &"lights_out")
+	music.set_unit(NightMusic.ORIGINAL)          # 字卡、商店放原版
 	var tw := create_tween()
 	tw.tween_property($Night, "color", Color(0.0, 0.0, 0.0), 1.2)
 	await tw.finished
@@ -218,6 +221,7 @@ func end_night() -> void:
 ## 下一晚开始：开灯，显示器像开场一样闪着亮起来。
 func begin_night() -> void:
 	Sfx.play(self, &"lights_on")
+	music.stop(1.0)                              # 开机不要声音
 	var tw := create_tween()
 	tw.tween_property($Night, "color", NIGHT_COLOR, 1.0)
 	await tw.finished
@@ -241,6 +245,7 @@ func _open_tool(tool: StringName) -> void:
 
 func _start_night() -> void:
 	_in_run = true
+	music.set_unit(feed.unit)
 	Settings.can_return_to_title = true
 	night.start()
 
@@ -262,18 +267,15 @@ func _boot() -> void:
 	for d in [0.05, 0.12, 0.08, 0.3, 0.05, 0.1, 0.12]:      # 亮、灭交替，每段多长
 		lit = not lit
 		p1.show_screen(0, lit)
-		if lit:
-			Sfx.play(self, &"spark")
 		await get_tree().create_timer(d).timeout
 	p1.set_screen_power(0, true, 0.6)
-	Sfx.play(self, &"crt_on")
 	room_tone.set_power(true, 0.8)
 	p1.set_readout("正在开机……")
 	await feed.run_boot()
 	p1.set_readout("待机中")
 	await get_tree().create_timer(0.3).timeout
 	p1.set_screen_power(1, true, 0.5)
-	Sfx.play(self, &"pc_on")
+	music.set_unit(NightMusic.ORIGINAL if title != null else feed.unit)   # 开完机：开始菜单放原版，一局里按单元
 	music.play(4.0)
 	await get_tree().create_timer(0.4).timeout
 	if title == null:          # 开始菜单还在的时候，箭头继续收着
@@ -283,9 +285,10 @@ func _boot() -> void:
 	remove_from_group(Settings.HIDE_GROUP)
 
 
-## 走廊里换人了（或者有人正走过来）：有人就紧张，没人就回到唱片。
-func _on_visitor(v: Dictionary) -> void:
-	music.tense(not v.is_empty() and not v.get("always_pass", false), str(v.get("meme", "")))
+## 监控切到了另一个单元：一局里（开始菜单不在的时候）音乐跟着换。
+func _on_unit(u: String) -> void:
+	if _in_run and title == null:
+		music.set_unit(u)
 
 
 func _on_nav(direction: StringName) -> void:

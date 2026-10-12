@@ -7,11 +7,14 @@ extends RefCounted
 ## 一个文件可以当好几种声音用（click 是档案电脑的按钮，也是打字）。
 ## 文件还没有的声音先不出声，代码里该响的地方已经可以叫它了（比如以后补的风扇、雨声）。
 ## 录音来自《不散》的 Sound Effects；仪器的电子音（嘀、警报、对讲机）是 Audio/sfx/make_sounds.py 合成的。
-## 全都走 BUS 总线，音量就是设置里的「音效」；别处自己建的播放器也要用它。
+## 总线（作者定的）：只有按钮的咔哒（SOUNDS 里 "sound": true 的）和来访者说话算「音效」，走 BUS（设置里的「音效」）；
+## 别的全算音乐，走 MUSIC_BUS（设置里的「音乐」）：警报、脚步、开机、纸、雪花、底噪……
+## 别处自己建的播放器也照这个分：来访者的声音、档案里的声音样本走 BUS，背景音乐（NightMusic）走 MUSIC_BUS。
 ## 响度按来访者的声音（平均 -19 dB 上下）对过：static.mp3 本身很响、电子音很尖，所以都压低了。
 ## 用法：Sfx.play(self, &"click")。返回播放器（没有文件时返回 null），可以拿去提前掐掉（fade_out）。
 
 const BUS: StringName = &"Sound"
+const MUSIC_BUS: StringName = &"Music"
 const DIR := "res://Audio/sfx/"
 const EXTENSIONS := ["mp3", "ogg", "wav"]
 ## 截一段放时，在结尾这么长里淡出，免得「咔」一声。
@@ -31,17 +34,18 @@ static var _started := {}
 ##   loop    true：一直循环，谁开的谁关
 ##   with    同一刻一起响的别的声音
 ##   gap     秒：同一个文件上次开始还不到这么久，就不再响（一下操作触发两次时只响一声）
+##   sound   true：按钮的咔哒、跟着来访者说话的声音，走「音效」（BUS）；不写就是音乐（MUSIC_BUS）
 const SOUNDS := {
 	# 通用
-	&"click": {"file": "click", "from": 0.04, "db": -8.0, "gap": 0.05},   # 档案电脑、开始菜单、关注卡、设置里点按钮；切页箭头
-	&"key_type": {"file": "click", "from": 0.04, "db": -16.0, "pitch": 1.5, "gap": 0.03},   # 档案搜索框打字
+	&"click": {"file": "click", "from": 0.04, "db": -8.0, "gap": 0.05, "sound": true},   # 档案电脑、开始菜单、关注卡、设置里点按钮；切页箭头
+	&"key_type": {"file": "click", "from": 0.04, "db": -16.0, "pitch": 1.5, "gap": 0.03, "sound": true},   # 档案搜索框打字
 	# 第一页：监控屏下边框
-	&"key": {"file": "lamp", "from": 0.8, "to": 1.6, "db": -2.0},   # 绿色归档键按下去
-	&"cover_open": {"file": "take", "pitch": 1.25, "db": -4.0},   # 掀开封存键上的黄黑翻盖
-	&"seal_key": {"file": "hit", "to": 0.6, "pitch": 1.3, "db": -6.0},   # 红色封存键砸下去（后面跟着警报）
-	&"ptt": {"file": "ptt", "gap": 0.1},          # 按下对讲机，问它话
-	&"ptt_off": {"file": "ptt_off"},              # 它答完，对讲机松开
-	&"type": {"file": "type", "gap": 0.03},       # 字幕一个字一个字出来
+	&"key": {"file": "lamp", "from": 0.8, "to": 1.6, "db": -2.0, "sound": true},   # 绿色归档键按下去
+	&"cover_open": {"file": "take", "pitch": 1.25, "db": -4.0, "sound": true},   # 掀开封存键上的黄黑翻盖
+	&"seal_key": {"file": "hit", "to": 0.6, "pitch": 1.3, "db": -6.0, "sound": true},   # 红色封存键砸下去（后面跟着警报）
+	&"ptt": {"file": "ptt", "gap": 0.1, "sound": true},          # 按下对讲机，问它话
+	&"ptt_off": {"file": "ptt_off", "sound": true},              # 它答完，对讲机松开
+	&"type": {"file": "type", "gap": 0.03, "sound": true},       # 字幕一个字一个字出来
 	# 监控画面
 	&"glitch": {"file": "static", "to": 0.22, "db": -20.0, "gap": 0.08},   # 画面花一下（换姿势、换人、切画面）
 	&"steps": {"file": "steps", "db": -14.0, "pitch": 0.9},   # 有人从通道走过来（新来访者出现前）
@@ -51,10 +55,6 @@ const SOUNDS := {
 	&"no_signal": {"file": "static", "from": 1.0, "to": 2.3, "db": -16.0},   # 「无信号」的雪花
 	&"purge": {"file": "purge", "db": -6.0},                  # 「清除成功」
 	# 开机、关机、关灯
-	&"spark": {"file": "static", "to": 0.07, "db": -16.0, "gap": 0.03},   # 开机时监控屏忽亮一下
-	&"crt_on": {"file": "lamp", "from": 0.8, "to": 1.6, "db": -4.0, "with": [&"glitch"]},   # 监控屏亮稳
-	&"boot_done": {"file": "beep", "pitch": 0.8, "db": -8.0},   # 开机进度条走完
-	&"pc_on": {"file": "lamp", "from": 0.8, "to": 1.6, "db": -6.0, "pitch": 1.1},   # 档案电脑亮起来
 	&"crt_off": {"file": "lamp", "from": 3.1, "to": 3.7, "db": -2.0, "with": [&"glitch"]},   # 一晚结束：两台显示器老电视关机
 	&"lights_out": {"file": "hit", "to": 1.5, "pitch": 0.6, "db": -4.0},   # 关灯：整间屋暗下去，像拉了总闸
 	&"lights_on": {"file": "lamp", "from": 0.8, "to": 1.6, "pitch": 0.8},   # 下一晚开灯
@@ -67,11 +67,13 @@ const SOUNDS := {
 	# 第二晚：木木的关注罩
 	&"cover_drop": {"file": "hit", "to": 0.7, "pitch": 1.5, "db": -8.0},   # 罩子扣下来
 	&"cover_lift": {"file": "take", "db": -4.0},  # 罩子抬走
-	&"cover_tap": {"file": "click", "from": 0.04, "db": -6.0, "pitch": 0.7, "gap": 0.1},   # 点了罩子（敲在亚克力上）
+	&"cover_tap": {"file": "click", "from": 0.04, "db": -6.0, "pitch": 0.7, "gap": 0.1, "sound": true},   # 点了罩子（敲在亚克力上）
 	# 一晚结束的字卡
 	&"warning": {"file": "hit", "to": 1.2, "pitch": 0.9, "db": -6.0},   # 这一晚判错了：又记一次警告
 	&"fired": {"file": "evil_bell", "db": -4.0},  # 警告攒满，被辞退
-	# 有人在走廊里的紧张声（NightMusic：底子和梗的幽灵是它自己放的循环，这些是一下一下的；Audio/music/make_music.py 做的）
+	&"buy": {"file": "ding", "pitch": 1.3, "db": -6.0},   # 商店：下单成功
+	&"buy_fail": {"file": "click", "from": 0.04, "db": -8.0, "pitch": 0.6, "gap": 0.1, "sound": true},   # 商店：钱不够 / 没有警告，点了灰键
+	# D 区的紧张声（NightMusic：底子和梗的幽灵是它自己放的循环，这些是一下一下的；Audio/music/make_music.py 做的）
 	&"scan_ping": {"file": "scan_ping"},          # 人脸识别的声呐：低低地「咚」一声，长长的暗尾巴（越来越密）
 	&"record_skip": {"file": "record_skip"},      # 停住的唱片自己跳了几下针
 	&"reverse_swell": {"file": "reverse_swell"},  # 倒放的一小段唱片，涨到最响突然断掉
@@ -101,7 +103,7 @@ static func stream(id: StringName) -> AudioStream:
 
 ## 这个声音怎么放（SOUNDS），没写的键填上默认值。
 static func info(id: StringName) -> Dictionary:
-	var out := {"from": 0.0, "to": 0.0, "db": 0.0, "pitch": 1.0, "loop": false, "with": [], "gap": 0.0}
+	var out := {"from": 0.0, "to": 0.0, "db": 0.0, "pitch": 1.0, "loop": false, "with": [], "gap": 0.0, "sound": false}
 	out.merge(SOUNDS.get(id, {}), true)
 	return out
 
@@ -158,7 +160,7 @@ static func _start(player: AudioStreamPlayer, parent: Node, id: StringName, volu
 	player.stream = looping(s) if how.loop else s
 	player.volume_db = how.db + volume_db
 	player.pitch_scale = how.pitch
-	player.bus = BUS
+	player.bus = BUS if how.sound else MUSIC_BUS
 	stream_if_long(player)
 	player.finished.connect(player.queue_free)
 	parent.add_child(player)

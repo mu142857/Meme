@@ -46,6 +46,14 @@ func _ready() -> void:
 	_hint = _text("", 150, DIM)
 	if OS.has_feature("web"):
 		_watch()
+	Game.dev_changed.connect(_on_dev)
+
+
+## 开了开发者模式就算关注了，罩子直接打开。
+func _on_dev() -> void:
+	if Game.following and is_inside_tree() and not is_queued_for_deletion():
+		Game.dev_changed.disconnect(_on_dev)
+		_done()
 
 
 func _watch() -> void:
