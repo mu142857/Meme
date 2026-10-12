@@ -13,10 +13,16 @@ const UNITS := {"人类": "A", "画中人": "B", "动物": "C", "画中兽": "D"
 ## F 区是禁区：不属于任何类型，任何东西不得出入。出现在 F 区、说要去 F 区、申请单上写着 F 区的，都不对。
 const FORBIDDEN := "F"
 
+## 2026-10-12 改成按 14 天一轮排（作者：夜班无尽，14 天一个节点，越往后破绽越隐蔽，要靠工具）：
+## 第 3 天测温枪、第 5 天情绪扫描仪、第 7 天电话（关系类破绽要打电话）、第 10 天原图透镜（每晚一次）。
 const UNLOCK_NIGHT := {
 	&"intercom": 1, &"archive": 1, &"drawer": 1, &"camera": 1, &"coin_jar": 1, &"boards": 1,
-	&"tray": 2, &"thermometer": 3, &"scanner": 4, &"phone": 5, &"film": 6, &"lens": 6,
+	&"tray": 99, &"thermometer": 3, &"scanner": 5, &"phone": 7, &"film": 99, &"lens": 10,
 }
+
+## 夜班是无尽的，CYCLE 天一轮（两周）。每轮最后一天结束有一张考评字卡（Scenes/end_card.gd 的 show_cycle）。
+## 难度曲线在 Shared/visitor_gen.gd（一轮里越来越隐蔽，过了第一轮一直停在最难那档）。
+const CYCLE := 14
 
 ## 一晚只要有判错（放走假货或者封错真梗），馆长就记一次警告；攒满 MAX_WARNINGS 次被辞退，游戏结束。
 ## 改成 1 就是错一次直接结束。
@@ -26,8 +32,8 @@ const MAX_WARNINGS := 7
 const SHOP := [
 	{"id": "fake_id", "name": "假证件", "price": 3, "desc": "下一晚放走的第一个假货，馆长发现不了。"},
 	{"id": "pardon", "name": "赦免令", "price": 3, "desc": "下一晚封错的第一个真梗，可以放回来。"},
-	{"id": "liedetector", "name": "测谎服务", "price": 4, "desc": "下一晚问话时，直接告诉你它有没有说谎。"},
-	{"id": "lookscan", "name": "外貌检测仪", "price": 5, "desc": "下一晚每一位都自动查一遍样子对不对。"},
+	{"id": "lookscan", "name": "外貌检测仪", "price": 4, "desc": "下一晚每一位都自动查一遍样子对不对。前几天最好用。"},
+	{"id": "liedetector", "name": "测谎服务", "price": 6, "desc": "下一晚问话时，直接告诉你它有没有说谎。越往后越值。"},
 	{"id": "unwarn", "name": "撤销一次警告", "price": 8, "desc": "馆长的警告减一。马上生效。"},
 ]
 
@@ -40,6 +46,10 @@ var judged := 0       # 一共判了几位
 var correct := 0      # 判对几位
 var following := false   # 玩家关注了作者（开始页面「直接开始」和第二晚木木的罩子都看它）
 var mumu_done := false   # 第二晚木木那一段走完了
+var lens_used := false   # 原图透镜今晚用过了（每晚一次，Night.start 清掉）
+var perfect_streak := 0  # 连着几晚全对（成就用）
+var cycle_judged := 0    # 这一轮（CYCLE 天）判了几位、判对几位：考评字卡用
+var cycle_correct := 0
 ## 从「返回主菜单」开新的一局：Main 先记下要开哪种（"tutorial" / "night"），再重载场景；
 ## 重载后的 Main 看到它就跳过开机和开始菜单，直接开局。
 var pending_start := ""
@@ -56,8 +66,18 @@ func unit_of(kind: String) -> String:
 
 
 func set_night(n: int) -> void:
-	night = clampi(n, 1, 7)
+	night = maxi(n, 1)
 	night_changed.emit()
+
+
+## 一晚来几位：第 1～7 天 5 位，第 8～14 天 6 位，之后 7 位。
+static func visitors_for(n: int) -> int:
+	return 5 if n <= 7 else (6 if n <= CYCLE else 7)
+
+
+## 第 n 天是不是一轮的最后一天（14、28、42……）。
+static func cycle_end(n: int) -> bool:
+	return n % CYCLE == 0
 
 
 ## 作者 UID（和《不散》同一个账号）。
@@ -123,6 +143,10 @@ func reset_run() -> void:
 	buffs = {}
 	bought = {}
 	mumu_done = false
+	lens_used = false
+	perfect_streak = 0
+	cycle_judged = 0
+	cycle_correct = 0
 
 
 ## 买东西：钱够就扣钱、记下，返回 true。撤销警告马上生效。

@@ -8,7 +8,7 @@ import os, json, shutil
 A=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRJ=os.path.join(os.path.dirname(A),'meme')
 DIRS={'10_墙':'wall','01_监控屏':'cctv','02_档案电脑':'archive','04_主机':'pc','03_便利贴板':'boards',
-      '06_电话':'phone','07_传送抽屉':'drawer','08_小仪器':'tools','09_桌面':'overlay','11_光':'light','12_监控画面':'feed','13_商店':'shop'}
+      '06_电话':'phone','07_传送抽屉':'drawer','08_小仪器':'tools','09_桌面':'overlay','11_光':'light','12_监控画面':'feed','13_商店':'shop','14_成就':'achieve'}
 SKIP=('预览','_示例','_旧','front_occlusion')
 os.makedirs(PRJ+'/Art',exist_ok=True)
 n=0

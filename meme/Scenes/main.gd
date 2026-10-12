@@ -382,6 +382,8 @@ func _debug_shot() -> void:
 			_back_to_title.call_deferred()
 		elif arg.begins_with("--night="):
 			Game.set_night(int(arg.trim_prefix("--night=")))
+		elif arg.begins_with("--unit="):          # 调试：监控换到某个单元的走廊（看叠字清不清楚）
+			feed._set_unit.call_deferred(arg.trim_prefix("--unit="))
 		elif arg == "--detail":
 			$PageMonitors.archive.show_detail(0)
 		elif arg.begins_with("--search="):

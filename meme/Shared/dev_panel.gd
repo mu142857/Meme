@@ -4,7 +4,7 @@ extends CanvasLayer
 ## 开发者模式（照《不散》的 DevPanel）：平时藏着，F8 开关；Mac 键盘不按 Fn 的 F8 是播放/暂停，
 ## 所以 Cmd+Shift+8（Mac 以外 Ctrl+Shift+8）或者按住 8 一秒也行；手机上在开始菜单连点版本号 7 下（TitleMenu）。
 ## 开关记在 Game.dev（重载场景也还在）。开了就直接算关注了作者（作者自己关注不了自己，B 站上测不了关注门槛后面的内容）。
-## 打开后画面底部一块半透明黑底，直接把答案摊开：
+## 打开后画面右边（档案电脑那半边，不挡监控屏和下面的问话选项、归档/封存键）一块半透明黑底，直接把答案摊开：
 ##   现在   监控里这一位是谁、真身还是伪人、该归档还是该封存；伪人身上每个破绽的名字、类别、在哪查，
 ##          再加上具体改了什么（拿 roster.json 里的真身资料逐项对：哪句回答、申请单哪一栏、读数、单元、声音）。
 ##   刚判完 这一晚判过的最后一位，同样摊开（放走了才发现不对，就看这里）。
@@ -17,6 +17,7 @@ extends CanvasLayer
 const FONT: FontFile = preload("res://Shared/PixelFont.ttf")
 const FONT_SIZE := 14       # PixelFont 原生 14 号，别的号会糊
 const PAD := Vector2(4, 2)
+const WIDTH := 208.0        # 监控屏外框右边到画面右边
 const TEXT_COLOR := Color(0.78, 0.78, 0.8)
 const TOGGLE_KEY := KEY_F8
 const HOLD_TIME := 1.0
@@ -48,8 +49,9 @@ func _ready() -> void:
 	bg.content_margin_bottom = PAD.y
 	_panel = PanelContainer.new()
 	_panel.add_theme_stylebox_override("panel", bg)
-	_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN   # 按字数往上长
+	_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN   # 贴着右边，按字数往下长
+	_panel.custom_minimum_size.x = WIDTH
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.visible = Game.dev
 	add_child(_panel)

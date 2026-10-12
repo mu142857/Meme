@@ -8,12 +8,16 @@ extends RefCounted
 ##   （Shared/anomaly.gd）。同一个互斥组（group）最多抽一个；需要的东西（眼睛标注、嘴、声音、站着……）
 ##   这个梗没有就不抽；每种怪异有「最早第几晚」，越往后能抽到的越隐蔽。
 ## - 单元：申请单、回答、走廊这三处单元不会同时出错（同属 unit 组，一个假货最多一处），至少留两处对的。
-## 难度：第一晚 2～3 种，第二、三晚 1～2 种，之后 1 种（隐蔽的那些从第三晚开始出现）。
+## 难度曲线（作者 2026-10-12）：夜班是无尽的，14 天一轮（Game.CYCLE）。一轮里从「一眼假、好几处不对、外貌为主」
+## 慢慢变成「只有一处、要拿工具查」（关系要打电话、情绪要扫描、体温要测）。第 14 天以后一直停在最难的那一档。
+## 见下面 tells_range / obvious_chance / _cat_weight。
 
 ## 前几晚（含）每个假货必须带一个一眼能看出来的「外貌」怪异（怪异目录里标了 obvious_look：眼睛发光、多一张嘴、
 ## 化掉、污渍、14 酱的骷髅头项链……）。作者 2026-10-12：前两晚只靠问话、走廊、时间露馅太难看出来，伪人就要长得诡异。
 ## 其余的怪异（第二、三个）照常随便抽，可能还是问话、乱码说话这些。
-const OBVIOUS_UNTIL := 2
+const OBVIOUS_UNTIL := 3
+## 外貌一类（看监控就能发现）和要查的一类（问话、申请单、测温、情绪、关系……）。一轮里前者越来越少，后者越来越多。
+const LOOK_CATS := ["眼睛", "嘴", "颜色", "形状", "表面", "冒牌", "动作", "监控"]
 const KINDS := ["人类", "画中人", "动物", "画中兽", "实体"]   # 见 设计/角色设定.md「类型」
 
 var roster: Array = []
@@ -49,19 +53,19 @@ func make(base: Dictionary, fake: bool, night_no := 1) -> Dictionary:
 	if not fake:
 		return v
 	v["fake"] = true
-	var n := 3 if night_no <= 1 else (2 if night_no <= 3 else 1)
-	n = rng.randi_range(maxi(1, n - 1), n)
+	var span := tells_range(night_no)
+	var n := rng.randi_range(span.x, span.y)
 	var options := catalog.filter(func(a: Dictionary) -> bool: return Anomaly.fits(a, v, night_no))
 	var picked := []
 	var groups := {}
-	if night_no <= OBVIOUS_UNTIL:                # 前几晚：每个假货至少带一个一眼就能看出来的外貌怪异
+	if rng.randf() < obvious_chance(night_no):   # 前几晚：每个假货至少带一个一眼就能看出来的外貌怪异（往后机会越来越小）
 		var easy := options.filter(func(a: Dictionary) -> bool: return a.get("obvious_look", false))
 		if easy.is_empty():                      # 万一这个梗一条外貌的都用不上，退回到别的明显怪异
 			easy = options.filter(func(a: Dictionary) -> bool: return a.get("obvious", false))
 		if not easy.is_empty():
 			# 一半的机会先换角色的招牌特征（14 酱的项链、牛来的角、叮咚鸡的鸡冠……），不然全是眼睛嘴巴
 			var sig := easy.filter(func(a: Dictionary) -> bool: return a.id == "detail_swap")
-			var first: Dictionary = sig[0] if not sig.is_empty() and rng.randf() < 0.5 else _pick_by_category(easy)
+			var first: Dictionary = sig[0] if not sig.is_empty() and rng.randf() < 0.5 else _pick_by_category(easy, night_no)
 			_take(first, groups)
 			picked.append(first)
 			n = maxi(0, n - 1)
@@ -69,7 +73,7 @@ func make(base: Dictionary, fake: bool, night_no := 1) -> Dictionary:
 		var pool := options.filter(func(a: Dictionary) -> bool: return not _clash(a, groups))
 		if pool.is_empty():
 			break
-		var a := _pick_by_category(pool)
+		var a := _pick_by_category(pool, night_no)
 		_take(a, groups)
 		picked.append(a)
 	for a: Dictionary in picked:
@@ -153,39 +157,118 @@ func _fresh(base: Dictionary) -> Dictionary:
 	v["audio"] = {}
 	v["read"] = {}
 	v["pitch"] = 1.0
+	var m := meme_of(v)
+	v["contacts"] = contacts_of(m)                  # 电话本：档案里的亲友（Scenes/phone_view.gd）
+	v["emo_base"] = emotions_of(m)                  # 档案里的情绪（Scenes/scanner_view.gd）
 	return v
 
 
+## 档案亲友 → 电话本：[{name, id?, rel?, dead?}]。亲友是梗 id 的换成它的名字和关系；
+## 「（忙音）」「（已注销）」这种本来就打不通（dead）；别的（「那位商家」）原样当名字。
+func contacts_of(m: Dictionary) -> Array:
+	var out := []
+	for f: String in m.get("friends", []):
+		var other := {}
+		for x: Dictionary in memes:
+			if x.id == f:
+				other = x
+		if not other.is_empty():
+			out.append({"id": f, "name": str(other.name), "rel": str(m.get("relations", {}).get(f, ""))})
+		else:
+			out.append({"name": f, "dead": f.begins_with("（")})
+	return out
+
+
+## 档案情绪「情绪：憋97% 凶3%」→ [["憋", 97], ["凶", 3]]；没写比例的（「A得意 B自信」）比例记 -1。
+func emotions_of(m: Dictionary) -> Array:
+	var line := ""
+	for l: String in m.get("stats", []):
+		if l.begins_with("情绪"):
+			line = l.substr(3)
+	var out := []
+	for tok in line.replace("·", " ").split(" ", false):
+		var name := ""
+		var num := ""
+		for ch in tok:
+			if ch.is_valid_int():
+				num += ch
+			elif ch != "%":
+				name += ch
+		if name != "":
+			out.append([name, int(num) if num != "" else -1])
+		elif num != "" and not out.is_empty() and int(out.back()[1]) < 0:
+			out.back()[1] = int(num)            # 「狂喜 100%」：名字和比例中间隔了空格
+	return out
+
+
 ## 先按「类」抽（每类机会差不多，条目多的问话类不会把别的类挤掉），再在类里按权重抽。
-## CATEGORY_WEIGHT 里没写的类按 1.0。
+## CATEGORY_WEIGHT 里没写的类按 1.0；再乘上这一天的曲线（_cat_weight）。
 const CATEGORY_WEIGHT := {"读数": 0.7, "单元": 0.6, "监控": 0.5, "冒牌": 1.5}
 
 
-func _pick_by_category(pool: Array) -> Dictionary:
+## 一个假货身上几处破绽（最少, 最多）。
+static func tells_range(night_no: int) -> Vector2i:
+	if night_no <= 3:
+		return Vector2i(2, 3)
+	if night_no <= 6:
+		return Vector2i(2, 2)
+	if night_no <= 10:
+		return Vector2i(1, 2)
+	return Vector2i(1, 1)
+
+
+## 第一处破绽一定是「一眼能看出来的外貌」的机会：前三天必定，之后越来越少，第 10 天起不再保证。
+static func obvious_chance(night_no: int) -> float:
+	if night_no <= OBVIOUS_UNTIL:
+		return 1.0
+	if night_no <= 6:
+		return 0.6
+	if night_no <= 9:
+		return 0.25
+	return 0.0
+
+
+## 这一天在一轮里走到哪了：0（第 1 天）→ 1（第 14 天及以后）。
+static func _progress(night_no: int) -> float:
+	return clampf((night_no - 1) / float(Game.CYCLE - 1), 0.0, 1.0)
+
+
+## 这一天某一类的分量：外貌类从 1.6 降到 0.3，要查的类从 0.5 升到 1.5。
+static func _cat_weight(cat: String, night_no: int) -> float:
+	var t := _progress(night_no)
+	var curve := lerpf(1.6, 0.3, t) if cat in LOOK_CATS else lerpf(0.5, 1.5, t)
+	return float(CATEGORY_WEIGHT.get(cat, 1.0)) * curve
+
+
+func _pick_by_category(pool: Array, night_no := 1) -> Dictionary:
 	var cats := {}
 	for a: Dictionary in pool:
 		cats[a.cat] = true
 	var names := cats.keys()
 	var total := 0.0
 	for c: String in names:
-		total += float(CATEGORY_WEIGHT.get(c, 1.0))
+		total += _cat_weight(c, night_no)
 	var r := rng.randf() * total
 	var chosen: String = names.back()
 	for c: String in names:
-		r -= float(CATEGORY_WEIGHT.get(c, 1.0))
+		r -= _cat_weight(c, night_no)
 		if r <= 0.0:
 			chosen = c
 			break
-	return _weighted(pool.filter(func(a: Dictionary) -> bool: return a.cat == chosen))
+	return _weighted(pool.filter(func(a: Dictionary) -> bool: return a.cat == chosen), night_no)
 
 
-func _weighted(pool: Array) -> Dictionary:
+## 类里按权重抽；越往后，标了 obvious 的（一眼看出来的）分量越小。
+func _weighted(pool: Array, night_no := 1) -> Dictionary:
+	var fade := lerpf(1.0, 0.25, _progress(night_no))
+	var w := func(a: Dictionary) -> float:
+		return float(a.get("weight", 1.0)) * (fade if a.get("obvious", false) else 1.0)
 	var total := 0.0
 	for a: Dictionary in pool:
-		total += float(a.get("weight", 1.0))
+		total += w.call(a)
 	var r := rng.randf() * total
 	for a: Dictionary in pool:
-		r -= float(a.get("weight", 1.0))
+		r -= w.call(a)
 		if r <= 0.0:
 			return a
 	return pool.back()

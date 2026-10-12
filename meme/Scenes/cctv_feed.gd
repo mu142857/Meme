@@ -116,7 +116,8 @@ var _flicker_t := 0.0
 var _teleport_t := 0.0
 var _creep := 0.0
 var _twin: Sprite2D               # 「一模一样的站着两个」的第二个
-var _clock := 0.0                 # 监控上显示的时间（秒）
+var _clock := 0.0                 # 监控上显示的时间：开机以后过了几秒（倒着走的来访者会往回减）
+const START_SECONDS := 2 * 3600 + 47 * 60    # 开机时是 02:47:00
 
 
 func _ready() -> void:
@@ -146,8 +147,8 @@ func _process(delta: float) -> void:
 	_rec.visible = fmod(_t, 1.2) < 0.7 or _act.get("rec_off", false)
 	if not _act.get("time_freeze", false):
 		_clock += -delta if _act.get("time_back", false) else delta
-	var c := int(maxf(_clock, 0.0)) + 47 * 60
-	_cam.text = "CAM-0%d %s单元  02:%02d:%02d" % ["ABCDEF".find(unit) + 1, unit, (c / 60) % 60, c % 60]
+	var c := START_SECONDS + int(floorf(maxf(_clock, -START_SECONDS)))   # 倒着走也能一直往回退（不会卡在开机那一刻）
+	_cam.text = "CAM-0%d %s单元  %02d:%02d:%02d" % ["ABCDEF".find(unit) + 1, unit, (c / 3600) % 24, (c / 60) % 60, c % 60]
 	if not _loop.is_empty() and not talking and not _act.get("frozen", false):
 		_loop_t += delta * float(_act.get("loop_speed", 1.0))
 		var f: Texture2D = _loop[int(_loop_t * float(visitor.get("loop_fps", 8))) % _loop.size()]
@@ -898,10 +899,12 @@ func _build_feed() -> void:
 	_set_unit(unit)
 
 	_cam = _label(Color8(230, 236, 220))
+	_outline(_cam)                  # 叠在亮色走廊（D 区卡通）上也看得清
 	_cam.position = Vector2(5, 2)
 	_feed.add_child(_cam)
 	_rec = _label(Color8(240, 90, 90))
 	_rec.text = "● REC"
+	_outline(_rec)
 	_rec.position = Vector2(_screen.size.x - 46, 2)
 	_feed.add_child(_rec)
 	_caption = _label(Color8(240, 240, 220))
@@ -1099,6 +1102,12 @@ func _fill_menu(choices: Array = []) -> void:
 
 func _menu_just_shown() -> bool:
 	return Time.get_ticks_msec() - _menu_shown_at < 250
+
+
+## 监控画面上的字（左上角时间、REC）加一圈深色描边，像真的监控叠字。
+func _outline(l: Label) -> void:
+	l.add_theme_color_override("font_outline_color", Color8(20, 18, 28))
+	l.add_theme_constant_override("outline_size", 4)
 
 
 func _label(color: Color) -> Label:

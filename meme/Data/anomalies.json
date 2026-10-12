@@ -5024,6 +5024,188 @@
   }
  },
  {
+  "id": "emo_other",
+  "name": "读出来的情绪是别的梗的",
+  "cat": "情绪",
+  "check": "对照档案情绪（数值页）",
+  "group": "emo",
+  "needs": [],
+  "night": 5,
+  "weight": 1.0,
+  "emo": {
+   "mode": "other"
+  }
+ },
+ {
+  "id": "emo_flat",
+  "name": "情绪是一条平直线，什么都读不出来",
+  "cat": "情绪",
+  "check": "对照馆规（软木板上）",
+  "group": "emo",
+  "needs": [],
+  "night": 5,
+  "weight": 1.0,
+  "emo": {
+   "mode": "flat"
+  }
+ },
+ {
+  "id": "emo_human",
+  "name": "读出来是人的情绪（尴尬、想下班……）",
+  "cat": "情绪",
+  "check": "对照档案情绪（数值页）",
+  "group": "emo",
+  "needs": [],
+  "night": 5,
+  "weight": 1.0,
+  "emo": {
+   "mode": "human"
+  }
+ },
+ {
+  "id": "emo_want",
+  "name": "读出「渴望被归档」",
+  "cat": "情绪",
+  "check": "对照馆规（软木板上）",
+  "group": "emo",
+  "needs": [],
+  "night": 6,
+  "weight": 1.0,
+  "emo": {
+   "mode": "want"
+  }
+ },
+ {
+  "id": "emo_off",
+  "name": "情绪对，但比例差得远",
+  "cat": "情绪",
+  "check": "对照档案情绪（数值页）",
+  "group": "emo",
+  "needs": [
+   "emo_pct"
+  ],
+  "night": 6,
+  "weight": 1.0,
+  "emo": {
+   "mode": "off",
+   "d": {
+    "r": [
+     35,
+     60
+    ]
+   }
+  }
+ },
+ {
+  "id": "emo_panic",
+  "name": "波形里一阵一阵冒出「慌张」",
+  "cat": "情绪",
+  "check": "对照馆规（软木板上）",
+  "group": "emo",
+  "needs": [],
+  "night": 7,
+  "weight": 1.0,
+  "emo": {
+   "mode": "panic"
+  }
+ },
+ {
+  "id": "emo_off_s",
+  "name": "情绪对，但比例差了十几个点",
+  "cat": "情绪",
+  "check": "对照档案情绪（数值页）",
+  "group": "emo",
+  "needs": [
+   "emo_pct"
+  ],
+  "night": 10,
+  "weight": 1.0,
+  "emo": {
+   "mode": "off",
+   "d": {
+    "r": [
+     12,
+     20
+    ]
+   }
+  }
+ },
+ {
+  "id": "call_home",
+  "name": "打给亲友：本尊就在亲友身边",
+  "cat": "关系",
+  "check": "打给档案亲友",
+  "group": "call",
+  "needs": [
+   "friends"
+  ],
+  "night": 7,
+  "weight": 1.0,
+  "call": {
+   "mode": "home"
+  }
+ },
+ {
+  "id": "call_stranger",
+  "name": "打给亲友：亲友说不认识它",
+  "cat": "关系",
+  "check": "打给档案亲友",
+  "group": "call",
+  "needs": [
+   "friends"
+  ],
+  "night": 7,
+  "weight": 1.0,
+  "call": {
+   "mode": "stranger"
+  }
+ },
+ {
+  "id": "call_answered",
+  "name": "档案写着打不通，电话却有人接",
+  "cat": "关系",
+  "check": "打给档案亲友",
+  "group": "call",
+  "needs": [
+   "dead_line"
+  ],
+  "night": 7,
+  "weight": 1.0,
+  "call": {
+   "mode": "answered"
+  }
+ },
+ {
+  "id": "call_date",
+  "name": "打给亲友：亲友说的走红时间和档案对不上",
+  "cat": "关系",
+  "check": "打给档案亲友",
+  "group": "call",
+  "needs": [
+   "friends"
+  ],
+  "night": 9,
+  "weight": 1.0,
+  "call": {
+   "mode": "date"
+  }
+ },
+ {
+  "id": "call_since",
+  "name": "打给亲友：亲友说好久没见过它了",
+  "cat": "关系",
+  "check": "打给档案亲友",
+  "group": "call",
+  "needs": [
+   "friends"
+  ],
+  "night": 11,
+  "weight": 1.0,
+  "call": {
+   "mode": "since"
+  }
+ },
+ {
   "id": "talk_garble",
   "name": "说话夹着乱码，听不清",
   "cat": "问话",

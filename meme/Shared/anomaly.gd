@@ -12,6 +12,10 @@ extends RefCounted
 ##   unit   → 单元：answer（说要去的单元不对）/ form（申请单上写错）/ walk（走错走廊）；
 ##            answer_f / form_f / walk_f：说要去、写着去、闯进了禁区 F（Game.FORBIDDEN）
 ##   temp   → visitor.temp：测温枪读数（mode: offset 偏多少 d / room 室温 / jump 乱跳 / none 测不出 / spot 头上烫 / neg 负的）
+##   emo    → visitor.emo：情绪扫描仪读数（mode: other 别的梗的 / flat 平直线 / human 人的情绪 / want 渴望被归档 /
+##            off 比例偏 d 个点 / panic 一阵阵慌张）。Scenes/scanner_view.gd 读
+##   call   → visitor.call：打给档案亲友时那头怎么说（mode: home 本尊在家 / stranger 不认识 / answered 打不通的号码有人接 /
+##            date 走红时间不对 / since 好久没见过它）。Scenes/phone_view.gd 读
 ## 数值写成 {"r": [最小, 最大]} 的，在这里随机取。
 ##   swap   → 换细节：roster 里的 swaps 是换好的整套图（比如 14 酱的十字架项链换成骷髅头），idle、talk 按 map 换掉
 ## 改外貌的怪异所有梗都能用（作者 2026-10-12 定）；颜色类要原图有颜色（needs colorful，roster 标了 mono 的不出）。
@@ -76,6 +80,15 @@ static func fits(a: Dictionary, v: Dictionary, night_no: int) -> bool:
 					return false
 			"still":
 				pass
+			"friends":                           # 档案里有能打通的亲友（电话用）
+				if not v.get("contacts", []).any(func(c: Dictionary) -> bool: return not c.get("dead", false)):
+					return false
+			"dead_line":                         # 档案亲友里有一个本来就打不通的（（忙音）、（已注销））
+				if not v.get("contacts", []).any(func(c: Dictionary) -> bool: return c.get("dead", false)):
+					return false
+			"emo_pct":                           # 档案情绪带百分比（「比例差得远」才看得出来）
+				if not v.get("emo_base", []).any(func(e: Array) -> bool: return int(e[1]) >= 0):
+					return false
 			"friend_q":                          # 有「你认识 ×× 吗？」这个问题
 				if not v.get("answers", {}).keys().any(func(q: String) -> bool: return q.begins_with("你认识")):
 					return false
@@ -151,6 +164,13 @@ static func apply(a: Dictionary, v: Dictionary, gen: VisitorGen) -> void:
 		for k: String in a.temp:
 			tp[k] = _resolve(a.temp[k], rng)
 		v["temp"] = tp
+	if a.has("emo"):                                  # 情绪扫描仪（Scenes/scanner_view.gd 读 visitor.emo）
+		var em := {}
+		for k: String in a.emo:
+			em[k] = _resolve(a.emo[k], rng)
+		v["emo"] = em
+	if a.has("call"):                                 # 电话（Scenes/phone_view.gd 读 visitor.call）
+		v["call"] = a.call.duplicate()
 	if a.has("talk"):
 		_talk(a.talk, v, gen)
 	if a.has("read"):

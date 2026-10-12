@@ -13,9 +13,9 @@ HERE=os.path.dirname(os.path.abspath(__file__))
 OUT=os.path.join(os.path.dirname(os.path.dirname(HERE)),'meme','Data','anomalies.json')
 
 A=[]
-def add(id,name,cat,check,group,fx=None,act=None,audio=None,talk=None,read=None,form=None,unit=None,needs=(),night=1,weight=1.0,temp=None):
+def add(id,name,cat,check,group,fx=None,act=None,audio=None,talk=None,read=None,form=None,unit=None,needs=(),night=1,weight=1.0,temp=None,emo=None,call=None):
     e=dict(id=id,name=name,cat=cat,check=check,group=group,needs=list(needs),night=night,weight=weight)
-    for k,v in (('fx',fx),('act',act),('audio',audio),('talk',talk),('read',read),('form',form),('unit',unit),('temp',temp)):
+    for k,v in (('fx',fx),('act',act),('audio',audio),('talk',talk),('read',read),('form',form),('unit',unit),('temp',temp),('emo',emo),('call',call)):
         if v is not None: e[k]=v
     assert id not in {x['id'] for x in A}, id
     A.append(e)
@@ -300,6 +300,26 @@ add('temp_none','测不出温度，读数一直是「---」','测温',RULE,'temp
 add('temp_spot','头上一处烫得不正常','测温',RULE,'temp',temp={'mode':'spot'},night=4)
 add('temp_neg','测出来的体温是负的','测温',RULE,'temp',temp={'mode':'neg'},night=3)
 
+
+# ================= 情绪（第 5 晚情绪扫描仪解锁以后才出，Scenes/scanner_view.gd 读 visitor.emo）=================
+# 档案数值页「情绪：狂喜 100%」。真身读出来和档案一样（比例上下差两三个点）。
+EMO='对照档案情绪（数值页）'
+add('emo_other','读出来的情绪是别的梗的','情绪',EMO,'emo',emo={'mode':'other'},night=5)
+add('emo_flat','情绪是一条平直线，什么都读不出来','情绪',RULE,'emo',emo={'mode':'flat'},night=5)
+add('emo_human','读出来是人的情绪（尴尬、想下班……）','情绪',EMO,'emo',emo={'mode':'human'},night=5)
+add('emo_want','读出「渴望被归档」','情绪',RULE,'emo',emo={'mode':'want'},night=6)
+add('emo_off','情绪对，但比例差得远','情绪',EMO,'emo',emo={'mode':'off','d':R(35,60)},needs=['emo_pct'],night=6)
+add('emo_panic','波形里一阵一阵冒出「慌张」','情绪',RULE,'emo',emo={'mode':'panic'},night=7)
+add('emo_off_s','情绪对，但比例差了十几个点','情绪',EMO,'emo',emo={'mode':'off','d':R(12,20)},needs=['emo_pct'],night=10)
+
+# ================= 关系（第 7 晚电话解锁以后才出，Scenes/phone_view.gd 读 visitor.call）=================
+# 打给档案里的亲友。真身：亲友说它出门了、去档案馆了；档案写着「（忙音）」「（已注销）」的，真身打过去就是打不通。
+CALL='打给档案亲友'
+add('call_home','打给亲友：本尊就在亲友身边','关系',CALL,'call',call={'mode':'home'},needs=['friends'],night=7)
+add('call_stranger','打给亲友：亲友说不认识它','关系',CALL,'call',call={'mode':'stranger'},needs=['friends'],night=7)
+add('call_answered','档案写着打不通，电话却有人接','关系',CALL,'call',call={'mode':'answered'},needs=['dead_line'],night=7)
+add('call_date','打给亲友：亲友说的走红时间和档案对不上','关系',CALL,'call',call={'mode':'date'},needs=['friends'],night=9)
+add('call_since','打给亲友：亲友说好久没见过它了','关系',CALL,'call',call={'mode':'since'},needs=['friends'],night=11)
 
 # ================= 说话含糊（一听就不对）=================
 add('talk_garble','说话夹着乱码，听不清','问话',RULE,'talk_style',talk={'op':'garble'})
