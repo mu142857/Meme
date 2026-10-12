@@ -574,13 +574,13 @@ func run_scan() -> void:
 			kind = "无"
 		if rd.get("meme", false):
 			kind = "梗"
-		_page.set_readout("识别类型：" + kind)
+		_page.set_readout("识别类型:" + kind)     # 半角冒号：读数窗只有 103 像素，全角的话「画中人」「画中兽」会冲出去
 		_sfx(&"beep")
 		scanned.emit(kind)
 		if Game.has_buff("lookscan"):              # 商店的外貌检测仪：过一会儿再报一次样子对不对
 			await get_tree().create_timer(1.6).timeout
 			if id == _scan_id:
-				_page.set_readout("外貌：异常！" if visitor.get("looks_odd", false) else "外貌：正常")
+				_page.set_readout("外貌:异常！" if visitor.get("looks_odd", false) else "外貌:正常")
 		var loop: bool = rd.get("loop", false)     # 识别了一遍又从头识别：出了类型过一会儿又从「识别中」重来，一直这样
 		var shown := 0.0
 		if rd.get("double", false):                 # 两个类型来回跳（同时「从头识别」的话，跳一阵再重来）
@@ -592,7 +592,7 @@ func run_scan() -> void:
 				if id != _scan_id:
 					return
 				_sfx(&"scan")
-				_page.set_readout("识别类型：" + (alt if _page.get_node("CCTV/Readout").text.ends_with(kind) else kind))
+				_page.set_readout("识别类型:" + (alt if _page.get_node("CCTV/Readout").text.ends_with(kind) else kind))
 		if loop:
 			if shown < LOOP_HOLD:
 				await get_tree().create_timer(LOOP_HOLD - shown).timeout

@@ -1,0 +1,218 @@
+extends Node
+
+## 自动加载「Cloud」：存档、Toy 云存档、排行榜（做法照 Bilibili Toy 使用手册附录 B、C、H、I）。
+##
+## 存档（作者 2026-10-12：每过完一天存一次，退出以后从那一天接着玩）：
+## - 一晚结束、字卡和商店都走完、进下一天之前 → save_run()：记下一天是第几天、硬币、警告、买了等着生效的道具、收藏品……
+##   一晚玩到一半退出，下次从这一晚开头重来。
+## - 本地 user://run.cfg，网页上再存一份到 Toy 云存档（键 CLOUD_KEY，一个值不超过 1024 字节）。
+## - 开始菜单有存档就出「继续：第 N 天」→ load_run()。被辞退、或者选了重新开始 → clear_run()（Game.reset_run 里调）。
+## 云存档里还带着成就（Achievements.got / stats）。启动时读云端那份合并：成就取并集、累计数取大的；
+## 一局的进度只有本地没有时才用云端的。合并完之前不往云端写（新设备上的空存档会把云端那份盖掉）。
+##
+## 排行榜两个：BOARD_DAYS 天数榜（最远撑过第几天，Achievements.stats.best_night）、BOARD_ACH 成就榜（拿了几个成就）。
+## 每过完一天、每拿到一个成就、启动合并完云存档，都自动上传（submit_ranks）；看榜：Scenes/leaderboard_page.gd → ask_rank。
+## 不在网页上（编辑器里）这些都直接跳过，存档只存本地。
+
+signal changed           # 存档变了（读到云端那份、合并完）：开始菜单刷新「继续游戏」
+
+const RUN_PATH := "user://run.cfg"
+const CLOUD_KEY := "meme_save"
+const BOARD_DAYS := 1
+const BOARD_ACH := 2
+const RANK_ROWS := 100
+## 一局里要存的（Game 上的变量名）
+const RUN_KEYS := ["night", "coins", "warnings", "judged", "correct", "bought", "owned", "mumu_done",
+	"perfect_streak", "cycle_judged", "cycle_correct"]
+
+var run := {}                # 存着的一局；空 = 没有
+var _cloud := "waiting"      # "waiting" 等云端那份；"ready" 可以写；"off" 没有 SDK、没登录或不在网页上
+var _cloud_dirty := false    # 等待期间存过档：合并完再上传
+var _toy_waiting := {}       # 调用名 -> 回调
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var cfg := ConfigFile.new()
+	if Achievements.persist and cfg.load(RUN_PATH) == OK:
+		var data = JSON.parse_string(str(cfg.get_value("run", "data", "{}")))
+		run = data if data is Dictionary else {}
+	Achievements.unlocked.connect(func(_id: String) -> void:
+		_cloud_save()
+		submit_ranks())
+	_cloud_load()
+
+
+func _process(_d: float) -> void:
+	_poll_toy()
+
+
+# ---------------------------------------------------------------------------
+# Toy SDK 桥（bilibili/shell.html 的 window.memeToy）
+# ---------------------------------------------------------------------------
+
+## 发起一次 Toy SDK 调用。body 是一段 JS 函数体，拿到 `toy`，返回 Promise。
+## done 之后某一帧收到 {status: "ok", data} 或 {status: "error", error}。不在网页上时立即返回 error。
+func toy_call(key: String, body: String, done: Callable) -> void:
+	if not OS.has_feature("web"):
+		done.call({"status": "error", "error": "not_web"})
+		return
+	_toy_waiting[key] = done
+	JavaScriptBridge.eval("window.memeToy && window.memeToy.run('%s', function (toy) { %s });" % [key, body], true)
+
+
+func _poll_toy() -> void:
+	for key: String in _toy_waiting.keys():
+		var answer = JSON.parse_string(str(JavaScriptBridge.eval(
+				"window.memeToy ? window.memeToy.get('%s') : 'null'" % key, true)))
+		if not (answer is Dictionary):
+			answer = {"status": "error", "error": "no_bridge"}
+		if answer.get("status") == "loading":
+			continue
+		var done: Callable = _toy_waiting[key]
+		_toy_waiting.erase(key)
+		if done.is_valid():
+			done.call(answer)
+
+
+# ---------------------------------------------------------------------------
+# 一局的存档
+# ---------------------------------------------------------------------------
+
+func has_run() -> bool:
+	return int(run.get("night", 0)) > 1
+
+
+func run_night() -> int:
+	return int(run.get("night", 1))
+
+
+## 过完一天、进下一天之前调：把 Game 上这一局的状态存下来。
+func save_run() -> void:
+	run = {}
+	for k: String in RUN_KEYS:
+		var val = Game.get(k)
+		run[k] = val.duplicate() if val is Dictionary else val
+	_write_local()
+	_cloud_save()
+
+
+## 开始菜单「继续」：把存着的一局放回 Game。
+func load_run() -> void:
+	for k: String in RUN_KEYS:
+		if not run.has(k):
+			continue
+		var val = run[k]
+		if val is Dictionary:                        # JSON 读回来数字都是小数：道具、收藏品的个数换回整数
+			var d := {}
+			for key in val:
+				d[str(key)] = int(val[key])
+			Game.set(k, d)
+		elif val is bool:
+			Game.set(k, val)
+		else:
+			Game.set(k, int(val))
+	Game.buffs = {}
+	Game.lens_used = false
+	Game.night_changed.emit()
+	Game.owned_changed.emit()
+
+
+func clear_run() -> void:
+	run = {}
+	_write_local()
+	_cloud_save()
+
+
+func _write_local() -> void:
+	if not Achievements.persist:
+		return
+	var cfg := ConfigFile.new()
+	cfg.set_value("run", "data", JSON.stringify(run))
+	cfg.save(RUN_PATH)
+
+
+# ---------------------------------------------------------------------------
+# 云存档（合并完之前不写）
+# ---------------------------------------------------------------------------
+
+func _cloud_data() -> Dictionary:
+	return {"run": run, "ach": Achievements.got.keys(), "st": Achievements.stats}
+
+
+func _cloud_save() -> void:
+	if not OS.has_feature("web") or _cloud == "off" or not Achievements.persist:
+		return
+	if _cloud == "waiting":
+		_cloud_dirty = true
+		return
+	var value := JSON.stringify(JSON.stringify(_cloud_data()))   # 变成一个 JS 字符串字面量
+	toy_call("cloud_save", "return toy.setCloudStorage({ %s: %s });" % [CLOUD_KEY, value],
+			func(_answer: Dictionary) -> void: pass)
+
+
+func _cloud_load() -> void:
+	if not OS.has_feature("web"):
+		_cloud = "off"
+		return
+	toy_call("cloud_load", "return toy.getCloudStorage(['%s']);" % CLOUD_KEY, _on_cloud_loaded)
+
+
+## 合并：成就取并集、累计数取大的；一局的进度只有本地没有时才用云端的。
+func _on_cloud_loaded(answer: Dictionary) -> void:
+	if answer.get("status") != "ok":
+		_cloud = "off"              # 没有 SDK、没登录或出错：永远不要覆盖云端
+		return
+	var stored = answer.get("data")
+	if stored is Dictionary and not stored.has(CLOUD_KEY) and stored.get("data") is Dictionary:
+		stored = stored.data        # 有的 SDK 版本外面再包一层 {status, data}
+	var copy = null
+	if stored is Dictionary and stored.has(CLOUD_KEY):
+		copy = JSON.parse_string(str(stored[CLOUD_KEY]))
+	var changed_any := false
+	if copy is Dictionary:
+		changed_any = Achievements.merge(copy.get("ach", []), copy.get("st", {}))
+		var r = copy.get("run")
+		if not has_run() and r is Dictionary and int(r.get("night", 0)) > 1:
+			run = r
+			_write_local()
+			changed_any = true
+	_cloud = "ready"
+	if changed_any or _cloud_dirty:
+		_cloud_dirty = false
+		_cloud_save()
+	submit_ranks()
+	changed.emit()
+
+
+# ---------------------------------------------------------------------------
+# 排行榜
+# ---------------------------------------------------------------------------
+
+func score(board: int) -> int:
+	return int(Achievements.stats.best_night) if board == BOARD_DAYS else Achievements.count()
+
+
+func submit_ranks() -> void:
+	if not OS.has_feature("web") or not Achievements.persist:
+		return
+	for board in [BOARD_DAYS, BOARD_ACH]:
+		if score(board) > 0:
+			toy_call("rank_submit_%d" % board, "return toy.submitScore({ board: %d, score: %d });" % [board, score(board)],
+					func(_answer: Dictionary) -> void: pass)
+
+
+## 拉一个榜：先上传自己的，再拉榜单和自己的名次。done 收到 {status, data: {submit, list, mine}}。
+func ask_rank(board: int, done: Callable) -> void:
+	var n := score(board)
+	toy_call("rank_%d" % board, """var n = %d;
+		var sent = n > 0
+			? toy.submitScore({ board: %d, score: n }).then(function () { return 'ok'; },
+				function (e) { return String((e && (e.message || e.type)) || e); })
+			: Promise.resolve('none');
+		return sent.then(function (submit) {
+			return Promise.all([
+				toy.getRankList({ board: %d, period: 'all', limit: %d }),
+				n > 0 ? toy.getMyRank({ board: %d, period: 'all' }).catch(function () { return null; }) : null,
+			]).then(function (r) { return { submit: submit, list: r[0], mine: r[1] }; });
+		});""" % [n, board, board, RANK_ROWS, board], done)

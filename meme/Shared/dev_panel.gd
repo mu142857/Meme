@@ -10,7 +10,9 @@ extends CanvasLayer
 ##   刚判完 这一晚判过的最后一位，同样摊开（放走了才发现不对，就看这里）。
 ##   更早   这一晚更早判过的，只写对错和真假，挤在一行。
 ## 画面、动作、说话节奏这类破绽只写破绽名（参数看了也没用）；文字上的差别（回答、申请单、读数类型、单元、声音）逐条列出。
-## 面板不挡点击（全部 MOUSE_FILTER_IGNORE），开着照样能玩。网页发布版里也有（作者要在 B 站上测）。
+## 顶上一排小键：「+假证件」这些一点就加一次今晚的道具（马上生效，不用等明晚），「清警告」把警告归零。
+## 开着的时候硬币一直补到 DEV_COINS，商店随便买；关掉以后硬币回到打开前的数（开着时挣的、花的都不算）。
+## 面板除了那排键都不挡点击（MOUSE_FILTER_IGNORE），开着照样能玩。网页发布版里也有（作者要在 B 站上测）。
 ## 调试截图加 --dev 一开始就打开。
 ## 用法：Main 里 add_child(DevPanel.new())，它从父节点（Main）拿 feed 和 night。
 
@@ -23,6 +25,12 @@ const TOGGLE_KEY := KEY_F8
 const HOLD_TIME := 1.0
 const REFRESH := 0.25              # 开着的时候多久重写一次字
 const MAX_LINES_PER_DIFF := 2      # 「每句回答都改了」这种只列前几句
+
+const DEV_COINS := 9999
+const KEY_COLOR := Color(0.55, 0.85, 1.0)
+
+## 打开开发者模式之前有几枚硬币（-1 = 没开）；静态的，重载场景也记得。
+static var _coins_before := -1
 
 const FORM_FIELDS := {"name": "名字", "date": "时间", "kind": "类型", "from": "来历", "unit": "单元"}
 
@@ -68,10 +76,15 @@ func _ready() -> void:
 	_label.add_theme_font_size_override("bold_font_size", FONT_SIZE)
 	_label.add_theme_color_override("default_color", TEXT_COLOR)
 	_label.add_theme_constant_override("line_separation", 1)
-	_panel.add_child(_label)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 0)
+	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.add_child(rows)
+	rows.add_child(_build_keys())
+	rows.add_child(_label)
 	Game.dev_changed.connect(_on_dev_changed)
 	if Game.dev:
-		_refresh()
+		_on_dev_changed()
 
 
 func _input(event: InputEvent) -> void:
@@ -96,6 +109,8 @@ func _process(delta: float) -> void:
 			_toggle()
 	if not Game.dev:
 		return
+	if Game.coins < DEV_COINS:
+		Game.coins = DEV_COINS
 	_t -= delta
 	if _t <= 0.0:
 		_t = REFRESH
@@ -108,8 +123,57 @@ func _toggle() -> void:
 
 func _on_dev_changed() -> void:
 	_panel.visible = Game.dev
+	if Game.dev and _coins_before < 0:
+		_coins_before = Game.coins
+		Game.coins = DEV_COINS
+	elif not Game.dev and _coins_before >= 0:
+		Game.coins = _coins_before
+		_coins_before = -1
 	if Game.dev:
 		_refresh()
+
+
+# ---------------------------------------------------------------------------
+# 道具键
+# ---------------------------------------------------------------------------
+
+## 每样一晚用的道具一个「+名字」键（Game.SHOP 里不是收藏品、也不是撤销警告的），再加一个「清警告」。
+func _build_keys() -> Control:
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 6)
+	row.add_theme_constant_override("v_separation", 0)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for it: Dictionary in Game.SHOP:
+		if it.get("keep", false) or it.id == "unwarn":
+			continue
+		row.add_child(_key("+" + str(it.name), _give.bind(str(it.id))))
+	row.add_child(_key("清警告", func() -> void: Game.warnings = 0))
+	return row
+
+
+func _key(text: String, on_press: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_override("font", FONT)
+	b.add_theme_font_size_override("font_size", FONT_SIZE)
+	for c in ["font_color", "font_focus_color"]:
+		b.add_theme_color_override(c, KEY_COLOR)
+	for c in ["font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(c, Color.WHITE)
+	var none := StyleBoxEmpty.new()
+	for st in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		b.add_theme_stylebox_override(st, none)
+	b.pressed.connect(func() -> void:
+		on_press.call()
+		_refresh())
+	return b
+
+
+## 今晚多一次这个道具，马上生效。
+func _give(id: String) -> void:
+	Game.buffs[id] = int(Game.buffs.get(id, 0)) + 1
 
 
 # ---------------------------------------------------------------------------
@@ -118,6 +182,12 @@ func _on_dev_changed() -> void:
 
 func _refresh() -> void:
 	var lines := ["[color=#ffd866]开发者[/color] 第%d晚 警告%d/%d" % [Game.night, Game.warnings, Game.MAX_WARNINGS]]
+	var have := []
+	for it: Dictionary in Game.SHOP:
+		if int(Game.buffs.get(it.id, 0)) > 0:
+			have.append("%s×%d" % [it.name, int(Game.buffs[it.id])])
+	if not have.is_empty():
+		lines.append("今晚道具：" + " ".join(have))
 	var feed: CctvFeed = _main.get("feed")
 	var night: Night = _main.get("night")
 	var v: Dictionary = feed.visitor if feed != null else {}

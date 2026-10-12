@@ -95,8 +95,8 @@ func _dial(c: Dictionary) -> void:
 	_lines.text = "拨号中……"
 	_lines.add_theme_color_override("font_color", DIM)
 	var tw := create_tween()                                 # 拿起听筒
-	tw.tween_property(_handset, "position:y", _handset.position.y - 16, 0.18)
-	tw.parallel().tween_property(_handset, "rotation", -0.12, 0.18)
+	tw.tween_property(_handset, "position:y", _handset.position.y - 5, 0.18)
+	tw.parallel().tween_property(_handset, "rotation", -0.04, 0.18)
 	for i in 4:                                              # 转盘一格一格转回去
 		var turn := create_tween()
 		turn.tween_property(_wheel, "rotation", 0.9 + 0.5 * (i % 3), 0.16)

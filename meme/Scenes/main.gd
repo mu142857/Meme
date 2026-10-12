@@ -71,11 +71,15 @@ func _ready() -> void:
 	add_child(DevPanel.new())            # F8：开发者模式，摊开现在这位的谜底（debug 版才有）
 	$PageMonitors.archive.sample_played.connect(tutorial.on_sample)
 	$PageInstruments.tool_clicked.connect(_open_tool)          # 第二页的仪器
-	$PageInstruments.cork_clicked.connect(func() -> void:     # 软木板上的馆规
-		var r: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://Data/rules.json"))
-		closeup.show_paper(r.title, r.rules))
+	$PageInstruments.cork_clicked.connect(func(key: String) -> void:     # 软木板上的一张纸条 / 一张照片
+		var it: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://Data/rules.json")).items[key]
+		if it.type == "note":
+			closeup.show_note(str(it.title), it.lines, str(it.color))
+		else:
+			closeup.show_photo("res://Art/feed/feed_corridor_%s.png" % it.unit, str(it.meme), it.caption))
 	$PageInstruments.units_clicked.connect(func() -> void:     # 夹子条上的分区对照表
 		closeup.show_units(JSON.parse_string(FileAccess.get_file_as_string("res://Data/units.json"))))
+	$PageInstruments.pinup_clicked.connect(closeup.show_pinup)  # 墙上的奶龙写真（商店收藏品）
 	_show(page)
 	Settings.to_title.connect(_back_to_title)
 	Settings.can_return_to_title = false
@@ -120,12 +124,14 @@ func _ready() -> void:
 		_start_tutorial(start)
 
 
-## 开始菜单：盖在档案电脑屏幕上，切页箭头先收起来。resume = true 是一局里叫回来的（多一个「继续游戏」）。
+## 开始菜单：盖在档案电脑屏幕上，切页箭头先收起来。resume = true 是一局里叫回来的（多一个「继续游戏」）；
+## 不是一局里叫回来、但有存档（Cloud.has_run）时也有「继续：第 N 天」。
 func _show_title(resume := false) -> void:
 	_nav.set_exits({})
 	_nav.enabled = false
 	title = TitleMenu.new()
-	title.can_continue = resume
+	title.can_continue = resume or Cloud.has_run()
+	title.saved_night = 0 if resume or not Cloud.has_run() else Cloud.run_night()   # 存档里的一局：「继续：第 N 天」
 	title.process_mode = Node.PROCESS_MODE_ALWAYS     # 叫回来的时候游戏是暂停的，菜单还要能点
 	title.position = $PageMonitors.archive.position
 	$PageMonitors/Archive.add_child(title)
@@ -170,7 +176,7 @@ func _leave_title(mode: String) -> void:
 	await tw.finished
 	title.queue_free()
 	title = null
-	if mode == "continue":
+	if mode == "continue" and _in_run:
 		for layer in _hidden_layers:
 			layer.visible = true
 		_hidden_layers.clear()
@@ -183,6 +189,12 @@ func _leave_title(mode: String) -> void:
 		return
 	_nav.enabled = true
 	_nav.set_exits(PAGES[page].exits, PAGES[page].at)
+	if mode == "continue":                      # 存档里的一局：从存着的那一天开头接着玩
+		Cloud.load_run()
+		_start_night()
+		return
+	if Cloud.has_run():                         # 有存档却选了重新开始：存档作废
+		Game.reset_run()
 	if mode == "tutorial":
 		_start_tutorial(1)
 	else:
@@ -379,9 +391,15 @@ func _debug_shot() -> void:
 				elif _tool_view is LensView:
 					var b: Sprite2D = _tool_view._mirror.body
 					var c := b.get_global_transform() * (b.offset + b.texture.get_size() * 0.5)
-					Input.warp_mouse(c * get_viewport().get_final_transform().get_scale())
-					await get_tree().process_frame
+					_tool_view.debug_point = c - Vector2(0, b.texture.get_size().y * b.global_scale.y * 0.2)
 					_tool_view._shine())
+		elif arg.begins_with("--fake-save="):  # 调试：假装存档里有一局（开始菜单出「继续：第 N 天」；截图时不写真存档）
+			Cloud.run = {"night": int(arg.get_slice("=", 1))}
+		elif arg == "--rank":                # 调试：排行榜页
+			(func() -> void:
+				var page := LeaderboardPage.new()
+				add_child(page)
+				page.open()).call_deferred()
 		elif arg == "--achievements":        # 调试：成就页
 			(func() -> void:
 				var page := AchievementPage.new()
@@ -402,9 +420,16 @@ func _debug_shot() -> void:
 			add_child(card2)
 			card2._shop.call_deferred()
 		elif arg == "--rules":
-			$PageInstruments.cork_clicked.emit.call_deferred()
+			$PageInstruments.cork_clicked.emit.call_deferred("Note1")
+		elif arg.begins_with("--cork="):        # 调试：点开软木板上的某一张，例：--cork=Note2
+			$PageInstruments.cork_clicked.emit.call_deferred(arg.trim_prefix("--cork="))
 		elif arg == "--units":
 			$PageInstruments.units_clicked.emit.call_deferred()
+		elif arg == "--pinup":               # 调试：墙上贴着奶龙写真（加 --pinup-open 再点开看）
+			Game.owned["nailong_photo"] = 1
+			Game.owned_changed.emit()
+			if "--pinup-open" in OS.get_cmdline_user_args():
+				$PageInstruments.pinup_clicked.emit.call_deferred()
 		elif arg == "--form":
 			closeup.show_form.call_deferred(Tutorial.FORM)
 		elif arg == "--settings":
@@ -413,6 +438,8 @@ func _debug_shot() -> void:
 			_back_to_title.call_deferred()
 		elif arg.begins_with("--night="):
 			Game.set_night(int(arg.trim_prefix("--night=")))
+		elif arg.begins_with("--readout="):      # 调试：读数窗显示一行字（看放不放得下）
+			$PageMonitors.set_readout.call_deferred(arg.trim_prefix("--readout="))
 		elif arg.begins_with("--unit="):          # 调试：监控换到某个单元的走廊（看叠字清不清楚）
 			feed._set_unit.call_deferred(arg.trim_prefix("--unit="))
 		elif arg == "--detail":

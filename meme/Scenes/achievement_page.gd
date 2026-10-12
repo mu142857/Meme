@@ -12,8 +12,8 @@ const INK := Color(0.9, 0.88, 0.85)
 const DIM := Color(0.5, 0.48, 0.52)
 const GOLD := Color8(244, 206, 110)
 const COLS := 3
-const CELL := Vector2(148, 22)
-const GRID_POS := Vector2(18, 54)
+const CELL := Vector2(148, 20)
+const GRID_POS := Vector2(18, 50)
 
 var _root: Control
 var _desc: Label
@@ -33,7 +33,7 @@ func open() -> void:
 	_label("成就", Vector2(18, 14), INK)
 	_label("已解锁 %d / %d" % [Achievements.count(), Achievements.LIST.size()], Vector2(70, 14), GOLD)
 	var st: Dictionary = Achievements.stats
-	_label("最远到过第 %d 天 · 一共封存 %d 个假货" % [int(st.best_night), int(st.sealed)], Vector2(18, 32), DIM)
+	_label("最远到过第 %d 天，一共封存 %d 个假货" % [int(st.best_night), int(st.sealed)], Vector2(18, 32), DIM)
 	for i in Achievements.LIST.size():
 		var a: Dictionary = Achievements.LIST[i]
 		var at := GRID_POS + Vector2((i % COLS) * CELL.x, (i / COLS) * CELL.y)

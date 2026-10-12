@@ -28,6 +28,9 @@ const LIST := [
 	{"id": "lens", "name": "原形毕露", "desc": "用原图透镜照出一个假货的真身。"},
 	{"id": "buy1", "name": "第一单", "desc": "在前任小铺下第一单。"},
 	{"id": "buy10", "name": "剁手", "desc": "在前任小铺一共买 10 样。"},
+	{"id": "melon", "name": "保熟吗", "desc": "在前任小铺买一个瓜。"},
+	{"id": "nailong_photo", "name": "二次元女神", "desc": "买下奶龙写真。"},
+	{"id": "dayshift", "name": "上白班", "desc": "买下白班调令，通关。"},
 	{"id": "rich", "name": "小金库", "desc": "手里攒到 20 枚硬币。"},
 	{"id": "close", "name": "悬崖边上", "desc": "馆长警告只差一次的时候，又撑过一晚。"},
 	{"id": "wrong3", "name": "宁可错杀", "desc": "一晚封错 3 个真梗。"},
@@ -39,6 +42,8 @@ const INK := Color(0.9, 0.88, 0.85)
 const FONT: FontFile = preload("res://Shared/PixelFont.ttf")
 
 var got := {}            # id -> true
+## 调试截图（--shot=）和自动测试（soak）不写存档，免得把测试里拿到的成就混进真存档。
+var persist := not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--shot="))
 var stats := {"sealed": 0, "bought": 0, "best_night": 0, "fired": 0}
 var _layer: CanvasLayer
 var _queue: Array = []
@@ -48,7 +53,7 @@ var _showing := false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var cfg := ConfigFile.new()
-	if cfg.load(PATH) == OK:
+	if persist and cfg.load(PATH) == OK:
 		for id: String in cfg.get_value("got", "ids", []):
 			got[id] = true
 		for k: String in stats.keys():
@@ -84,7 +89,25 @@ func unlock(id: String) -> void:
 		_show_next()
 
 
+## 云存档读回来的那份并进来：成就取并集、累计数取大的。有变化返回 true。
+func merge(ids: Array, st: Dictionary) -> bool:
+	var changed := false
+	for id in ids:
+		if not got.has(str(id)) and not info(str(id)).is_empty():
+			got[str(id)] = true
+			changed = true
+	for k: String in stats.keys():
+		if int(st.get(k, 0)) > int(stats[k]):
+			stats[k] = int(st[k])
+			changed = true
+	if changed:
+		_save()
+	return changed
+
+
 func _save() -> void:
+	if not persist:
+		return
 	var cfg := ConfigFile.new()
 	cfg.set_value("got", "ids", got.keys())
 	for k: String in stats.keys():
@@ -146,12 +169,14 @@ func note_fired() -> void:
 	unlock("fired")
 
 
-func note_bought() -> void:
+## 在小铺下了一单。id：买的哪样（瓜、奶龙写真、白班调令各有一个成就）。
+func note_bought(id: String) -> void:
 	stats.bought += 1
 	_save()
 	unlock("buy1")
 	if stats.bought >= 10:
 		unlock("buy10")
+	unlock(id)
 
 
 # ---------------------------------------------------------------------------

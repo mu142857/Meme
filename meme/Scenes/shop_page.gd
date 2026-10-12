@@ -3,9 +3,11 @@ extends CanvasLayer
 
 ## 一晚结束「去商店」：关了灯的屋里，一台屏幕亮着一个网购页面——前任开的「前任小铺」。
 ## 顶上：浏览器地址栏；橙色店铺抬头（标志、店名、口号、余额、馆长警告）。
-## 列表：五样商品一排卡片（商品图、名字、价格、已售、「立即抢购」）。点卡片 → 商品详情（大图、说明、买家评价、「立即购买」）。
-## 买到了弹一行「下单成功」；买过的卡片右上角贴「×N」。商品和规则在 Game.SHOP / Game.buy，这里只管样子。
-## 底下「返回」（回字卡；详情页里是回列表）和「下一天」。run() 等玩家点完，返回 "返回" 或 "下一天"。
+## 列表：一页五样商品一排卡片（商品图、名字、价格、已售、「立即抢购」）。点卡片 → 商品详情（大图、说明、买家评价、「立即购买」）。
+## 第二页是收藏品（瓜、奶龙写真、白班调令，Game.SHOP 里 keep 的），第一页底栏「更多」翻过去。
+## 买到了弹一行「下单成功」；买过的卡片右上角贴「×N」（收藏品数手里有几个，只有一份的买过就写「已拥有」）。
+## 商品和规则在 Game.SHOP / Game.buy，这里只管样子。
+## 底下「返回」（回字卡；详情页里是回列表，第二页是回第一页）和「下一天」。run() 等玩家点完，返回 "返回" 或 "下一天"。
 ## 图标：美术/_工具/商店图标.py → Art/shop/。第 155 层，盖在一晚结束的字卡上。
 
 const FONT: FontFile = preload("res://Shared/PixelFont.ttf")
@@ -39,6 +41,7 @@ const GRID_Y := 60.0
 const CARD_W := 84.0
 const CARD_H := 144.0
 const CARD_GAP := 6.0
+const PER_PAGE := 5
 
 ## 每样商品在店里的样子：短名（卡片上放得下）、商品图底色、已售、买家评价（每条不超过一行）。
 const INFO := {
@@ -52,6 +55,12 @@ const INFO := {
 		"reviews": ["★★★★★ 比我眼睛好使。", "★★★☆☆ 半夜一直滴滴响，有点吓人。"]},
 	"unwarn": {"short": "撤销警告", "tint": Color8(238, 226, 196), "sold": "666",
 		"reviews": ["★★★★★ 贵，但是饭碗保住了。", "★★★★★ 馆长：？"]},
+	"melon": {"short": "保熟的瓜", "tint": Color8(214, 232, 200), "sold": "2.5万",
+		"reviews": ["★☆☆☆☆ 华强：吸铁石。", "★☆☆☆☆ 华强：你这瓜不保熟啊！"], "toast": "下单成功！这瓜保熟。"},
+	"nailong_photo": {"short": "奶龙写真", "tint": Color8(250, 222, 228), "sold": "520",
+		"reviews": ["★★★★★ 奶龙也可以是女神。", "★★★★☆ 本来想买假证件的，手滑了。"], "toast": "下单成功！已经挂到仪器页墙上了。"},
+	"dayshift": {"short": "白班调令", "tint": Color8(248, 232, 196), "sold": "1",
+		"reviews": ["★★★★★ 终于见到太阳了。", "★★★★★ 前任：我就是这么走的。"], "toast": "恭喜通关！明天起上白班。"},
 }
 
 var _root: Control
@@ -61,6 +70,8 @@ var _warns: Label
 var _toast: Label
 var _note: Label
 var _back: Control
+var _more: Control                 # 第一页底栏的「更多」：翻到第二页（收藏品）
+var _grid_page := 0
 var _detail := ""                  # 正在看哪样的详情；空的是列表
 var _pick := ""
 var _toast_tw: Tween
@@ -70,9 +81,16 @@ func run() -> String:
 	layer = 155
 	_build()
 	_show_grid()
-	for arg in OS.get_cmdline_user_args():          # 调试：--shop-item=lookscan 直接打开详情；--shop-buy 再买一次
+	for arg in OS.get_cmdline_user_args():          # 调试：--shop-item=lookscan 直接打开详情；--shop-buy 再买一次；--shop-page=2 第二页
+		if arg == "--shop-page=2":
+			_grid_page = 1
+			_show_grid()
 		if arg.begins_with("--shop-item="):
-			_show_detail(arg.get_slice("=", 1))
+			var id := arg.get_slice("=", 1)
+			for i in Game.SHOP.size():
+				if Game.SHOP[i].id == id:
+					_grid_page = i / PER_PAGE
+			_show_detail(id)
 			if "--shop-buy" in OS.get_cmdline_user_args():
 				for it: Dictionary in Game.SHOP:
 					if it.id == _detail:
@@ -109,8 +127,8 @@ func _build() -> void:
 	_icon("shop_logo", Vector2(18, 31))
 	_label("前任小铺", Vector2(40, 32), WHITE)
 	_label("夜班同事专供，明晚上班前送到", Vector2(106, 32), Color8(252, 218, 196))
-	_icon("shop_coin", Vector2(340, 35))
-	_coins = _label("", Vector2(353, 32), WHITE)
+	_icon("shop_coin", Vector2(330, 35))                   # 余额往左让一点：白班调令要攒到三位数
+	_coins = _label("", Vector2(343, 32), WHITE)
 	_icon("shop_warn", Vector2(404, 35))
 	_warns = _label("", Vector2(417, 32), WHITE)
 	_refresh_header()
@@ -121,6 +139,9 @@ func _build() -> void:
 	_note = _label("买的东西管下一晚", Vector2(SCREEN.position.x, 233), DIM, 14, SCREEN.size.x, true, _root)
 	_toast = _label("", Vector2(SCREEN.position.x, 233), PRICE, 14, SCREEN.size.x, true, _root)   # 下单成功：暂时顶替上面那句
 	_back = _key("← 返回", Rect2(18, 230, 84, 22), KEY_PLAIN, KEY_PLAIN_HOVER, _on_back)
+	_more = _key("更多", Rect2(334, 230, 40, 22), KEY_PLAIN, KEY_PLAIN_HOVER, func() -> void:
+		_grid_page = 1
+		_show_grid())
 	_key("下一天 →", Rect2(378, 230, 84, 22), KEY_PLAIN, KEY_PLAIN_HOVER, func() -> void: _pick = "下一天")
 
 
@@ -157,10 +178,11 @@ func _refresh_header() -> void:
 func _show_grid() -> void:
 	_detail = ""
 	_clear_page()
-	var total := Game.SHOP.size() * CARD_W + (Game.SHOP.size() - 1) * CARD_GAP
+	var items := Game.SHOP.slice(_grid_page * PER_PAGE, (_grid_page + 1) * PER_PAGE)
+	var total := items.size() * CARD_W + (items.size() - 1) * CARD_GAP
 	var x0 := SCREEN.position.x + floorf((SCREEN.size.x - total) * 0.5)
-	for i in Game.SHOP.size():
-		_card(Game.SHOP[i], Vector2(x0 + i * (CARD_W + CARD_GAP), GRID_Y))
+	for i in items.size():
+		_card(items[i], Vector2(x0 + i * (CARD_W + CARD_GAP), GRID_Y))
 
 
 func _card(it: Dictionary, at: Vector2) -> void:
@@ -193,9 +215,9 @@ func _card(it: Dictionary, at: Vector2) -> void:
 	_buy_key(it, Rect2(8, 120, CARD_W - 16, 20), "立即抢购", card)
 
 
-## 买过几次：卡片右上角贴一个红「×N」。
+## 买过几次：卡片右上角贴一个红「×N」（收藏品数手里有几个）。
 func _badge(it: Dictionary, parent: Control, at: Vector2) -> void:
-	var have := int(Game.bought.get(it.id, 0))
+	var have := int((Game.owned if it.get("keep", false) else Game.bought).get(it.id, 0))
 	if have <= 0:
 		return
 	var r := ColorRect.new()
@@ -226,8 +248,10 @@ func _buy_key(it: Dictionary, r: Rect2, text: String, parent: Control) -> void:
 		_key(text, r, KEY_BUY, KEY_BUY_HOVER, func() -> void: _buy(it), parent)
 
 
-## 买不了的原因（按键上直接写）：钱不够 / 没有警告可撤。空 = 能买。
+## 买不了的原因（按键上直接写）：已经有了 / 钱不够 / 没有警告可撤。空 = 能买。
 func _why_not(it: Dictionary) -> String:
+	if Game.sold_out(it):
+		return "已拥有"
 	if it.id == "unwarn" and Game.warnings <= 0:
 		return "没有警告"
 	if Game.coins < int(it.price):
@@ -240,8 +264,9 @@ func _buy(it: Dictionary) -> void:
 		Sfx.play(self, &"buy_fail")
 		return
 	Sfx.play(self, &"buy")
-	Achievements.note_bought()
-	_say("馆长警告 -1，马上生效。" if it.id == "unwarn" else "下单成功！明晚上班前送到。")
+	Achievements.note_bought(str(it.id))
+	var toast := "馆长警告 -1，马上生效。" if it.id == "unwarn" else "下单成功！明晚上班前送到。"
+	_say(str(INFO.get(it.id, {}).get("toast", toast)))
 	_refresh_header()
 	if _detail != "":
 		_show_detail(_detail)
@@ -276,7 +301,8 @@ func _show_detail(id: String) -> void:
 	var w := SCREEN.end.x - x - 10
 	_label(str(it.name), Vector2(x, 60), INK, 28)
 	_price(int(it.price), Vector2(x, 92), _page, 0, false)
-	_label("已售 " + str(info.get("sold", "")), Vector2(x + 60, 100), DIM)
+	var price_w := FONT.get_string_size(str(it.price), HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
+	_label("已售 " + str(info.get("sold", "")), Vector2(x + maxf(60, price_w + 30), 100), DIM)
 	var desc := _label(str(it.desc), Vector2(x, 124), INK, 14, w)
 	desc.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	_label("买家评价", Vector2(x, 160), INK)
@@ -289,6 +315,9 @@ func _show_detail(id: String) -> void:
 func _on_back() -> void:
 	if _detail != "":
 		_show_grid()
+	elif _grid_page > 0:
+		_grid_page = 0
+		_show_grid()
 	else:
 		_pick = "返回"
 
@@ -297,6 +326,10 @@ func _clear_page() -> void:
 	for c in _page.get_children():
 		c.queue_free()
 	_back_label("← 返回列表" if _detail != "" else "← 返回")
+	if _more != null:
+		_more.visible = _detail == "" and _grid_page == 0
+	if _note != null:
+		_note.text = "收藏品，买了一直留着" if _grid_page > 0 else "买的东西管下一晚"
 
 
 func _back_label(s: String) -> void:

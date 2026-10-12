@@ -1,0 +1,251 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+<!-- 奶龙写真：二次元奶龙娘（商店 23 硬币「奶龙写真」）。穿奶龙连帽衫，帽子就是奶龙的头，脸从奶龙张大的嘴里探出来。
+     渲染：python3 美术/_工具/奶龙写真.py（Chrome 无头截图 → 美术/15_奶龙写真/nailong_photo.png，再拷进工程）。 -->
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff4cf"/>
+    <stop offset="0.55" stop-color="#ffe9e4"/>
+    <stop offset="1" stop-color="#ffd9e6"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0.5" cy="0.42" r="0.55">
+    <stop offset="0" stop-color="#fffbe9" stop-opacity="1"/>
+    <stop offset="1" stop-color="#fffbe9" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="hood" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ffe35c"/>
+    <stop offset="0.6" stop-color="#ffcf3a"/>
+    <stop offset="1" stop-color="#f5ad2c"/>
+  </linearGradient>
+  <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffd84a"/>
+    <stop offset="1" stop-color="#f7b431"/>
+  </linearGradient>
+  <radialGradient id="belly" cx="0.45" cy="0.35" r="0.7">
+    <stop offset="0" stop-color="#fffaf0"/>
+    <stop offset="1" stop-color="#f6e2bf"/>
+  </radialGradient>
+  <radialGradient id="hoodEye" cx="0.38" cy="0.32" r="0.75">
+    <stop offset="0" stop-color="#e9ee8a"/>
+    <stop offset="0.55" stop-color="#bfc548"/>
+    <stop offset="1" stop-color="#8d9431"/>
+  </radialGradient>
+  <linearGradient id="mouthIn" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#8a3c3c"/>
+    <stop offset="1" stop-color="#5e2834"/>
+  </linearGradient>
+  <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff0b8"/>
+    <stop offset="0.5" stop-color="#ffd98a"/>
+    <stop offset="1" stop-color="#f6b866"/>
+  </linearGradient>
+  <linearGradient id="hairDark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#e9b45e"/>
+    <stop offset="1" stop-color="#d98f4c"/>
+  </linearGradient>
+  <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff1e6"/>
+    <stop offset="1" stop-color="#ffe2d2"/>
+  </linearGradient>
+  <linearGradient id="iris" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4b3a1e"/>
+    <stop offset="0.45" stop-color="#8f7a22"/>
+    <stop offset="0.8" stop-color="#d7c446"/>
+    <stop offset="1" stop-color="#f2e88a"/>
+  </linearGradient>
+  <radialGradient id="blush" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#ff8fa3" stop-opacity="0.75"/>
+    <stop offset="1" stop-color="#ff8fa3" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="paw" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#9a7a50"/>
+    <stop offset="1" stop-color="#6e5236"/>
+  </linearGradient>
+  <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur stdDeviation="6"/>
+  </filter>
+  <clipPath id="faceClip">
+    <path d="M194,352 C194,436 244,498 300,516 C356,498 406,436 406,352 C404,300 360,268 300,268 C240,268 196,300 196,352 Z"/>
+  </clipPath>
+  <g id="sparkle">
+    <path d="M0,-14 C2,-3 3,-2 14,0 C3,2 2,3 0,14 C-2,3 -3,2 -14,0 C-3,-2 -2,-3 0,-14 Z"/>
+  </g>
+  <g id="heart">
+    <path d="M0,6 C-10,-2 -12,-10 -6,-13 C-2,-15 0,-12 0,-9 C0,-12 2,-15 6,-13 C12,-10 10,-2 0,6 Z"/>
+  </g>
+</defs>
+
+<!-- 背景：奶黄到粉，后面一圈柔光，几颗小点 -->
+<rect width="600" height="800" fill="url(#bg)"/>
+<circle cx="300" cy="330" r="420" fill="url(#glow)"/>
+<g fill="#ffffff" opacity="0.55">
+  <circle cx="64" cy="120" r="10"/><circle cx="540" cy="90" r="14"/><circle cx="520" cy="300" r="8"/>
+  <circle cx="80" cy="330" r="7"/><circle cx="560" cy="520" r="11"/><circle cx="40" cy="560" r="12"/>
+  <circle cx="110" cy="40" r="6"/><circle cx="470" cy="30" r="6"/>
+</g>
+<g fill="#ffc2d1" opacity="0.8">
+  <use href="#heart" transform="translate(78,210) scale(1.4) rotate(-14)"/>
+  <use href="#heart" transform="translate(530,200) scale(1.1) rotate(12)"/>
+  <use href="#heart" transform="translate(548,640) scale(1.6) rotate(10)"/>
+</g>
+<g fill="#fff7c2">
+  <use href="#sparkle" transform="translate(110,150) scale(1.3)"/>
+  <use href="#sparkle" transform="translate(505,140) scale(0.9)"/>
+  <use href="#sparkle" transform="translate(545,420) scale(1.2)"/>
+  <use href="#sparkle" transform="translate(55,450) scale(0.8)"/>
+</g>
+
+<!-- 身体：奶龙连帽衫，胸前一块奶白肚皮 -->
+<path d="M40,800 C44,690 90,600 170,560 L430,560 C510,600 556,690 560,800 Z" fill="url(#body)"/>
+<path d="M520,700 C530,740 534,770 536,800 L470,800 C480,760 496,724 520,700 Z" fill="#eda22b" opacity="0.5"/>
+<path d="M140,800 C150,736 214,690 300,690 C386,690 450,736 460,800 Z" fill="url(#belly)"/>
+<path d="M300,690 C250,690 210,712 188,750" stroke="#ffffff" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.6"/>
+<!-- 帽绳 -->
+<path d="M262,590 C258,630 256,660 252,690" stroke="#fff4d6" stroke-width="6" stroke-linecap="round" fill="none"/>
+<path d="M338,590 C342,630 344,660 348,690" stroke="#fff4d6" stroke-width="6" stroke-linecap="round" fill="none"/>
+<circle cx="252" cy="694" r="8" fill="#ff9fb4"/><circle cx="348" cy="694" r="8" fill="#ff9fb4"/>
+
+<!-- 帽子外壳：奶龙的头（圆鼓鼓的一团） -->
+<path d="M120,560 C96,430 104,250 170,170 C220,110 380,110 430,170 C496,250 504,430 480,560 C440,600 160,600 120,560 Z" fill="url(#hood)"/>
+<!-- 帽子上的受光和背光 -->
+<path d="M150,250 C170,190 210,150 262,136" stroke="#fff6a8" stroke-width="10" stroke-linecap="round" fill="none" opacity="0.8"/>
+<path d="M468,330 C478,420 474,500 460,556" stroke="#eb9c28" stroke-width="12" stroke-linecap="round" fill="none" opacity="0.55"/>
+
+<!-- 奶龙的眼睛：帽顶两颗鼓起来的橄榄绿圆眼 -->
+<g>
+  <ellipse cx="208" cy="168" rx="50" ry="44" fill="#f2b532"/>
+  <ellipse cx="208" cy="164" rx="42" ry="37" fill="url(#hoodEye)"/>
+  <ellipse cx="192" cy="148" rx="13" ry="9" fill="#ffffff" opacity="0.85"/>
+  <circle cx="226" cy="178" r="4" fill="#ffffff" opacity="0.7"/>
+  <ellipse cx="392" cy="168" rx="50" ry="44" fill="#f2b532"/>
+  <ellipse cx="392" cy="164" rx="42" ry="37" fill="url(#hoodEye)"/>
+  <ellipse cx="376" cy="148" rx="13" ry="9" fill="#ffffff" opacity="0.85"/>
+  <circle cx="410" cy="178" r="4" fill="#ffffff" opacity="0.7"/>
+</g>
+
+<!-- 奶龙张大的嘴 = 帽口：里面一圈暗红，上沿一排小白牙 -->
+<path d="M150,560 C130,450 150,300 210,252 C250,222 350,222 390,252 C450,300 470,450 450,560 Z" fill="url(#mouthIn)"/>
+<g fill="#fffdf6">
+  <path d="M196,266 L208,252 L214,278 Z"/>
+  <path d="M226,246 L242,236 L242,264 Z"/>
+  <path d="M270,234 L286,231 L280,258 Z"/>
+  <path d="M314,231 L330,234 L320,258 Z"/>
+  <path d="M358,236 L374,246 L358,264 Z"/>
+  <path d="M392,252 L404,266 L386,278 Z"/>
+</g>
+<!-- 帽口一圈厚唇边（受光） -->
+<path d="M150,560 C130,450 150,300 210,252 C250,222 350,222 390,252 C450,300 470,450 450,560" stroke="#ffd94e" stroke-width="12" fill="none" stroke-linejoin="round"/>
+<path d="M162,300 C180,262 200,246 222,236" stroke="#fff3a0" stroke-width="5" stroke-linecap="round" fill="none"/>
+
+<!-- 后面的头发（披在帽子里） -->
+<path d="M176,330 C160,420 160,520 176,600 L232,600 C222,520 220,430 228,350 Z" fill="url(#hairDark)"/>
+<path d="M424,330 C440,420 440,520 424,600 L368,600 C378,520 380,430 372,350 Z" fill="url(#hairDark)"/>
+
+<!-- 脖子 -->
+<path d="M272,500 L272,560 C284,574 316,574 328,560 L328,500 Z" fill="#ffd8c6"/>
+<!-- 脸 -->
+<path d="M194,352 C194,436 244,498 300,516 C356,498 406,436 406,352 C404,300 360,268 300,268 C240,268 196,300 196,352 Z" fill="url(#skin)"/>
+<!-- 刘海投在额头上的影子 -->
+<g clip-path="url(#faceClip)">
+  <path d="M190,330 C220,372 252,348 270,372 C286,346 316,370 330,352 C350,376 376,350 410,366 L410,260 L190,260 Z" fill="#ffd0c0" opacity="0.7"/>
+</g>
+
+<!-- 眉毛 -->
+<path d="M228,344 C240,338 254,338 266,342" stroke="#d29a5a" stroke-width="3" stroke-linecap="round" fill="none"/>
+<path d="M334,342 C346,338 360,338 372,344" stroke="#d29a5a" stroke-width="3" stroke-linecap="round" fill="none"/>
+
+<!-- 眼睛（左） -->
+<g>
+  <path d="M220,392 C220,368 236,360 250,360 C266,360 280,370 280,394 C280,422 266,438 250,438 C234,438 220,420 220,392 Z" fill="#ffffff"/>
+  <ellipse cx="251" cy="400" rx="24" ry="33" fill="url(#iris)"/>
+  <ellipse cx="251" cy="404" rx="12" ry="17" fill="#3a2a16"/>
+  <path d="M232,420 C240,430 262,430 270,420 C266,432 236,432 232,420 Z" fill="#fff6a8" opacity="0.8"/>
+  <ellipse cx="241" cy="386" rx="9" ry="12" fill="#ffffff"/>
+  <circle cx="262" cy="416" r="4.5" fill="#ffffff"/>
+  <circle cx="256" cy="378" r="2.5" fill="#ffffff"/>
+  <!-- 上睫毛线 -->
+  <path d="M214,392 C218,370 234,358 252,358 C268,358 280,366 284,380 L280,382 C274,372 264,365 252,365 C236,365 224,374 220,394 Z" fill="#4a2f22"/>
+  <path d="M218,388 L206,394 L216,380 Z" fill="#4a2f22"/>
+  <path d="M234,436 C244,442 258,442 268,436" stroke="#c98a6a" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+</g>
+<!-- 眼睛（右）：wink -->
+<g fill="none" stroke="#4a2f22" stroke-linecap="round">
+  <path d="M318,406 C328,380 368,380 380,406" stroke-width="8"/>
+  <path d="M380,404 L392,398" stroke-width="5"/>
+  <path d="M374,392 L386,384" stroke-width="4.5"/>
+  <path d="M332,412 C340,418 358,418 366,412" stroke="#c98a6a" stroke-width="2.5"/>
+</g>
+
+<!-- 腮红 -->
+<ellipse cx="232" cy="454" rx="26" ry="14" fill="url(#blush)"/>
+<ellipse cx="368" cy="454" rx="26" ry="14" fill="url(#blush)"/>
+<g stroke="#ff7f97" stroke-width="2" stroke-linecap="round" opacity="0.7">
+  <path d="M222,458 L228,448"/><path d="M232,458 L238,448"/><path d="M242,458 L248,448"/>
+  <path d="M356,458 L362,448"/><path d="M366,458 L372,448"/><path d="M376,458 L382,448"/>
+</g>
+<!-- 鼻子 -->
+<path d="M298,444 L302,448" stroke="#e4a090" stroke-width="2.5" stroke-linecap="round"/>
+<!-- 嘴：奶龙那样张大笑，带一颗小虎牙 -->
+<path d="M276,470 C284,468 316,468 324,470 C322,490 312,500 300,500 C288,500 278,490 276,470 Z" fill="#a6404e"/>
+<path d="M284,492 C290,484 310,484 316,492 C312,499 288,499 284,492 Z" fill="#ff8f9f"/>
+<path d="M284,470 L290,470 L287,477 Z" fill="#ffffff"/>
+<path d="M276,470 C284,467 316,467 324,470" stroke="#7a2e3a" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+
+<!-- 领口：连帽衫的下巴那一圈，把脖子包住 -->
+<path d="M196,548 C230,530 270,540 300,540 C330,540 370,530 404,548 C420,560 430,580 432,600 L168,600 C170,580 180,560 196,548 Z" fill="url(#body)"/>
+<path d="M200,550 C236,534 272,546 300,546 C328,546 364,534 400,550" stroke="#fff08a" stroke-width="5" stroke-linecap="round" fill="none"/>
+<!-- 刘海 -->
+<path d="M188,360 C184,300 220,262 260,256 C300,250 350,252 380,270 C410,290 418,330 412,366
+         C404,346 396,330 384,322 C384,344 378,356 370,364 C366,340 356,326 344,318 C342,340 334,350 326,356
+         C324,334 316,318 302,310 C298,330 288,344 276,350 C278,330 272,318 262,312 C256,336 246,348 234,356
+         C236,338 232,326 226,320 C214,334 200,348 188,360 Z" fill="url(#hair)"/>
+<!-- 刘海的发丝暗线和高光 -->
+<g stroke="#e6a95a" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.8">
+  <path d="M262,272 C262,290 264,300 262,312"/>
+  <path d="M320,268 C326,284 330,300 326,356" />
+  <path d="M232,284 C228,300 228,312 226,320"/>
+  <path d="M362,282 C370,296 372,310 370,364"/>
+</g>
+<path d="M226,290 C252,276 296,270 344,276 C366,280 382,288 392,296" stroke="#fffbe0" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.9"/>
+<!-- 两边垂下来的鬓发 -->
+<path d="M196,330 C186,380 188,440 196,500 C200,530 194,556 184,574 C206,566 216,540 214,500 C212,450 214,390 222,348 Z" fill="url(#hair)"/>
+<path d="M404,330 C414,380 412,440 404,500 C400,530 406,556 416,574 C394,566 384,540 386,500 C388,450 386,390 378,348 Z" fill="url(#hair)"/>
+<!-- 头顶一根呆毛（从帽口探出来） -->
+<path d="M300,256 C292,226 300,206 322,200 C314,214 312,232 306,256 Z" fill="url(#hair)"/>
+
+<!-- 两只奶龙爪（棕色手套）捧着脸 -->
+<path d="M120,690 C112,610 134,540 168,496 L222,520 C204,566 198,624 210,690 Z" fill="url(#body)"/>
+<path d="M200,560 C196,600 198,640 208,690 L196,690 C188,640 188,600 196,560 Z" fill="#eda22b" opacity="0.5"/>
+<path d="M480,690 C488,610 466,540 432,496 L378,520 C396,566 402,624 390,690 Z" fill="url(#body)"/>
+<path d="M400,560 C404,600 402,640 392,690 L404,690 C412,640 412,600 404,560 Z" fill="#eda22b" opacity="0.5"/>
+<g>
+  <path d="M168,520 C160,494 166,466 186,456 C204,448 222,456 226,472 C232,490 226,512 210,524 C196,532 176,532 168,520 Z" fill="url(#paw)"/>
+  <ellipse cx="186" cy="460" rx="9" ry="12" fill="#86683f"/>
+  <ellipse cx="204" cy="454" rx="9" ry="12" fill="#8e7046"/>
+  <ellipse cx="220" cy="462" rx="8" ry="11" fill="#86683f"/>
+  <path d="M180,476 C190,470 202,470 212,478" stroke="#b39468" stroke-width="3" stroke-linecap="round" fill="none"/>
+</g>
+<g>
+  <path d="M432,520 C440,494 434,466 414,456 C396,448 378,456 374,472 C368,490 374,512 390,524 C404,532 424,532 432,520 Z" fill="url(#paw)"/>
+  <ellipse cx="414" cy="460" rx="9" ry="12" fill="#86683f"/>
+  <ellipse cx="396" cy="454" rx="9" ry="12" fill="#8e7046"/>
+  <ellipse cx="380" cy="462" rx="8" ry="11" fill="#86683f"/>
+  <path d="M420,476 C410,470 398,470 388,478" stroke="#b39468" stroke-width="3" stroke-linecap="round" fill="none"/>
+</g>
+<!-- 袖口一圈 -->
+<path d="M170,526 C188,540 208,536 218,522" stroke="#ffe26a" stroke-width="10" stroke-linecap="round" fill="none"/>
+<path d="M430,526 C412,540 392,536 382,522" stroke="#ffe26a" stroke-width="10" stroke-linecap="round" fill="none"/>
+
+<!-- 头顶的小音符/闪光 -->
+<g fill="#ffffff">
+  <use href="#sparkle" transform="translate(440,250) scale(0.9)"/>
+  <use href="#sparkle" transform="translate(402,372) scale(0.7)"/>
+  <use href="#sparkle" transform="translate(158,300) scale(0.6)"/>
+</g>
+
+<!-- 写真封面的字 -->
+<g font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-weight="700">
+  <text x="36" y="760" font-size="44" fill="#ffffff" stroke="#f08aa4" stroke-width="8" paint-order="stroke" letter-spacing="2">奶龙写真</text>
+  <text x="40" y="790" font-size="18" fill="#f08aa4" letter-spacing="3">VOL.1 · 限定版</text>
+  <text x="560" y="60" font-size="22" fill="#f6a24a" text-anchor="end" letter-spacing="2">♡ NAILONG ♡</text>
+</g>
+</svg>

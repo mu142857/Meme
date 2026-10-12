@@ -2,7 +2,7 @@ class_name Closeup
 extends CanvasLayer
 
 ## 特写：点了某样东西以后，周围压暗（16,12,22，0 → 75%，0.3 秒），中间出一张大图。点哪里都关掉。
-## 申请单：show_form(数据)；一张纸（馆规）：show_paper(标题, 几条)；分区对照表：show_units(Data/units.json)。抽屉的托盘垫在后面，申请单按 2 倍放大（像素画整数倍放大才不糊）。
+## 申请单：show_form(数据)；一张纸：show_paper(标题, 几条)；软木板上的便利贴：show_note；拍立得：show_photo；分区对照表：show_units(Data/units.json)。抽屉的托盘垫在后面，申请单按 2 倍放大（像素画整数倍放大才不糊）。
 ## 申请单上每一格只写值、不写栏名，顺序和档案的五个字段一样：名字、走红时间、识别类型、来自哪里；
 ## 下面三行写申请事由；左下角（章的左边）写前往哪个单元。照片框里放来访者平时的样子（梗图保持高清）。
 ## 第 140 层：盖在切页箭头和便利贴上，在设置菜单下面。
@@ -118,20 +118,170 @@ func show_paper(title: String, lines: Array) -> void:
 	head.add_theme_font_size_override("font_size", 14)
 	head.add_theme_color_override("font_color", INK)
 	box.add_child(head)
+	# 条数多了（超过 10 条）分成左右两栏，不然纸比屏幕还高
+	var two := lines.size() > 10
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 14)
+	box.add_child(cols)
+	var col_boxes := []
+	for c in (2 if two else 1):
+		var cb := VBoxContainer.new()
+		cb.add_theme_constant_override("separation", 3)
+		cols.add_child(cb)
+		col_boxes.append(cb)
+	var half := ceili(lines.size() / 2.0)
 	for i in lines.size():
 		var l := Label.new()
 		l.text = "%d. %s" % [i + 1, lines[i]]
 		l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
-		l.custom_minimum_size.x = 344
+		l.custom_minimum_size.x = 206 if two else 344
 		l.add_theme_font_override("font", FONT)
 		l.add_theme_font_size_override("font_size", 14)
 		l.add_theme_color_override("font_color", INK)
 		l.add_theme_constant_override("line_spacing", -2)
-		box.add_child(l)
+		col_boxes[1 if two and i >= half else 0].add_child(l)
 	_form.add_child(paper)
 	paper.reset_size()
 	paper.position = ((Vector2(480, 270) - paper.get_combined_minimum_size()) * 0.5).floor()
 	_pop_in()
+
+
+## 软木板上的一张便利贴（馆规分好的一类）：放大成一张方纸，颜色跟板上那张一样。没有描边：
+## 上沿一条深一档的粘胶带，右下角折起一角（折角深一档，外面那一角空着）。title 一行，下面 lines 一条一条编号，自动折行。
+const NOTE_COLORS := {   # 纸面、粘胶带（从 Art/boards/prop_sticky_*.png 取的色）
+	"yellow": [Color8(236, 214, 122), Color8(222, 196, 102)],
+	"pink": [Color8(234, 178, 188), Color8(216, 154, 168)],
+	"blue": [Color8(170, 196, 226), Color8(148, 174, 210)],
+	"green": [Color8(188, 214, 160), Color8(166, 194, 138)],
+}
+const NOTE_W := 210.0
+const NOTE_FOLD := 16.0
+
+
+func show_note(title: String, lines: Array, color: String) -> void:
+	_new_form()
+	var c: Array = NOTE_COLORS.get(color, NOTE_COLORS.yellow)
+	var note := PanelContainer.new()
+	var pad := StyleBoxEmpty.new()
+	pad.content_margin_left = 12
+	pad.content_margin_right = 12
+	pad.content_margin_top = 16
+	pad.content_margin_bottom = 14
+	note.add_theme_stylebox_override("panel", pad)
+	note.custom_minimum_size.x = NOTE_W
+	note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	note.draw.connect(func() -> void:
+		var s := note.size
+		var f := NOTE_FOLD
+		note.draw_colored_polygon(PackedVector2Array([Vector2.ZERO, Vector2(s.x, 0), Vector2(s.x, s.y - f),
+			Vector2(s.x - f, s.y), Vector2(0, s.y)]), c[0])
+		note.draw_rect(Rect2(0, 0, s.x, 8), c[1])                                   # 粘胶带
+		note.draw_colored_polygon(PackedVector2Array([Vector2(s.x, s.y - f), Vector2(s.x - f, s.y),
+			Vector2(s.x - f, s.y - f)]), c[0].darkened(0.14)))                      # 折角
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	note.add_child(box)
+	var head := _plain(title)
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(head)
+	for i in lines.size():
+		var l := _plain("%d.%s" % [i + 1, lines[i]])
+		l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+		l.custom_minimum_size.x = NOTE_W - 24
+		l.add_theme_constant_override("line_spacing", -2)
+		box.add_child(l)
+	_form.add_child(note)
+	note.reset_size()
+	note.position = ((Vector2(480, 270) - note.get_combined_minimum_size()) * 0.5).floor()
+	_pop_in()
+
+
+## 软木板上的一张拍立得：前任拍的监控截图（那个单元的走廊 + 一位真梗，梗图保持高清），白边，下面两行手写的话。
+## 全身像站在地上、脚下一团影子；下沿被切齐的（胸像）贴着照片底边。
+const PHOTO_SIZE := Vector2(168, 147)     # 和监控画面一样的比例（242×212）
+
+
+func show_photo(corridor: String, meme: String, caption: Array) -> void:
+	_new_form()
+	var frame := PanelContainer.new()
+	var fs := _paper_style()
+	fs.bg_color = Color8(246, 244, 238)
+	fs.border_color = Color8(222, 218, 206)
+	fs.set_content_margin_all(8)
+	fs.content_margin_bottom = 10
+	frame.add_theme_stylebox_override("panel", fs)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(box)
+	var shot := Control.new()
+	shot.custom_minimum_size = PHOTO_SIZE
+	shot.clip_contents = true
+	shot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(shot)
+	var bg := TextureRect.new()
+	bg.texture = load(corridor)
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_SCALE
+	bg.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	bg.size = PHOTO_SIZE
+	shot.add_child(bg)
+	var tex: Texture2D = load(meme)
+	var cut := _bottom_cut(tex)
+	var floor_y := PHOTO_SIZE.y if cut else PHOTO_SIZE.y * 0.9
+	var k := minf(PHOTO_SIZE.x * 0.8 / tex.get_width(), PHOTO_SIZE.y * (0.85 if cut else 0.66) / tex.get_height())
+	var body_size := tex.get_size() * k
+	if not cut:                                                 # 脚下的影子
+		var shadow := Control.new()
+		shadow.position = Vector2(PHOTO_SIZE.x * 0.5, floor_y)
+		shadow.draw.connect(func() -> void:
+			shadow.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.25))
+			shadow.draw_circle(Vector2.ZERO, body_size.x * 0.42, Color(0.05, 0.06, 0.1, 0.4)))
+		shot.add_child(shadow)
+	var body := TextureRect.new()
+	body.texture = tex
+	body.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	body.stretch_mode = TextureRect.STRETCH_SCALE
+	body.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	body.size = body_size
+	body.position = Vector2((PHOTO_SIZE.x - body_size.x) * 0.5, floor_y - body_size.y).floor()
+	shot.add_child(body)
+	var tint := ColorRect.new()                                 # 监控截图的冷绿、发旧
+	tint.color = Color(0.32, 0.42, 0.4, 0.22)
+	tint.size = PHOTO_SIZE
+	shot.add_child(tint)
+	for line: String in caption:
+		var l := _plain(line)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.add_child(l)
+	_form.add_child(frame)
+	frame.reset_size()
+	frame.position = ((Vector2(480, 270) - frame.get_combined_minimum_size()) * 0.5).floor()
+	_pop_in()
+
+
+# 图的下沿是不是被切齐的（最底下一排有四分之一以上不透明）。
+func _bottom_cut(tex: Texture2D) -> bool:
+	var img := tex.get_image()
+	img.decompress()
+	var n := 0
+	var total := 0
+	for x in range(0, img.get_width(), maxi(1, img.get_width() / 64)):
+		total += 1
+		if img.get_pixel(x, img.get_height() - 2).a > 0.2:
+			n += 1
+	return float(n) / total > 0.25
+
+
+func _new_form() -> void:
+	if _form != null:
+		_form.queue_free()
+	_form = Control.new()
+	_form.mouse_filter = Control.MOUSE_FILTER_STOP
+	_form.gui_input.connect(_click_close)
+	_root.add_child(_form)
 
 
 ## 分区对照表（第二页夹子条上那张）：六个单元（A～E 加禁区 F）两列排，每格左边贴一张那个单元走廊的照片（监控截图，保持高清），
@@ -251,3 +401,30 @@ func _text(s: String, glyph_top: Vector2, color: Color) -> Label:
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_form.add_child(l)
 	return l
+
+
+## 第二页墙上的奶龙写真（商店收藏品）：一张白边相片，里面是高清的写真大图（Art/shop/nailong_photo.png，600×800）。
+const PINUP_SIZE := Vector2(168, 224)
+
+
+func show_pinup() -> void:
+	_new_form()
+	var frame := PanelContainer.new()
+	var fs := _paper_style()
+	fs.bg_color = Color8(246, 244, 238)
+	fs.border_color = Color8(222, 218, 206)
+	fs.set_content_margin_all(8)
+	frame.add_theme_stylebox_override("panel", fs)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pic := TextureRect.new()
+	pic.texture = preload("res://Art/shop/nailong_photo.png")
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_SCALE
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	pic.custom_minimum_size = PINUP_SIZE
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(pic)
+	_form.add_child(frame)
+	frame.reset_size()
+	frame.position = ((Vector2(480, 270) - frame.get_combined_minimum_size()) * 0.5).floor()
+	_pop_in()

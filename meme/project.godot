@@ -24,6 +24,7 @@ config/icon="res://icon.svg"
 Settings="*res://Shared/settings.gd"
 Game="*res://Shared/game.gd"
 Achievements="*res://Shared/achievements.gd"
+Cloud="*res://Shared/cloud.gd"
 
 [display]
 

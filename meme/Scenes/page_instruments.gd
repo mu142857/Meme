@@ -4,8 +4,10 @@ extends Node2D
 ## 传送抽屉、电话、接线盒和线。图层由 美术/_工具/同步到工程.py 生成在 page_instruments.tscn 里。
 ##
 ## 传送抽屉：有东西送到时到件灯亮（set_delivery），点抽屉 → drawer_clicked。
-## 软木板：点一下 → cork_clicked（Main 打开馆规，Data/rules.json）。
+## 软木板：上面钉的 8 样东西各点各的 → cork_clicked(节点名)（Main 按 Data/rules.json 的 items 打开）：
+##   5 张便利贴是分好类的馆规，3 张拍立得是前任拍的真梗照片。板子本身只悬停、不点。
 ## 夹子条最右边那张分区对照表：点一下 → units_clicked（Main 打开大图，Data/units.json）。
+## 奶龙写真（商店第二页的收藏品）：买了以后一张拍立得贴在接线盒下面的墙上，点一下 → pinup_clicked（Main 打开大图）。
 ## 解锁了的仪器点一下 → tool_clicked(tool)（Main 打开它的检测页：测温枪 → temp_view.gd，情绪扫描仪 → scanner_view.gd，
 ## 电话 → phone_view.gd，原图透镜 → lens_view.gd）。
 ## 悬停预览：鼠标停在软木板、分区对照表、抽屉、电话、各样仪器上时，那样东西亮一点，旁边浮出一张小卡片：
@@ -17,8 +19,9 @@ extends Node2D
 ##   哪晚解锁哪样见 Game.UNLOCK_NIGHT；换晚上时（Game.night_changed）重新排一次。
 
 signal drawer_clicked
-signal cork_clicked      # 点了软木板：看馆规
+signal cork_clicked(item: String)   # 点了软木板上的一样东西（Note1…Note8）
 signal units_clicked     # 点了分区对照表
+signal pinup_clicked     # 点了墙上的奶龙写真
 signal tool_clicked(tool: StringName)   # 点了一样已经解锁的仪器（测温枪……）
 
 const SOFT: Texture2D = preload("res://Art/light/light_soft.png")
@@ -58,16 +61,27 @@ func _ready() -> void:
 	_hover(hit, "传送抽屉", func() -> String:
 		return "到件了，点开看申请单。" if $Drawer/LampOn.visible else "空的。来访者的申请单会从这里送来。", [$Drawer])
 	var cork: Array = JSON.parse_string(FileAccess.get_file_as_string("res://Art/page2.json")).board_cork_big
-	var ch := Control.new()
+	var ch := Control.new()                       # 板子：垫在纸条下面，只悬停
 	ch.position = Vector2(cork[0], cork[1])
 	ch.size = Vector2(cork[2], cork[3])
-	ch.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	ch.gui_input.connect(func(e: InputEvent) -> void:
-		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-			ch.accept_event()
-			cork_clicked.emit())
 	add_child(ch)
-	_hover(ch, "馆规（前任手抄）", func() -> String: return "点开看：真梗该是什么样。", [$Cork])
+	_hover(ch, "馆规（前任手抄）", func() -> String: return "纸条和照片一张一张点开看。", [$Cork/Board])
+	var items: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://Data/rules.json")).items
+	for key: String in items:
+		var it: Dictionary = items[key]
+		var node: Sprite2D = get_node("Cork/" + key)
+		var area := Control.new()
+		area.position = node.position
+		area.size = node.texture.get_size()
+		area.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		area.gui_input.connect(func(e: InputEvent) -> void:
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+				area.accept_event()
+				cork_clicked.emit(key))
+		add_child(area)
+		var title := "馆规：" + str(it.title) if it.type == "note" else "前任拍的照片"
+		var hint := "点开看。" if it.type == "note" else "点开看：%s单元。" % it.unit
+		_hover(area, title, func() -> String: return hint, [node])
 	var chart: Sprite2D = $Rail/UnitChart
 	var uh := Control.new()
 	uh.position = chart.position
@@ -103,6 +117,7 @@ func _ready() -> void:
 		var text: String = spec[3]
 		_hover(area, spec[1], func() -> String:
 			return text if Game.unlocked(tool) else "第 %d 晚解锁。" % int(Game.UNLOCK_NIGHT.get(tool, 1)), [node])
+	_build_pinup()
 	_build_tip()
 
 
@@ -200,6 +215,34 @@ func _light(n: String, at: Vector2, span: Vector2, color: Color, energy: float, 
 	l.energy = energy
 	l.range_item_cull_mask = cull
 	add_child(l)
+
+
+## 墙上的奶龙写真：一张拍立得（美术/_工具/奶龙写真.py），买了才贴出来（Game.owned）。
+func _build_pinup() -> void:
+	var pin := Sprite2D.new()
+	pin.name = "Pinup"
+	pin.texture = preload("res://Art/shop/prop_nailong_polaroid.png")
+	pin.centered = false
+	pin.position = Vector2(250, 212)
+	pin.light_mask = LIT_MASK
+	add_child(pin)
+	var area := Control.new()
+	area.position = pin.position
+	area.size = pin.texture.get_size()
+	area.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	area.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			area.accept_event()
+			pinup_clicked.emit())
+	add_child(area)
+	_hover(area, "奶龙写真", func() -> String: return "在前任小铺买的。点开看。", [pin])
+	var refresh := func() -> void:
+		var have := Game.owned.has("nailong_photo")
+		pin.visible = have
+		area.visible = have
+	Game.owned_changed.connect(refresh)
+	Game.night_changed.connect(refresh)
+	refresh.call()
 
 
 func _apply_unlocks() -> void:

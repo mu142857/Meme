@@ -127,7 +127,7 @@ static func _fmt(list: Array) -> String:
 
 
 func _panicking(tt: float) -> bool:
-	return fmod(tt, PANIC_EVERY) < PANIC_LEN
+	return fposmod(tt, PANIC_EVERY) < PANIC_LEN
 
 
 ## 纸带上 tt 时刻的波形高度（-1～1）。
@@ -140,27 +140,51 @@ func _wave(tt: float) -> float:
 	return clampf(y, -1.0, 1.0)
 
 
+## 纸带按像素画（作者：波也要像素画）：一切都落在整像素上，纸每走一格就是整整 1 像素；
+## 波形每一列一个像素，相邻两列之间竖着连上（尖峰是一整根竖条，不是斜的细线）。
 func _draw_paper() -> void:
-	var w := PAPER.size.x
-	var h := PAPER.size.y
-	_paper.draw_rect(Rect2(Vector2.ZERO, PAPER.size), PAPER_COL)
-	var scroll := fmod(_t * 24.0, 12.0)
-	for i in range(0, int(w / 12.0) + 2):                # 格子跟着纸一起往左走
-		var x := i * 12.0 - scroll
-		if x >= 0.0 and x < w:
-			_paper.draw_rect(Rect2(x, 0, 1, h), GRID)
-	for y in [h * 0.25, h * 0.5, h * 0.75]:
-		_paper.draw_rect(Rect2(0, y, w, 1), GRID)
-	var mid := h * 0.5
-	var prev := Vector2(-1, -1)
-	var prev2 := Vector2(-1, -1)
-	for x in range(0, int(w), 1):
-		var tt := _t - (w - x) / 24.0                    # 最右边是现在，往左是刚才
-		var p := Vector2(x, roundf(mid - _wave(tt) * (h * 0.42)))
-		var p2 := Vector2(x, roundf(mid + 14.0 - sin(tt * 1.7) * 4.0 * (0.2 if _mode == "flat" else 1.0)))
-		if prev.x >= 0.0:
-			_paper.draw_line(prev, p, WAVE, 1.0)
-			_paper.draw_line(prev2, p2, Color(WAVE2, 0.6), 1.0)
-		prev = p
-		prev2 = p2
-	_paper.draw_rect(Rect2(w - 3, prev.y - 1, 3, 3), Color8(150, 40, 56))   # 笔尖
+	var w := int(PAPER.size.x)
+	var h := int(PAPER.size.y)
+	var moved := int(_t * 24.0)                          # 纸一共走了几像素
+	_px(0, 0, w, h, PAPER_COL)
+	_px(0, 0, w, 1, Color8(248, 245, 236))               # 上沿受光
+	_px(0, h - 2, w, 2, Color8(218, 212, 196))           # 下沿背光
+	for x in range(-(moved % 12), w, 12):                 # 竖格线跟着纸走
+		if x >= 0:
+			_px(x, 4, 1, h - 8, GRID)
+	for x in range(-(moved % 6) + 3, w, 6):               # 格子中间的小点
+		if x >= 0:
+			for y in range(10, h - 8, 12):
+				_px(x, y, 1, 1, GRID)
+	for y in [int(h * 0.25), int(h * 0.75)]:
+		_px(0, y, w, 1, GRID)
+	_px(0, int(h * 0.5), w, 1, Color8(212, 204, 188))    # 中线深一点
+	for x in range(-(moved % 8) + 2, w, 8):               # 两边的走纸孔
+		if x >= 0:
+			_px(x, 1, 2, 2, Color8(206, 198, 182))
+			_px(x, h - 5, 2, 2, Color8(206, 198, 182))
+	var mid := int(h * 0.5)
+	var amp := h * 0.42
+	var prev := -1
+	var prev2 := -1
+	for x in w:
+		var tt := float(moved - (w - 1 - x)) / 24.0       # 最右边是现在，往左是刚才
+		var y := clampi(mid - roundi(_wave(tt) * amp), 3, h - 4)
+		var y2 := clampi(mid + 14 - roundi(sin(tt * 1.7) * 4.0 * (0.2 if _mode == "flat" else 1.0)), 3, h - 4)
+		var top := y if prev < 0 else mini(prev, y)
+		var bot := y if prev < 0 else maxi(prev, y)
+		_px(x, top, 1, bot - top + 1, WAVE)
+		_px(x, bot + 1, 1, 1, Color(WAVE, 0.3))           # 墨洇开一点
+		var t2 := y2 if prev2 < 0 else mini(prev2, y2)
+		var b2 := y2 if prev2 < 0 else maxi(prev2, y2)
+		_px(x, t2, 1, b2 - t2 + 1, Color(WAVE2, 0.65))
+		prev = y
+		prev2 = y2
+	_px(w - 2, 0, 1, prev - 1, Color8(168, 166, 180))    # 笔杆
+	_px(w - 3, prev - 1, 3, 3, Color8(150, 40, 56))      # 笔尖
+	_px(w - 3, prev - 1, 1, 1, Color8(206, 92, 104))
+
+
+func _px(x: int, y: int, w: int, h: int, c: Color) -> void:
+	if w > 0 and h > 0:
+		_paper.draw_rect(Rect2(x, y, w, h), c)

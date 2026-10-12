@@ -15,6 +15,7 @@ var _ring: Control
 var _note: Label
 var _result: Label
 var _lit := false                            # 这一位照过了：圆里显出真身
+var debug_point := Vector2(-1, -1)           # 调试截图：透镜对准这里（不看鼠标）
 
 
 func _build() -> void:
@@ -64,7 +65,7 @@ func _shine() -> void:
 		_note.text = "透镜今晚已经照过一位了，要充一天电。明晚再用。"
 		return
 	var body: Sprite2D = _mirror.body
-	if body.texture == null or not body.is_pixel_opaque(body.to_local(_ring.get_global_mouse_position())):
+	if body.texture == null or not body.is_pixel_opaque(body.to_local(_point())):
 		_note.text = "没照到它。对准它身上再点。"
 		return
 	Game.lens_used = true
@@ -97,7 +98,7 @@ func _synced() -> void:
 	_truth.scale = body.scale
 	_truth.position = body.position
 	if _truth.visible and _truth.texture != null:
-		var p := _truth.to_local(_ring.get_global_mouse_position()) - _truth.offset
+		var p := _truth.to_local(_point()) - _truth.offset
 		if _truth.flip_h:
 			p.x = _truth.texture.get_width() - p.x
 		var m: ShaderMaterial = _truth.material
@@ -107,8 +108,13 @@ func _synced() -> void:
 	_ring.queue_redraw()
 
 
+## 透镜在哪（全局坐标）：鼠标；调试时是 debug_point。
+func _point() -> Vector2:
+	return debug_point if debug_point.x >= 0.0 else _ring.get_global_mouse_position()
+
+
 func _draw_ring() -> void:
-	var p := _ring.get_local_mouse_position()
+	var p := _point() - _ring.global_position
 	if not Rect2(Vector2.ZERO, VIEW.size).has_point(p):
 		return
 	var c := Color(0.95, 0.9, 0.7, 0.85) if not (Game.lens_used and not _lit) else Color(0.6, 0.58, 0.6, 0.5)

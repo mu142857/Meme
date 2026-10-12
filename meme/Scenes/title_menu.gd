@@ -2,9 +2,11 @@ class_name TitleMenu
 extends Control
 
 ## 开始页面：开机以后，右边档案电脑的屏幕上出一个菜单（这时还进不了第二页）。
-##   继续游戏  只有一局里从设置「返回主菜单」叫回来时才有（can_continue）：从停下的地方接着玩
+##   继续游戏  一局里从设置「返回主菜单」叫回来时有（can_continue）：从停下的地方接着玩；
+##             有存档时（每过完一天存一次，Shared/cloud.gd）写「继续：第 N 天」（saved_night），从那一天开头接着玩
 ##   开始游戏  点开分成左右两半：右半「开始教学」，左半「直接开始」（暗的，要先关注作者）
-##   排行榜    Toy 上线以后接 SDK 的榜单（Settings.toy_* 现在还没接，先写「上线后开放」）
+##   排行榜    天数榜、成就榜（Scenes/leaderboard_page.gd，整页盖上来）
+##   成就      Scenes/achievement_page.gd
 ## 「直接开始」没关注时弹关注卡：去关注 / 我已关注（网页上会去查；不在网页上直接放行，方便测试）。
 ## 版本号连点 DEV_TAPS 下（两下之间不超过 DEV_TAP_GAP 毫秒）开关开发者模式（Shared/dev_panel.gd）：手机上没有 F8。
 ## 开了就算关注了，正停在「直接开始」或关注卡这一页的话，回到刷新过的开始游戏页。
@@ -31,6 +33,8 @@ const GRACE_MS := 300       # 换页以后这么久里不认点击：连点两�
 
 var _page: Control
 var can_continue := false
+var saved_night := 0        # 存档里的一局下一天是第几天（> 1 时「继续」写成「继续：第 N 天」）
+var _at_main := false       # 正停在首页（云存档读回来以后要刷新「继续」）
 var locked := false         # 已经选了开局 / 继续，淡出途中再点都不算（Main 设）
 var _ready_at := 0
 var _follow_hint: Label     # 「我已关注」下面的查询结果
@@ -47,14 +51,26 @@ func _ready() -> void:
 	material = m
 	_show_main()
 	Game.dev_changed.connect(_on_dev)
+	Cloud.changed.connect(_on_save_changed)
+
+
+## 云存档读回来了（可能多了一局存档）：停在首页、又不是一局里叫回来的，就刷新一下。
+func _on_save_changed() -> void:
+	if not _at_main or locked or (can_continue and saved_night == 0):
+		return
+	can_continue = Cloud.has_run()
+	saved_night = Cloud.run_night() if can_continue else 0
+	_show_main()
 
 
 func _show_main() -> void:
 	_clear()
 	_text("2026 梗档案馆", Vector2(0, 30), WHITE, true)
 	_text("夜班监控系统", Vector2(0, 48), DIM, true)
+	_at_main = true
 	if can_continue:
-		_button("继续游戏", Rect2(20, 74, W - 40, 26), func() -> void: continue_game.emit(), "play")
+		var label := ("继续：第 %d 天" % saved_night) if saved_night > 1 else "继续游戏"
+		_button(label, Rect2(20, 74, W - 40, 26), func() -> void: continue_game.emit(), "play")
 		_button("开始游戏", Rect2(20, 108, W - 40, 24), _show_split)
 		_button("排行榜", Rect2(20, 140, (W - 46) * 0.5, 24), _show_rank, "rank")
 		_button("成就", Rect2(26 + (W - 46) * 0.5, 140, (W - 46) * 0.5, 24), _show_achievements, "medal")
@@ -134,11 +150,11 @@ func _show_achievements() -> void:
 	page.open()
 
 
+## 排行榜：整页盖上来（Scenes/leaderboard_page.gd）。
 func _show_rank() -> void:
-	_clear()
-	_text("排行榜", Vector2(0, 40), WHITE, true)
-	_text("上线后开放", Vector2(0, 90), DIM, true)
-	_button("返回", Rect2(20, 158, 64, 22), _show_main, "back")
+	var page := LeaderboardPage.new()
+	get_tree().root.add_child(page)
+	page.open()
 
 
 # ---------------------------------------------------------------------------
@@ -146,6 +162,7 @@ func _show_rank() -> void:
 func _clear() -> void:
 	_ready_at = Time.get_ticks_msec() + GRACE_MS
 	_on_split = false
+	_at_main = false
 	if _page != null:
 		_page.queue_free()
 	_page = Control.new()

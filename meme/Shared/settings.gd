@@ -204,6 +204,10 @@ func _show_main() -> void:
 		_add_row(NAMES[key], _volume_bar(key))
 	_content.add_child(_gap(6.0))
 	_content.add_child(_button("继续", close))
+	_content.add_child(_button("排行榜", func() -> void:      # 盖在设置上面（Scenes/leaderboard_page.gd），关掉回到设置
+		var page := LeaderboardPage.new()
+		get_tree().root.add_child(page)
+		page.open()))
 	if can_return_to_title:
 		_content.add_child(_button("返回主菜单", func() -> void:
 			close()

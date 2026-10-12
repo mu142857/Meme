@@ -219,5 +219,7 @@ func _end() -> void:
 	await card.show_night(Game.night, _missed, _wrong, Game.warnings, Game.MAX_WARNINGS, _records, _correct)
 	card.queue_free()
 	Game.set_night(Game.night + 1)
+	Cloud.save_run()                             # 每过完一天存一次档：退出以后从这一天开头接着玩
+	Cloud.submit_ranks()
 	await main.begin_night()                     # 开灯 + 显示器重新开机
 	start()

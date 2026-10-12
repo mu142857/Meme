@@ -12,6 +12,7 @@ var closeup: Closeup
 
 func _ready() -> void:
 	Engine.time_scale = 40.0
+	Achievements.persist = false
 	feed = CctvFeed.new()
 	$PageMonitors.add_child(feed)
 	closeup = Closeup.new()
@@ -28,8 +29,10 @@ func _ready() -> void:
 	var visitors := 0
 	var fakes := 0
 	for n in nights:
-		var night_no := (n % 10) + 1
-		for v: Dictionary in gen.night(3, night_no):
+		var night_no := (n % 20) + 1
+		Game.night = night_no
+		Game.lens_used = false
+		for v: Dictionary in gen.night(Game.visitors_for(night_no), night_no):
 			visitors += 1
 			if v.fake:
 				fakes += 1
@@ -45,6 +48,18 @@ func _ready() -> void:
 			closeup.show_form(f)
 			await get_tree().create_timer(0.3).timeout
 			closeup.close()
+			for page: ToolPage in [ScannerView.new(), PhoneView.new(), LensView.new()]:   # 三样仪器都打开用一下
+				add_child(page)
+				page.open(feed, gen)
+				await get_tree().create_timer(0.5).timeout
+				if page is PhoneView and not v.get("contacts", []).is_empty():
+					page._dial(v.contacts[randi() % v.contacts.size()])
+					await get_tree().create_timer(6.0).timeout
+				elif page is LensView:
+					page._shine()
+					await get_tree().create_timer(0.3).timeout
+				page.close()
+				await get_tree().create_timer(0.3).timeout
 			if randf() < 0.5:
 				await feed.capture()
 			else:

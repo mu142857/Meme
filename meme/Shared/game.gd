@@ -7,6 +7,7 @@ extends Node
 
 signal night_changed
 signal dev_changed
+signal owned_changed     # 买了收藏品（第二页墙上的奶龙写真看它）
 
 ## 档案馆按类型分五个单元（设计草案 5.7）。来访者走进自己类型的单元，监控切到那个单元的机位。
 const UNITS := {"人类": "A", "画中人": "B", "动物": "C", "画中兽": "D", "实体": "E"}
@@ -35,12 +36,17 @@ const SHOP := [
 	{"id": "lookscan", "name": "外貌检测仪", "price": 4, "desc": "下一晚每一位都自动查一遍样子对不对。前几天最好用。"},
 	{"id": "liedetector", "name": "测谎服务", "price": 6, "desc": "下一晚问话时，直接告诉你它有没有说谎。越往后越值。"},
 	{"id": "unwarn", "name": "撤销一次警告", "price": 8, "desc": "馆长的警告减一。马上生效。"},
+	# 商店第二页：收藏品（keep），买了一直留在手里（记在 owned），不管下一晚。max：最多买几个（0 = 不限）。
+	{"id": "melon", "name": "保熟的瓜", "price": 15, "keep": true, "max": 0, "desc": "瓜皮和瓜粒子是金子做的。买了没啥用。"},
+	{"id": "nailong_photo", "name": "奶龙写真", "price": 23, "keep": true, "max": 1, "desc": "限定版二次元奶龙，挂在仪器页墙上点开看。"},
+	{"id": "dayshift", "name": "白班调令", "price": 200, "keep": true, "max": 1, "desc": "调去上白班，再也不用值夜班。买下就算通关。"},
 ]
 
 var night := 1
 var coins := 0
 var buffs := {}          # 这一晚生效的道具：id -> 还剩几次（假证件、赦免令）/ true（测谎、外貌检测）
 var bought := {}         # 商店里买了、等下一晚生效的
+var owned := {}          # 买下的收藏品（瓜、奶龙写真、白班调令）：id -> 几个。一局里一直留着
 var warnings := 0
 var judged := 0       # 一共判了几位
 var correct := 0      # 判对几位
@@ -135,6 +141,7 @@ func open_author_page() -> void:
 
 ## 重新开始（被辞退以后）：成绩、警告、夜数都清零，关注状态保留。
 func reset_run() -> void:
+	Cloud.clear_run()                    # 存着的那一局也作废（被辞退、或者选了重新开始）
 	night = 1
 	warnings = 0
 	judged = 0
@@ -142,6 +149,7 @@ func reset_run() -> void:
 	coins = 0
 	buffs = {}
 	bought = {}
+	owned = {}
 	mumu_done = false
 	lens_used = false
 	perfect_streak = 0
@@ -149,19 +157,29 @@ func reset_run() -> void:
 	cycle_correct = 0
 
 
-## 买东西：钱够就扣钱、记下，返回 true。撤销警告马上生效。
+## 买东西：钱够就扣钱、记下，返回 true。撤销警告马上生效；收藏品记进 owned，发 owned_changed。
 func buy(id: String) -> bool:
 	for it: Dictionary in SHOP:
 		if it.id == id and coins >= int(it.price):
 			if id == "unwarn" and warnings <= 0:
 				return false
+			if sold_out(it):
+				return false
 			coins -= int(it.price)
 			if id == "unwarn":
 				warnings -= 1
+			elif it.get("keep", false):
+				owned[id] = int(owned.get(id, 0)) + 1
+				owned_changed.emit()
 			else:
 				bought[id] = int(bought.get(id, 0)) + 1
 			return true
 	return false
+
+
+## 收藏品买到上限了（奶龙写真、白班调令只有一份）。
+func sold_out(it: Dictionary) -> bool:
+	return int(it.get("max", 0)) > 0 and int(owned.get(it.id, 0)) >= int(it.max)
 
 
 ## 新的一晚开始：昨晚买的东西生效。
