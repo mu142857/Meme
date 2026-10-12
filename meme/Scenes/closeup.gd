@@ -2,7 +2,7 @@ class_name Closeup
 extends CanvasLayer
 
 ## 特写：点了某样东西以后，周围压暗（16,12,22，0 → 75%，0.3 秒），中间出一张大图。点哪里都关掉。
-## 申请单：show_form(数据)；一张纸（馆规）：show_paper(标题, 几条)。抽屉的托盘垫在后面，申请单按 2 倍放大（像素画整数倍放大才不糊）。
+## 申请单：show_form(数据)；一张纸（馆规）：show_paper(标题, 几条)；分区对照表：show_units(Data/units.json)。抽屉的托盘垫在后面，申请单按 2 倍放大（像素画整数倍放大才不糊）。
 ## 申请单上每一格只写值、不写栏名，顺序和档案的五个字段一样：名字、走红时间、识别类型、来自哪里；
 ## 下面三行写申请事由；左下角（章的左边）写前往哪个单元。照片框里放来访者平时的样子（梗图保持高清）。
 ## 第 140 层：盖在切页箭头和便利贴上，在设置菜单下面。
@@ -87,13 +87,7 @@ func show_form(f: Dictionary) -> void:
 		_text(str(notes[i]), at + Vector2(5 * SCALE + 2, NOTE_LINES[i] * SCALE - 14), INK)
 	if str(f.get("unit", "")) != "":
 		_text("前往%s单元" % f.unit, at + Vector2(5 * SCALE + 2, UNIT_LINE * SCALE - 14), INK)
-	is_open = true
-	_root.visible = true
-	_dim.modulate.a = 0.0
-	_form.modulate.a = 0.0
-	var tw := create_tween().set_parallel()
-	tw.tween_property(_dim, "modulate:a", 0.75, 0.3)
-	tw.tween_property(_form, "modulate:a", 1.0, 0.3)
+	_pop_in()
 
 
 ## 打开一张纸（馆规之类）：title 一行，下面 lines 一条一条，自动折行。纸是浅米色，下沿深一档，没有描边。
@@ -136,6 +130,85 @@ func show_paper(title: String, lines: Array) -> void:
 	_form.add_child(paper)
 	paper.reset_size()
 	paper.position = ((Vector2(480, 270) - paper.get_combined_minimum_size()) * 0.5).floor()
+	_pop_in()
+
+
+## 分区对照表（第二页夹子条上那张）：五个单元两列排，每格左边贴一张那个单元走廊的照片（监控截图，保持高清），
+## 右边三行：单元和类型、是什么、走廊长什么样。d 见 Data/units.json。
+func show_units(d: Dictionary) -> void:
+	if _form != null:
+		_form.queue_free()
+	_form = Control.new()
+	_form.mouse_filter = Control.MOUSE_FILTER_STOP
+	_form.gui_input.connect(_click_close)
+	_root.add_child(_form)
+	var paper := PanelContainer.new()
+	paper.add_theme_stylebox_override("panel", _paper_style())
+	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	paper.add_child(box)
+	var head := _plain(str(d.title))
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(head)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 6)
+	box.add_child(grid)
+	for u: Dictionary in d.units:
+		var cell := HBoxContainer.new()
+		cell.add_theme_constant_override("separation", 6)
+		var frame := PanelContainer.new()                         # 照片：白边
+		var fs := StyleBoxFlat.new()
+		fs.bg_color = Color8(246, 244, 238)
+		fs.set_content_margin_all(2)
+		fs.anti_aliasing = false
+		frame.add_theme_stylebox_override("panel", fs)
+		var ph := TextureRect.new()
+		ph.texture = load("res://Art/feed/feed_corridor_%s.png" % u.unit)
+		ph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ph.stretch_mode = TextureRect.STRETCH_SCALE
+		ph.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		ph.custom_minimum_size = Vector2(56, 49)
+		frame.add_child(ph)
+		cell.add_child(frame)
+		var lines := VBoxContainer.new()
+		lines.add_theme_constant_override("separation", 0)
+		lines.add_child(_plain("%s单元：%s" % [u.unit, u.kind]))
+		lines.add_child(_plain(str(u.what)))
+		lines.add_child(_plain(str(u.corridor)))
+		cell.add_child(lines)
+		grid.add_child(cell)
+	if d.has("footer"):
+		box.add_child(_plain(str(d.footer)))
+	_form.add_child(paper)
+	paper.reset_size()
+	paper.position = ((Vector2(480, 270) - paper.get_combined_minimum_size()) * 0.5).floor()
+	_pop_in()
+
+
+func _paper_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color8(234, 230, 218)
+	style.border_color = Color8(214, 208, 192)
+	style.border_width_bottom = 4
+	style.set_content_margin_all(10)
+	style.anti_aliasing = false
+	return style
+
+
+func _plain(t: String) -> Label:
+	var l := Label.new()
+	l.text = t
+	l.add_theme_font_override("font", FONT)
+	l.add_theme_font_size_override("font_size", 14)
+	l.add_theme_color_override("font_color", INK)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
+func _pop_in() -> void:
 	is_open = true
 	_root.visible = true
 	_dim.modulate.a = 0.0

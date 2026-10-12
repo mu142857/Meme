@@ -25,6 +25,9 @@ var judged := 0       # 一共判了几位
 var correct := 0      # 判对几位
 var following := false   # 玩家关注了作者（开始页面「直接开始」和第二晚木木的罩子都看它）
 var mumu_done := false   # 第二晚木木那一段走完了
+## 从「返回主菜单」开新的一局：Main 先记下要开哪种（"tutorial" / "night"），再重载场景；
+## 重载后的 Main 看到它就跳过开机和开始菜单，直接开局。
+var pending_start := ""
 
 
 func unlocked(tool: StringName) -> bool:

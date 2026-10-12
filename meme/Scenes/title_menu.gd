@@ -2,6 +2,7 @@ class_name TitleMenu
 extends Control
 
 ## 开始页面：开机以后，右边档案电脑的屏幕上出一个菜单（这时还进不了第二页）。
+##   继续游戏  只有一局里从设置「返回主菜单」叫回来时才有（can_continue）：从停下的地方接着玩
 ##   开始游戏  点开分成左右两半：右半「开始教学」，左半「直接开始」（暗的，要先关注作者）
 ##   排行榜    Toy 上线以后接 SDK 的榜单（Settings.toy_* 现在还没接，先写「上线后开放」）
 ## 「直接开始」没关注时弹关注卡：去关注 / 我已关注（网页上会去查；不在网页上直接放行，方便测试）。
@@ -9,6 +10,7 @@ extends Control
 
 signal start_tutorial
 signal start_game
+signal continue_game
 
 const FONT: FontFile = preload("res://Shared/PixelFont.ttf")
 const BG := Color8(52, 48, 92)
@@ -22,6 +24,7 @@ const W := 190.0
 const H := 194.0
 
 var _page: Control
+var can_continue := false
 
 
 func _ready() -> void:
@@ -37,8 +40,13 @@ func _show_main() -> void:
 	_clear()
 	_text("2026 梗档案馆", Vector2(0, 30), WHITE, true)
 	_text("夜班监控系统", Vector2(0, 48), DIM, true)
-	_button("开始游戏", Rect2(20, 86, W - 40, 26), _show_split, "play")
-	_button("排行榜", Rect2(20, 120, W - 40, 24), _show_rank, "rank")
+	if can_continue:
+		_button("继续游戏", Rect2(20, 74, W - 40, 26), func() -> void: continue_game.emit(), "play")
+		_button("开始游戏", Rect2(20, 108, W - 40, 24), _show_split)
+		_button("排行榜", Rect2(20, 140, W - 40, 24), _show_rank, "rank")
+	else:
+		_button("开始游戏", Rect2(20, 86, W - 40, 26), _show_split, "play")
+		_button("排行榜", Rect2(20, 120, W - 40, 24), _show_rank, "rank")
 	var v := Settings.version()
 	_text(v if v != "" else "v0.1", Vector2(0, H - 22), Color(DIM, 0.6), true)
 
@@ -46,6 +54,8 @@ func _show_main() -> void:
 func _show_split() -> void:
 	_clear()
 	_text("开始游戏", Vector2(0, 40), WHITE, true)
+	if can_continue:
+		_text("会从头开始，这一局不保留", Vector2(0, 62), DIM, true)
 	var half := (W - 46) * 0.5
 	var direct := _button("直接开始", Rect2(20, 92, half, 34), _direct, "play")
 	if not Game.following:

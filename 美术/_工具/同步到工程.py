@@ -80,6 +80,7 @@ rx,ry,rw,rh=P2['board_clip_rail']; g=S.group('Rail')
 S.sprite('Shadow','03_便利贴板/board_clip_rail_shadow.png',(rx,ry+4),g); S.sprite('Board','03_便利贴板/board_clip_rail.png',(rx,ry),g)
 for i,x in enumerate(range(rx+26,rx+rw-20,58)):
     if i<3: S.sprite(f'Slip{i+1}','03_便利贴板/prop_paper_slip.png',(x-19,ry+12),g)
+    elif i==3: S.sprite('UnitChart','03_便利贴板/prop_unit_chart.png',(x-19,ry+12),g)   # 分区对照表，点开看大图
     S.sprite(f'Clip{i+1}','03_便利贴板/prop_bulldog_clip.png',(x-6,ry+7),g)
 px,py,_,_=P2['pegboard']; g=S.group('Pegboard'); T=P2['tools']
 S.sprite('Shadow','03_便利贴板/pegboard_shadow.png',(px,py),g); S.sprite('Board','03_便利贴板/pegboard.png',(px,py),g)

@@ -3244,12 +3244,12 @@
  },
  {
   "id": "talk_quote_other",
-  "name": "代表台词是别的梗的",
+  "name": "报名时说的是别的梗的台词",
   "cat": "问话",
   "check": "对照档案口头禅",
-  "group": "talk_quote",
+  "group": "talk_name",
   "needs": [
-   "q:来一句你的代表台词。"
+   "q:报上名来。"
   ],
   "night": 1,
   "weight": 1.0,
@@ -3731,12 +3731,12 @@
  },
  {
   "id": "talk_quote_typo",
-  "name": "代表台词错了一个字",
+  "name": "报名时台词错了一个字",
   "cat": "问话",
   "check": "对照档案口头禅",
-  "group": "talk_quote",
+  "group": "talk_name",
   "needs": [
-   "q:来一句你的代表台词。",
+   "q:报上名来。",
    "spoken_quote"
   ],
   "night": 2,
@@ -3747,12 +3747,12 @@
  },
  {
   "id": "talk_quote_half",
-  "name": "代表台词只说了一半",
+  "name": "报名只说了一半",
   "cat": "问话",
   "check": "对照档案口头禅",
-  "group": "talk_quote",
+  "group": "talk_name",
   "needs": [
-   "q:来一句你的代表台词。",
+   "q:报上名来。",
    "spoken_quote"
   ],
   "night": 2,
@@ -3763,12 +3763,12 @@
  },
  {
   "id": "talk_quote_twice",
-  "name": "代表台词说了两遍还加了句「对吧」",
+  "name": "报名的话说了两遍还加了句「对吧」",
   "cat": "问话",
   "check": "对照档案口头禅",
-  "group": "talk_quote",
+  "group": "talk_name",
   "needs": [
-   "q:来一句你的代表台词。",
+   "q:报上名来。",
    "spoken_quote"
   ],
   "night": 1,
@@ -3779,12 +3779,12 @@
  },
  {
   "id": "talk_quote_explain",
-  "name": "说完代表台词还解释了一番",
+  "name": "报完名还解释了一番",
   "cat": "问话",
   "check": "对照档案口头禅",
-  "group": "talk_quote",
+  "group": "talk_name",
   "needs": [
-   "q:来一句你的代表台词。",
+   "q:报上名来。",
    "spoken_quote"
   ],
   "night": 1,

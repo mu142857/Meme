@@ -5,9 +5,11 @@ extends CanvasLayer
 ## 右上角一个齿轮（或按 Esc）打开：
 ##   音乐、音效   各十格（0 = 关）：点或拖这条格子，亮着时也可以按左右键
 ##   继续         关掉菜单
+##   返回主菜单   游戏里才有（can_return_to_title）：关掉菜单，发 to_title，Main 把开始菜单叫回来
 ##   作者主页     只在网页上有（以后接 Toy SDK）
 ##   版本号       只在网页上有，淡淡地写在最下面
-## 菜单打开时整个游戏暂停（get_tree().paused）：监控画面、来访者、计时都停住。
+## 菜单打开时整个游戏暂停（get_tree().paused）：监控画面、来访者、计时都停住；关掉时回到打开前的样子
+## （在开始菜单上打开设置，关掉以后游戏还是停着的）。
 ## 切页途中、开场黑屏这些时候齿轮不出现（在 HIDE_GROUP 里的节点会把它藏起来），免得停在一半。
 ## 存在 user://settings.cfg，和存档分开，重开一局不会重置。
 ## 第 160 层：盖在画面、切页箭头、黑幕之上。
@@ -49,7 +51,11 @@ const GEAR_IDLE := 0.55               # 平时半透明，悬停变亮，和切�
 const MAX_FPS := 60
 const HIDE_GROUP: StringName = &"hides_settings"
 
+signal to_title
+
 var is_open := false
+var can_return_to_title := false    # 一局开始以后 Main 设成 true，在开始菜单上时是 false
+var _was_paused := false
 var volume := {"music": DEFAULT_VOLUME, "sound": DEFAULT_VOLUME}
 
 var _screen := Vector2(480, 270)
@@ -159,6 +165,7 @@ func open() -> void:
 	if is_open or not can_open():
 		return
 	is_open = true
+	_was_paused = get_tree().paused
 	get_tree().paused = true
 	get_viewport().gui_release_focus()
 	_show_main()
@@ -171,7 +178,7 @@ func close() -> void:
 		return
 	is_open = false
 	get_viewport().gui_release_focus()
-	get_tree().paused = false
+	get_tree().paused = _was_paused
 	_fade(0.0)
 
 
@@ -197,6 +204,10 @@ func _show_main() -> void:
 		_add_row(NAMES[key], _volume_bar(key))
 	_content.add_child(_gap(6.0))
 	_content.add_child(_button("继续", close))
+	if can_return_to_title:
+		_content.add_child(_button("返回主菜单", func() -> void:
+			close()
+			to_title.emit()))
 	var build := version()
 	if not build.is_empty():
 		var line := _label(build)

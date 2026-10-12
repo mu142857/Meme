@@ -15,7 +15,7 @@ extends RefCounted
 ## 别人的梗角色以原样出现，靠问话、申请单、读数、单元、动作、声音这些不碰画的地方露馅。
 
 const Q_NAME := "报上名来。"
-const Q_QUOTE := "来一句你的代表台词。"
+const Q_QUOTE := "报上名来。"   # 名字和代表台词合并成一个问题了（2026-10-11 作者定），台词类怪异也改这一句
 const Q_DATE := "你是哪年哪月火的？"
 const Q_FROM := "你从哪来？"
 const Q_UNIT := "你要去哪？"
@@ -256,12 +256,12 @@ static func _talk(t: Dictionary, v: Dictionary, gen: VisitorGen) -> void:
 			ans[Q_QUOTE] = typo(str(ans[Q_QUOTE]), "", rng)
 		"quote_half":
 			var q := str(ans[Q_QUOTE])
-			ans[Q_QUOTE] = q.substr(0, maxi(1, q.length() / 2)) + "……"
+			ans[Q_QUOTE] = _bare(q.substr(0, maxi(1, q.length() / 2))) + "……"
 		"quote_twice":
-			var q := str(ans[Q_QUOTE]).trim_suffix("。")
+			var q := _bare(str(ans[Q_QUOTE]))
 			ans[Q_QUOTE] = q + "，" + q + "。对吧？"
 		"quote_explain":
-			ans[Q_QUOTE] = str(ans[Q_QUOTE]) + "这句话的意思是，我很火。"
+			ans[Q_QUOTE] = _bare(str(ans[Q_QUOTE])) + "。这句话的意思是，我很火。"
 		"date_future":
 			ans[Q_DATE] = "%d 年 %d 月。" % [gen.true_date(v).x + 1, rng.randi_range(1, 12)]
 		"date_ancient":

@@ -36,6 +36,7 @@ const THUMB := 12                      # 列表缩略图边长：缩成马赛克
 const TEXT_SHIFT := 2.0   # 量过：Label 往上挪 2 像素，字形顶边正好在 glyph_top
 const ROWS := [35, 51, 67, 83, 99, 115, 131, 147]
 const ROW_H := 16
+const DRAG_START := 4.0     # 在行上按住拖多远才算拖列表（不算点开）
 const PHOTO := Rect2(5, 20, 56, 73)
 const FIELDS_X := 66
 const FIELDS_TOP := [18, 33, 48, 63, 78]
@@ -67,6 +68,9 @@ var _scroll := 0           # 列表从第几条开始显示
 var _hot := -1             # 鼠标停在第几行；滚动后高亮跟着这一行走
 var _track: Control
 var _drag := -1.0          # 拖滑块时，鼠标按在滑块顶边往下多少；-1 = 没在拖
+var _row_press := -1.0     # 在某一行上按下时鼠标在列表里的 y；-1 = 没按着
+var _row_scroll0 := 0      # 按下那一刻列表滚到哪
+var _row_dragged := false  # 这一按已经拖起来了（松手就不算点开）
 var _thumbs := {}          # id -> 马赛克缩略图
 var _player: AudioStreamPlayer
 
@@ -121,7 +125,13 @@ func _build_list() -> void:
 	_text(go, "检索", Vector2(2, 1), NAVY)
 
 	for i in ROWS.size():
-		var row := _hit(_list, Rect2(4, ROWS[i], 172, ROW_H), _open_row.bind(i))
+		var row := Control.new()
+		row.position = Vector2(4, ROWS[i])
+		row.size = Vector2(172, ROW_H)
+		row.mouse_filter = Control.MOUSE_FILTER_STOP
+		row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		row.gui_input.connect(_row_input.bind(i, row))
+		_list.add_child(row)
 		var mint := ColorRect.new()
 		mint.name = "Mint"
 		mint.size = Vector2(172, ROW_H)
@@ -234,6 +244,35 @@ func _hover_row(i: int, on: bool) -> void:
 func _open_row(i: int) -> void:
 	if _scroll + i < _shown.size():
 		show_detail(memes.find(_shown[_scroll + i]))
+
+
+## 行上的鼠标：松手才点开；按住上下拖超过 DRAG_START 像素就是拖列表（像手机那样，往上拖往下翻），松手不点开。
+func _row_input(e: InputEvent, i: int, row: Control) -> void:
+	var mb := e as InputEventMouseButton
+	if mb != null and mb.button_index == MOUSE_BUTTON_LEFT:
+		row.accept_event()
+		if mb.pressed:
+			_row_press = row.position.y + mb.position.y
+			_row_scroll0 = _scroll
+			_row_dragged = false
+		elif _row_press >= 0.0:
+			_row_press = -1.0
+			row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			if not _row_dragged:
+				_open_row(i)
+		return
+	var mm := e as InputEventMouseMotion
+	if mm != null and _row_press >= 0.0:
+		row.accept_event()
+		var dy := row.position.y + mm.position.y - _row_press
+		if not _row_dragged and absf(dy) > DRAG_START:
+			_row_dragged = true
+			row.mouse_default_cursor_shape = Control.CURSOR_DRAG
+		if _row_dragged:
+			var to := clampi(_row_scroll0 - roundi(dy / ROW_H), 0, _max_scroll())
+			if to != _scroll:
+				_scroll = to
+				_fill_list()
 
 
 func _scroll_by(d: int) -> void:

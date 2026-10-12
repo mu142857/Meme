@@ -155,10 +155,10 @@ add('voice_other','声音是别的梗的','声音',VOICE,'voice_swap',audio={'ot
 add('voice_fake','声音是冒牌货的','声音',VOICE,'voice_swap',audio={'fake':True},needs=['fake_voice'],weight=2.0)
 
 # ---------------- 问话 ----------------
-Q_NAME='报上名来。'; Q_QUOTE='来一句你的代表台词。'; Q_DATE='你是哪年哪月火的？'; Q_FROM='你从哪来？'; Q_UNIT='你要去哪？'
+Q_NAME='报上名来。'; Q_QUOTE='报上名来。'; Q_DATE='你是哪年哪月火的？'; Q_FROM='你从哪来？'; Q_UNIT='你要去哪？'   # 名字和代表台词合并成一个问题了（2026-10-11）
 add('talk_name_other','报的名字是别的梗','问话','对照档案名字','talk_name',talk={'op':'name_other'},needs=['q:'+Q_NAME])
 add('talk_name_typo','报的名字错了一个字','问话','对照档案名字','talk_name',talk={'op':'name_typo'},needs=['q:'+Q_NAME],night=2)
-add('talk_quote_other','代表台词是别的梗的','问话','对照档案口头禅','talk_quote',talk={'op':'quote_other'},needs=['q:'+Q_QUOTE])
+add('talk_quote_other','报名时说的是别的梗的台词','问话','对照档案口头禅','talk_name',talk={'op':'quote_other'},needs=['q:'+Q_QUOTE])
 add('talk_date','走红时间答错了','问话','对照档案走红时间','talk_date',talk={'op':'date'},needs=['q:'+Q_DATE])
 add('talk_date_s','走红时间差了一点','问话','对照档案走红时间','talk_date',talk={'op':'date_near'},needs=['q:'+Q_DATE],night=3)
 add('talk_from_other','说的来历是别的梗的','问话','对照档案备注','talk_from',talk={'op':'from_other'},needs=['q:'+Q_FROM])
@@ -207,10 +207,10 @@ add('talk_name_suffix','名字后面多了个「二号」','问话','对照档�
 add('talk_name_rev','名字是倒着报的','问话','对照档案名字','talk_name',talk={'op':'name_reverse'},needs=['q:'+Q_NAME])
 add('talk_name_dunno','连自己叫什么都说不上来','问话','对照档案名字','talk_name',talk={'op':'name_dunno'},needs=['q:'+Q_NAME])
 # ---- 问话：代表台词 ----
-add('talk_quote_typo','代表台词错了一个字','问话','对照档案口头禅','talk_quote',talk={'op':'quote_typo'},needs=['q:'+Q_QUOTE,'spoken_quote'],night=2)
-add('talk_quote_half','代表台词只说了一半','问话','对照档案口头禅','talk_quote',talk={'op':'quote_half'},needs=['q:'+Q_QUOTE,'spoken_quote'],night=2)
-add('talk_quote_twice','代表台词说了两遍还加了句「对吧」','问话','对照档案口头禅','talk_quote',talk={'op':'quote_twice'},needs=['q:'+Q_QUOTE,'spoken_quote'])
-add('talk_quote_explain','说完代表台词还解释了一番','问话','对照档案口头禅','talk_quote',talk={'op':'quote_explain'},needs=['q:'+Q_QUOTE,'spoken_quote'])
+add('talk_quote_typo','报名时台词错了一个字','问话','对照档案口头禅','talk_name',talk={'op':'quote_typo'},needs=['q:'+Q_QUOTE,'spoken_quote'],night=2)
+add('talk_quote_half','报名只说了一半','问话','对照档案口头禅','talk_name',talk={'op':'quote_half'},needs=['q:'+Q_QUOTE,'spoken_quote'],night=2)
+add('talk_quote_twice','报名的话说了两遍还加了句「对吧」','问话','对照档案口头禅','talk_name',talk={'op':'quote_twice'},needs=['q:'+Q_QUOTE,'spoken_quote'])
+add('talk_quote_explain','报完名还解释了一番','问话','对照档案口头禅','talk_name',talk={'op':'quote_explain'},needs=['q:'+Q_QUOTE,'spoken_quote'])
 # ---- 问话：走红时间 ----
 add('talk_date_future','说自己是明年火的','问话','对照档案走红时间','talk_date',talk={'op':'date_future'},needs=['q:'+Q_DATE])
 add('talk_date_old','说自己二十多年前就火了','问话','对照档案走红时间','talk_date',talk={'op':'date_ancient'},needs=['q:'+Q_DATE])

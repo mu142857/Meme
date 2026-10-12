@@ -7,6 +7,8 @@ extends Node
 ## 第一页底边正中是监控屏的封存键，所以往下的箭头放在右边主机的下半截上。
 ## 开场：全黑，监控屏闪几下、蓝屏进度条开机，然后档案电脑亮起来；右边档案电脑上出开始菜单（Scenes/title_menu.gd），
 ## 这时进不了第二页。「开始教学」→ 教学关（Scenes/tutorial.gd），教完接正式夜班；「直接开始」→ 正式夜班（Scenes/night.gd）。
+## 一局里从设置点「返回主菜单」：游戏停在原处（暂停），切回第一页，便利贴、近看、切页箭头先藏起来，开始菜单回到档案电脑上，
+## 多一个「继续游戏」（从停下的地方接着玩）；这时选开始教学 / 直接开始就是重开一局（Game.pending_start + 重载场景）。
 ## 调试截图：Godot --path . -- --shot=<png 路径> [--page=2] [--step=N] [--wait=秒] [--no-tutorial]，截完自动退出。
 
 const FADE_TIME := 0.25
@@ -28,6 +30,9 @@ var closeup: Closeup
 var tutorial: Tutorial
 var night: Night
 var title: TitleMenu
+var _in_run := false        # 已经开局了（教学或夜班）
+var _hidden_layers: Array[CanvasLayer] = []
+var _nav_was_enabled := true
 
 @onready var _pages := {1: $PageMonitors, 2: $PageInstruments}
 @onready var _nav: NavArrows = $NavArrows
@@ -53,7 +58,19 @@ func _ready() -> void:
 	$PageInstruments.cork_clicked.connect(func() -> void:     # 软木板上的馆规
 		var r: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://Data/rules.json"))
 		closeup.show_paper(r.title, r.rules))
+	$PageInstruments.units_clicked.connect(func() -> void:     # 夹子条上的分区对照表
+		closeup.show_units(JSON.parse_string(FileAccess.get_file_as_string("res://Data/units.json"))))
 	_show(page)
+	Settings.to_title.connect(_back_to_title)
+	Settings.can_return_to_title = false
+	if Game.pending_start != "":            # 从主菜单重开的一局：不开机、不出开始菜单
+		var mode := Game.pending_start
+		Game.pending_start = ""
+		if mode == "tutorial":
+			_start_tutorial(1)
+		else:
+			_start_night()
+		return
 	var start := 1
 	var run_tutorial := true
 	var boot := true
@@ -84,29 +101,73 @@ func _ready() -> void:
 		_start_tutorial(start)
 
 
-## 开始菜单：盖在档案电脑屏幕上，切页箭头先收起来。
-func _show_title() -> void:
+## 开始菜单：盖在档案电脑屏幕上，切页箭头先收起来。resume = true 是一局里叫回来的（多一个「继续游戏」）。
+func _show_title(resume := false) -> void:
 	_nav.set_exits({})
 	_nav.enabled = false
 	title = TitleMenu.new()
+	title.can_continue = resume
+	title.process_mode = Node.PROCESS_MODE_ALWAYS     # 叫回来的时候游戏是暂停的，菜单还要能点
 	title.position = $PageMonitors.archive.position
 	$PageMonitors/Archive.add_child(title)
-	title.start_tutorial.connect(func() -> void: _leave_title(_start_tutorial.bind(1)))
-	title.start_game.connect(func() -> void: _leave_title(_start_night))
+	title.start_tutorial.connect(_leave_title.bind("tutorial"))
+	title.start_game.connect(_leave_title.bind("night"))
+	title.continue_game.connect(_leave_title.bind("continue"))
 
 
-func _leave_title(then: Callable) -> void:
+## 设置里点了「返回主菜单」：游戏停住，切回第一页，盖在上面的东西先藏起来，开始菜单淡入。
+func _back_to_title() -> void:
+	if title != null:
+		return
+	get_tree().paused = true
+	Settings.can_return_to_title = false
+	_nav_was_enabled = _nav.enabled
+	if page != 1:
+		_show(1)
+	_hidden_layers.clear()
+	for layer: CanvasLayer in [note, closeup]:
+		if layer.visible:
+			layer.visible = false
+			_hidden_layers.append(layer)
+	_show_title(true)
+	title.modulate.a = 0.0
+	title.create_tween().tween_property(title, "modulate:a", 1.0, 0.3)
+
+
+## 离开开始菜单。mode："continue" 接着玩，"tutorial" / "night" 开局（已经在一局里了就重开）。
+func _leave_title(mode: String) -> void:
+	if _in_run and mode != "continue":
+		Game.reset_run()
+		Game.pending_start = mode
+		get_tree().paused = false
+		get_tree().reload_current_scene()
+		return
 	var tw := title.create_tween()
 	tw.tween_property(title, "modulate:a", 0.0, 0.3)
 	await tw.finished
 	title.queue_free()
 	title = null
+	if mode == "continue":
+		for layer in _hidden_layers:
+			layer.visible = true
+		_hidden_layers.clear()
+		_nav.enabled = _nav_was_enabled
+		if _nav_was_enabled:
+			_nav.set_exits(PAGES[page].exits, PAGES[page].at)
+		Settings.can_return_to_title = true
+		get_tree().paused = false
+		return
 	_nav.enabled = true
 	_nav.set_exits(PAGES[page].exits, PAGES[page].at)
-	then.call()
+	if mode == "tutorial":
+		_start_tutorial(1)
+	else:
+		_start_night()
 
 
 func _start_tutorial(start: int) -> void:
+	_in_run = true
+	Settings.can_return_to_title = true
 	tutorial.finished.connect(func() -> void:
 		await get_tree().create_timer(4.0).timeout
 		_start_night(), CONNECT_ONE_SHOT)
@@ -137,6 +198,8 @@ func begin_night() -> void:
 
 
 func _start_night() -> void:
+	_in_run = true
+	Settings.can_return_to_title = true
 	night.start()
 
 
@@ -223,10 +286,14 @@ func _debug_shot() -> void:
 			Game.following = false
 		elif arg == "--rules":
 			$PageInstruments.cork_clicked.emit.call_deferred()
+		elif arg == "--units":
+			$PageInstruments.units_clicked.emit.call_deferred()
 		elif arg == "--form":
 			closeup.show_form.call_deferred(Tutorial.FORM)
 		elif arg == "--settings":
 			Settings.open.call_deferred()
+		elif arg == "--to-title":            # 调试：一局里返回主菜单（配 --night）
+			_back_to_title.call_deferred()
 		elif arg.begins_with("--night="):
 			Game.set_night(int(arg.trim_prefix("--night=")))
 		elif arg == "--detail":

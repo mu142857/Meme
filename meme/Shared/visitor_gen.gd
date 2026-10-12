@@ -67,11 +67,16 @@ func make(base: Dictionary, fake: bool, night_no := 1) -> Dictionary:
 func make_with(base: Dictionary, ids: Array) -> Dictionary:
 	var v := _fresh(base)
 	v["fake"] = true
+	var used := []
 	for id: String in ids:
 		var a := find(id)
-		if not a.is_empty():
-			Anomaly.apply(a, v, self)
-	v["tells"] = ids
+		if a.is_empty():
+			continue
+		if Anomaly.changes_look(a) and not v.get("own_art", false):
+			continue                          # 改外貌的只给原创角色，指定了也不套
+		Anomaly.apply(a, v, self)
+		used.append(id)
+	v["tells"] = used
 	return v
 
 

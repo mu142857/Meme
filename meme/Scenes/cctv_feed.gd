@@ -272,6 +272,7 @@ func _show_card(title: String, sub: String, color: Color) -> void:
 func ask(question: String) -> void:
 	if talking or visitor.is_empty():
 		return
+	var v := visitor                               # 这一问是问它的；中途换人或被封存就安静地停下
 	talking = true
 	_menu.visible = false
 	asked.emit(question)
@@ -284,18 +285,22 @@ func ask(question: String) -> void:
 	else:
 		await get_tree().create_timer(0.9).timeout
 	_page.get_node("CCTV/PttDown").visible = false
-	var pause := float(visitor.get("talk_pause", 0.0))
+	if _gone(v):
+		return
+	var pause := float(v.get("talk_pause", 0.0))
 	if pause > 0.0:                                 # 「问完要愣很久才答」
 		await get_tree().create_timer(pause).timeout
-	var talk: Array = visitor.talk
+		if _gone(v):
+			return
+	var talk: Array = v.talk
 	if _act.get("turn_talk", false):
 		_turned = true
 	swap_pose(load(talk[randi() % talk.size()]))
 	if voice_on_answer:
 		play_voice()
 	_caption.add_theme_color_override("font_color", Color8(240, 240, 220))
-	var answer: String = visitor.answers[question]
-	var speed := float(visitor.get("talk_speed", TYPE_SPEED))
+	var answer: String = str(v.answers.get(question, "……"))
+	var speed := float(v.get("talk_speed", TYPE_SPEED))
 	_caption.text = ""
 	if speed <= 0.0:
 		_caption.text = answer
@@ -303,12 +308,28 @@ func ask(question: String) -> void:
 		for ch in answer:
 			_caption.text += ch
 			await get_tree().create_timer(speed).timeout
+			if _gone(v):
+				return
 	await get_tree().create_timer(HOLD).timeout
+	if _gone(v):
+		return
 	_caption.text = ""
 	_turned = false
-	swap_pose(load(visitor.idle))
+	swap_pose(load(v.idle))
 	talking = false
 	answered.emit(question)
+
+
+## 问着问着来访者没了（换人、被封存、一晚结束）：收起字幕，算这一问结束。
+func _gone(v: Dictionary) -> bool:
+	if is_same(visitor, v):
+		return false
+	_page.get_node("CCTV/PttDown").visible = false
+	if visitor.is_empty():
+		_caption.text = ""
+	talking = false
+	_turned = false
+	return true
 
 
 ## 它主动问你一句，等你从 options 里选一个，返回选了哪个。
@@ -383,7 +404,8 @@ func laugh(times := 2) -> void:
 		return
 	talking = true
 	_menu.visible = false
-	var talk: Array = visitor.talk
+	var v := visitor
+	var talk: Array = v.talk
 	for i in times:
 		swap_pose(load(talk[i % talk.size()]))
 		play_voice()
@@ -391,9 +413,13 @@ func laugh(times := 2) -> void:
 		if _voice.stream != null:
 			len = maxf(1.0, _voice.stream.get_length())
 		await get_tree().create_timer(len * 0.5).timeout
+		if _gone(v):
+			return
 		swap_pose(load(talk[(i + 1) % talk.size()]))
 		await get_tree().create_timer(len * 0.5 + 0.2).timeout
-	swap_pose(load(visitor.idle))
+		if _gone(v):
+			return
+	swap_pose(load(v.idle))
 	talking = false
 
 

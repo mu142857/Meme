@@ -5,6 +5,7 @@ extends Node2D
 ##
 ## 传送抽屉：有东西送到时到件灯亮（set_delivery），点抽屉 → drawer_clicked。
 ## 软木板：点一下 → cork_clicked（Main 打开馆规，Data/rules.json）。
+## 夹子条最右边那张分区对照表：点一下 → units_clicked（Main 打开大图，Data/units.json）。
 ##
 ## 深夜的光（Main 里的 CanvasModulate 把整个场景压暗）：
 ## - 上面的显示器漏下来一片冷光，越往上越亮（TopSpill）。
@@ -13,6 +14,7 @@ extends Node2D
 
 signal drawer_clicked
 signal cork_clicked      # 点了软木板：看馆规
+signal units_clicked     # 点了分区对照表
 
 const SOFT: Texture2D = preload("res://Art/light/light_soft.png")
 const WALL_MASK := 1          # 墙和所有东西：顶上漏下来的冷光照它们
@@ -58,6 +60,16 @@ func _ready() -> void:
 			ch.accept_event()
 			cork_clicked.emit())
 	add_child(ch)
+	var chart: Sprite2D = $Rail/UnitChart
+	var uh := Control.new()
+	uh.position = chart.position
+	uh.size = chart.texture.get_size()
+	uh.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	uh.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			uh.accept_event()
+			units_clicked.emit())
+	add_child(uh)
 
 
 ## 抽屉里有东西：到件灯亮（不受压暗，像真的在发光）。
