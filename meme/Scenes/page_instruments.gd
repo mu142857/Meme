@@ -6,7 +6,8 @@ extends Node2D
 ## 传送抽屉：有东西送到时到件灯亮（set_delivery），点抽屉 → drawer_clicked。
 ## 软木板：点一下 → cork_clicked（Main 打开馆规，Data/rules.json）。
 ## 夹子条最右边那张分区对照表：点一下 → units_clicked（Main 打开大图，Data/units.json）。
-## 解锁了的仪器点一下 → tool_clicked(tool)（Main 打开它的检测页，现在有：测温枪 → Scenes/temp_view.gd）。
+## 解锁了的仪器点一下 → tool_clicked(tool)（Main 打开它的检测页：测温枪 → temp_view.gd，情绪扫描仪 → scanner_view.gd，
+## 电话 → phone_view.gd，原图透镜 → lens_view.gd）。
 ## 悬停预览：鼠标停在软木板、分区对照表、抽屉、电话、各样仪器上时，那样东西亮一点，旁边浮出一张小卡片：
 ## 名字 + 一句说明（还没解锁的写「第几晚解锁」）。卡片不受压暗，跟着这一页一起藏。
 ##
@@ -79,10 +80,10 @@ func _ready() -> void:
 	add_child(uh)
 	_hover(uh, "分区对照表", func() -> String: return "点开看：哪一类梗去哪个单元。", [chart])
 	# 只看不点的东西：仪器、电话（还没解锁的写哪晚解锁）
-	for spec in [["Phone", "电话", &"phone", "打给亲友，问问本尊在哪。"],
+	for spec in [["Phone", "电话", &"phone", "打给档案里的亲友，问问本尊在哪。关系对不对，要靠它。"],
 			["Pegboard/Thermometer", "测温枪", &"thermometer", "点开，对准它测体温，和档案热度对照。"],
-			["Pegboard/Magnifier", "原图透镜", &"lens", "照出它的真身，每晚只能用一次。"],
-			["Shelf/Scanner", "情绪扫描仪", &"scanner", "读它的情绪，和档案对照。"],
+			["Pegboard/Magnifier", "原图透镜", &"lens", "照出它的真身。每晚只能照一位。"],
+			["Shelf/Scanner", "情绪扫描仪", &"scanner", "读它的情绪，和档案数值页的情绪对照。"],
 			["Shelf/Camera", "拍立得", &"camera", "给来访者拍一张，钉到墙上留证据。"],
 			["Shelf/CoinJar", "硬币罐", &"coin_jar", "判对一位，馆长发一枚。"]]:
 		var node: Sprite2D = get_node(spec[0])

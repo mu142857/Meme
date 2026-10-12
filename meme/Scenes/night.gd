@@ -1,7 +1,7 @@
 class_name Night
 extends Node
 
-## 正式夜班（左上角不贴便利贴提醒，教学关以外不手把手；木木那段除外）（教学关之后，或者开始页面「直接开始」）：一晚 3 位来访者，随机抽梗，真假随机（至少一个假的），
+## 正式夜班（左上角不贴便利贴提醒，教学关以外不手把手；木木那段除外）（教学关之后，或者开始页面「直接开始」）：无尽，一晚 5～7 位来访者（Game.visitors_for），随机抽梗，真假随机（至少一个假的），
 ## 假货身上带 1～3 个破绽（VisitorGen）。每位：
 ##   出现 → 识别读数 → 传送抽屉到件（点开看申请单）→ 你随便查、随便问 → 按归档（放行）或者掀盖按封存（拦下）
 ## 判完不告诉你对不对（教学关以外不手把手）：读数窗只显示「已归档」/「已封存」。
@@ -15,7 +15,7 @@ extends Node
 
 signal night_over(correct: int, total: int)
 
-const PER_NIGHT := 5
+## 一晚几位看这是第几天：Game.visitors_for（5 → 6 → 7）。
 
 var main: Node
 var feed: CctvFeed
@@ -48,11 +48,21 @@ func start() -> void:
 	_wrong = 0
 	_records = []
 	Game.start_buffs()                            # 昨晚在商店买的东西今晚生效
+	Game.lens_used = false                        # 原图透镜每晚一次
 	feed.voice_on_answer = true
 	feed.can_ask = true
 	note.point(Rect2())
 	var mumu := Game.night == 2 and not Game.mumu_done
-	_queue = gen.night(PER_NIGHT - (1 if mumu else 0), Game.night)
+	_queue = gen.night(Game.visitors_for(Game.night) - (1 if mumu else 0), Game.night)
+	for arg in OS.get_cmdline_user_args():          # 调试：--force=emo_panic,call_home 第一位换成带这些怪异的假货；--meme=niulai 指定梗
+		if arg.begins_with("--force="):
+			var meme := str(_queue[0].meme)
+			for a2 in OS.get_cmdline_user_args():
+				if a2.begins_with("--meme="):
+					meme = a2.get_slice("=", 1)
+			var base: Array = gen.roster.filter(func(r: Dictionary) -> bool: return r.meme == meme)
+			if not base.is_empty():
+				_queue[0] = gen.make_with(base[0], Array(arg.get_slice("=", 1).split(",")))
 	await get_tree().create_timer(2.0).timeout
 	if mumu:
 		await _mumu()
@@ -94,6 +104,9 @@ func _mumu() -> void:
 	await feed.say("谢谢关注！最爱你们了！", 1.6)
 	# 他自己进去了：算放行、判对，不用按绿键
 	Game.mumu_done = true
+	Achievements.unlock("mumu")
+	Game.cycle_judged += 1
+	Game.cycle_correct += 1
 	_records.append({"label": "小名是木木", "sealed": false, "fake": false, "right": true, "tells": "", "always_pass": true, "v": current})
 	Game.judged += 1
 	Game.correct += 1
@@ -145,9 +158,12 @@ func _judge(sealed: bool) -> void:
 	var fake: bool = current.get("fake", false)
 	var right := sealed == fake
 	Game.judged += 1
+	Game.cycle_judged += 1
 	if right:
 		_correct += 1
 		Game.correct += 1
+		Game.cycle_correct += 1
+	Achievements.note_judged(current, sealed)
 	if sealed:
 		feed.capture()
 	else:
@@ -179,20 +195,27 @@ func _judge(sealed: bool) -> void:
 
 
 func _end() -> void:
-	night_over.emit(_correct, PER_NIGHT)
+	night_over.emit(_correct, _records.size())
 	note.hide_note()
 	feed.can_ask = false
 	await get_tree().create_timer(1.0).timeout
 	await main.end_night()                       # 显示器关机 + 关灯
 	if _missed + _wrong > 0:
 		Game.warnings += 1
+		Game.perfect_streak = 0
+	else:
+		Game.perfect_streak += 1
 	var card := EndCard.new()
 	main.add_child(card)
 	if Game.warnings >= Game.MAX_WARNINGS:
+		Achievements.note_fired()
 		await card.show_fired(Game.night)
 		Game.reset_run()
 		get_tree().reload_current_scene()
 		return
+	Achievements.note_night(Game.night, _missed, _wrong, _records.size())
+	if Game.cycle_end(Game.night):               # 一轮（14 天）的最后一天：先出考评字卡，发奖金
+		await card.show_cycle(Game.night)
 	await card.show_night(Game.night, _missed, _wrong, Game.warnings, Game.MAX_WARNINGS, _records, _correct)
 	card.queue_free()
 	Game.set_night(Game.night + 1)

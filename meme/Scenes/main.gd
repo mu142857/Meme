@@ -241,6 +241,11 @@ func _open_tool(tool: StringName) -> void:
 			add_child(v)
 			v.open(feed, night.gen)
 			_tool_view = v
+		&"scanner", &"phone", &"lens":                 # 情绪扫描仪、电话、原图透镜（Scenes/tool_page.gd 的子类）
+			var page: ToolPage = {&"scanner": ScannerView, &"phone": PhoneView, &"lens": LensView}[tool].new()
+			add_child(page)
+			page.open(feed, night.gen)
+			_tool_view = page
 
 
 func _start_night() -> void:
@@ -362,6 +367,32 @@ func _debug_shot() -> void:
 				_tool_view._measure(c)
 				await get_tree().create_timer(0.3).timeout
 				_tool_view._measure(TempView.VIEW.position + Vector2(10, 10)))
+		elif arg.begins_with("--tool="):     # 调试：4 秒后打开一样仪器（scanner / phone / lens）；加 --tool-click 再替你点一下
+			var t := StringName(arg.get_slice("=", 1))
+			get_tree().create_timer(4.0).timeout.connect(func() -> void:
+				_open_tool(t)
+				if not "--tool-click" in OS.get_cmdline_user_args():
+					return
+				await get_tree().create_timer(0.3).timeout
+				if _tool_view is PhoneView and not _tool_view.visitor().get("contacts", []).is_empty():
+					_tool_view._dial(_tool_view.visitor().contacts[0])
+				elif _tool_view is LensView:
+					var b: Sprite2D = _tool_view._mirror.body
+					var c := b.get_global_transform() * (b.offset + b.texture.get_size() * 0.5)
+					Input.warp_mouse(c * get_viewport().get_final_transform().get_scale())
+					await get_tree().process_frame
+					_tool_view._shine())
+		elif arg == "--achievements":        # 调试：成就页
+			(func() -> void:
+				var page := AchievementPage.new()
+				add_child(page)
+				page.open()).call_deferred()
+		elif arg == "--cycle":               # 调试：两周考评字卡
+			Game.cycle_judged = 80
+			Game.cycle_correct = 69
+			var card3 := EndCard.new()
+			add_child(card3)
+			card3.show_cycle.call_deferred(14)
 		elif arg == "--temp":                # 调试：打开测温枪
 			_open_tool.call_deferred(&"thermometer")
 		elif arg == "--shop":                # 调试：一晚结束的商店

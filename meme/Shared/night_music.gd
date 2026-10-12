@@ -19,13 +19,16 @@ extends Node
 ##                 低沉的脉动（tension_loop.wav，两条慢波一起一伏）、落在脉动拍上的钟表滴答（tiktak_loop.wav，同一帧开始）、
 ##                 像弓拉玻璃的长音（tension_glass.mp3，SoundLoop 叠着转）、隔一阵涨起来的一声或者远处一下闷响
 ## 换的时候：旧的在 SWITCH_OUT 秒里淡出，新的在 SWITCH_IN 秒里淡入（进出 D 区是唱机断电 / 重新转起来）。
-## 每张唱片记着自己放到哪了，切回来接着放（像几台唱机各转各的，只是你只听得到一台）。
+## 所有唱片共用一条时间线（_frac：放到整首歌的几分之几）：它们都是同一首循环.wav 做的，只是快慢、空间不同，
+## 所以换的时候新唱片接在同一首歌的同一个地方（E 是倒放的，从另一头数），交叉淡化的时候两版放的是同一段旋律，
+## 像同一首歌换了个房间听，不会从头开始。在 D、F 区（没有唱片）时这条时间线照原版的速度照样往前走。
 ## play(fade)：淡入；stop(fade)：全部淡出（下一晚开机前：开机不要声音）。游戏暂停时照样放（但不出新的声呐、跳针、闷响）。
 ## 每次淡入淡出都按响度均匀地走（_curve）。长文件在网页上边解码边放（PLAYBACK_TYPE_STREAM）。
 
 const DIR := "res://Audio/music/"
 const ORIGINAL := "original"
 const RECORDS := {"original": "original.mp3", "A": "unit_A.mp3", "B": "unit_B.mp3", "C": "unit_C.mp3", "E": "unit_E.mp3"}
+const REVERSED := "E"          # 倒着放的那张：共用时间线从另一头数
 const TENSE := "D"
 const ZONE := "F"
 const BUS: StringName = &"Music"
@@ -85,7 +88,7 @@ const SILENT := -80.0
 var unit := ORIGINAL
 
 var _records := {}           # 唱片 -> 播放器
-var _pos := {}               # 唱片 -> 上次停在第几秒
+var _frac := 0.0             # 共用的时间线：整首歌放到几分之几（0～1）
 var _pitch := {}             # 唱片（和 "vinyl"）-> 现在的转速（唱机断电 / 重新转起来）
 var _vinyl: AudioStreamPlayer
 var _drone: AudioStreamPlayer
@@ -114,7 +117,6 @@ func _ready() -> void:
 	for r: String in RECORDS:
 		_records[r] = _player(RECORDS[r], true)
 		_amt[r] = 0.0
-		_pos[r] = 0.0
 		_pitch[r] = 1.0
 	_pitch["vinyl"] = 1.0
 	_vinyl = _player("vinyl.mp3", true)
@@ -238,7 +240,8 @@ func _start(u: String) -> void:
 		return
 	var p: AudioStreamPlayer = _records[u]
 	if p.stream != null and not p.playing:
-		p.play(_pos[u])
+		var at := _frac if u != REVERSED else 1.0 - _frac
+		p.play(at * p.stream.get_length())
 
 
 # u 的声音停下（唱片记住放到哪了，转速复原）。
@@ -257,15 +260,25 @@ func _halt(u: String) -> void:
 			Sfx.fade_out(p, 0.5)
 		return
 	var p: AudioStreamPlayer = _records[u]
-	if p.playing:
-		_pos[u] = fmod(p.get_playback_position(), p.stream.get_length())
-		p.stop()
+	p.stop()
 	_kill("pitch:" + u)
 	_pitch[u] = 1.0
 	if not unit in RECORDS:                            # 沙沙声也停在断电的地方
 		_vinyl.stop()
 		_kill("pitch:vinyl")
 		_pitch["vinyl"] = 1.0
+
+
+# 共用的时间线往前走：正在放唱片就照它放到哪；没有（D、F 区、停着）就照原版的速度往前推。
+func _follow(delta: float) -> void:
+	var p: AudioStreamPlayer = _records.get(unit)
+	if p != null and p.playing and p.stream != null:
+		var f := fmod(p.get_playback_position(), p.stream.get_length()) / p.stream.get_length()
+		_frac = 1.0 - f if unit == REVERSED else f
+		return
+	var o: AudioStreamPlayer = _records[ORIGINAL]
+	if o.stream != null:
+		_frac = fmod(_frac + delta / o.stream.get_length(), 1.0)
 
 
 func _play_vinyl() -> void:
@@ -275,6 +288,7 @@ func _play_vinyl() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	_follow(delta)
 	_stay += delta
 	_mix()
 	if get_tree().paused or _amt.level <= 0.0:

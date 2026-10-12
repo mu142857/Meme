@@ -60,6 +60,8 @@ func make(base: Dictionary, fake: bool, night_no := 1) -> Dictionary:
 	var groups := {}
 	if rng.randf() < obvious_chance(night_no):   # 前几晚：每个假货至少带一个一眼就能看出来的外貌怪异（往后机会越来越小）
 		var easy := options.filter(func(a: Dictionary) -> bool: return a.get("obvious_look", false))
+		if v.get("small_face", false):           # 全身入镜的（奶龙、闪身步、叮咚鸡）脸太小，眼睛嘴巴的怪异在监控里看不出来
+			easy = easy.filter(func(a: Dictionary) -> bool: return not a.cat in ["眼睛", "嘴"])
 		if easy.is_empty():                      # 万一这个梗一条外貌的都用不上，退回到别的明显怪异
 			easy = options.filter(func(a: Dictionary) -> bool: return a.get("obvious", false))
 		if not easy.is_empty():

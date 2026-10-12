@@ -139,7 +139,8 @@
      "res://Art/memes/nailong_head.png": "res://Art/memes/swap/nailong_head_nobelly.png"
     }
    }
-  ]
+  ],
+  "small_face": true
  },
  {
   "meme": "kangaroo",
@@ -560,7 +561,19 @@
     }
    }
   ],
-  "mono": true
+  "mono": true,
+  "no_anomaly": [
+   "eye_big",
+   "eye_small",
+   "eye_one",
+   "eye_extra_",
+   "mouth_",
+   "warp_long",
+   "squash",
+   "stripes_",
+   "spots_",
+   "outline_"
+  ]
  },
  {
   "meme": "maodie",
@@ -770,7 +783,8 @@
      "res://Art/memes/shanshen_loop/04.png": "res://Art/memes/swap/shanshen_loop_redshirt/04.png"
     }
    }
-  ]
+  ],
+  "small_face": true
  },
  {
   "meme": "dingdong",
@@ -857,7 +871,8 @@
      "res://Art/memes/dingdong.png": "res://Art/memes/swap/dingdong_blackbeak.png"
     }
    }
-  ]
+  ],
+  "small_face": true
  },
  {
   "meme": "pipa",

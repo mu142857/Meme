@@ -84,6 +84,10 @@ func _process(_d: float) -> void:
 
 func _measure(at: Vector2) -> void:
 	var v: Dictionary = feed.visitor
+	if not v.is_empty():                             # 记一笔：对它用过测温枪（成就看）
+		if not v.has("used"):
+			v["used"] = {}
+		v.used["thermometer"] = true
 	var hit := false
 	var local := Vector2.ZERO
 	if _body.visible and _body.texture != null:

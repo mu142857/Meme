@@ -73,6 +73,38 @@ static func _record_line(r: Dictionary) -> String:
 	return "%s%s  %s，%s。" % [mark, r.label, did, truth]
 
 
+## 一轮（Game.CYCLE 天）的最后一天：馆长考评。这一轮判对的比例 → 评级 → 奖金硬币，然后这一轮的计数清零。
+const GRADES := [
+	[0.95, "S", 10, "这两周一个漏网的都没有。我开始怀疑你是不是人了。"],
+	[0.85, "A", 7, "不错。下一轮它们会装得更像。"],
+	[0.7, "B", 5, "还行。别光盯着长相，打打电话。"],
+	[0.55, "C", 3, "放进来的东西，档案室都闻得到。"],
+	[0.0, "D", 1, "你是不是在值班的时候睡觉？"],
+]
+
+
+func show_cycle(night_no: int) -> void:
+	var round_no := night_no / Game.CYCLE
+	var rate := float(Game.cycle_correct) / maxf(1.0, float(Game.cycle_judged))
+	var g: Array = GRADES.back()
+	for row: Array in GRADES:
+		if rate >= float(row[0]):
+			g = row
+			break
+	Game.coins += int(g[2])
+	var lines := [
+		"第 %d 轮夜班结束（第 %d～%d 天）" % [round_no, night_no - Game.CYCLE + 1, night_no],
+		"这两周判了 %d 位，判对 %d 位（%d%%）" % [Game.cycle_judged, Game.cycle_correct, roundi(rate * 100.0)],
+		"馆长考评：%s" % g[1],
+		"「%s」" % g[3],
+		"奖金 %d 枚硬币（共 %d 枚）" % [g[2], Game.coins],
+		"下一轮，它们会藏得更深。",
+	]
+	Game.cycle_judged = 0
+	Game.cycle_correct = 0
+	await _show(lines, "继续")
+
+
 func show_fired(night_no: int) -> void:
 	Sfx.play(self, &"fired")
 	await _show(["第 %d 夜结束" % night_no, "馆长警告攒满了。", "你被辞退了。"], "重新开始")

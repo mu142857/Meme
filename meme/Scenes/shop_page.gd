@@ -120,8 +120,8 @@ func _build() -> void:
 	_root.add_child(_page)
 	_note = _label("买的东西管下一晚", Vector2(SCREEN.position.x, 233), DIM, 14, SCREEN.size.x, true, _root)
 	_toast = _label("", Vector2(SCREEN.position.x, 233), PRICE, 14, SCREEN.size.x, true, _root)   # 下单成功：暂时顶替上面那句
-	_back = _key("‹ 返回", Rect2(18, 230, 84, 22), KEY_PLAIN, KEY_PLAIN_HOVER, _on_back)
-	_key("下一天 ›", Rect2(378, 230, 84, 22), KEY_PLAIN, KEY_PLAIN_HOVER, func() -> void: _pick = "下一天")
+	_back = _key("← 返回", Rect2(18, 230, 84, 22), KEY_PLAIN, KEY_PLAIN_HOVER, _on_back)
+	_key("下一天 →", Rect2(378, 230, 84, 22), KEY_PLAIN, KEY_PLAIN_HOVER, func() -> void: _pick = "下一天")
 
 
 func _draw_shell(c: Control) -> void:
@@ -240,6 +240,7 @@ func _buy(it: Dictionary) -> void:
 		Sfx.play(self, &"buy_fail")
 		return
 	Sfx.play(self, &"buy")
+	Achievements.note_bought()
 	_say("馆长警告 -1，马上生效。" if it.id == "unwarn" else "下单成功！明晚上班前送到。")
 	_refresh_header()
 	if _detail != "":
@@ -295,7 +296,7 @@ func _on_back() -> void:
 func _clear_page() -> void:
 	for c in _page.get_children():
 		c.queue_free()
-	_back_label("‹ 返回列表" if _detail != "" else "‹ 返回")
+	_back_label("← 返回列表" if _detail != "" else "← 返回")
 
 
 func _back_label(s: String) -> void:

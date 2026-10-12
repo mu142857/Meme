@@ -56,10 +56,12 @@ func _show_main() -> void:
 	if can_continue:
 		_button("继续游戏", Rect2(20, 74, W - 40, 26), func() -> void: continue_game.emit(), "play")
 		_button("开始游戏", Rect2(20, 108, W - 40, 24), _show_split)
-		_button("排行榜", Rect2(20, 140, W - 40, 24), _show_rank, "rank")
+		_button("排行榜", Rect2(20, 140, (W - 46) * 0.5, 24), _show_rank, "rank")
+		_button("成就", Rect2(26 + (W - 46) * 0.5, 140, (W - 46) * 0.5, 24), _show_achievements, "medal")
 	else:
 		_button("开始游戏", Rect2(20, 86, W - 40, 26), _show_split, "play")
-		_button("排行榜", Rect2(20, 120, W - 40, 24), _show_rank, "rank")
+		_button("排行榜", Rect2(20, 120, (W - 46) * 0.5, 24), _show_rank, "rank")
+		_button("成就", Rect2(26 + (W - 46) * 0.5, 120, (W - 46) * 0.5, 24), _show_achievements, "medal")
 	var v := Settings.version()
 	var ver := _text(v if v != "" else "v0.1", Vector2(0, H - 22), Color(DIM, 0.6), true)
 	ver.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -125,6 +127,13 @@ func _check_follow() -> void:
 			hint.text = "还没查到关注，稍后再试")
 
 
+## 成就：整页盖上来（Scenes/achievement_page.gd），关掉回到开始菜单。
+func _show_achievements() -> void:
+	var page := AchievementPage.new()
+	get_tree().root.add_child(page)
+	page.open()
+
+
 func _show_rank() -> void:
 	_clear()
 	_text("排行榜", Vector2(0, 40), WHITE, true)
@@ -174,7 +183,7 @@ func _text(s: String, at: Vector2, color: Color, center := false, width := W) ->
 
 # 按钮做成凸起的键：上面是键面（左上一道受光的亮边，右下切一块暗一点的面），下面露出 3 像素厚的键身。
 # 悬停变深蓝白字（和档案列表选中一样）；按下去键面往下沉、键身只剩 1 像素，松手才算点了。
-# icon：键面上字左边的小图标，"play" 三角、"rank" 三根柱子、"back" 往左的三角，"" 不画。
+# icon：键面上字左边的小图标，"play" 三角、"rank" 三根柱子、"medal" 奖章、"back" 往左的三角，"" 不画。
 const KEY_DEPTH := 3
 const ICON_W := 6.0
 const ICON_GAP := 5.0
@@ -239,6 +248,11 @@ func _button(s: String, r: Rect2, action: Callable, icon := "") -> Control:
 				for i in 3:
 					var bh: int = [4, 8, 6][i]
 					b.draw_rect(Rect2(x + i * 3, y + 4 - bh, 2, bh), c[4])
+			"medal":                                  # 一枚小奖章：两条绶带 + 圆
+				b.draw_rect(Rect2(x, y - 5, 2, 3), c[4])
+				b.draw_rect(Rect2(x + 4, y - 5, 2, 3), c[4])
+				b.draw_rect(Rect2(x + 1, y - 2, 4, 6), c[4])
+				b.draw_rect(Rect2(x, y - 1, 6, 4), c[4])
 	)   # lambda 以 match 结尾时，右括号要单独一行，不然 Godot 会把它当成下一个 match 分支
 	b.mouse_entered.connect(func() -> void:
 		st.hover = true

@@ -49,13 +49,9 @@ for cn,rel in [('额头上','forehead'),('脸颊上','cheek'),('下巴上','chin
 add('eye_spin','眼睛里的东西在转','眼睛',PHOTO,'eye_size',fx={'eye_spin':R(0.6,1.0)},needs=['eyes'],night=2)
 
 # ---------------- 嘴 ----------------
-add('mouth_gone','嘴不见了','嘴',PHOTO,'mouth',fx={'mouth_gone':1.0},needs=['mouth'])
-add('mouth_wide','嘴被拉得很宽','嘴',PHOTO,'mouth',fx={'mouth_wide':R(0.8,1.2)},needs=['mouth'])
-add('mouth_wide_s','嘴比档案里宽一点','嘴',PHOTO,'mouth',fx={'mouth_wide':R(0.35,0.5)},needs=['mouth'],night=3)
+# 2026-10-12 逐个截图看过：「嘴不见 / 拉宽 / 多一张 / 挪到额头」在照片类梗上是一块生硬的方块补丁，看着假，去掉了。
+# 要改嘴就做成招牌特征（梗_特征.py，比如奶龙大笑没有嘴、琵琶曲咧到耳朵），一张张手工改。
 add('mouth_dark','嘴里黑洞洞的','嘴',PHOTO,'mouth',fx={'mouth_dark':1.0},needs=['mouth'])
-for cn,rel in [('额头上','forehead'),('脸颊上','cheek'),('下巴下面','chin')]:
-    add(f'mouth_extra_{rel}',f'{cn}多了一张嘴','嘴',PHOTO,'mouth',fx={'mouth_extra':{'rel':rel}},needs=['mouth'])
-add('mouth_up','嘴长到了额头上','嘴',PHOTO,'mouth',fx={'mouth_up':1.0},needs=['mouth'])
 
 # ---------------- 颜色 ----------------
 for i,(cn,lo,hi,n) in enumerate([('偏了一大截',0.25,0.4,1),('偏了不少',0.14,0.22,2),('有点偏',0.07,0.11,4)]):
@@ -77,11 +73,11 @@ add('mirror','左右反着站（整个人镜像）','动作',PHOTO,'symmetry',ac
 add('sym_l','左右完全对称（左半边复制到右边）','形状',PHOTO,'symmetry',fx={'symmetric':1.0})
 add('sym_r','左右完全对称（右半边复制到左边）','形状',PHOTO,'symmetry',fx={'symmetric':2.0})
 add('upside','整个人倒立着','动作',RULE,'flip',act={'upside':True})
-add('warp_head','头大得不正常','形状',PHOTO,'warp',fx={'warp_head':R(0.8,1.0)})
-add('warp_head_s','头比档案里大一点','形状',PHOTO,'warp',fx={'warp_head':R(0.45,0.6)},night=3)
-add('warp_long','身子被拉长了','形状',PHOTO,'warp',fx={'warp_long':R(0.8,1.0)})
-add('warp_long_s','身子比档案里长一点','形状',PHOTO,'warp',fx={'warp_long':R(0.4,0.55)},night=3)
-add('squash','身子被压扁了','形状',PHOTO,'warp',fx={'squash':R(0.6,0.8)})
+# 2026-10-12：着色器里拉伸会把图的边切出一条平线、或者重复出半截身子（梗图都是贴着边裁的），
+# 「头变大」去掉了；拉长 / 压扁改成整张图按比例拉（cctv_feed 的 sx / sy），脚还踩在原地。
+add('warp_long','身子被拉长了','形状',PHOTO,'warp',act={'sx':R(0.8,0.88),'sy':R(1.3,1.42)})
+add('warp_long_s','身子比档案里长一点','形状',PHOTO,'warp',act={'sx':R(0.93,0.96),'sy':R(1.1,1.14)},night=3)
+add('squash','身子被压扁了','形状',PHOTO,'warp',act={'sx':R(1.2,1.3),'sy':R(0.62,0.7)})
 add('twist','身子拧成了麻花','形状',PHOTO,'warp',fx={'twist':R(0.8,1.2)},night=2)
 for cn,v in (('左',0.12),('右',-0.12)):
     add(f'lean_{cn}',f'整个人往{cn}歪着','形状',PHOTO,'warp',fx={'lean':R(v*0.8,v) if v>0 else R(v,v*0.8)},night=2)
@@ -328,12 +324,12 @@ add('talk_swallow','话说到一半字被吞掉了','问话',RULE,'talk_style',t
 # ================= 一眼就能看出来的（前两晚每个假货至少带一个）=================
 # 作者 2026-10-12：前两晚的伪人必须一眼能看出外貌不对（伪人游戏的核心），所以前两晚第一个怪异只从 OBVIOUS_LOOK 里抽
 # （见 visitor_gen.gd）；OBVIOUS 里不改画的那些（倒挂、乱码说话……）照样算明显，可以作为第二、三个怪异出现。
-OBVIOUS_LOOK={'eye_glow_0','eye_glow_1','eye_glow_3','eye_hollow','eye_white','eye_big','eye_small','eye_one',
-              'eye_extra_forehead','eye_extra_cheek','eye_extra_chin','eye_extra_crown',
+# 眼睛变大变小、少一只眼、多一只眼在监控画面里太小看不出来，不算「明显」（还在目录里，后面的夜里照样会出）
+OBVIOUS_LOOK={'eye_glow_0','eye_glow_1','eye_glow_3','eye_hollow','eye_white',
               'eye_tears_黑','eye_tears_暗红','eye_tears_蓝','eye_tears_白',
-              'mouth_gone','mouth_wide','mouth_dark','mouth_extra_forehead','mouth_extra_cheek','mouth_extra_chin','mouth_up',
+              'mouth_dark',
               'hue_0_冷','hue_0_暖','invert','channel_swap','tint_红','tint_绿','gray',
-              'warp_head','warp_long','squash','melt','slices','holes','cracks','static_skin',
+              'warp_long','squash','melt','slices','holes','cracks','static_skin',
               'ghost_左边','ghost_右边','ghost_上面','outline_红','outline_白','outline_绿','outline_紫',
               'detail_swap','fake_pose'}
 OBVIOUS_LOOK|={e['id'] for e in A if e['id'].startswith(('stain_','stripes_','spots_')) and e['night']==1}

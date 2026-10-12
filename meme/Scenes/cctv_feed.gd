@@ -745,6 +745,8 @@ func _animate_act(delta: float) -> void:
 		_creep = maxf(_creep - delta * 0.01, -0.4)
 		s = _base * (1.0 + _creep)
 		_body.scale = Vector2(s, s * k)
+	if _act.has("sx") or _act.has("sy"):              # 身子被拉长 / 压扁：整张图按比例拉，脚还踩在原地
+		_body.scale *= Vector2(float(_act.get("sx", 1.0)), float(_act.get("sy", 1.0)))
 	if _act.get("jitter_size", false) and randf() < 0.04:
 		_body.scale *= randf_range(0.8, 1.25)
 	if _act.get("slide", false):

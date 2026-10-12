@@ -176,6 +176,7 @@ vec2 face_uv(vec2 uv, float t) {
 void fragment() {
 	float t = TIME;
 	vec2 uv = face_uv(shape_uv(UV, t), t);
+	bool outside = uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0;   // 采到图外面的地方是透明的（不然会重复出半截身子）
 	vec4 col;
 	if (blur > 0.0) {
 		vec2 px = vec2(0.004, 0.004 / aspect) * (1.0 + blur * 3.0);
@@ -219,7 +220,7 @@ void fragment() {
 			}
 		}
 	}
-	float a = col.a;
+	float a = outside ? 0.0 : col.a;
 	vec3 c = col.rgb;
 
 	// 颜色

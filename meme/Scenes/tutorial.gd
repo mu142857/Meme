@@ -143,6 +143,7 @@ func run(start := 1) -> void:
 	feed.can_ask = true
 	note.say("干得好。记住：每一样都要查，声音也是。")
 	active = false
+	Achievements.unlock("tutorial")
 	finished.emit()
 
 

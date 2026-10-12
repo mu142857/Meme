@@ -646,9 +646,7 @@
      0.9
     ]
    }
-  },
-  "obvious": true,
-  "obvious_look": true
+  }
  },
  {
   "id": "eye_big_s",
@@ -688,9 +686,7 @@
      0.8
     ]
    }
-  },
-  "obvious": true,
-  "obvious_look": true
+  }
  },
  {
   "id": "eye_small_s",
@@ -815,9 +811,7 @@
   "weight": 1.0,
   "fx": {
    "eye_one": 1.0
-  },
-  "obvious": true,
-  "obvious_look": true
+  }
  },
  {
   "id": "eye_extra_forehead",
@@ -834,9 +828,7 @@
    "eye_extra": {
     "rel": "forehead"
    }
-  },
-  "obvious": true,
-  "obvious_look": true
+  }
  },
  {
   "id": "eye_extra_cheek",
@@ -853,9 +845,7 @@
    "eye_extra": {
     "rel": "cheek"
    }
-  },
-  "obvious": true,
-  "obvious_look": true
+  }
  },
  {
   "id": "eye_extra_chin",
@@ -872,9 +862,7 @@
    "eye_extra": {
     "rel": "chin"
    }
-  },
-  "obvious": true,
-  "obvious_look": true
+  }
  },
  {
   "id": "eye_extra_crown",
@@ -891,9 +879,7 @@
    "eye_extra": {
     "rel": "crown"
    }
-  },
-  "obvious": true,
-  "obvious_look": true
+  }
  },
  {
   "id": "eye_spin",
@@ -916,65 +902,6 @@
   }
  },
  {
-  "id": "mouth_gone",
-  "name": "嘴不见了",
-  "cat": "嘴",
-  "check": "对照档案照片",
-  "group": "mouth",
-  "needs": [
-   "mouth"
-  ],
-  "night": 1,
-  "weight": 1.0,
-  "fx": {
-   "mouth_gone": 1.0
-  },
-  "obvious": true,
-  "obvious_look": true
- },
- {
-  "id": "mouth_wide",
-  "name": "嘴被拉得很宽",
-  "cat": "嘴",
-  "check": "对照档案照片",
-  "group": "mouth",
-  "needs": [
-   "mouth"
-  ],
-  "night": 1,
-  "weight": 1.0,
-  "fx": {
-   "mouth_wide": {
-    "r": [
-     0.8,
-     1.2
-    ]
-   }
-  },
-  "obvious": true,
-  "obvious_look": true
- },
- {
-  "id": "mouth_wide_s",
-  "name": "嘴比档案里宽一点",
-  "cat": "嘴",
-  "check": "对照档案照片",
-  "group": "mouth",
-  "needs": [
-   "mouth"
-  ],
-  "night": 3,
-  "weight": 1.0,
-  "fx": {
-   "mouth_wide": {
-    "r": [
-     0.35,
-     0.5
-    ]
-   }
-  }
- },
- {
   "id": "mouth_dark",
   "name": "嘴里黑洞洞的",
   "cat": "嘴",
@@ -987,80 +914,6 @@
   "weight": 1.0,
   "fx": {
    "mouth_dark": 1.0
-  },
-  "obvious": true,
-  "obvious_look": true
- },
- {
-  "id": "mouth_extra_forehead",
-  "name": "额头上多了一张嘴",
-  "cat": "嘴",
-  "check": "对照档案照片",
-  "group": "mouth",
-  "needs": [
-   "mouth"
-  ],
-  "night": 1,
-  "weight": 1.0,
-  "fx": {
-   "mouth_extra": {
-    "rel": "forehead"
-   }
-  },
-  "obvious": true,
-  "obvious_look": true
- },
- {
-  "id": "mouth_extra_cheek",
-  "name": "脸颊上多了一张嘴",
-  "cat": "嘴",
-  "check": "对照档案照片",
-  "group": "mouth",
-  "needs": [
-   "mouth"
-  ],
-  "night": 1,
-  "weight": 1.0,
-  "fx": {
-   "mouth_extra": {
-    "rel": "cheek"
-   }
-  },
-  "obvious": true,
-  "obvious_look": true
- },
- {
-  "id": "mouth_extra_chin",
-  "name": "下巴下面多了一张嘴",
-  "cat": "嘴",
-  "check": "对照档案照片",
-  "group": "mouth",
-  "needs": [
-   "mouth"
-  ],
-  "night": 1,
-  "weight": 1.0,
-  "fx": {
-   "mouth_extra": {
-    "rel": "chin"
-   }
-  },
-  "obvious": true,
-  "obvious_look": true
- },
- {
-  "id": "mouth_up",
-  "name": "嘴长到了额头上",
-  "cat": "嘴",
-  "check": "对照档案照片",
-  "group": "mouth",
-  "needs": [
-   "mouth"
-  ],
-  "night": 1,
-  "weight": 1.0,
-  "fx": {
-   "mouth_up": 1.0
   },
   "obvious": true,
   "obvious_look": true
@@ -1512,44 +1365,6 @@
   "obvious": true
  },
  {
-  "id": "warp_head",
-  "name": "头大得不正常",
-  "cat": "形状",
-  "check": "对照档案照片",
-  "group": "warp",
-  "needs": [],
-  "night": 1,
-  "weight": 1.0,
-  "fx": {
-   "warp_head": {
-    "r": [
-     0.8,
-     1.0
-    ]
-   }
-  },
-  "obvious": true,
-  "obvious_look": true
- },
- {
-  "id": "warp_head_s",
-  "name": "头比档案里大一点",
-  "cat": "形状",
-  "check": "对照档案照片",
-  "group": "warp",
-  "needs": [],
-  "night": 3,
-  "weight": 1.0,
-  "fx": {
-   "warp_head": {
-    "r": [
-     0.45,
-     0.6
-    ]
-   }
-  }
- },
- {
   "id": "warp_long",
   "name": "身子被拉长了",
   "cat": "形状",
@@ -1558,11 +1373,17 @@
   "needs": [],
   "night": 1,
   "weight": 1.0,
-  "fx": {
-   "warp_long": {
+  "act": {
+   "sx": {
     "r": [
      0.8,
-     1.0
+     0.88
+    ]
+   },
+   "sy": {
+    "r": [
+     1.3,
+     1.42
     ]
    }
   },
@@ -1578,11 +1399,17 @@
   "needs": [],
   "night": 3,
   "weight": 1.0,
-  "fx": {
-   "warp_long": {
+  "act": {
+   "sx": {
     "r": [
-     0.4,
-     0.55
+     0.93,
+     0.96
+    ]
+   },
+   "sy": {
+    "r": [
+     1.1,
+     1.14
     ]
    }
   }
@@ -1596,11 +1423,17 @@
   "needs": [],
   "night": 1,
   "weight": 1.0,
-  "fx": {
-   "squash": {
+  "act": {
+   "sx": {
     "r": [
-     0.6,
-     0.8
+     1.2,
+     1.3
+    ]
+   },
+   "sy": {
+    "r": [
+     0.62,
+     0.7
     ]
    }
   },
