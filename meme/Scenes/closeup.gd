@@ -41,6 +41,16 @@ func _ready() -> void:
 	_root.add_child(_dim)
 
 
+## 申请单的托盘和纸：第一次打开时载，之后一直留着（每位来访者都要开，关上就被放掉的话每次都得现载，手机上卡一下）。
+var _form_tex := {}
+
+
+func _keep(path: String) -> Texture2D:
+	if not _form_tex.has(path):
+		_form_tex[path] = load(path)
+	return _form_tex[path]
+
+
 ## 打开申请单。f：{name, date, kind, from, unit, note: [三行], photo: 贴图路径}
 ## 假货的申请单可能：photo_none（没贴照片）、photo_other（贴的是别的梗）、photo_mirror（照片左右反了）。
 func show_form(f: Dictionary) -> void:
@@ -51,13 +61,13 @@ func show_form(f: Dictionary) -> void:
 	_form.gui_input.connect(_click_close)
 	_root.add_child(_form)
 	var tray := TextureRect.new()
-	tray.texture = load("res://Art/drawer/drawer_closeup_tray.png")
+	tray.texture = _keep("res://Art/drawer/drawer_closeup_tray.png")
 	tray.position = Vector2(108, 73)
 	tray.modulate = Color(0.6, 0.6, 0.7)
 	tray.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_form.add_child(tray)
 	var paper := TextureRect.new()
-	paper.texture = load("res://Art/drawer/prop_application_form.png")
+	paper.texture = _keep("res://Art/drawer/prop_application_form.png")
 	paper.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	paper.stretch_mode = TextureRect.STRETCH_SCALE
 	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE

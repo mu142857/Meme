@@ -21,6 +21,8 @@ var _last_night := -1
 var _busy := false
 var _tut_done := {}         # 教学关每一步机器人做过没有
 var _left_title := false
+var phase := ""              # 机器人这会儿在干什么（Scenes/hitch_check.gd 记卡顿时一起写下来）
+var _probe: Node
 
 
 func _ready() -> void:
@@ -43,7 +45,13 @@ func _ready() -> void:
 			acc = float(a.get_slice("=", 1))
 		elif a.begins_with("--coins="):
 			Game.coins = int(a.get_slice("=", 1))
-	Engine.time_scale = 30.0
+	var speed := 30.0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--speed="):          # 量卡顿时用慢一点的速度（--speed=2），接近真人
+			speed = float(a.get_slice("=", 1))
+	Engine.time_scale = speed
+	_probe = load("res://Scenes/hitch_check.gd").new()
+	add_child(_probe)
 	_last_progress = Time.get_ticks_msec() / 1000.0
 
 
@@ -54,6 +62,8 @@ func _process(_d: float) -> void:
 	if Game.night != _last_night:
 		if Game.night == _last_night + 1:
 			nights_done += 1
+			if _probe != null:
+				_probe.report()
 			if nights_done % 5 == 0:
 				print("bot: 到第 %d 天（共玩了 %d 天，警告 %d，硬币 %d）" % [Game.night, nights_done, Game.warnings, Game.coins])
 		_last_night = Game.night
@@ -72,6 +82,7 @@ func _process(_d: float) -> void:
 	# 买下白班调令那天的开发者列表（监控屏上一页页翻）：点下一页
 	for c in main.find_children("*", "Control", true, false):
 		if c is CreditsView:
+			phase = "开发者列表"
 			_busy = true
 			await _wait(1.0)
 			if is_instance_valid(c):
@@ -81,11 +92,13 @@ func _process(_d: float) -> void:
 	# 一晚结束的字卡 / 商店
 	var shop := _find(main, "ShopPage")
 	if shop != null:
+		phase = "商店"
 		_busy = true
 		_do_shop(shop)
 		return
 	var card := _find(main, "EndCard")
 	if card != null and card.get("_root") != null and is_instance_valid(card._root) and card._root.modulate.a > 0.9:
+		phase = "字卡"
 		_busy = true
 		_do_card(card)
 		return
@@ -103,6 +116,7 @@ func _process(_d: float) -> void:
 		return
 	var fc := _find(main, "FollowCard")            # 第二晚木木的关注卡：点「我已关注」（不在网页上直接算关注了）
 	if fc != null and fc.has_method("_check"):
+		phase = "关注卡"
 		_busy = true
 		await _wait(1.0)
 		if is_instance_valid(fc):
@@ -119,22 +133,27 @@ func _process(_d: float) -> void:
 func _do_visitor(main: Node, night: Night) -> void:
 	var v: Dictionary = night.current
 	var feed: CctvFeed = main.feed
+	phase = "来访进门"
 	await _wait(1.5)
 	if feed.can_ask:
 		for q: String in v.get("answers", {}):
+			phase = "问话"
 			feed.ask(q)
 			await _first(feed.answered, 15.0)
+	phase = "申请单"
 	night._on_drawer()
 	await _wait(0.3)
 	main.closeup.close()
 	for t: StringName in [&"thermometer", &"scanner", &"phone", &"lens"]:
 		if not Game.unlocked(t) or not night._deciding:
 			continue
+		phase = "仪器 " + t
 		main._open_tool(t)
 		await _wait(0.4)
 		var page = main._tool_view
 		if page != null and is_instance_valid(page):
 			if page is PhoneView and not v.get("contacts", []).is_empty():
+				phase = "打电话"
 				page._dial(v.contacts[0])
 				await _wait(5.0)
 			elif page is LensView:
@@ -151,6 +170,7 @@ func _do_visitor(main: Node, night: Night) -> void:
 	if v.get("always_pass", false):
 		seal = false
 	var p1: Node = main.get_node("PageMonitors")
+	phase = "封存" if seal else "放行"
 	if seal:
 		p1.seal_pressed.emit()
 	else:
@@ -164,6 +184,7 @@ func _do_tutorial(main: Node) -> void:
 	var t: Tutorial = main.tutorial
 	var p1: Node = main.get_node("PageMonitors")
 	var st := t.step
+	phase = "教学 %d" % st
 	if _tut_done.has(st):
 		await _wait(0.2)
 		return
@@ -253,6 +274,8 @@ func _state() -> String:
 
 
 func _report(why: String) -> void:
+	if _probe != null:
+		_probe.report()
 	print("bot: === %s ===" % why)
 	print("bot: 共玩 %d 天，最远第 %d 天，辞退 %d 次，考评 %d 次，看错题 %d 次，进商店 %d 次" % [nights_done, Achievements.stats.best_night, fired, cycles, reviews, shops])
 	print("bot: 买到：", bought, "  白班调令：", dayshift, "  收藏品：", Game.owned)

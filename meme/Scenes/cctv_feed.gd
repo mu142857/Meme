@@ -178,6 +178,8 @@ func _process(delta: float) -> void:
 	_cam.text = "CAM-0%d %s单元  %02d:%02d:%02d" % ["ABCDEF".find(unit) + 1, unit, (c / 3600) % 24, (c / 60) % 60, c % 60]
 	if _loop.size() < _loop_paths.size():          # 还没载完的动画帧：一帧载一张
 		_loop.append(load(_loop_paths[_loop.size()]))
+	elif not _warm.is_empty():                     # 动画帧载完了：说话的姿势、声音也先一帧载一样，问话时就不用现载
+		_res(_warm.pop_back())
 	if not _loop.is_empty() and not talking and not _act.get("frozen", false):
 		_loop_t += delta * float(_act.get("loop_speed", 1.0))
 		var f: Texture2D = _loop[int(_loop_t * float(visitor.get("loop_fps", 8))) % _loop.size()]
@@ -195,9 +197,30 @@ func _unhandled_input(event: InputEvent) -> void:
 # 来访者
 # ---------------------------------------------------------------------------
 
+## 这位来访者的图和声音：载过一次就留着，换人时才放掉。
+## 以前每问一句都现载说话的姿势、答完再现载平时的样子（上一张没人引用就被放掉了），
+## 手机上每句话卡两下（2026-10-13 实测：CPU 降速 6 倍时每句 120~170ms）。
+var _held := {}
+var _warm: Array = []           # 还没载的（_process 里一帧载一样）
+
+
+func _res(path: String) -> Resource:
+	if path == "":
+		return null
+	if not _held.has(path):
+		_held[path] = load(path)
+	return _held[path]
+
+
 ## 换来访者（画面花一下）。scan = true 时顺便跑一遍人脸识别读数。
 func set_visitor(v: Dictionary, scan := true) -> void:
 	visitor = v
+	_held = {}
+	_warm = []
+	for p in v.get("talk", []):
+		_warm.append(str(p))
+	if str(v.get("voice", "")) != "":
+		_warm.append(str(v.voice))
 	visitor_changed.emit(v)
 	_voice.stop()
 	talking = false
@@ -225,7 +248,7 @@ func set_visitor(v: Dictionary, scan := true) -> void:
 		_body.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if v.get("pixel", false) else CanvasItem.TEXTURE_FILTER_LINEAR
 		_card.visible = false
 		_body.visible = not v.get("no_body", false)   # no_body：只有背景（木木只用他的头像当画面）
-		_place(load(v.idle)))
+		_place(_res(v.idle)))
 	if scan:
 		run_scan()
 
@@ -419,7 +442,7 @@ func ask(question: String) -> void:
 	var talk: Array = v.talk
 	if _act.get("turn_talk", false):
 		_turned = true
-	swap_pose(load(talk[randi() % talk.size()]))
+	swap_pose(_res(talk[randi() % talk.size()]))
 	if voice_on_answer:
 		play_voice(str(v.get("answers", {}).get(question, "")).begins_with("（小声）"))   # 今夜快讯「嗓子哑了」：真身小声说
 	_caption.add_theme_color_override("font_color", Color8(240, 240, 220))
@@ -445,7 +468,7 @@ func ask(question: String) -> void:
 	_sfx(&"ptt_off")
 	_caption.text = ""
 	_turned = false
-	swap_pose(load(v.idle))
+	swap_pose(_res(v.idle))
 	talking = false
 	answered.emit(question)
 
@@ -520,7 +543,7 @@ func play_voice(quiet := false) -> void:
 	var au: Dictionary = visitor.get("audio", {})
 	if au.get("silent", false):                     # 「该出声的时候没声音」
 		return
-	_voice.stream = load(visitor.voice)
+	_voice.stream = _res(visitor.voice)
 	var late := float(au.get("late", 0.0))
 	if late > 0.0:
 		await get_tree().create_timer(late, false).timeout
@@ -548,7 +571,7 @@ func laugh(times := 2) -> void:
 	var v := visitor
 	var talk: Array = v.talk
 	for i in times:
-		swap_pose(load(talk[i % talk.size()]))
+		swap_pose(_res(talk[i % talk.size()]))
 		play_voice()
 		var len := 2.0
 		if _voice.stream != null:
@@ -556,11 +579,11 @@ func laugh(times := 2) -> void:
 		await get_tree().create_timer(len * 0.5, false).timeout
 		if _gone(v):
 			return
-		swap_pose(load(talk[(i + 1) % talk.size()]))
+		swap_pose(_res(talk[(i + 1) % talk.size()]))
 		await get_tree().create_timer(len * 0.5 + 0.2, false).timeout
 		if _gone(v):
 			return
-	swap_pose(load(v.idle))
+	swap_pose(_res(v.idle))
 	talking = false
 
 

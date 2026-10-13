@@ -4,6 +4,7 @@ extends Node
 ## 网页版的主资源包（index.pck）里没有背景音乐、梗图是小一号的；另外两个包放在 index.html 旁边：
 ## - music.pck  背景音乐（Audio/music/，约 9MB，占了原来资源包的一大半）。开机本来就不要声音，
 ##              所以进游戏以后在后台下载，下好了 NightMusic 才开始放（music_ready）。
+##              极简画质（Settings.lite）不下载、也不装（下过的也不装，省得手机上解码音乐）；换出极简时 want_music。
 ## - hd.pck     清晰模式的高清梗图（同样的路径，导入时不缩小）。只有设置里选了「清晰」才下载；
 ##              下好以后之后每次开游戏都先装上，从下一张加载的梗图开始变清晰。
 ## 包和它们的大小、校验码由 bilibili/export_web.sh 写进 res://Data/packs.json。
@@ -32,12 +33,12 @@ func _ready() -> void:
 	if FileAccess.file_exists(MANIFEST):
 		var d = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
 		manifest = d if d is Dictionary else {}
-	music_loaded = not _split("music") or _mount("music", false)
+	music_loaded = not _split("music") or (not Settings.lite and _mount("music", false))
 	if _split("hd") and not Settings.smooth:
 		hd_loaded = _mount("hd", true)
 		if not hd_loaded:                            # 清晰模式开机，可是高清包以前没下成功：接着下
 			get_tree().create_timer(2.0).timeout.connect(want_hd)
-	if not music_loaded:
+	if not music_loaded and not Settings.lite:
 		get_tree().create_timer(0.5).timeout.connect(_download_music)   # 等开机画面先跑起来，再在后台下
 
 
@@ -88,13 +89,37 @@ func _process(_d: float) -> void:
 
 
 var _music_tries := 0
+var _music_busy := false        # 正在下，或者下失败了、等着重试
+
+
+## 背景音乐包分出去了（网页版）。
+func music_split() -> bool:
+	return _split("music")
+
+
+## 设置里从极简换出去：音乐包已经有了就装上、返回 true；没有就开始下载（下好了发 music_ready），返回 false。
+func want_music() -> bool:
+	if music_loaded:
+		return true
+	if _mount("music", false):
+		music_loaded = true
+		music_ready.emit()
+		return true
+	if not _music_busy:
+		_download_music()
+	return false
 
 
 func _download_music() -> void:
+	if Settings.lite or music_loaded:          # 等重试的时候换成了极简：不下了
+		_music_busy = false
+		return
+	_music_busy = true
 	_music_tries += 1
 	_music_req = _fetch("music", func(ok: bool) -> void:
 		music_loaded = ok and _mount("music", false)
 		if music_loaded:
+			_music_busy = false
 			music_ready.emit()
 		else:                                    # 网不好：过一会儿再试，一直试（间隔最长一分钟）
 			get_tree().create_timer(minf(8.0 * _music_tries, 60.0)).timeout.connect(_download_music))

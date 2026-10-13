@@ -103,9 +103,18 @@ static func path(id: StringName) -> String:
 
 
 ## 这个声音的音频；还没有文件时是 null。
+## 载过的留着（_streams）：以前每响一次都现载一遍文件（放完播放器释放，没人引用就被放掉了），
+## 网页上每次还要重新解码、交给浏览器，问一句话（对讲机、画面花一下、打字）手机上就卡一下（2026-10-13 实测）。
+static var _streams := {}
+
+
 static func stream(id: StringName) -> AudioStream:
+	if _streams.has(id):
+		return _streams[id]
 	var p := path(id)
-	return null if p.is_empty() else load(p)
+	var s: AudioStream = null if p.is_empty() else load(p)
+	_streams[id] = s
+	return s
 
 
 ## 这个声音怎么放（SOUNDS），没写的键填上默认值。

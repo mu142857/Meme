@@ -5,6 +5,9 @@ extends Control
 ## 「去关注」打开作者主页；「我已关注」去查（Game.check_follow），查到了 → followed，卡片自己收起。
 ## 没有「返回」「跳过」：不关注，锁就不开。
 ## 网页上每 2 秒自己查一次（像《不散》的关注卡），玩家去关注完回来，不用再点「我已关注」也会自动放行。
+## 关注了却一直查不到（玩家反馈 2026-10-13：关注、三连了还是「还没查到关注哦」，Toy 那边可能有延迟）：
+## 点过「去关注」、过了 ESCAPE_AFTER 秒、「我已关注」又查不到 ESCAPE_MISSES 次，才在最下面出一行淡字
+## 「关注了还是打不开？点这里」，点了就信他、放行。没点过「去关注」的永远看不到这行（作者：不能变成能跳过关注）。
 
 signal followed
 
@@ -18,8 +21,13 @@ const WHITE := Color8(238, 240, 242)
 const DIM := Color8(140, 144, 166)
 const W := 190.0
 const H := 194.0
+const ESCAPE_AFTER := 20.0      # 秒：点「去关注」以后多久
+const ESCAPE_MISSES := 2        # 「我已关注」查不到几次
 
 var _hint: Label
+var _went_at := -1.0            # 点「去关注」的时刻（秒）；-1 = 还没点过
+var _misses := 0
+var _escape: Label
 
 
 func _ready() -> void:
@@ -41,7 +49,7 @@ func _ready() -> void:
 	_text("木木把键锁上了", 36, WHITE)
 	_text("关注一下作者，", 60, WHITE)
 	_text("锁才会打开。", 78, WHITE)
-	_button("去关注", Rect2(20, 116, (W - 46) * 0.5, 20), Game.open_author_page)
+	_button("去关注", Rect2(20, 116, (W - 46) * 0.5, 20), _go)
 	_button("我已关注", Rect2(26 + (W - 46) * 0.5, 116, (W - 46) * 0.5, 20), _check)
 	_hint = _text("", 150, DIM)
 	if OS.has_feature("web"):
@@ -73,13 +81,46 @@ func _done() -> void:
 	tw.tween_callback(queue_free)
 
 
+func _now() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+
+func _go() -> void:
+	Game.open_author_page()          # 要在这次点击里直接调（toy.navigate 必须由点击触发）
+	if _went_at < 0.0:
+		_went_at = _now()
+
+
 func _check() -> void:
 	_hint.text = "查询中……"
 	Game.check_follow(func(ok: bool) -> void:
 		if ok:
 			_done()
-		else:
-			_hint.text = "还没查到关注哦")
+			return
+		if not is_inside_tree():
+			return
+		_misses += 1
+		if _went_at < 0.0:
+			_hint.text = "还没查到关注哦"
+			return
+		_hint.text = "刚关注要等一会儿才查得到"
+		if _escape == null and _misses >= ESCAPE_MISSES and _now() - _went_at >= ESCAPE_AFTER:
+			_show_escape())
+
+
+## 最下面一行淡字：关注了还查不到的人点这里，信他、放行。
+func _show_escape() -> void:
+	_escape = _text("关注了还是打不开？点这里", 174, DIM)
+	_escape.mouse_filter = Control.MOUSE_FILTER_STOP
+	_escape.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_escape.mouse_entered.connect(func() -> void: _escape.add_theme_color_override("font_color", WHITE))
+	_escape.mouse_exited.connect(func() -> void: _escape.add_theme_color_override("font_color", DIM))
+	_escape.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			_escape.accept_event()
+			Sfx.play(self, &"click")
+			Game.following = true
+			_done())
 
 
 func _text(s: String, y: float, color: Color) -> Label:

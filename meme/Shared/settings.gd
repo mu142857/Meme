@@ -3,7 +3,12 @@ extends CanvasLayer
 ## 自动加载「Settings」：音量、画质，以及改它们的菜单。照搬《不散》的 Shared/settings.gd，去掉了语言（这个游戏只有中文）。
 ## 右上角一个齿轮（或按 Esc）打开：
 ##   音乐、音效   各十格（0 = 关）：点或拖这条格子，亮着时也可以按左右键
-##   画质         流畅 / 清晰（原来叫标准）。**默认流畅，所有设备都是**（作者：自动开启，优化做到极致）。
+##   画质         极简 / 流畅 / 清晰（清晰原来叫标准）。**手机默认极简，电脑默认流畅**（作者 2026-10-13：视频火了涌进来很多人，
+##                评论里说卡，再来一档更低的当默认，音乐不要也行）。存在 settings.cfg 的 quality 里；
+##                以前只有 smooth 一个开关：选过清晰的还是清晰，其余的按新的默认。
+##                极简：在流畅的基础上，只按游戏原尺寸渲染（16:9 屏上 480×270，像素是流畅的四分之一），
+##                不下载、不装背景音乐包（Shared/packs.gd 的 music.pck，9MB；音效照常），设置里写着「没有背景音乐」。
+##                Settings.smooth 在极简和流畅时都是 true（烘焙灯光、30 帧、粒子减少都照旧），Settings.lite 只在极简时是 true。
 ##                流畅：网页外壳（bilibili/shell.html）只按游戏尺寸的 2 倍渲染（16:9 屏上 960×540），
 ##                不按手机的满分辨率（约 2400×1080，像素多 5 倍）；像素字 14 号放大 2 倍还是清楚的。
 ##                清晰：按屏幕的真实分辨率，网页上还要下载高清梗图（Shared/packs.gd，第一次选时下载）。切换马上生效（Godot 每帧都读 devicePixelRatio）。
@@ -67,7 +72,8 @@ var is_open := false
 var can_return_to_title := false    # 一局开始以后 Main 设成 true，在开始菜单上时是 false
 var _was_paused := false
 var volume := {"music": DEFAULT_VOLUME, "sound": DEFAULT_VOLUME}
-var smooth := true                  # 画质：流畅（默认）/ 标准
+var smooth := true                  # 画质：极简、流畅时 true / 清晰 false
+var lite := false                   # 画质：极简
 
 var _screen := Vector2(480, 270)
 var _gear: Control
@@ -215,6 +221,11 @@ func _show_main() -> void:
 	for key: String in BUSES:
 		_add_row(NAMES[key], _volume_bar(key))
 	_add_row("画质", _quality_toggle())
+	if lite or _music_note != "":
+		var note := _label(_music_note if _music_note != "" else "极简模式没有背景音乐")
+		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		note.add_theme_color_override("font_color", Color(TEXT_COLOR, 0.7))
+		_content.add_child(note)
 	_hd_label = null
 	if not smooth and not Packs.hd_ok() or _hd_note != "":       # 清晰模式的高清图：下载进度 / 下好了 / 失败
 		_hd_label = _label(_hd_text())
@@ -258,6 +269,7 @@ func _on_volume(step: int, key: String) -> void:
 
 
 var _hd_label: Label
+var _music_note := ""     # 切极简 / 切出极简时背景音乐那一句
 var _hd_note := ""        # 高清图下好了 / 失败了的那一句（下一次打开设置还显示一次）
 
 
@@ -286,45 +298,67 @@ func _on_hd_ready() -> void:
 		_show_main()
 
 
-## 画质：两个字按钮「流畅」「清晰」，选中的亮着。选「清晰」时，网页上要先下载高清梗图（Shared/packs.gd）。
+## 画质：两个字按钮「极简」「流畅」「清晰」，选中的亮着。选「清晰」时，网页上要先下载高清梗图（Shared/packs.gd）。
+## 从极简换出去：背景音乐包开始下载（下好了才响）；换成极简：已经装上的音乐这次还在，下次打开游戏才没有。
 func _quality_toggle() -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
-	for opt: Array in [["流畅", true], ["清晰", false]]:
+	for opt: Array in [["极简", "lite"], ["流畅", "smooth"], ["清晰", "hd"]]:
 		var b := Button.new()
 		b.text = opt[0]
 		b.flat = true
 		b.focus_mode = Control.FOCUS_ALL
 		b.add_theme_font_override("font", FONT)
 		b.add_theme_font_size_override("font_size", FONT_SIZE)
-		var on: bool = smooth == opt[1]
+		var on: bool = quality() == opt[1]
 		b.add_theme_color_override("font_color", LIT_COLOR if on else Color(TEXT_COLOR, 0.45))
 		b.add_theme_color_override("font_hover_color", LIT_COLOR)
 		b.add_theme_color_override("font_focus_color", LIT_COLOR)
 		for st in [&"focus", &"normal", &"hover", &"pressed", &"hover_pressed"]:
 			b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
-		var want: bool = opt[1]
+		var q: String = opt[1]
 		b.pressed.connect(func() -> void:
 			Sfx.play(self, &"click")
-			if not want:
+			if q == quality():
+				return
+			if q == "hd":
 				_hd_note = ""
 				Packs.want_hd()                    # 已经有了就什么都不做；没有就开始下（失败了再点一次就重试）
-			elif smooth != want and Packs.hd_loaded:
+			elif not smooth and Packs.hd_loaded:
 				_hd_note = "高清图已经装上了，下次打开游戏才换回小图。"
-			if smooth != want:
-				smooth = want
-				_apply_smooth()
-				_save()
+			if q == "lite":
+				_music_note = "下次打开游戏才关音乐" if Packs.music_loaded and Packs.music_split() else ""
+			elif lite:
+				_music_note = "" if Packs.want_music() else "正在下载背景音乐……"
+			_set_quality(q)
+			_apply_smooth()
+			_save()
 			_show_main())
 		row.add_child(b)
 	return row
 
 
+## "lite" 极简 / "smooth" 流畅 / "hd" 清晰
+func quality() -> String:
+	return "lite" if lite else ("smooth" if smooth else "hd")
+
+
+func _set_quality(q: String) -> void:
+	lite = q == "lite"
+	smooth = q != "hd"
+
+
 func _apply_smooth() -> void:
 	Engine.max_fps = SMOOTH_FPS if smooth else MAX_FPS
 	smooth_changed.emit()
-	if OS.has_feature("web"):
-		JavaScriptBridge.eval("window.memeSmooth = %s;" % ("true" if smooth else "false"), true)   # 引擎每帧都读 devicePixelRatio，马上生效
+	if OS.has_feature("web"):     # 引擎每帧都读 devicePixelRatio，马上生效（bilibili/shell.html）
+		JavaScriptBridge.eval("window.memeSmooth = %s; window.memeLite = %s;"
+				% ["true" if smooth else "false", "true" if lite else "false"], true)
+
+
+## 网页上、在手机里（bilibili/shell.html 按 UA 判断的 window.memePhone）。
+func _phone() -> bool:
+	return OS.has_feature("web") and str(JavaScriptBridge.eval("window.memePhone ? 'y' : 'n'", true)) == "y"
 
 
 func _apply_volume(key: String) -> void:
@@ -504,7 +538,10 @@ func _load() -> void:
 	cfg.load(PATH)   # 第一次还没有文件：下面全用默认值
 	for key: String in BUSES:
 		volume[key] = clampi(int(cfg.get_value("settings", key, DEFAULT_VOLUME)), 0, STEPS)
-	smooth = bool(cfg.get_value("settings", "smooth", true))
+	var q := str(cfg.get_value("settings", "quality", ""))
+	if not q in ["lite", "smooth", "hd"]:      # 2.7 以前只存了 smooth：选过清晰的留着，其余的用新的默认
+		q = "hd" if not bool(cfg.get_value("settings", "smooth", true)) else ("lite" if _phone() else "smooth")
+	_set_quality(q)
 
 
 func _save() -> void:
@@ -512,6 +549,7 @@ func _save() -> void:
 	for key: String in BUSES:
 		cfg.set_value("settings", key, volume[key])
 	cfg.set_value("settings", "smooth", smooth)
+	cfg.set_value("settings", "quality", quality())
 	var err := cfg.save(PATH)
 	if err != OK:
 		push_warning("Settings: 存不了 (%s)" % error_string(err))

@@ -272,7 +272,8 @@ window.memeToy = (function () {
 // Smooth mode (Settings, 流畅): Godot sizes its canvas from window.devicePixelRatio, so a
 // phone renders every effect at its full resolution, about 2400x1080. While the game sets
 // window.memeSmooth, the ratio given out is just enough for the game to fill the window at
-// twice its own size (960x540 on a 16:9 screen), whole pixels, never more than the real one.
+// twice its own size (960x540 on a 16:9 screen), whole pixels, never more than the real one;
+// with window.memeLite (极简) just once its own size (480x270).
 // Godot reads it every frame, so switching takes effect at once. window.memePhone is the
 // default the game starts with.
 window.memeVersion = document.getElementById('status-version').textContent;
@@ -282,6 +283,7 @@ window.memeVersion = document.getElementById('status-version').textContent;
 	window.memeSmooth = true;   // 流畅模式默认开（游戏读完设置会再设一次）
 	window.memePhone = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)
 		|| (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+	window.memeLite = window.memePhone;   // 极简（只按游戏原尺寸 480×270 渲染）手机上默认开（游戏读完设置会再设一次）
 	try {
 		Object.defineProperty(window, 'devicePixelRatio', {
 			configurable: true,
@@ -290,7 +292,7 @@ window.memeVersion = document.getElementById('status-version').textContent;
 					return real;
 				}
 				const fit = Math.min(window.innerWidth / 480, window.innerHeight / 270);
-				return fit > 0 ? Math.min(real, 2 / fit) : real;
+				return fit > 0 ? Math.min(real, (window.memeLite ? 1 : 2) / fit) : real;
 			},
 		});
 	} catch (e) { /* stays at full resolution */ }
