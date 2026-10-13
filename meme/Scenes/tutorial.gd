@@ -138,6 +138,7 @@ func run(start := 1) -> void:
 
 	step = 8
 	_point(0, Rect2())
+	note.point(Rect2())          # 闪框只在 _process 里更新，第 8 步 _process 不管了，这里手动收掉（不然一直圈着封存键）
 	mask.off()
 	main._nav.enabled = true
 	feed.can_ask = true

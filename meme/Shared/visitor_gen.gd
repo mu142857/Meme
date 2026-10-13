@@ -54,6 +54,7 @@ func night(count: int, night_no: int, must: Array = []) -> Array:
 func make(base: Dictionary, fake: bool, night_no := 1) -> Dictionary:
 	var v := _fresh(base)
 	if not fake:
+		_excuse(v, night_no, excuse_chance(night_no))   # 真身也会「看着不对」，可附条写明了理由
 		return v
 	v["fake"] = true
 	var n := tells_count(night_no)
@@ -93,6 +94,8 @@ func make(base: Dictionary, fake: bool, night_no := 1) -> Dictionary:
 		picked.append(a)
 	_apply_all(v, picked, night_no)
 	v["tells"] = picked.map(func(a: Dictionary) -> String: return a.id)
+	if night_no >= DISGUISE_FROM:                  # 后期假货也带一张对得上的附条当掩护（不算破绽，它身上照样有别的破绽）
+		_excuse(v, night_no, excuse_chance(night_no) * 0.5)
 	_mark(v, picked)
 	return v
 
@@ -237,6 +240,78 @@ func emotions_of(m: Dictionary) -> Array:
 const CATEGORY_WEIGHT := {"读数": 0.7, "单元": 0.6, "监控": 0.5, "冒牌": 1.5}
 
 
+const CHECKLIST_CATS := ["问话", "测温", "情绪"]
+const DEEP_CATS := ["申请单", "关系", "声音", "读数", "单元", "冒牌"]
+
+
+# ---------------------------------------------------------------------------
+# 看着不对、其实有合理理由（作者 2026-10-13：要有「对的但看着像错的」，理由合理；太简单就逐渐往后加，不要突然很难）
+# 真身也会「看着不对」：申请单上夹一张附条写明原因（Scenes/closeup.gd 画在申请单右边）。馆规写着「照附条算」。
+# 第 5 天起慢慢出现，第 28 天约三成真身带一个，第 56 天四成；第 26 天起假货也会带一张对得上的附条当掩护。
+# 假货那边对应的破绽在怪异目录里：附条更正了时间、改后的还是错的（form_fix_wrong）；附条说体温偏高、测出来偏低（temp_slip_lie）。
+# ---------------------------------------------------------------------------
+
+const DISGUISE_FROM := 26
+const SLIP_HINT_UNTIL := 14
+const EXCUSES := {
+	"temp_hot": {"from": 5, "slip": ["附条：", "一路跑过来的，", "体温可能偏高。"], "why": "体温偏高，附条写了一路跑过来的"},
+	"emo_panic": {"from": 7, "slip": ["附条：", "刚在走廊里", "被吓了一跳，", "可能有点慌。"], "why": "一阵阵慌张，附条写了刚被吓到"},
+	"date_fix": {"from": 9, "slip": ["附条：", "时间填错了，", "应为 %s。", "（已盖更正章）"], "why": "申请单时间填错过，附条更正后是对的"},
+}
+
+
+## 一位真身带「合理的异常」的机会：第 5 天 5% → 第 28 天 30% → 第 56 天 40%。
+static func excuse_chance(night_no: int) -> float:
+	if night_no < 5:
+		return 0.0
+	if night_no <= 28:
+		return lerpf(0.05, 0.30, (night_no - 5) / 23.0)
+	return lerpf(0.30, 0.40, clampf((night_no - 28) / 28.0, 0.0, 1.0))
+
+
+func _excuse(v: Dictionary, night_no: int, chance: float) -> void:
+	if rng.randf() >= chance:
+		return
+	var kinds := EXCUSES.keys().filter(func(k: String) -> bool: return night_no >= int(EXCUSES[k].from) and _excuse_fits(k, v))
+	if kinds.is_empty():
+		return
+	apply_excuse(v, kinds[rng.randi() % kinds.size()])
+	if night_no < SLIP_HINT_UNTIL:                 # 刚出现那几天它进门会提一句，之后就得自己翻申请单
+		v["slip_hint"] = true
+
+
+func _excuse_fits(k: String, v: Dictionary) -> bool:
+	if v.get("form", {}).has("slip"):
+		return false
+	match k:
+		"temp_hot":
+			return not v.has("temp") and not v.get("rule_tells", []).any(func(t: String) -> bool: return "体温" in t)
+		"emo_panic":
+			return not v.has("emo") and not v.get("emo_base", []).is_empty()
+		"date_fix":                                  # 申请单上的时间还是档案里那个（假货改过时间的不用）
+			return Anomaly.num_date(str(v.form.get("date", ""))) and str(v.form.date) == str(meme_of(v).get("fields", ["", ""])[1]) \
+					and NightRules.find("tamper", "meme", v.meme).is_empty()
+	return false
+
+
+func apply_excuse(v: Dictionary, k: String) -> void:
+	var e: Dictionary = EXCUSES[k]
+	var slip: Array = e.slip.duplicate()
+	match k:
+		"temp_hot":
+			v["temp"] = {"mode": "offset", "d": rng.randf_range(0.9, 1.5)}
+		"emo_panic":
+			v["emo"] = {"mode": "panic"}
+		"date_fix":
+			var right := str(v.form.date)
+			var wd := wrong_date(true_date(v))
+			v.form["date"] = "%d.%02d" % [wd.x, wd.y]
+			v.form["date_struck"] = true
+			slip[2] = str(slip[2]) % right
+	v.form["slip"] = slip
+	v["excuse"] = str(e.why)
+
+
 ## 一个假货身上几处破绽：第三处的机会前三天一半、第 6 天降到 0；第二处到第 6 天一直有、第 12 天降到 0。
 ## 平均：第 1～3 天 2.5 处 → 第 6 天 2 处 → 第 9 天 1.5 处 → 第 12 天起 1 处，每天少一点，不跳。
 func tells_count(night_no: int) -> int:
@@ -264,6 +339,13 @@ static func _late(night_no: int) -> float:
 static func _cat_weight(cat: String, night_no: int) -> float:
 	var t := _progress(night_no)
 	var curve := lerpf(1.6, 0.3, t) * lerpf(1.0, 0.5, _late(night_no)) if cat in LOOK_CATS else lerpf(0.5, 1.5, t)
+	# 第 10～40 天：破绽慢慢从「问几句、测体温、扫情绪」挪到申请单细节、打电话、声音、读数这些要另外查的地方
+	# （作者 2026-10-13：同学只问名字时间去哪、看温度情绪就能一直过关）
+	var shift := clampf((night_no - 10) / 30.0, 0.0, 1.0)
+	if cat in CHECKLIST_CATS:
+		curve *= lerpf(1.0, 0.55, shift)
+	elif cat in DEEP_CATS:
+		curve *= lerpf(1.0, 1.4, shift)
 	return float(CATEGORY_WEIGHT.get(cat, 1.0)) * curve
 
 

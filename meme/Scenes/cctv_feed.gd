@@ -250,7 +250,7 @@ var _standby := {}
 func set_standby(on: bool) -> void:
 	if on == not _standby.is_empty():
 		return
-	var parts := {"holder": _holder, "caption": _caption, "menu": _menu, "card": _card, "alarm": _alarm}
+	var parts := {"holder": _holder, "caption": _caption, "menu": _menu}
 	if on:
 		for k: String in parts:
 			_standby[k] = parts[k].visible
@@ -262,6 +262,10 @@ func set_standby(on: bool) -> void:
 			parts[k].visible = _standby[k]
 		_bg.modulate = _standby.bg
 		_standby = {}
+	# 「无信号 / 清除成功」字卡和红光不记 visible、只调透明度：返回主菜单再继续时（重启那几秒监控这一页在动），
+	# 封存动画后半截可能正好把字卡收掉；要是按进待机前记下的「开着」放回去，字卡会一直盖在监控上
+	for n: CanvasItem in [_card, _alarm]:
+		n.modulate.a = 0.0 if on else 1.0
 
 
 func clear_visitor() -> void:

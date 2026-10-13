@@ -158,6 +158,10 @@ func _show_credits() -> void:
 		p1.keys_enabled = false
 		p1.process_mode = Node.PROCESS_MODE_ALWAYS
 		_credits.closed.connect(func() -> void:
+			# closed 是在花屏最花的时候发的，后半截（花屏退掉）还没走完：等它走完再让这一页停下，不然监控一直花着
+			await get_tree().create_timer(CctvFeed.BURST_TIME * 0.5 + 0.05, true).timeout
+			if title == null:                      # 等的这一下已经点了「继续」（重启那边自己管这一页）
+				return
 			p1.process_mode = Node.PROCESS_MODE_INHERIT
 			p1.keys_enabled = keys, CONNECT_ONE_SHOT)
 	_credits.open(feed)
@@ -194,6 +198,7 @@ func _leave_title(mode: String) -> void:
 	if title == null or title.locked:       # 已经选过了（连点两下）：不再处理第二次
 		return
 	title.locked = true
+	add_to_group(Settings.HIDE_GROUP)       # 淡出这 0.3 秒里齿轮、Esc 不响应：这时打开设置，关掉时会把游戏又停住（没有开始菜单可点，卡死）
 	if _in_run and mode != "continue":
 		Game.reset_run()
 		Game.pending_start = mode
@@ -205,6 +210,7 @@ func _leave_title(mode: String) -> void:
 	await tw.finished
 	title.queue_free()
 	title = null
+	remove_from_group(Settings.HIDE_GROUP)  # 下面重启的话 _boot 自己再加
 	if mode == "continue" and _in_run:            # 一局里叫回来的：游戏还停着，先重启一遍监控（只让显示器这一页动），再接着玩
 		var p1 := $PageMonitors
 		var keys: bool = p1.keys_enabled
@@ -249,7 +255,7 @@ func _start_tutorial(start: int) -> void:
 		if Packs.hd_mb() > 0.0 and not Packs.hd_ok():  # 网页版默认流畅：告诉玩家能换清晰，要多下载多少
 			note.say("嫌梗图糊？右上角齿轮换成「清晰」，要再下 %.1f MB。" % Packs.hd_mb())
 			await get_tree().create_timer(6.0, false).timeout
-			note.hide_note()
+		note.hide_note()                                # 「干得好」那张也收掉：便利贴在监控左上角，留着会挡住时间
 		_start_night(), CONNECT_ONE_SHOT)
 	tutorial.run(start)
 
@@ -261,6 +267,9 @@ func end_night() -> void:
 	_close_overlays()
 	while travelling:                            # 正在切页：等它切完，不然 go_to 直接返回，会停在第二页关灯
 		await get_tree().process_frame
+	_nav.enabled = false                         # go_to 收尾会把箭头重新打开（切的是 2→1 时下面不会再关）：
+	_nav.set_exits({})                           # 再关一次，不然关灯途中还能切去第二页、打开的东西留到下一晚
+	_close_overlays()
 	if page != 1:
 		await go_to(1)
 		_nav.enabled = false
@@ -341,13 +350,16 @@ func _boot(reboot := false) -> void:
 	if reboot:
 		music.stop(0.3)
 	feed.show_boot(reboot)
-	await get_tree().create_timer(1.0).timeout
-	var lit := false
-	for d in [0.05, 0.12, 0.08, 0.3, 0.05, 0.1, 0.12]:      # 亮、灭交替，每段多长
-		lit = not lit
-		p1.show_screen(0, lit)
-		await get_tree().create_timer(d).timeout
-	p1.set_screen_power(0, true, 0.6)
+	if reboot:                                  # 已经进过游戏、再从开始菜单进来（继续）：蓝屏直接亮起来，不闪（作者 2026-10-13）
+		p1.set_screen_power(0, true, 0.3)
+	else:
+		await get_tree().create_timer(1.0).timeout
+		var lit := false
+		for d in [0.05, 0.12, 0.08, 0.3, 0.05, 0.1, 0.12]:      # 亮、灭交替，每段多长
+			lit = not lit
+			p1.show_screen(0, lit)
+			await get_tree().create_timer(d).timeout
+		p1.set_screen_power(0, true, 0.6)
 	room_tone.set_power(true, 0.8)
 	if reboot:
 		p1.hold_readout(true, "正在重启……")

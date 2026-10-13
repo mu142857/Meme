@@ -185,6 +185,8 @@ add('form_name_typo','申请单上名字错了一个字','申请单','对照档�
 add('form_name_other','申请单上写的是别的梗的名字','申请单','对照档案名字','form_name',form={'op':'name_other'})
 add('form_date','申请单上走红时间不对','申请单','对照档案走红时间','form_date',form={'op':'date'})
 add('form_date_s','申请单上走红时间差了一点（一个月或一年）','申请单','对照档案走红时间','form_date',form={'op':'date_near'},night=3)
+# 附条（作者 2026-10-13：真身也会带附条写明「看着不对」的理由，见 Shared/visitor_gen.gd 的 EXCUSES；这两条是假货的附条作假）
+add('form_fix_wrong','附条更正了走红时间，可更正后的还是和档案对不上','申请单','对照档案走红时间','form_date',form={'op':'fix_wrong'},needs=['num_date'],night=18)
 add('form_kind','申请单上类型不对','申请单','对照档案类型','form_kind',form={'op':'kind'})
 add('form_unit','申请单上前往单元不对','申请单','对照档案类型对应的单元','unit',unit='form')
 add('form_photo_mirror','申请单照片左右反了','申请单',PHOTO,'form_photo',form={'op':'photo_mirror'},needs=['asym'],night=2)
@@ -292,6 +294,7 @@ add('temp_hot','体温比档案里高很多','测温',HEAT,'temp',temp={'mode':'
 add('temp_low','体温比档案里低很多','测温',HEAT,'temp',temp={'mode':'offset','d':R(-4.0,-2.0)},night=3)
 add('temp_hot_s','体温比档案里稍微高一点','测温',HEAT,'temp',temp={'mode':'offset','d':R(0.6,1.2)},night=4)
 add('temp_low_s','体温比档案里稍微低一点','测温',HEAT,'temp',temp={'mode':'offset','d':R(-1.2,-0.6)},night=4)
+add('temp_slip_lie','附条说跑过来体温偏高，测出来却偏低','测温','对照附条和测出来的体温','temp',temp={'mode':'offset','d':R(-1.4,-0.7)},form={'op':'slip_hot'},night=22)
 add('temp_room','摸着是凉的，体温和室温差不多','测温',HEAT,'temp',temp={'mode':'room'},night=3)
 add('temp_jump','每次测出来的体温都差很多','测温',RULE,'temp',temp={'mode':'jump'},night=3)
 add('temp_none','测不出温度，读数一直是「---」','测温',RULE,'temp',temp={'mode':'none'},night=3)

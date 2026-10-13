@@ -73,7 +73,8 @@ static func _record_line(r: Dictionary) -> String:
 	elif r.fake:
 		truth = "它是假的：" + str(r.tells) if str(r.tells) != "" else "它是假的"
 	else:
-		truth = "它是真的"
+		var why := str(r.get("v", {}).get("excuse", ""))
+		truth = "它是真的" + ("：" + why if why != "" else "")
 	if r.get("quarantine", false):
 		truth += "（今夜快讯封锁了它，真的也要封）"
 	return "%s%s  %s，%s。" % [mark, r.label, did, truth]
@@ -297,7 +298,7 @@ func _show_sheet(night_no: int, missed: int, wrong: int, warnings: int, max_warn
 		["判对", "%d 位" % correct, INK],
 		["放走的假货", "%d 个" % missed, RED if missed > 0 else INK],
 		["封错的真梗", "%d 个" % wrong, RED if wrong > 0 else INK],
-		["硬币", "+%d（共 %d）" % [correct, Game.coins], INK],
+		["硬币", "+%d（共 %d）" % [correct * Game.COIN_PER_RIGHT, Game.coins], INK],
 		["馆长警告", dots, RED if warnings > 0 else INK],
 	]
 	for i in rows.size():
@@ -457,6 +458,72 @@ func _rank_block(sheet: Control, night_no: int) -> void:
 				rank = int(m.rank)
 		main.text = "天数榜：第 %d 名" % rank
 		sub.text = "你是第一名！" if above < 0 else "再撑 %d 晚，超过前一名" % (above + 1 - mine))
+
+
+## 主线剧情的一封信（Data/chapters.json）：老员工留的是黄色便利贴（上沿一条胶带、下面落款），
+## 馆长的是白色通知单（抬头一条）。title 写在纸的抬头；options 为空时点哪里都行，返回 "继续"；
+## 不为空时纸下面一排键（第一个是橙色的主键），返回点的那个。
+const NOTE_PAPER := Color8(236, 214, 122)
+const NOTE_TAPE := Color8(214, 190, 150, 200)
+
+
+func show_letter(who: String, lines: Array, options: Array = [], title := "") -> String:
+	layer = 150
+	_root = Control.new()
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_root)
+	_root.add_child(_backdrop())
+	var note := who == "老员工"
+	var w := 272.0
+	var h := 50.0 + lines.size() * 20.0 + (18.0 if note else 0.0)
+	var paper := Control.new()
+	paper.size = Vector2(w, h)
+	var area := 226.0 if options.is_empty() else 216.0      # 纸摆在这块里的正中（下面要留给按键或「点一下继续」）
+	paper.position = Vector2(floorf((480.0 - w) * 0.5), floorf((area - h) * 0.5))
+	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	paper.rotation_degrees = -1.2 if note else 0.0
+	paper.pivot_offset = paper.size * 0.5
+	paper.draw.connect(func() -> void:
+		paper.draw_rect(Rect2(3, 4, w, h), PAPER_SHADOW)
+		paper.draw_rect(Rect2(0, 0, w, h), NOTE_PAPER if note else PAPER)
+		if note:
+			paper.draw_rect(Rect2(w * 0.5 - 30, -6, 60, 14), NOTE_TAPE)                # 一条胶带
+		else:
+			paper.draw_rect(Rect2(0, 0, w, 22), Color8(222, 216, 202))              # 通知单的抬头
+			paper.draw_rect(Rect2(0, h - 4, w, 4), PAPER_EDGE))
+	_root.add_child(paper)
+	var head := title if title != "" else ("老员工留的便利贴" if note else "馆长通知")
+	_sheet_text(paper, head, Vector2(12, 4), INK_DIM if note else INK)
+	for i in lines.size():
+		_sheet_text(paper, str(lines[i]), Vector2(14, 30 + i * 20), INK)
+	if note:
+		_sheet_text(paper, "—— 老员工", Vector2(14, h - 26), INK_DIM, w - 28, true)
+	var picked := [""]
+	if options.is_empty():
+		var hint := _sheet_text(_root, "（点一下继续）", Vector2(0, 236), Color(0.9, 0.88, 0.85, 0.6), 480)
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_root.gui_input.connect(func(e: InputEvent) -> void:
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and picked[0] == "":
+				Sfx.play(self, &"click")
+				picked[0] = "继续")
+	else:
+		var kw := 184.0
+		var x0 := 240.0 - (kw * options.size() + 16 * (options.size() - 1)) * 0.5
+		for i in options.size():
+			var o := str(options[i])
+			_sheet_key(o, Rect2(x0 + i * (kw + 16), 228, kw, 24), KEY_GO if i == 0 else KEY, func() -> void: picked[0] = o)
+	if note:
+		Sfx.play(self, &"paper")
+	_root.modulate.a = 0.0
+	create_tween().tween_property(_root, "modulate:a", 1.0, 0.4)
+	while picked[0] == "":
+		await get_tree().process_frame
+	var out := create_tween()
+	out.tween_property(_root, "modulate:a", 0.0, 0.3)
+	await out.finished
+	_root.queue_free()
+	return picked[0]
 
 
 ## 交班单上的一行字。right：在 width 里靠右。

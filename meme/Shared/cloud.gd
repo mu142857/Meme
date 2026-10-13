@@ -133,6 +133,7 @@ func load_run() -> void:
 	if not run.has("dayshift_thanked"):              # 2.1 以前买过白班调令的，别再补放一遍感谢
 		Game.dayshift_thanked = Game.owned.has("dayshift")
 	Game.buffs = {}
+	Game.buffs_changed.emit()                        # 监控左上角「已激活」那行跟着清掉
 	Game.lens_used = false
 	Game.night_changed.emit()
 	Game.owned_changed.emit()

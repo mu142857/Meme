@@ -72,7 +72,21 @@ func open() -> void:
 	create_tween().tween_property(_root, "modulate:a", 1.0, 0.25)
 
 
+## Esc 先关排行榜自己（_input 比设置的 _unhandled_input 先收到）：不然 Esc 会把底下的设置关掉、游戏接着跑，
+## 排行榜却还整屏盖着（它挂在 root 上，连重载场景都带不走）。
+func _input(event: InputEvent) -> void:
+	if _root != null and not _closing and event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		close()
+
+
+var _closing := false
+
+
 func close() -> void:
+	if _closing:
+		return
+	_closing = true
 	_ask_id += 1
 	var tw := create_tween()
 	tw.tween_property(_root, "modulate:a", 0.0, 0.2)

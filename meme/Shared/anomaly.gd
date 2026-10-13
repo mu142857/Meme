@@ -120,6 +120,9 @@ static func fits(a: Dictionary, v: Dictionary, night_no: int) -> bool:
 			"spoken_quote":                      # 代表台词是一句话（不是「（动作）」）才能改它的字
 				if str(v.get("answers", {}).get(Q_QUOTE, "（")).begins_with("（"):
 					return false
+			"num_date":                          # 申请单上的时间是「年.月」（附条更正类要能写出一个对的时间来比）
+				if not num_date(str(v.get("form", {}).get("date", ""))):
+					return false
 			"asym":                              # 镜像这类：本身左右对称的角色看不出来，不出
 				if not v.get("asym", false):
 					return false
@@ -581,6 +584,11 @@ static func _bare(s: String) -> String:
 	return s
 
 
+## 「2026.03」这种年.月格式。
+static func num_date(s: String) -> bool:
+	return s.length() == 7 and s[4] == "." and s.left(4).is_valid_int() and s.right(2).is_valid_int()
+
+
 static var _rel_cache := {}
 
 
@@ -637,6 +645,17 @@ static func _form(op: String, v: Dictionary, gen: VisitorGen) -> void:
 			f.date = "%d.%02d" % [near.x, near.y]
 		"kind":
 			f.kind = gen.other_kind(str(f.kind))
+		"fix_wrong":                             # 附条更正了时间，可改后的还是错的（真身的附条更正后是对的，见 VisitorGen.EXCUSES）
+			var wd := gen.wrong_date(gen.true_date(v))
+			f.date = "%d.%02d" % [wd.x, wd.y]
+			f["date_struck"] = true
+			var near := gen.near_date(gen.true_date(v))
+			f["slip"] = ["附条：", "时间填错了，", "应为 %d.%02d。" % [near.x, near.y], "（已盖更正章）"]
+		"slip_hot":                              # 附条说体温偏高（这一条同时让测出来的体温偏低：理由对不上）
+			if f.has("slip"):                    # 已经有一张（更正时间的）：补一句
+				f.slip.append("另：跑来的，体温偏高。")
+			else:
+				f["slip"] = ["附条：", "一路跑过来的，", "体温可能偏高。"]
 		"photo_mirror":
 			f["photo_mirror"] = true
 		"photo_hue":

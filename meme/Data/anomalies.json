@@ -3450,6 +3450,21 @@
   }
  },
  {
+  "id": "form_fix_wrong",
+  "name": "附条更正了走红时间，可更正后的还是和档案对不上",
+  "cat": "申请单",
+  "check": "对照档案走红时间",
+  "group": "form_date",
+  "needs": [
+   "num_date"
+  ],
+  "night": 18,
+  "weight": 1.0,
+  "form": {
+   "op": "fix_wrong"
+  }
+ },
+ {
   "id": "form_kind",
   "name": "申请单上类型不对",
   "cat": "申请单",
@@ -4703,6 +4718,28 @@
     "r": [
      -1.2,
      -0.6
+    ]
+   }
+  }
+ },
+ {
+  "id": "temp_slip_lie",
+  "name": "附条说跑过来体温偏高，测出来却偏低",
+  "cat": "测温",
+  "check": "对照附条和测出来的体温",
+  "group": "temp",
+  "needs": [],
+  "night": 22,
+  "weight": 1.0,
+  "form": {
+   "op": "slip_hot"
+  },
+  "temp": {
+   "mode": "offset",
+   "d": {
+    "r": [
+     -1.4,
+     -0.7
     ]
    }
   }

@@ -87,13 +87,60 @@ func show_form(f: Dictionary) -> void:
 		ph.size = PHOTO.size * SCALE - Vector2(4, 4)
 	var vals := [f.get("name", ""), f.get("date", ""), f.get("kind", ""), f.get("from", "")]
 	for i in vals.size():
-		_text(str(vals[i]), at + Vector2(FIELD_X * SCALE + 2, FIELD_LINES[i] * SCALE - 14), INK)
+		var l := _text(str(vals[i]), at + Vector2(FIELD_X * SCALE + 2, FIELD_LINES[i] * SCALE - 14), INK)
+		if i == 1 and f.get("date_struck", false):    # 填错的时间划掉了，改在附条上
+			var strike := ColorRect.new()
+			strike.color = SLIP_RED
+			strike.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			strike.position = l.position + Vector2(-1, 8)
+			strike.size = Vector2(FONT.get_string_size(str(vals[i]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 2, 2)
+			_form.add_child(strike)
 	var notes: Array = f.get("note", [])
 	for i in mini(notes.size(), NOTE_LINES.size()):
 		_text(str(notes[i]), at + Vector2(5 * SCALE + 2, NOTE_LINES[i] * SCALE - 14), INK)
 	if str(f.get("unit", "")) != "":
 		_text("前往%s单元" % f.unit, at + Vector2(5 * SCALE + 2, UNIT_LINE * SCALE - 14), INK)
+	if f.has("slip"):
+		_slip(f.slip, at + Vector2(paper.size.x + 6, 22))
 	_pop_in()
+
+
+## 申请单右边别着的附条（真身写明「看着不对」的理由；假货的附条可能作假）：浅蓝小纸条，上沿一条回形针色的夹子，一行一句。
+const SLIP_RED := Color8(176, 72, 72)
+const SLIP_COLORS := [Color8(206, 218, 230), Color8(150, 160, 178)]   # 纸、夹子
+
+
+func _slip(lines: Array, pos: Vector2) -> void:
+	var slip := PanelContainer.new()
+	var pad := StyleBoxFlat.new()
+	pad.bg_color = SLIP_COLORS[0]
+	pad.border_color = SLIP_COLORS[0].darkened(0.12)
+	pad.border_width_bottom = 3
+	pad.content_margin_left = 6
+	pad.content_margin_right = 6
+	pad.content_margin_top = 8
+	pad.content_margin_bottom = 6
+	pad.anti_aliasing = false
+	slip.add_theme_stylebox_override("panel", pad)
+	slip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 0)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slip.add_child(box)
+	for t in lines:
+		var l := _plain(str(t))
+		if "更正章" in str(t):
+			l.add_theme_color_override("font_color", SLIP_RED)
+		box.add_child(l)
+	_form.add_child(slip)
+	slip.reset_size()
+	slip.position = pos.floor()
+	var clip := ColorRect.new()                      # 夹子：压在纸条上沿、往左伸到申请单上
+	clip.color = SLIP_COLORS[1]
+	clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clip.position = slip.position + Vector2(-10, -2)
+	clip.size = Vector2(22, 5)
+	_form.add_child(clip)
 
 
 ## 打开一张纸（馆规之类）：title 一行，下面 lines 一条一条，自动折行。纸是浅米色，下沿深一档，没有描边。

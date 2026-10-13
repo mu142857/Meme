@@ -181,6 +181,8 @@ func _set_dim(to: float) -> void:
 	if _dim_tween != null and _dim_tween.is_valid():
 		_dim_tween.kill()
 	_dim_tween = create_tween()
+	# 暂停时也要走完：悬停着箭头按 Esc → 返回主菜单，游戏停住时才收压暗，不然这层暗幕一直盖在开始菜单上
+	_dim_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	_dim_tween.tween_property(_dim, "modulate:a", to, LABEL_FADE)
 
 

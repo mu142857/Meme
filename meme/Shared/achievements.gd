@@ -31,11 +31,13 @@ const LIST := [
 	{"id": "melon", "name": "保熟吗", "desc": "买个瓜，发现瓜粒子真是金子做的。"},
 	{"id": "melon_raw", "name": "生瓜蛋子", "desc": "又买了一个瓜，这回是生的。"},
 	{"id": "nailong_photo", "name": "真香", "desc": "买下奶龙写真。"},
-	{"id": "rich", "name": "小金库", "desc": "手里攒到 20 枚硬币。"},
+	{"id": "rich", "name": "小金库", "desc": "手里攒到 40 枚硬币。"},
 	{"id": "close", "name": "悬崖边上", "desc": "馆长警告只差一次的时候，又撑过一晚。"},
 	{"id": "wrong3", "name": "宁可错杀", "desc": "一晚封错 3 个真梗。"},
 	{"id": "miss3", "name": "睁一只眼", "desc": "一晚放走 3 个假货。"},
 	{"id": "fired", "name": "卷铺盖", "desc": "被馆长辞退。"},
+	{"id": "last_chance", "name": "续命", "desc": "警告攒满的那一晚，花钱撤销了一次。"},
+	{"id": "story_main", "name": "档案馆的秘密", "desc": "读完老员工留下的最后一张便利贴（第 56 天）。"},
 	{"id": "story_niulai", "name": "团聚", "desc": "陪牛来走完它的来访故事。"},
 	{"id": "story_shisan", "name": "站直了", "desc": "陪 14 酱走完她的来访故事。"},
 	{"id": "story_kangaroo", "name": "五星好评", "desc": "陪袋鼠团团送完最后一单。"},
@@ -163,7 +165,7 @@ func note_night(night_no: int, missed: int, wrong: int, judged: int) -> void:
 		unlock("cycle2")
 	if night_no >= Game.CYCLE * 4:
 		unlock("cycle4")
-	if Game.coins >= 20:
+	if Game.coins >= 40:                   # 判对一位发 2 枚以后，20 枚第二天就有了
 		unlock("rich")
 
 

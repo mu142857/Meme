@@ -16,15 +16,21 @@ def files(pattern, exts):
 	return out
 
 
+# 主包不带的：背景音乐（另外下载），还有只在电脑上用的测试工具（机器人试玩、各种检查、怪异总览、测试小人）。
+# Data/test_visitors.json 教学关要用，不能排除。
+EXCLUDE = ['Audio/music/*', 'Scenes/playthrough.*', 'Scenes/soak.*', 'Scenes/*_check.*', 'Scenes/anomaly_gallery.*',
+	'Scenes/test.*', 'Art/test/*', 'Data/test_dummy.json']
+
+
 def presets():
 	"""主包（Bilibili 预设）排除 Audio/music/；以前写的 Music、HD 预设删掉（两个包现在由 bilibili/打包.gd 打）。"""
 	s = open(CFG, encoding='utf-8').read()
 	m = re.search(r'^\[preset\.1\]', s, flags=re.M)
 	if m:
 		s = s[:m.start()].rstrip('\n') + '\n'
-	s = re.sub(r'^exclude_filter=.*$', 'exclude_filter="Audio/music/*"', s, count=1, flags=re.M)
+	s = re.sub(r'^exclude_filter=.*$', 'exclude_filter="%s"' % ', '.join(EXCLUDE), s, count=1, flags=re.M)
 	open(CFG, 'w', encoding='utf-8').write(s)
-	print('分包：主包排除 Audio/music/')
+	print('分包：主包排除 ' + '、'.join(EXCLUDE))
 
 
 def manifest(out):
