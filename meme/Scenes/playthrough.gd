@@ -69,6 +69,15 @@ func _process(_d: float) -> void:
 	var main := get_tree().current_scene
 	if main == null or not main.has_method("end_night"):
 		return
+	# 买下白班调令那天的开发者列表（监控屏上一页页翻）：点下一页
+	for c in main.find_children("*", "Control", true, false):
+		if c is CreditsView:
+			_busy = true
+			await _wait(1.0)
+			if is_instance_valid(c):
+				c.next_page()
+			_busy = false
+			return
 	# 一晚结束的字卡 / 商店
 	var shop := _find(main, "ShopPage")
 	if shop != null:
@@ -137,8 +146,8 @@ func _do_visitor(main: Node, night: Night) -> void:
 	if not night._deciding or night.current != v:
 		_busy = false
 		return
-	var fake: bool = v.get("fake", false)
-	var seal := fake if randf() < acc else not fake
+	var need := NightRules.should_seal(v)          # 假货要封；今夜快讯封锁的梗，真的也要封
+	var seal := need if randf() < acc else not need
 	if v.get("always_pass", false):
 		seal = false
 	var p1: Node = main.get_node("PageMonitors")
@@ -185,7 +194,7 @@ func _do_card(card: Node) -> void:
 	var buttons: Array = []
 	for b in card._root.find_children("*", "Button", true, false):
 		buttons.append(b)
-	var texts: Array = buttons.map(func(b: Button) -> String: return b.text)
+	var texts: Array = buttons.map(func(b: Button) -> String: return b.text.trim_suffix(" →"))
 	if buttons.is_empty():
 		var lines: Array = card._root.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
 		var joined := " ".join(lines)
@@ -212,7 +221,7 @@ func _do_card(card: Node) -> void:
 		elif not "下一天" in texts:
 			pick = texts[0]
 		for b: Button in buttons:
-			if b.text == pick:
+			if b.text.trim_suffix(" →") == pick:
 				b.pressed.emit()
 				break
 	await _wait(1.0)

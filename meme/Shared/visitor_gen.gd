@@ -10,7 +10,8 @@ extends RefCounted
 ## - 单元：申请单、回答、走廊这三处单元不会同时出错（同属 unit 组，一个假货最多一处），至少留两处对的。
 ## 难度曲线（作者 2026-10-12）：夜班是无尽的，14 天一轮（Game.CYCLE）。一轮里从「一眼假、好几处不对、外貌为主」
 ## 慢慢变成「只有一处、要拿工具查」（关系要打电话、情绪要扫描、体温要测）。第 14 天以后一直停在最难的那一档。
-## 见下面 tells_range / obvious_chance / _cat_weight。
+## 见下面 tells_count / obvious_chance / _cat_weight。2026-10-12 复查：破绽数和「一眼外貌」都改成按天平滑往下走，
+## 不再在第 4、7、10、11 天一下子掉一大截。第一轮以后的难度靠今夜快讯接着往上涨（Shared/night_rules.gd）。
 
 ## 前几晚（含）每个假货必须带一个一眼能看出来的「外貌」怪异（怪异目录里标了 obvious_look：眼睛发光、多一张嘴、
 ## 化掉、污渍、14 酱的骷髅头项链……）。作者 2026-10-12：前两晚只靠问话、走廊、时间露馅太难看出来，伪人就要长得诡异。
@@ -55,9 +56,10 @@ func make(base: Dictionary, fake: bool, night_no := 1) -> Dictionary:
 	if not fake:
 		return v
 	v["fake"] = true
-	var span := tells_range(night_no)
-	var n := rng.randi_range(span.x, span.y)
+	var n := tells_count(night_no)
 	n = maxi(0, n - NightRules.ignore_some(v, self))     # 没看今夜快讯本身就是破绽：少抽一个普通怪异
+	Story.fake_slip(v, rng)                         # 不知道真身来过几次、说错开场白：额外的破绽，不抵掉正常的怪异
+	                                                # （以前会抵掉一个，第 11 天起每晚约半个假货只剩一句看不出错的开场白）
 	var unit := true_unit(v)
 	var options := catalog.filter(func(a: Dictionary) -> bool:
 		if not Anomaly.fits(a, v, night_no) or NightRules.excluded(a, v, unit):
@@ -65,6 +67,8 @@ func make(base: Dictionary, fake: bool, night_no := 1) -> Dictionary:
 		if a.has("unit") and v.has("unit_override"):      # 已经因为没看快讯走错单元了，不再叠单元的怪异
 			return false
 		return not (a.has("temp") and v.has("temp")))
+	if v.get("small_face", false):               # 全身入镜的脸太小：眼睛、嘴的怪异在监控里看不出来，哪一处都不抽
+		options = options.filter(func(a: Dictionary) -> bool: return not a.cat in ["眼睛", "嘴"])
 	var picked := []
 	var groups := {}
 	if rng.randf() < obvious_chance(night_no):   # 前几晚：每个假货至少带一个一眼就能看出来的外貌怪异（往后机会越来越小）
@@ -138,7 +142,7 @@ static func _on_face(a: Dictionary) -> bool:
 ## 记下这个假货「说话有没有在骗你」「样子有没有不对」：商店里的测谎服务、外貌检测仪看这两个。
 static func _mark(v: Dictionary, picked: Array) -> void:
 	v["lies"] = picked.any(func(a: Dictionary) -> bool: return a.cat == "问话") \
-			or v.get("rule_tells", []).any(func(t: String) -> bool: return "大声" in t) \
+			or v.get("rule_tells", []).any(func(t: String) -> bool: return "大声" in t or "老的" in t or "来过" in t or "还没发生" in t) \
 			or v.get("look_modes", {}).values().any(func(m: String) -> bool: return m != "admit")   # 外貌照原样说、装傻
 	# 读数也算（作者 2026-10-12：比如没经过「未识别到人脸」直接出类型，外貌检测仪要报异常）。
 	# 只看挑中的怪异：今夜规则让所有人都闪一下「识别到人脸」那种不算。
@@ -186,6 +190,7 @@ func _fresh(base: Dictionary) -> Dictionary:
 	v["emo_base"] = emotions_of(m)                  # 档案里的情绪（Scenes/scanner_view.gd）
 	Anomaly.add_looks(v)                            # 外貌问话：looks 加进 answers，排在身份问题后面
 	NightRules.apply_all(v, self)                   # 今夜快讯：改道、嗓子哑、灯坏了……真身假货都先照规则来
+	Story.assign(v, rng)                            # 来访剧情：第几次来、进门说什么（Data/story.json）
 	return v
 
 
@@ -232,26 +237,17 @@ func emotions_of(m: Dictionary) -> Array:
 const CATEGORY_WEIGHT := {"读数": 0.7, "单元": 0.6, "监控": 0.5, "冒牌": 1.5}
 
 
-## 一个假货身上几处破绽（最少, 最多）。
-static func tells_range(night_no: int) -> Vector2i:
-	if night_no <= 3:
-		return Vector2i(2, 3)
-	if night_no <= 6:
-		return Vector2i(2, 2)
-	if night_no <= 10:
-		return Vector2i(1, 2)
-	return Vector2i(1, 1)
+## 一个假货身上几处破绽：第三处的机会前三天一半、第 6 天降到 0；第二处到第 6 天一直有、第 12 天降到 0。
+## 平均：第 1～3 天 2.5 处 → 第 6 天 2 处 → 第 9 天 1.5 处 → 第 12 天起 1 处，每天少一点，不跳。
+func tells_count(night_no: int) -> int:
+	var second := clampf(1.0 - (night_no - 6) / 6.0, 0.0, 1.0)
+	var third := clampf(0.5 * (6 - night_no) / 3.0, 0.0, 0.5)
+	return 1 + int(rng.randf() < second) + int(rng.randf() < third)
 
 
-## 第一处破绽一定是「一眼能看出来的外貌」的机会：前三天必定，之后越来越少，第 10 天起不再保证。
+## 第一处破绽一定是「一眼能看出来的外貌」的机会：前三天必定，之后每天少一点（第 7 天一半），第 11 天起不再保证。
 static func obvious_chance(night_no: int) -> float:
-	if night_no <= OBVIOUS_UNTIL:
-		return 1.0
-	if night_no <= 6:
-		return 0.6
-	if night_no <= 9:
-		return 0.25
-	return 0.0
+	return clampf(1.0 - (night_no - OBVIOUS_UNTIL) / 8.0, 0.0, 1.0)
 
 
 ## 这一天在一轮里走到哪了：0（第 1 天）→ 1（第 14 天及以后）。
@@ -345,11 +341,24 @@ func true_date(v: Dictionary) -> Vector2i:
 	var parts := s.split(".")
 	if parts.size() == 2 and parts[0].is_valid_int() and parts[1].is_valid_int():
 		return Vector2i(int(parts[0]), int(parts[1]))
+	if parts.size() >= 1 and parts[0].is_valid_int():   # 「2022.??」只知道年份：月份记 0（哪个月都算对）
+		return Vector2i(int(parts[0]), 0)
 	return Vector2i(2026, 1)
+
+
+## 随便一个时间，但一定和档案对不上（不会凑巧抽中对的；档案只写了年份的，年份就要不一样）。
+func wrong_date(d: Vector2i) -> Vector2i:
+	for i in 50:
+		var r := Vector2i(rng.randi_range(2019, 2025), rng.randi_range(1, 12))
+		if r.x != d.x or (d.y != 0 and r.y != d.y):
+			return r
+	return Vector2i(d.x - 3, 6)
 
 
 ## 差一点的时间：前后差一个月，或者差一年。
 func near_date(d: Vector2i) -> Vector2i:
+	if d.y == 0:                                       # 档案只写了年份：差一年才算差
+		return Vector2i(d.x + (1 if rng.randf() < 0.5 else -1), rng.randi_range(1, 12))
 	match rng.randi() % 3:
 		0:
 			return Vector2i(d.x - 1, d.y)

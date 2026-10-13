@@ -38,6 +38,10 @@ var _halo_alpha: Array[float] = []
 var _covers: Array[ColorRect] = []
 var _g: Dictionary
 var _t := 0.0
+var _bake := LightBake.new()      # 流畅模式：灯关掉，亮度烘焙到东西身上（Shared/light_bake.gd）
+var _baked := false
+var _relight_queued := false
+var _bake_dirty := true             # 加了新东西、要整页重烘
 
 
 func _ready() -> void:
@@ -80,6 +84,9 @@ func _ready() -> void:
 		light.energy = 0.75
 		add_child(light)
 		_lights.append(light)
+	Settings.smooth_changed.connect(_queue_relight)
+	get_tree().node_added.connect(_on_node_added)
+	_queue_relight()
 
 
 func _process(delta: float) -> void:
@@ -87,6 +94,37 @@ func _process(delta: float) -> void:
 	for i in _lights.size():
 		var f := sin(_t * 9.0 + i * 2.1) * 0.5 + sin(_t * 23.0 + i) * 0.3 + randf_range(-0.2, 0.2)
 		_lights[i].energy = 0.75 * (1.0 + FLICKER * f) * _power[i]
+	if _baked and visible:
+		_bake.apply()                  # 烘焙的亮度跟着灯一起闪
+
+
+## 流畅模式（Settings.smooth）：灯藏起来，按灯的位置把亮度烘焙到每样东西上；标准模式：还原，真灯照。
+## 页面重新露出来、加了新东西（关注罩、盖板……）时再烘一遍，免得新东西不亮。
+func _relight() -> void:
+	_relight_queued = false
+	_baked = Settings.smooth and not _lights.is_empty()
+	for l in _lights:
+		l.visible = not _baked
+	if _baked:
+		if _bake_dirty or not _bake.is_baked():
+			_bake.bake(self, _lights)
+			_bake_dirty = false
+		_bake.apply()
+	else:
+		_bake.clear()
+
+
+func _queue_relight() -> void:
+	if not _relight_queued:
+		_relight_queued = true
+		_relight.call_deferred()
+
+
+func _on_node_added(n: Node) -> void:
+	if n is CanvasItem and is_ancestor_of(n) and not LightBake._unshaded(n):   # 自己发光的（问话按钮、屏幕里的字）不吃灯，不用重烘
+		_bake_dirty = true
+		if _baked:
+			_queue_relight()
 
 
 ## 屏幕开关。关：两块屏幕盖上一层近黑（在外壳下面，圆角照旧由外壳盖住），所有自发光的东西都灭。

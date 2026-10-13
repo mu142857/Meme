@@ -111,6 +111,9 @@ static func fits(a: Dictionary, v: Dictionary, night_no: int) -> bool:
 			"emo_pct":                           # 档案情绪带百分比（「比例差得远」才看得出来）
 				if not v.get("emo_base", []).any(func(e: Array) -> bool: return int(e[1]) >= 0):
 					return false
+			"friend_rel":                        # 档案里写了亲友是什么关系（不然「说错关系」没地方对照）
+				if _relations(str(v.get("meme", ""))).is_empty():
+					return false
 			"friend_q":                          # 有「你认识 ×× 吗？」这个问题
 				if not v.get("answers", {}).keys().any(func(q: String) -> bool: return q.begins_with("你认识")):
 					return false
@@ -328,7 +331,8 @@ static func _talk(t: Dictionary, v: Dictionary, gen: VisitorGen) -> void:
 		"quote_other":
 			ans[Q_QUOTE] = str(other.get("answers", {}).get(Q_QUOTE, "……"))
 		"date":
-			ans[Q_DATE] = "%d 年 %d 月。" % [rng.randi_range(2019, 2025), rng.randi_range(1, 12)]
+			var wd := gen.wrong_date(gen.true_date(v))
+			ans[Q_DATE] = "%d 年 %d 月。" % [wd.x, wd.y]
 		"date_near":
 			var d := gen.true_date(v)
 			ans[Q_DATE] = "%d 年 %d 月。" % [d.x, d.y]
@@ -577,17 +581,37 @@ static func _bare(s: String) -> String:
 	return s
 
 
+static var _rel_cache := {}
+
+
+## 档案（Data/memes.json）里这个梗的亲友关系。
+static func _relations(meme: String) -> Dictionary:
+	if _rel_cache.is_empty():
+		for m: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://Data/memes.json")):
+			_rel_cache[str(m.id)] = m.get("relations", {}) if m.get("relations") is Dictionary else {}
+	return _rel_cache.get(meme, {})
+
+
 ## 把 text 里 name 的某一个字换成形近字（找不到 name 就换 text 里第一个汉字）。
 static func typo(text: String, name: String, rng: RandomNumberGenerator) -> String:
 	var idx := text.find(name) if name != "" else -1
 	var span := name.length() if idx >= 0 else text.length()
 	var base := idx if idx >= 0 else 0
-	for tries in 8:
-		var i := base + rng.randi_range(0, maxi(0, span - 1))
+	# 先挑出能改的字（标点、破折号不算），再随机一个：牛来、耄耋的报名几乎全是「——」「！」，乱试几次常常一个字都没改
+	var ok := []
+	for i in range(base, base + span):
+		if not text[i] in "。，、？！…—「」 （）～~!?.,":
+			ok.append(i)
+	if ok.is_empty() and idx >= 0:                    # 名字那几个字都改不了：在整句里找
+		for i in text.length():
+			if not text[i] in "。，、？！…—「」 （）～~!?.,":
+				ok.append(i)
+	if not ok.is_empty():
+		var i: int = ok[rng.randi() % ok.size()]
 		var ch := text[i]
-		if ch in "。，、？！…—「」 ":
-			continue
 		var rep: String = LOOKALIKE.get(ch, FILLER[rng.randi() % FILLER.length()])
+		if rep == ch:
+			rep = FILLER[(FILLER.find(ch) + 1) % FILLER.length()]
 		return text.substr(0, i) + rep + text.substr(i + 1)
 	return text
 
@@ -606,7 +630,8 @@ static func _form(op: String, v: Dictionary, gen: VisitorGen) -> void:
 		"name_other":
 			f.name = str(other.get("form", {}).get("name", f.name))
 		"date":
-			f.date = "%d.%02d" % [rng.randi_range(2019, 2025), rng.randi_range(1, 12)]
+			var wd := gen.wrong_date(gen.true_date(v))
+			f.date = "%d.%02d" % [wd.x, wd.y]
 		"date_near":
 			var near := gen.near_date(gen.true_date(v))
 			f.date = "%d.%02d" % [near.x, near.y]

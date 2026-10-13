@@ -66,10 +66,16 @@ func _build() -> void:
 func _process(d: float) -> void:
 	super(d)
 	_t += d
-	if _paper != null:
+	var tick := int(_t * 24.0)                     # 走纸一秒 24 格就够顺：纸一帧要画上千个小方块，别每帧都重画
+	if _paper != null and tick != _paper_tick:
+		_paper_tick = tick
 		_paper.queue_redraw()
 	if _mode == "panic" and not _read.is_empty():
 		_show_reading(_panicking(_t))
+
+
+var _paper_tick := -1
+var _shown_panic := -1    # 读数窗现在是不是慌张的样子（-1 还没显示过）：颜色只在切换时改
 
 
 ## 读出来的情绪（第一次读的时候算好记在 visitor.emo_read 里）。
@@ -110,12 +116,12 @@ func _reading_of(v: Dictionary) -> Array:
 
 
 func _show_reading(panic: bool) -> void:
-	if panic:
-		_reading.text = "慌张 %d%%" % (80 + int(_t * 7.0) % 15)
-		_reading.add_theme_color_override("font_color", Color8(240, 120, 120))
-	else:
-		_reading.text = _fmt(_read) if not _read.is_empty() else "—— 读不出情绪 ——"
-		_reading.add_theme_color_override("font_color", LCD)
+	var text: String = ("慌张 %d%%" % (80 + int(_t * 7.0) % 15)) if panic else (_fmt(_read) if not _read.is_empty() else "—— 读不出情绪 ——")
+	if _reading.text != text:
+		_reading.text = text
+	if int(panic) != _shown_panic:                 # 改主题色会让 Label 重新排版：只在慌张 / 平静切换时改
+		_shown_panic = int(panic)
+		_reading.add_theme_color_override("font_color", Color8(240, 120, 120) if panic else LCD)
 
 
 ## [["憋", 97], ["凶", 3]] → 「憋 97% · 凶 3%」；没有比例的只写名字。

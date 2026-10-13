@@ -459,7 +459,11 @@ func _build_preview() -> void:
 
 
 # anchor：链接那几个字占的地方。卡片贴在它上方，左右挤不下就往里收。
+var _preview_idx := -1
+
+
 func _show_preview(idx: int, rel: String, anchor: Rect2) -> void:
+	_preview_idx = idx
 	var m: Dictionary = memes[idx]
 	var hidden: bool = m.get("hidden_photo", false)
 	var tex: Texture2D = null if hidden else _photo(m)
@@ -511,6 +515,7 @@ func _set_tab(t: int) -> void:
 	var lines: Array = [m.file, m.note, m.stats][t].duplicate()
 	if t == 2:
 		lines.append("声音样本：[ 播放 ]" if str(m.sound) != "" else "声音样本：未录入")
+		lines.append(Story.archive_line(str(m.id)))   # 来访记录（Shared/story.gd）：对照它进门说的话
 	_sample.visible = t == 2 and str(m.sound) != ""
 	if t == 0:
 		lines.append("亲友：")
@@ -538,11 +543,20 @@ func _show_friends(m: Dictionary) -> void:
 		var s: String = memes[idx].name if idx >= 0 else f
 		var w := FONT.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 		if idx >= 0:
-			var hit := _hit(_friends, Rect2(x, y, w, 16), show_detail.bind(idx))
+			var rel := str(relations.get(f, ""))
+			var at := Rect2(x, y, w, 16)
+			# 触屏没有悬停：第一下点出关系卡片，再点一下才跳过去（不然手机上永远看不到「妈妈」这些关系）
+			var hit := _hit(_friends, at, func() -> void:
+				if DisplayServer.is_touchscreen_available() and not (_preview.visible and _preview_idx == idx):
+					_player.stop()
+					_show_preview(idx, rel, at)
+				else:
+					show_detail(idx))
 			_text(hit, s, Vector2(0, 1), LINK)
-			hit.mouse_entered.connect(_player.stop)   # 跳走之前先把正在放的声音停掉
-			hit.mouse_entered.connect(_show_preview.bind(idx, str(relations.get(f, "")), Rect2(x, y, w, 16)))
-			hit.mouse_exited.connect(_preview.hide)
+			if not DisplayServer.is_touchscreen_available():
+				hit.mouse_entered.connect(_player.stop)   # 跳走之前先把正在放的声音停掉
+				hit.mouse_entered.connect(_show_preview.bind(idx, rel, at))
+				hit.mouse_exited.connect(_preview.hide)
 		else:
 			_text(_friends, s, Vector2(x, y + 1), NAVY)
 		x += w
@@ -578,6 +592,10 @@ func _photo(m: Dictionary) -> Texture2D:
 # 原图裁到不透明的部分，按比例缩进 12×12，再用最近邻显示：一块一块的马赛克。
 func _thumb(m: Dictionary) -> Texture2D:
 	if _thumbs.has(m.id):
+		return _thumbs[m.id]
+	var pre := "res://Art/archive/thumbs/%s.png" % m.id    # 预先做好的（美术/_工具/预算图.gd）：开机不用把十几张高清图从显卡读回来
+	if ResourceLoader.exists(pre):
+		_thumbs[m.id] = load(pre)
 		return _thumbs[m.id]
 	var tex := _photo(m)
 	if tex == null:

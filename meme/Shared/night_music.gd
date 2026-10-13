@@ -132,6 +132,32 @@ func _ready() -> void:
 	_swell_phase = Vector2(randf() * TAU, randf() * TAU)
 	_amt[unit] = 1.0
 	_mix()
+	Packs.music_ready.connect(_reload)
+
+
+## 网页版的背景音乐是后台下载的（Shared/packs.gd）：下好以后把还空着的唱片都装上，正在放的那一段接着响起来。
+func _reload() -> void:
+	for r: String in RECORDS:
+		_fill(_records[r], RECORDS[r], true)
+	_fill(_vinyl, "vinyl.mp3", true)
+	_fill(_drone, "tension_drone.mp3", true)
+	_fill(_tension, "tension_loop.wav", false)
+	_fill(_ticks, "tiktak_loop.wav", false)
+	if _glass.stream == null:
+		_glass.stream = _load("tension_glass.mp3")
+	if _amt.level > 0.0:
+		_start(unit)
+		if unit in RECORDS:
+			_play_vinyl()
+		elif unit == TENSE:
+			_haunt()
+
+
+func _fill(p: AudioStreamPlayer, file: String, loop: bool) -> void:
+	if p.stream == null:
+		var st := _load(file)
+		if st != null:
+			p.stream = Sfx.looping(st) if loop else st
 
 
 ## 从现在的响度在 fade 秒里淡到满。现在这一首还没开始的话，从它上次停下的地方放。

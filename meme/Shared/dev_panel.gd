@@ -2,7 +2,9 @@ class_name DevPanel
 extends CanvasLayer
 
 ## 开发者模式（照《不散》的 DevPanel）：平时藏着，F8 开关；Mac 键盘不按 Fn 的 F8 是播放/暂停，
-## 所以 Cmd+Shift+8（Mac 以外 Ctrl+Shift+8）或者按住 8 一秒也行；手机上在开始菜单连点版本号 7 下（TitleMenu）。
+## 所以 Cmd+Shift+8（Mac 以外 Ctrl+Shift+8）或者按住 8 一秒也行；手机上在开始菜单连点版本号 40 下（TitleMenu）。
+## 键盘这几个开关平时都没用（作者 2026-10-13：太明显了）：要先快速打一遍 mumu（每个字母间隔不超过 UNLOCK_GAP 秒），
+## 打的时候没有任何反馈；打过以后，这次开着游戏期间 F8 这些才管用（_unlocked 是静态的，重载场景也记得）。
 ## 开关记在 Game.dev（重载场景也还在）。开了就直接算关注了作者（作者自己关注不了自己，B 站上测不了关注门槛后面的内容）。
 ## 打开后画面右边（档案电脑那半边，不挡监控屏和下面的问话选项、归档/封存键）一块半透明黑底，直接把答案摊开：
 ##   现在   监控里这一位是谁、真身还是伪人、该归档还是该封存；伪人身上每个破绽的名字、类别、在哪查，
@@ -31,6 +33,12 @@ const KEY_COLOR := Color(0.55, 0.85, 1.0)
 
 ## 打开开发者模式之前有几枚硬币（-1 = 没开）；静态的，重载场景也记得。
 static var _coins_before := -1
+## 快速打过 mumu 了：F8 这些开关才管用。
+static var _unlocked := false
+const UNLOCK_WORD := "mumu"
+const UNLOCK_GAP := 0.6             # 两个字母之间最多隔几秒
+var _typed := ""
+var _typed_at := 0.0
 
 const FORM_FIELDS := {"name": "名字", "date": "时间", "kind": "类型", "from": "来历", "unit": "单元"}
 
@@ -91,6 +99,9 @@ func _input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or key.echo:
 		return
+	if key.pressed and not _unlocked and not Game.dev:   # 还没解锁：只听有没有快速打出 mumu，别的键都不管（也不吃掉）
+		_listen_unlock(key)
+		return
 	var is_8 := key.keycode == KEY_8 or key.physical_keycode == KEY_8 or key.keycode == KEY_KP_8
 	var combo := is_8 and key.shift_pressed and key.is_command_or_control_pressed()
 	if key.pressed and (key.keycode == TOGGLE_KEY or combo):
@@ -115,6 +126,21 @@ func _process(delta: float) -> void:
 	if _t <= 0.0:
 		_t = REFRESH
 		_refresh()
+
+
+## 记下刚打的字母；隔太久就从头算。打出 mumu 就悄悄解锁，没有任何反馈。
+func _listen_unlock(key: InputEventKey) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	var ch := char(key.unicode).to_lower() if key.unicode > 0 else ""
+	if ch.is_empty():
+		return
+	if now - _typed_at > UNLOCK_GAP:
+		_typed = ""
+	_typed_at = now
+	_typed = (_typed + ch).right(UNLOCK_WORD.length())
+	if _typed == UNLOCK_WORD:
+		_unlocked = true
+		_typed = ""
 
 
 func _toggle() -> void:

@@ -50,6 +50,8 @@ func _ready() -> void:
 	_light("Fill", Vector2(240, 150), Vector2(900, 700), Color(0.8, 0.8, 0.95), 0.5, 4)
 	Game.night_changed.connect(_apply_unlocks)
 	_apply_unlocks()
+	Settings.smooth_changed.connect(_queue_relight)
+	get_tree().node_added.connect(_on_node_added)
 	var dp: Array = JSON.parse_string(FileAccess.get_file_as_string("res://Art/page2.json")).drawer.pos
 	var hit := Control.new()
 	hit.position = Vector2(dp[0], dp[1])
@@ -300,6 +302,45 @@ func _apply_unlocks() -> void:
 		var on := Game.unlocked(tool)
 		for path: String in ITEMS[tool]:
 			_set_mask(get_node(path), LIT_MASK if on else DARK_MASK)
+	_bake_dirty = true                  # 照不照补光变了
+	_queue_relight()
+
+
+# ---------------------------------------------------------------------------
+# 流畅模式的灯（Settings.smooth）：两盏灯藏起来，亮度按位置烘焙到每样东西上（Shared/light_bake.gd）。
+# 灯是死的（不闪），烘一遍就行；解锁变了（照不照补光）、加了新东西（奶龙写真……）再烘一遍。
+# ---------------------------------------------------------------------------
+
+var _bake := LightBake.new()
+var _relight_queued := false
+var _bake_dirty := true             # 解锁变了、加了新东西：要整页重烘
+
+
+func _relight() -> void:
+	_relight_queued = false
+	var lights := [get_node("TopSpill"), get_node("Fill")]
+	for l: PointLight2D in lights:
+		l.visible = not Settings.smooth
+	if Settings.smooth:
+		if _bake_dirty or not _bake.is_baked():
+			_bake.bake(self, lights)
+			_bake_dirty = false
+		_bake.apply()
+	else:
+		_bake.clear()
+
+
+func _queue_relight() -> void:
+	if not _relight_queued:
+		_relight_queued = true
+		_relight.call_deferred()
+
+
+func _on_node_added(n: Node) -> void:
+	if n is CanvasItem and is_ancestor_of(n) and not LightBake._unshaded(n):   # 自己发光的（提示卡片这些）不吃灯，不用重烘
+		_bake_dirty = true
+		if Settings.smooth:
+			_queue_relight()
 
 
 func _set_mask(node: Node, mask: int) -> void:

@@ -6,14 +6,16 @@
 返回值：改了几个（0 = 都已经是这样了）。"""
 import os, re, sys, glob
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PATTERNS=['Art/memes/**/*.png.import', 'Art/shop/nailong_photo.png.import']
-WANT={'compress/mode':'1', 'compress/lossy_quality':'0.8', 'process/size_limit':'1024'}
+# 梗图的最长边：主包（流畅模式）512，清晰模式的高清包 1024（bilibili/分包.py、export_web.sh 在拷贝的工程里传 1024）
+MEME_LIMIT=sys.argv[1] if len(sys.argv)>1 else '1024'
+PATTERNS=[('Art/memes/**/*.png.import',MEME_LIMIT), ('Art/shop/nailong_photo.png.import','1024')]
 n=0
-for pat in PATTERNS:
+for pat,limit in PATTERNS:
+	WANT={'compress/mode':'1', 'compress/lossy_quality':'0.8', 'process/size_limit':limit}
 	for f in glob.glob(os.path.join(ROOT,pat),recursive=True):
 		s=open(f,encoding='utf-8').read(); t=s
 		for k,v in WANT.items():
 			t=re.sub(r'^%s=.*$'%re.escape(k),'%s=%s'%(k,v),t,flags=re.M)
 		if t!=s:
 			open(f,'w',encoding='utf-8').write(t); n+=1
-print('压缩梗图：改了 %d 张的导入设置'%n)
+print('压缩梗图（梗图最长边 %s）：改了 %d 张的导入设置'%(MEME_LIMIT,n))

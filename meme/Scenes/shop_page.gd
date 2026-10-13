@@ -314,7 +314,7 @@ func _card(it: Dictionary, at: Vector2) -> void:
 	_icon("shop_" + str(it.id), Vector2(22, 9), card)
 	_badge(it, card, Vector2(CARD_W - 26, 6))
 	_label(str(info.get("short", it.name)), Vector2(0, 57), INK, 14, CARD_W, true, card)
-	_price(int(it.price), Vector2(0, 74), card, CARD_W)
+	_price(Game.price_of(it), Vector2(0, 74), card, CARD_W)
 	_label("已售 " + str(info.get("sold", "")), Vector2(0, 101), DIM, 14, CARD_W, true, card)
 	_buy_key(it, Rect2(8, 120, CARD_W - 16, 20), "立即抢购", card)
 
@@ -356,9 +356,11 @@ func _buy_key(it: Dictionary, r: Rect2, text: String, parent: Control) -> void:
 func _why_not(it: Dictionary) -> String:
 	if Game.sold_out(it):
 		return "已拥有"
+	if Game.ordered(str(it.id)):
+		return "已下单"
 	if it.id == "unwarn" and Game.warnings <= 0:
 		return "没有警告"
-	if Game.coins < int(it.price):
+	if Game.coins < Game.price_of(it):
 		return "硬币不够"
 	return ""
 
@@ -407,8 +409,8 @@ func _show_detail(id: String) -> void:
 	var x := 144.0
 	var w := SCREEN.end.x - x - 10
 	_label(str(it.name), Vector2(x, 60), INK, 28)
-	_price(int(it.price), Vector2(x, 92), _page, 0, false)
-	var price_w := FONT.get_string_size(str(it.price), HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
+	_price(Game.price_of(it), Vector2(x, 92), _page, 0, false)
+	var price_w := FONT.get_string_size(str(Game.price_of(it)), HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
 	_label("已售 " + str(info.get("sold", "")), Vector2(x + maxf(60, price_w + 30), 100), DIM)
 	var desc := _label(str(it.desc), Vector2(x, 124), INK, 14, w)
 	desc.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY

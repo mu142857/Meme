@@ -3,10 +3,12 @@ extends CanvasLayer
 ## 自动加载「Settings」：音量、画质，以及改它们的菜单。照搬《不散》的 Shared/settings.gd，去掉了语言（这个游戏只有中文）。
 ## 右上角一个齿轮（或按 Esc）打开：
 ##   音乐、音效   各十格（0 = 关）：点或拖这条格子，亮着时也可以按左右键
-##   画质         流畅 / 标准。**默认流畅，所有设备都是**（作者：自动开启，优化做到极致）。
+##   画质         流畅 / 清晰（原来叫标准）。**默认流畅，所有设备都是**（作者：自动开启，优化做到极致）。
 ##                流畅：网页外壳（bilibili/shell.html）只按游戏尺寸的 2 倍渲染（16:9 屏上 960×540），
 ##                不按手机的满分辨率（约 2400×1080，像素多 5 倍）；像素字 14 号放大 2 倍还是清楚的。
-##                标准：按屏幕的真实分辨率。切换马上生效（Godot 每帧都读 devicePixelRatio）。不在网页上没有区别。
+##                清晰：按屏幕的真实分辨率，网页上还要下载高清梗图（Shared/packs.gd，第一次选时下载）。切换马上生效（Godot 每帧都读 devicePixelRatio）。
+##                流畅模式还把两页的 2D 灯关掉，换成烘焙好的亮度（Shared/light_bake.gd，实测第二页帧时间少一半，样子几乎一样）；
+##                这一条不在网页上也生效。帧数也锁在 30（SMOOTH_FPS），标准是 60。
 ##   继续         关掉菜单
 ##   返回主菜单   游戏里才有（can_return_to_title）：关掉菜单，发 to_title，Main 把开始菜单叫回来
 ##   作者主页     只在网页上有（以后接 Toy SDK）
@@ -52,9 +54,14 @@ const GEAR_MARGIN := Vector2(10, 7)
 const GEAR_HIT := 24.0                # 够手指点
 const GEAR_IDLE := 0.55               # 平时半透明，悬停变亮，和切页箭头一样
 const MAX_FPS := 60
+const SMOOTH_FPS := 30          # 流畅模式：一秒 30 帧（作者 2026-10-12：手机上稳定 30 比忽高忽低的 60 顺，也省电）
+                                # 背景音乐断音和帧数无关（网页版混音是音频线程发消息叫主线程做的），是主线程上某一下卡得比音频缓冲还久：
+                                # 缓冲加大到 200ms 档（project.godot 的 audio/driver/output_latency.web，8192 帧 ≈ 171ms），
+                                # 再把会卡的几处拆开（动画帧一帧载一张、切画质不整页重烘灯光、高清包下完不在流畅模式装）
 const HIDE_GROUP: StringName = &"hides_settings"
 
 signal to_title
+signal smooth_changed   # 画质切了：两页的灯换成烘焙的 / 换回真灯（Shared/light_bake.gd）
 
 var is_open := false
 var can_return_to_title := false    # 一局开始以后 Main 设成 true，在开始菜单上时是 false
@@ -208,6 +215,15 @@ func _show_main() -> void:
 	for key: String in BUSES:
 		_add_row(NAMES[key], _volume_bar(key))
 	_add_row("画质", _quality_toggle())
+	_hd_label = null
+	if not smooth and not Packs.hd_ok() or _hd_note != "":       # 清晰模式的高清图：下载进度 / 下好了 / 失败
+		_hd_label = _label(_hd_text())
+		_hd_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_hd_label.add_theme_color_override("font_color", Color(TEXT_COLOR, 0.7))
+		_content.add_child(_hd_label)
+		if not Packs.hd_progress.is_connected(_on_hd_progress):
+			Packs.hd_progress.connect(_on_hd_progress)
+			Packs.hd_ready.connect(_on_hd_ready)
 	_content.add_child(_gap(6.0))
 	_content.add_child(_button("继续", close))
 	_content.add_child(_button("排行榜", func() -> void:      # 盖在设置上面（Scenes/leaderboard_page.gd），关掉回到设置
@@ -241,11 +257,40 @@ func _on_volume(step: int, key: String) -> void:
 	_save()
 
 
-## 画质：两个字按钮「流畅」「标准」，选中的亮着。
+var _hd_label: Label
+var _hd_note := ""        # 高清图下好了 / 失败了的那一句（下一次打开设置还显示一次）
+
+
+func _hd_text() -> String:
+	if Packs.hd_downloading:
+		var b := Packs.hd_bytes()
+		return "正在下载高清图 %.1f / %.1f MB" % [b.x / 1048576.0, b.y / 1048576.0]
+	if _hd_note != "":
+		return _hd_note
+	return "清晰模式要下载高清图（%.1f MB）" % Packs.hd_mb()
+
+
+func _on_hd_progress(_done: int, _total: int) -> void:
+	if _hd_label != null and is_instance_valid(_hd_label):
+		_hd_label.text = _hd_text()
+
+
+func _on_hd_ready() -> void:
+	if Packs.hd_loaded:
+		_hd_note = "高清图下好了，下一张梗图起变清晰。"
+	elif Packs.hd_downloaded:
+		_hd_note = "高清图下好了，换成「清晰」时用上。"
+	else:
+		_hd_note = "高清图没下载成功，再点一次「清晰」重试。"
+	if is_open:
+		_show_main()
+
+
+## 画质：两个字按钮「流畅」「清晰」，选中的亮着。选「清晰」时，网页上要先下载高清梗图（Shared/packs.gd）。
 func _quality_toggle() -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
-	for opt: Array in [["流畅", true], ["标准", false]]:
+	for opt: Array in [["流畅", true], ["清晰", false]]:
 		var b := Button.new()
 		b.text = opt[0]
 		b.flat = true
@@ -261,18 +306,25 @@ func _quality_toggle() -> HBoxContainer:
 		var want: bool = opt[1]
 		b.pressed.connect(func() -> void:
 			Sfx.play(self, &"click")
+			if not want:
+				_hd_note = ""
+				Packs.want_hd()                    # 已经有了就什么都不做；没有就开始下（失败了再点一次就重试）
+			elif smooth != want and Packs.hd_loaded:
+				_hd_note = "高清图已经装上了，下次打开游戏才换回小图。"
 			if smooth != want:
 				smooth = want
 				_apply_smooth()
 				_save()
-				_show_main())
+			_show_main())
 		row.add_child(b)
 	return row
 
 
 func _apply_smooth() -> void:
+	Engine.max_fps = SMOOTH_FPS if smooth else MAX_FPS
+	smooth_changed.emit()
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("window.memeSmooth = %s;" % ("true" if smooth else "false"), true)
+		JavaScriptBridge.eval("window.memeSmooth = %s;" % ("true" if smooth else "false"), true)   # 引擎每帧都读 devicePixelRatio，马上生效
 
 
 func _apply_volume(key: String) -> void:

@@ -545,34 +545,6 @@
   "obvious_look": true
  },
  {
-  "id": "eye_tears_暗红",
-  "name": "眼睛下面淌着暗红色的东西",
-  "cat": "眼睛",
-  "check": "对照档案照片",
-  "group": "eye_tears",
-  "needs": [
-   "eyes"
-  ],
-  "night": 1,
-  "weight": 1.0,
-  "fx": {
-   "eye_tears": {
-    "r": [
-     0.5,
-     1.0
-    ]
-   },
-   "tears_color": [
-    0.35,
-    0.04,
-    0.06,
-    1
-   ]
-  },
-  "obvious": true,
-  "obvious_look": true
- },
- {
   "id": "eye_tears_蓝",
   "name": "眼睛下面淌着蓝色的东西",
   "cat": "眼睛",
@@ -1330,7 +1302,9 @@
   "cat": "形状",
   "check": "对照档案照片",
   "group": "symmetry",
-  "needs": [],
+  "needs": [
+   "asym"
+  ],
   "night": 1,
   "weight": 1.0,
   "fx": {
@@ -1343,7 +1317,9 @@
   "cat": "形状",
   "check": "对照档案照片",
   "group": "symmetry",
-  "needs": [],
+  "needs": [
+   "asym"
+  ],
   "night": 1,
   "weight": 1.0,
   "fx": {
@@ -1658,58 +1634,6 @@
      1.0
     ]
    }
-  }
- },
- {
-  "id": "stain_暗红_大块",
-  "name": "身上有大块暗红色污渍",
-  "cat": "表面",
-  "check": "对照档案照片",
-  "group": "stain",
-  "needs": [],
-  "night": 1,
-  "weight": 1.0,
-  "fx": {
-   "stain": {
-    "r": [
-     0.6,
-     1.0
-    ]
-   },
-   "stain_color": [
-    0.32,
-    0.05,
-    0.07,
-    1
-   ],
-   "stain_scale": 7.0
-  },
-  "obvious": true,
-  "obvious_look": true
- },
- {
-  "id": "stain_暗红_碎点",
-  "name": "身上有碎点暗红色污渍",
-  "cat": "表面",
-  "check": "对照档案照片",
-  "group": "stain",
-  "needs": [],
-  "night": 2,
-  "weight": 1.0,
-  "fx": {
-   "stain": {
-    "r": [
-     0.6,
-     1.0
-    ]
-   },
-   "stain_color": [
-    0.32,
-    0.05,
-    0.07,
-    1
-   ],
-   "stain_scale": 16.0
   }
  },
  {
@@ -2763,19 +2687,6 @@
   }
  },
  {
-  "id": "no_breath",
-  "name": "一动不动，不呼吸",
-  "cat": "动作",
-  "check": "对照馆规（软木板上）",
-  "group": "breath",
-  "needs": [],
-  "night": 2,
-  "weight": 1.0,
-  "act": {
-   "breath": 0.0
-  }
- },
- {
   "id": "fast_breath",
   "name": "喘得很快",
   "cat": "动作",
@@ -3527,7 +3438,7 @@
  },
  {
   "id": "form_date_s",
-  "name": "申请单上走红时间差了一个月",
+  "name": "申请单上走红时间差了一点（一个月或一年）",
   "cat": "申请单",
   "check": "对照档案走红时间",
   "group": "form_date",
@@ -3568,7 +3479,9 @@
   "cat": "申请单",
   "check": "对照档案照片",
   "group": "form_photo",
-  "needs": [],
+  "needs": [
+   "asym"
+  ],
   "night": 2,
   "weight": 1.0,
   "form": {
@@ -3581,7 +3494,9 @@
   "cat": "申请单",
   "check": "对照档案照片",
   "group": "form_photo",
-  "needs": [],
+  "needs": [
+   "colorful"
+  ],
   "night": 1,
   "weight": 1.0,
   "form": {
@@ -4707,7 +4622,8 @@
   "check": "对照档案亲友",
   "group": "talk_friend",
   "needs": [
-   "friend_q"
+   "friend_q",
+   "friend_rel"
   ],
   "night": 2,
   "weight": 1.0,

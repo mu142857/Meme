@@ -61,6 +61,7 @@ func _shine() -> void:
 	var v := visitor()
 	if v.is_empty() or _lit:
 		return
+	(_truth.material as ShaderMaterial).set_shader_parameter("fake", v.get("fake", false))   # 开着透镜时换了人：按现在这位照
 	if Game.lens_used:
 		_note.text = "透镜今晚已经照过一位了，要充一天电。明晚再用。"
 		return

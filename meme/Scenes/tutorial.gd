@@ -107,7 +107,7 @@ func run(start := 1) -> void:
 	_focus_fn = func() -> Array: return [1, [feed.menu_rect()]]   # 它问话时左下角那几个回答（还没出来时哪里都不能点）
 	if start <= 5:
 		await _until(func() -> bool: return main.page == 1 and not main.travelling)
-		await get_tree().create_timer(0.6).timeout
+		await get_tree().create_timer(0.6, false).timeout
 		await feed.prompt("我没有任何问题吧？", ["……", "确实", "啊对对对", "你没有问题"])
 	# 揭穿：它自己笑起来，笑声是别人的
 	step = 6
@@ -245,7 +245,7 @@ func _refresh_ring() -> void:
 
 func _wait(seconds: float, start: int) -> void:
 	if start <= step:
-		await get_tree().create_timer(seconds).timeout
+		await get_tree().create_timer(seconds, false).timeout
 
 
 func _until(cond: Callable) -> void:
@@ -258,7 +258,7 @@ func _first_of(sig: Signal, seconds: float) -> void:
 	var done := [false]
 	var fire := func(_a = null) -> void: done[0] = true
 	sig.connect(fire, CONNECT_ONE_SHOT)
-	get_tree().create_timer(seconds).timeout.connect(fire)
+	get_tree().create_timer(seconds, false).timeout.connect(fire)
 	await _until(func() -> bool: return done[0])
 	if sig.is_connected(fire):
 		sig.disconnect(fire)

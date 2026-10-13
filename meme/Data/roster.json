@@ -276,7 +276,7 @@
   },
   "mute": true,
   "form": {
-   "name": "大狗叫",
+   "name": "六六",
    "date": "2022.??",
    "kind": "动物",
    "from": "一张照片",
@@ -562,7 +562,7 @@
   "swaps": [
    {
     "id": "skull",
-    "name": "十字架项链变成了骷髅头",
+    "name": "四叶草吊坠变成了骷髅头",
     "obvious": true,
     "map": {
      "res://Art/memes/shisan.png": "res://Art/memes/swap/shisan_skull.png",
@@ -573,7 +573,7 @@
    },
    {
     "id": "eye",
-    "name": "十字架项链变成了一只眼睛",
+    "name": "四叶草吊坠变成了一只眼睛",
     "obvious": true,
     "map": {
      "res://Art/memes/shisan.png": "res://Art/memes/swap/shisan_eye.png",
@@ -584,7 +584,7 @@
    },
    {
     "id": "none",
-    "name": "项链上的十字架不见了",
+    "name": "项链上的四叶草吊坠不见了",
     "obvious": false,
     "map": {
      "res://Art/memes/shisan.png": "res://Art/memes/swap/shisan_none.png",
@@ -982,7 +982,7 @@
   },
   "mute": true,
   "form": {
-   "name": "琵琶曲",
+   "name": "琵琶曲二人",
    "date": "2026.09",
    "kind": "画中人",
    "from": "3D动画",

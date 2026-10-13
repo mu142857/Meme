@@ -19,12 +19,17 @@ boot_splash/bg_color=Color(0, 0, 0, 1)
 boot_splash/show_image=false
 config/icon="res://icon.svg"
 
+[audio]
+
+driver/output_latency.web=200
+
 [autoload]
 
 Settings="*res://Shared/settings.gd"
 Game="*res://Shared/game.gd"
 Achievements="*res://Shared/achievements.gd"
 Cloud="*res://Shared/cloud.gd"
+Packs="*res://Shared/packs.gd"
 
 [display]
 

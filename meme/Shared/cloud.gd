@@ -24,12 +24,13 @@ const BOARD_ACH := 2
 const RANK_ROWS := 100
 ## 一局里要存的（Game 上的变量名）
 const RUN_KEYS := ["night", "coins", "warnings", "judged", "correct", "bought", "owned", "mumu_done", "mumu_gift_done",
-	"perfect_streak", "cycle_judged", "cycle_correct"]
+	"perfect_streak", "cycle_judged", "cycle_correct", "visits", "unwarn_count", "dayshift_thanked"]
 
 var run := {}                # 存着的一局；空 = 没有
 var _cloud := "waiting"      # "waiting" 等云端那份；"ready" 可以写；"off" 没有 SDK、没登录或不在网页上
 var _cloud_dirty := false    # 等待期间存过档：合并完再上传
-var _toy_waiting := {}       # 调用名 -> 回调
+var _toy_waiting := {}
+var _discarded := false      # 这次启动里丢过存档（重新开始、被辞退）       # 调用名 -> 回调
 
 
 func _ready() -> void:
@@ -89,11 +90,17 @@ func run_night() -> int:
 
 
 ## 过完一天、进下一天之前调：把 Game 上这一局的状态存下来。
-func save_run() -> void:
+## next_night > 0：一晚刚结束、字卡还没点完时就先存一份，记成下一天开头（警告、硬币、考评奖金都已经算进去了），
+## 玩家在交班单上关掉游戏也躲不掉这一晚的警告。
+func save_run(next_night := 0) -> void:
 	run = {}
 	for k: String in RUN_KEYS:
 		var val = Game.get(k)
 		run[k] = val.duplicate() if val is Dictionary else val
+	if next_night > 0:
+		run["night"] = next_night
+	if Game.dev and DevPanel._coins_before >= 0:      # 开发者模式里的 9999 枚硬币别存进去
+		run["coins"] = DevPanel._coins_before
 	_write_local()
 	_cloud_save()
 
@@ -104,7 +111,13 @@ func load_run() -> void:
 		if not run.has(k):
 			continue
 		var val = run[k]
-		if val is Dictionary:                        # JSON 读回来数字都是小数：道具、收藏品的个数换回整数
+		if k == "visits" and val is Dictionary:      # 来访记录：{梗: {n, last}}（Shared/story.gd）
+			var vs := {}
+			for key in val:
+				if val[key] is Dictionary:
+					vs[str(key)] = {"n": int(val[key].get("n", 0)), "last": str(val[key].get("last", ""))}
+			Game.visits = vs
+		elif val is Dictionary:                      # JSON 读回来数字都是小数：道具、收藏品的个数换回整数
 			var d := {}
 			for key in val:
 				d[str(key)] = int(val[key])
@@ -113,6 +126,12 @@ func load_run() -> void:
 			Game.set(k, val)
 		else:
 			Game.set(k, int(val))
+	if not run.has("visits"):                        # 旧版本的存档没有的键：用默认值，别留着内存里上一局的
+		Game.visits = {}
+	if not run.has("unwarn_count"):
+		Game.unwarn_count = 0
+	if not run.has("dayshift_thanked"):              # 2.1 以前买过白班调令的，别再补放一遍感谢
+		Game.dayshift_thanked = Game.owned.has("dayshift")
 	Game.buffs = {}
 	Game.lens_used = false
 	Game.night_changed.emit()
@@ -121,6 +140,7 @@ func load_run() -> void:
 
 func clear_run() -> void:
 	run = {}
+	_discarded = true            # 云端那份还没读回来时丢掉的存档，读回来以后别又复活
 	_write_local()
 	_cloud_save()
 
@@ -137,8 +157,17 @@ func _write_local() -> void:
 # 云存档（合并完之前不写）
 # ---------------------------------------------------------------------------
 
+## 云存档分两个键（Toy 一个值最多 1024 字节；一局 + 全部成就 + 来访记录放一起，后期会超，超了就悄悄存不上）：
+##   CLOUD_KEY 一局的进度；ACH_KEY 成就和累计数。旧版本只有 CLOUD_KEY（里面也带着 ach、st），读的时候两边都认。
+const ACH_KEY := "meme_ach"
+
+
 func _cloud_data() -> Dictionary:
-	return {"run": run, "ach": Achievements.got.keys(), "st": Achievements.stats}
+	return {"run": run}
+
+
+func _cloud_ach() -> Dictionary:
+	return {"ach": Achievements.got.keys(), "st": Achievements.stats}
 
 
 func _cloud_save() -> void:
@@ -147,16 +176,23 @@ func _cloud_save() -> void:
 	if _cloud == "waiting":
 		_cloud_dirty = true
 		return
-	var value := JSON.stringify(JSON.stringify(_cloud_data()))   # 变成一个 JS 字符串字面量
-	toy_call("cloud_save", "return toy.setCloudStorage({ %s: %s });" % [CLOUD_KEY, value],
-			func(_answer: Dictionary) -> void: pass)
+	var a := JSON.stringify(_cloud_data())
+	var b := JSON.stringify(_cloud_ach())
+	for s: String in [a, b]:
+		if s.to_utf8_buffer().size() > 1000:
+			print("Cloud: 云存档的一个值快超 1024 字节了（%d）" % s.to_utf8_buffer().size())
+	toy_call("cloud_save", "return toy.setCloudStorage({ %s: %s, %s: %s });"
+			% [CLOUD_KEY, JSON.stringify(a), ACH_KEY, JSON.stringify(b)],   # 再 stringify 一次：变成 JS 字符串字面量
+			func(answer: Dictionary) -> void:
+				if answer.get("status") != "ok":
+					print("Cloud: 云存档没存上：", answer.get("error", "")))
 
 
 func _cloud_load() -> void:
 	if not OS.has_feature("web"):
 		_cloud = "off"
 		return
-	toy_call("cloud_load", "return toy.getCloudStorage(['%s']);" % CLOUD_KEY, _on_cloud_loaded)
+	toy_call("cloud_load", "return toy.getCloudStorage(['%s', '%s']);" % [CLOUD_KEY, ACH_KEY], _on_cloud_loaded)
 
 
 ## 合并：成就取并集、累计数取大的；一局的进度只有本地没有时才用云端的。
@@ -170,11 +206,16 @@ func _on_cloud_loaded(answer: Dictionary) -> void:
 	var copy = null
 	if stored is Dictionary and stored.has(CLOUD_KEY):
 		copy = JSON.parse_string(str(stored[CLOUD_KEY]))
+	var ach = null
+	if stored is Dictionary and stored.has(ACH_KEY):
+		ach = JSON.parse_string(str(stored[ACH_KEY]))
 	var changed_any := false
+	for src in [copy, ach]:                          # 旧版本的成就在 CLOUD_KEY 里，新版本在 ACH_KEY 里：都并进来
+		if src is Dictionary and (src.has("ach") or src.has("st")):
+			changed_any = Achievements.merge(src.get("ach", []), src.get("st", {})) or changed_any
 	if copy is Dictionary:
-		changed_any = Achievements.merge(copy.get("ach", []), copy.get("st", {}))
 		var r = copy.get("run")
-		if not has_run() and r is Dictionary and int(r.get("night", 0)) > 1:
+		if not has_run() and not _discarded and r is Dictionary and int(r.get("night", 0)) > 1:
 			run = r
 			_write_local()
 			changed_any = true

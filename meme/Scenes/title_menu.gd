@@ -29,7 +29,7 @@ const DIM := Color8(140, 144, 166)
 const W := 190.0
 const H := 194.0
 
-const DEV_TAPS := 7
+const DEV_TAPS := 40          # 作者 2026-10-13：7 下太容易碰出来
 const DEV_TAP_GAP := 600
 const GRACE_MS := 300       # 换页以后这么久里不认点击：连点两下时，第二下不会落到新一页同一位置的键上
 

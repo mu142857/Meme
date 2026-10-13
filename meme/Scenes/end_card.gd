@@ -22,7 +22,8 @@ const PAPER_SHADOW := Color8(46, 34, 56, 110)
 const INK := Color8(70, 60, 80)
 const INK_DIM := Color8(132, 124, 138)
 const RED := Color8(206, 70, 86)
-const SHEET := Rect2(120, 34, 240, 178)
+const GOAL_DONE := Color8(86, 150, 98)    # 进度条走满（明晚就解锁）
+const SHEET := Rect2(120, 10, 240, 204)      # 加高了一截：警告下面是「下一个目标」的进度条
 ## 按键：键面、悬停、按下、键身（下沿）、字
 const KEY := [Color8(224, 220, 226), Color8(238, 234, 240), Color8(208, 204, 212), Color8(150, 144, 160), Color8(70, 60, 80)]
 const KEY_GO := [Color8(226, 118, 74), Color8(240, 136, 90), Color8(208, 100, 62), Color8(168, 80, 58), Color8(255, 246, 236)]
@@ -30,24 +31,26 @@ const KEY_GO := [Color8(226, 118, 74), Color8(240, 136, 90), Color8(208, 100, 62
 var _root: Control
 
 
-func show_night(night_no: int, missed: int, wrong: int, warnings: int, max_warnings: int, records: Array = [], correct := 0) -> void:
+## 返回 "下一天" 或 "保存并退出"（Night 存档后回开始菜单）。
+func show_night(night_no: int, missed: int, wrong: int, _warnings: int, max_warnings: int, records: Array = [], correct := 0) -> String:
 	if missed + wrong > 0:
 		Sfx.play(self, &"warning")
 	var first := true
 	while true:
-		var pick: String = await _show_sheet(night_no, missed, wrong, warnings, max_warnings, records.size(), correct, first)
+		var pick: String = await _show_sheet(night_no, missed, wrong, Game.warnings, max_warnings, records.size(), correct, first)   # 警告用当下的：商店里撤销了要马上看到
 		first = false
 		if pick == "看看错在哪":
 			var detail := ["第 %d 夜：每一位" % night_no]
 			for r: Dictionary in records:
 				detail.append(_record_line(r))
 			if "返回" != await _show(detail, "", ["返回", "下一天"], true):
-				return
+				return "下一天"
 		elif pick == "去商店":
 			if "返回" != await _shop():
-				return
+				return "下一天"
 		else:
-			return
+			return pick
+	return "下一天"
 
 
 ## 商店：网购页面「老员工小铺」（Scenes/shop_page.gd）。返回 "返回"（回总结）或 "下一天"。
@@ -86,7 +89,9 @@ const GRADES := [
 ]
 
 
-func show_cycle(night_no: int) -> void:
+## 先结算（发奖金、计数清零），返回考评字卡上的几行；Night 结算完马上存档，再 show_cycle 摆出来。
+## 分开是为了退出躲不掉：字卡还没点完就关游戏，奖金和清零也已经存进去了。
+static func settle_cycle(night_no: int) -> Array:
 	var round_no := night_no / Game.CYCLE
 	var rate := float(Game.cycle_correct) / maxf(1.0, float(Game.cycle_judged))
 	var g: Array = GRADES.back()
@@ -105,6 +110,10 @@ func show_cycle(night_no: int) -> void:
 	]
 	Game.cycle_judged = 0
 	Game.cycle_correct = 0
+	return lines
+
+
+func show_cycle(lines: Array) -> void:
 	await _show(lines, "继续")
 
 
@@ -126,13 +135,24 @@ func _show(lines: Array, button: String, options: Array = [], left := false) -> 
 	add_child(_root)
 	_root.add_child(_backdrop())                 # 自己垫一层底：哪怕灯没关也看得清
 	var y := (96.0 - lines.size() * 10.0) if not left else 24.0
+	# 「看看错在哪」（左对齐、下面有选项）：一晚最多 9 位，每位常常折两行，放不下 → 标题下面一块能拖的列表
+	var list: VBoxContainer = null
+	if left and not options.is_empty():
+		var scroll := ScrollContainer.new()
+		scroll.position = Vector2(24, 48)
+		scroll.size = Vector2(444, 172)
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		_root.add_child(scroll)
+		list = VBoxContainer.new()
+		list.add_theme_constant_override("separation", 8)
+		scroll.add_child(list)
 	for i in lines.size():
 		var l := Label.new()
 		l.text = lines[i]
 		l.position = Vector2(24 if left and i > 0 else 0, y)
 		if left and i > 0:
 			l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
-			l.custom_minimum_size.x = 432           # 折行的字要用最小宽度撑住，不然会被压成一字一行
+			l.custom_minimum_size.x = 432 if list == null else 420   # 折行的字要用最小宽度撑住，不然会被压成一字一行
 			l.add_theme_constant_override("line_spacing", -2)
 		else:
 			l.custom_minimum_size.x = 480            # 居中的字也用最小宽度撑住（reset_size 不会把它压窄）
@@ -141,6 +161,10 @@ func _show(lines: Array, button: String, options: Array = [], left := false) -> 
 		l.add_theme_font_size_override("font_size", 14)
 		l.add_theme_color_override("font_color", TEXT if i == 0 or (left and str(lines[i]).begins_with("【错】")) else DIM)
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if list != null and i > 0:
+			l.position = Vector2.ZERO
+			list.add_child(l)
+			continue
 		_root.add_child(l)
 		l.reset_size()
 		y += maxf(24.0, l.get_combined_minimum_size().y + 8.0) if left else 24.0
@@ -277,9 +301,27 @@ func _show_sheet(night_no: int, missed: int, wrong: int, warnings: int, max_warn
 		["馆长警告", dots, RED if warnings > 0 else INK],
 	]
 	for i in rows.size():
-		var y := 36.0 + i * 20.0
+		var y := 34.0 + i * 18.0
 		_sheet_text(sheet, rows[i][0], Vector2(14, y), INK_DIM)
 		_sheet_text(sheet, rows[i][1], Vector2(14, y), rows[i][2], SHEET.size.x - 28, true)
+	# 下一个目标（Game.next_goal）：左边两行字（还要几晚 / 解锁什么），右边那样东西的图标，下面一格一晚的进度条。
+	# 所有装备都解锁了（撑过第 10 天）以后，这一块换成天数榜的排名（_rank_block）。
+	if Game.all_unlocked(night_no):
+		_rank_block(sheet, night_no)
+	else:
+		var goal := Game.next_goal(night_no)
+		var left: int = goal.left
+		var soon := left == 0 if not goal.review else left == 1          # 明晚就有了
+		var when := ""
+		if goal.review:
+			when = "撑过明晚" if left == 1 else "再撑 %d 晚" % left
+		else:
+			when = "明晚解锁" if left == 0 else "再撑 %d 晚，解锁" % left
+		_sheet_text(sheet, when, Vector2(14, GOAL_Y), INK_DIM)
+		_sheet_text(sheet, "两周考评、发奖金" if goal.review else str(goal.name), Vector2(14, GOAL_Y + 16), GOAL_DONE if soon else INK)
+		var icon_path := "res://Art/tools/tool_coin_jar.png" if goal.review else str(goal.icon)
+		_goal_icon(sheet, icon_path, soon)
+		_goal_bar(sheet, int(goal.cells), int(goal.filled))
 	_sheet_text(sheet, "交班 06:00", Vector2(14, SHEET.size.y - 26), INK_DIM)
 	# 章：判错了「记警告」，全判对「全对」，一位都没来「已交班」
 	var mark := "记警告" if missed + wrong > 0 else ("全对" if judged > 0 else "已交班")
@@ -298,13 +340,13 @@ func _show_sheet(night_no: int, missed: int, wrong: int, warnings: int, max_warn
 	sheet.add_child(stamp)
 	_sheet_text(stamp, mark, Vector2(0, 4), Color(RED, 0.9), sw)
 	var picked := [""]
-	var opts := [["看看错在哪", KEY], ["去商店", KEY], ["下一天 →", KEY_GO]]
-	var kw := 96.0
-	var x0 := 240.0 - (kw * 3 + 12 * 2) * 0.5
+	var opts := [["看看错在哪", KEY], ["去商店", KEY], ["保存并退出", KEY], ["下一天 →", KEY_GO]]
+	var kw := 84.0
+	var x0 := 240.0 - (kw * opts.size() + 8 * (opts.size() - 1)) * 0.5
 	for i in opts.size():
 		var o: Array = opts[i]
 		var name := str(o[0]).trim_suffix(" →")
-		_sheet_key(str(o[0]), Rect2(x0 + i * (kw + 12), 226, kw, 24), o[1], func() -> void: picked[0] = name)
+		_sheet_key(str(o[0]), Rect2(x0 + i * (kw + 8), 226, kw, 24), o[1], func() -> void: picked[0] = name)
 	if first:                                                               # 纸从下面滑上来，章晚一点盖下去
 		sheet.position.y += 14
 		sheet.modulate.a = 0.0
@@ -332,6 +374,89 @@ func _show_sheet(night_no: int, missed: int, wrong: int, warnings: int, max_warn
 	await out.finished
 	_root.queue_free()
 	return picked[0]
+
+
+## 交班单「下一个目标」那一块的位置：两行字从 GOAL_Y 起，进度条在下面，图标在右边一格框里。
+const GOAL_Y := 126.0
+const ICON_BOX := Rect2(176, 124, 52, 40)
+
+
+## 下一样要解锁的东西的图标（第二页上它自己的像素图，等比缩进框里）。没到日子是暗影，明晚就有了才亮。
+func _goal_icon(sheet: Control, path: String, lit: bool) -> void:
+	if path == "" or not ResourceLoader.exists(path):
+		return
+	var t := TextureRect.new()
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE       # 先设这个，size 才压得住比框大的图
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.texture = load(path)
+	t.position = ICON_BOX.position
+	t.size = ICON_BOX.size
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.modulate = Color.WHITE if lit else Color(0.22, 0.2, 0.28, 0.9)
+	sheet.add_child(t)
+	if lit:                                              # 明晚就有：轻轻一闪一闪
+		var tw := t.create_tween().set_loops()
+		tw.tween_property(t, "modulate", Color(1.25, 1.25, 1.25), 0.6)
+		tw.tween_property(t, "modulate", Color.WHITE, 0.6)
+
+
+## 一格一晚的进度条；走满了是绿的（明晚就有）。
+func _goal_bar(sheet: Control, cells: int, filled: int) -> void:
+	var bar := Control.new()
+	bar.position = Vector2(14, GOAL_Y + 36)
+	bar.size = Vector2(156, 6)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.draw.connect(func() -> void:
+		var gap := 2.0 if cells <= 20 else 1.0
+		var w := floorf((bar.size.x - gap * (cells - 1)) / cells)
+		for i in cells:
+			var r := Rect2(i * (w + gap), 0, w, bar.size.y)
+			if i < filled:
+				bar.draw_rect(r, GOAL_DONE if filled >= cells else INK)
+			else:
+				bar.draw_rect(r, INK_DIM, false, 1.0))
+	sheet.add_child(bar)
+
+
+## 都解锁以后：天数榜上排第几、离前一名还差几晚。网页上问 Toy 的排行榜（Cloud.ask_rank），回来以前写「正在查」。
+func _rank_block(sheet: Control, night_no: int) -> void:
+	var main := _sheet_text(sheet, "天数榜：正在查……", Vector2(14, GOAL_Y + 2), INK)
+	var sub := _sheet_text(sheet, "", Vector2(14, GOAL_Y + 22), INK_DIM)
+	_goal_icon(sheet, "res://Art/achieve/medal.png", true)
+	var mine := maxi(Cloud.value(Cloud.BOARD_DAYS), night_no)
+	if not OS.has_feature("web"):
+		main.text = "最远撑过第 %d 天" % mine
+		sub.text = "在 B 站里能看到排名"
+		return
+	Cloud.ask_rank(Cloud.BOARD_DAYS, func(result: Dictionary) -> void:
+		if not is_instance_valid(main):
+			return
+		var data = result.get("data")
+		if result.get("status") != "ok" or not (data is Dictionary) or not (data.get("list") is Array):
+			main.text = "最远撑过第 %d 天" % mine
+			sub.text = "排名没查到，等下再看"
+			return
+		if str(data.get("submit", "ok")) not in ["ok", "none"]:
+			main.text = "最远撑过第 %d 天" % mine
+			sub.text = "登录 B 站后才能上榜"
+			return
+		var above := -1                                  # 比我多的人里最少的那个成绩：再撑过它就往前一名
+		var ahead := 0
+		for e in data.list:
+			if e is Dictionary:
+				var v: int = int(Cloud.decode(int(e.get("score", 0)))[0])
+				if v > mine:
+					ahead += 1
+					above = v if above < 0 else mini(above, v)
+		var rank := ahead + 1
+		var my = data.get("mine")
+		if my is Dictionary:
+			var m: Dictionary = my.data if my.get("data") is Dictionary else my
+			if int(m.get("rank", 0)) > 0:
+				rank = int(m.rank)
+		main.text = "天数榜：第 %d 名" % rank
+		sub.text = "你是第一名！" if above < 0 else "再撑 %d 晚，超过前一名" % (above + 1 - mine))
 
 
 ## 交班单上的一行字。right：在 width 里靠右。

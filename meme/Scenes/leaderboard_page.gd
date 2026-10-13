@@ -5,6 +5,8 @@ extends CanvasLayer
 ##   天数榜：最远撑过第几天（Cloud.BOARD_DAYS）；成就榜：拿了几个成就（Cloud.BOARD_ACH）。
 ## 打开一个榜：先把自己的成绩传上去，再拉前 100 名和自己的名次（Cloud.ask_rank）。
 ## 拿到白班调令（最高的成就）的人名字镀金（分数里编着，Cloud.decode）。
+## 名字三种颜色：白色普通；金色买下白班调令（GOLD，榜单上别的字不用金色）；蓝色是作者在 Data/honors.json 里点名的
+## 找出重大 bug 的、内测玩家（BLUE）。金色、蓝色同一级，都带描边，两样都有时按蓝色。顶上「说明」把这些写给玩家看。
 ## 不在网页上（编辑器里）没有榜单，只写自己的成绩。昵称里像素字体没有的字换成「?」，太长的截断。
 ## 照 Toy 手册：榜单放在 ScrollContainer 里；点空白处不关（玩家可能在拖），只有「返回」能关。
 ## 第 170 层（设置菜单 160 之上），游戏暂停时也能用。
@@ -14,7 +16,9 @@ signal closed
 const FONT: FontFile = preload("res://Shared/PixelFont.ttf")
 const INK := Color(0.9, 0.88, 0.85)
 const DIM := Color(0.55, 0.53, 0.57)
-const GOLD := Color8(244, 206, 110)
+const GOLD := Color8(244, 206, 110)        # 只给金色名字用（买下白班调令）；排行榜上别的字都不用金色，免得混
+const BLUE := Color8(110, 200, 255)        # 蓝色名字：找出重大 bug 的、内测玩家（Data/honors.json）
+const MINE := Color8(196, 210, 228)        # 「我的成绩」那一行
 const GILT := Color8(255, 222, 120)       # 镀金的名字（拿到白班调令）
 const GILT_EDGE := Color8(122, 78, 18)
 const LIST := Rect2(18, 64, 444, 156)
@@ -44,7 +48,8 @@ func open() -> void:
 	_label("排行榜", Vector2(18, 14), INK, _root)
 	_tabs[Cloud.BOARD_DAYS] = _flat("天数榜", Vector2(90, 14), func() -> void: _show(Cloud.BOARD_DAYS))
 	_tabs[Cloud.BOARD_ACH] = _flat("成就榜", Vector2(150, 14), func() -> void: _show(Cloud.BOARD_ACH))
-	_mine = _label("", Vector2(18, 38), GOLD, _root)
+	_flat("说明", Vector2(210, 14), _show_help)
+	_mine = _label("", Vector2(18, 38), MINE, _root)
 	var line := ColorRect.new()
 	line.color = Color(INK, 0.15)
 	line.position = Vector2(18, 58)
@@ -109,12 +114,15 @@ func _fill(result: Dictionary) -> void:
 	for e in data.list:
 		if e is Dictionary:
 			var d: Array = Cloud.decode(int(e.get("score", 0)))
-			rows.append({"name": str(e.get("nickname", "？")), "v": int(d[0]), "gold": bool(d[1]), "order": rows.size()})
+			rows.append({"name": str(e.get("nickname", "？")), "v": int(d[0]), "gold": bool(d[1]), "order": rows.size(),
+					"honor": _honor(e)})
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if a.v != b.v:
 			return a.v > b.v
-		if a.gold != b.gold:
-			return a.gold
+		var sa: bool = a.gold or a.honor != null       # 金色、蓝色同一级：成绩一样时都排在白色前面
+		var sb: bool = b.gold or b.honor != null
+		if sa != sb:
+			return sa
 		return a.order < b.order)
 	for i in rows.size():
 		var e: Dictionary = rows[i]
@@ -122,12 +130,14 @@ func _fill(result: Dictionary) -> void:
 		row.add_theme_constant_override("separation", 10)
 		_list.add_child(row)
 		var top := i < 3
-		_cell(row, "%d" % (i + 1), 34, GOLD if top else DIM)
+		_cell(row, "%d" % (i + 1), 34, INK if top else DIM)
 		var name_cell := _cell(row, _clean(e.name), 200, INK if top else Color(INK, 0.85))
-		if e.gold:                                     # 拿到白班调令的：名字镀金
+		if e.honor != null:                            # 蓝色名字（找到重大 bug 的、内测玩家）：和金色同级，两样都有时按蓝色
+			_tint(name_cell, e.honor, e.honor.darkened(0.62))
+		elif e.gold:                                   # 拿到白班调令的：名字镀金
 			_gild(name_cell)
 		var sc: int = e.v
-		_cell(row, ("第 %d 天" % sc) if _board == Cloud.BOARD_DAYS else ("%d 个成就" % sc), 120, GOLD if top else DIM)
+		_cell(row, ("第 %d 天" % sc) if _board == Cloud.BOARD_DAYS else ("%d 个成就" % sc), 120, INK if top else DIM)
 	if rows.is_empty():
 		_status.text = "还没有人上榜。"
 	elif str(data.get("submit", "ok")) not in ["ok", "none"]:
@@ -149,10 +159,81 @@ func _clean(s: String) -> String:
 	return out if out.length() <= NAME_MAX else out.substr(0, NAME_MAX) + "…"
 
 
+## 「说明」：名字的三种颜色怎么来的、两个榜怎么排。盖在榜单上，点「返回」收起。
+func _show_help() -> void:
+	var box := ColorRect.new()
+	box.color = Color8(16, 12, 22)
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.mouse_filter = Control.MOUSE_FILTER_STOP
+	_root.add_child(box)
+	var y := 14.0
+	for spec: Array in [
+			["名字的颜色", INK],
+			["白色  普通玩家", INK],
+			["金色  在老员工小铺买下「白班调令」", GOLD],
+			["蓝色  找出游戏重大 bug 的玩家、内测玩家", BLUE],
+			["", INK],
+			["天数榜：最远撑过第几天。", DIM],
+			["成就榜：拿到几个成就。", DIM],
+			["成绩一样时，金色、蓝色的名字排前面。", DIM],
+			["发现 bug 欢迎到视频评论区告诉作者。", DIM]]:
+		if spec[0] != "":
+			var l := _label(spec[0], Vector2(18, y), spec[1], box)
+			if spec[1] == GOLD:
+				_gild(l)
+			elif spec[1] == BLUE:
+				_tint(l, BLUE, BLUE.darkened(0.62))
+		y += 22.0
+	var back := Button.new()
+	back.text = "返回"
+	back.flat = true
+	back.position = Vector2(420, 232)
+	back.add_theme_font_override("font", FONT)
+	back.add_theme_font_size_override("font_size", 14)
+	back.add_theme_color_override("font_color", DIM)
+	back.add_theme_color_override("font_hover_color", INK)
+	for st in [&"focus", &"normal", &"hover", &"pressed", &"hover_pressed"]:
+		back.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	back.pressed.connect(func() -> void:
+		Sfx.play(self, &"click")
+		box.queue_free())
+	box.add_child(back)
+
+
+## Data/honors.json：作者指定颜色的玩家。按 ID（如果榜单给了）或 B 站昵称认。
+static var _honors = null
+var _keys_logged := false
+
+
+## 这一行是不是指定的玩家：是就返回名字的颜色，不是返回 null。
+func _honor(e: Dictionary) -> Variant:
+	if not _keys_logged:                           # 榜单一行有哪些字段（给作者找玩家 ID 用，只在浏览器控制台里）
+		_keys_logged = true
+		print("排行榜一行的字段：", e.keys())
+	if _honors == null:
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://Data/honors.json")) if FileAccess.file_exists("res://Data/honors.json") else null
+		_honors = d.get("players", []) if d is Dictionary else []
+	var name := str(e.get("nickname", ""))
+	var ids := []
+	for k in ["toyOpenId", "toy_open_id", "openId", "open_id", "mid", "uid"]:
+		if e.has(k):
+			ids.append(str(e[k]))
+	for p: Dictionary in _honors:
+		var pid := str(p.get("id", ""))
+		if (pid != "" and pid in ids) or (str(p.get("name", "")) != "" and str(p.name) == name):
+			return Color.from_string(str(p.get("color", "")), BLUE)
+	return null
+
+
 ## 镀金的名字：金色，底下压一道深一点的金边，一眼和前三名的金色名次区分开。
 func _gild(l: Label) -> void:
-	l.add_theme_color_override("font_color", GILT)
-	l.add_theme_color_override("font_outline_color", GILT_EDGE)
+	_tint(l, GILT, GILT_EDGE)
+
+
+## 有颜色的名字（金色、蓝色）：名字的颜色 + 一道深一档的描边。
+func _tint(l: Label, fill: Color, edge: Color) -> void:
+	l.add_theme_color_override("font_color", fill)
+	l.add_theme_color_override("font_outline_color", edge)
 	l.add_theme_constant_override("outline_size", 2)
 
 

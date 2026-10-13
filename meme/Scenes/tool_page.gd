@@ -44,6 +44,7 @@ func open(f: CctvFeed, g: VisitorGen) -> void:
 	is_open = true
 	_root.modulate.a = 0.0
 	create_tween().tween_property(_root, "modulate:a", 1.0, 0.25)
+	_guard_clicks()
 	Sfx.play(self, &"paper")
 
 
@@ -191,3 +192,12 @@ func _text_button(s: String, at: Vector2, action: Callable, color := DIM, hover 
 
 func _put_down() -> void:
 	_text_button("放下", Vector2(PANEL_X + 120, 240), close)
+
+
+## 刚打开的 0.35 秒里不认点击：双击仪器时，第二下会直接点进刚打开的这一页（透镜白白照掉、电话一开就关）。
+func _guard_clicks() -> void:
+	var g := Control.new()
+	g.set_anchors_preset(Control.PRESET_FULL_RECT)
+	g.mouse_filter = Control.MOUSE_FILTER_STOP
+	_root.add_child(g)
+	get_tree().create_timer(0.35).timeout.connect(g.queue_free)

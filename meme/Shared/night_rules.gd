@@ -18,15 +18,23 @@ extends RefCounted
 ## 「没看快讯」本身就是假货的破绽（v.rule_tells），抽到了就少抽一个普通怪异。
 
 const START := 8                      # 第几天开始有快讯（第 7 天电话解锁以后）
-const IGNORE := 0.55                  # 和它有关的假货，没看快讯的机会
+const IGNORE := 0.55                  # 和它有关的假货，没看快讯的机会（第 35 天以前）
+const IGNORE_LATE := 0.3              # 第 63 天以后：假货越来越会看快讯，只能靠别的破绽认（_ignore）
 const KIND_NAMES := {"人类": "人类", "画中人": "画中人", "动物": "动物", "画中兽": "画中兽", "实体": "实体"}
 
 
 ## 第 n 天贴几条：第 8～14 天 1 条，15～21 天 2 条，22～28 天 3 条，29～35 天 4 条，之后 5 条。
+## 一周多一条：第 8 天 1 条，15 天 2 条……第 43 天起 6 条（快讯纸放得下的最多条数）。
 static func count_for(n: int) -> int:
 	if n < START:
 		return 0
-	return mini(5, (n - 1) / 7)
+	return mini(6, (n - 1) / 7)
+
+
+## 假货「没看快讯」的机会：快讯条数涨满（第 43 天）前后，第 36～63 天慢慢从 IGNORE 降到 IGNORE_LATE，
+## 所以条数不涨了难度也还在往上走：越往后，假货越会照着快讯装，破绽只剩那一处要查的。
+static func _ignore() -> float:
+	return lerpf(IGNORE, IGNORE_LATE, clampf((Game.night - 35) / 28.0, 0.0, 1.0))
 
 
 ## 抽今晚的规则。
@@ -76,7 +84,7 @@ static func _make(t: String, gen: VisitorGen, used: Dictionary) -> Dictionary:
 			var r: Dictionary = pick_meme.call(func(_r: Dictionary) -> bool: return true)
 			if r.is_empty():
 				return {}
-			return {"type": t, "meme": r.meme, "text": "上级通知：今晚封锁「%s」。来了一律封存，真的也封。" % r.label}
+			return {"type": t, "meme": r.meme, "text": "今晚封锁「%s」：来了一律封存，真的也封。" % r.label}
 		"hoarse":
 			var r: Dictionary = pick_meme.call(func(x: Dictionary) -> bool:     # 报名字是一句话的（不是「（动作）」）
 				return not str(x.answers.get(Anomaly.Q_QUOTE, "（")).begins_with("（"))
@@ -97,7 +105,7 @@ static func _make(t: String, gen: VisitorGen, used: Dictionary) -> Dictionary:
 			return {"type": t, "d": d,
 				"text": ("暖气坏了：今晚测出来的体温，都比档案低 %.1f℃。" if d < 0 else "暖气开太大：今晚测出来的体温，都比档案高 %.1f℃。") % absf(d)}
 		"flash":
-			return {"type": t, "text": "人脸识别器在升级：今晚读数会先闪一下「识别到人脸」，这是正常的。"}
+			return {"type": t, "text": "识别器在升级：今晚读数会先闪「识别到人脸」，正常。"}
 		"lights":
 			var u: String = Game.UNITS.values()[rng.randi() % Game.UNITS.size()]
 			return {"type": t, "unit": u, "text": "%s 单元的灯坏了，今晚一直在闪，不算异常。" % u}
@@ -192,24 +200,25 @@ static func apply_all(v: Dictionary, gen: VisitorGen) -> void:
 		v.act["lights_flicker"] = true
 
 
-## 假货：和它有关的规则，有 IGNORE 的机会「没看快讯」——照老样子来，这就是它的破绽。返回没看的条数。
+## 假货：和它有关的规则，有 _ignore() 的机会「没看快讯」——照老样子来，这就是它的破绽。返回没看的条数。
 static func ignore_some(v: Dictionary, gen: VisitorGen) -> int:
 	var rng := gen.rng
+	var ignore := _ignore()
 	var tells: Array = v.get("rule_tells", [])
 	var kind := gen.true_kind(v)
 	var rr := find("reroute", "kind", kind)
-	if not rr.is_empty() and rng.randf() < IGNORE:
+	if not rr.is_empty() and rng.randf() < ignore:
 		_set_unit(v, str(rr.to), str(rr.from))
 		v["unit_override"] = str(rr.from)
 		tells.append("没看快讯：还去老的 %s 单元" % rr.from)
-	if not find("hoarse", "meme", v.meme).is_empty() and rng.randf() < IGNORE:
+	if not find("hoarse", "meme", v.meme).is_empty() and rng.randf() < ignore:
 		v.answers[Anomaly.Q_QUOTE] = str(v.answers[Anomaly.Q_QUOTE]).trim_prefix("（小声）")
 		tells.append("没看快讯：嗓子哑了还大声报名字")
 	var tp := find("tamper", "meme", v.meme)
-	if not tp.is_empty() and rng.randf() < IGNORE:
+	if not tp.is_empty() and rng.randf() < ignore:
 		v.form["date"] = str(tp.wrong)
 		tells.append("没看快讯：申请单照抄了被改错的档案时间")
-	if not find("temp").is_empty() and not v.has("temp") and rng.randf() < IGNORE * 0.6:
+	if not find("temp").is_empty() and not v.has("temp") and rng.randf() < ignore * 0.6:
 		v["temp"] = {"mode": "noshift"}
 		tells.append("没看快讯：体温还是档案里的数，没按快讯偏")
 	v["rule_tells"] = tells

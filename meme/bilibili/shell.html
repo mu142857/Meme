@@ -10,12 +10,16 @@
 		  (index.wasm.gz.bin, index.pck.gz.bin, written by bilibili/export_web.sh) and unzipped
 		  in the browser as they stream in: Toy's CDN serves .wasm uncompressed. A browser
 		  without DecompressionStream, or a missing .gz.bin, falls back to the plain files.
-		- The loading screen is black with the game's name and a thin bar under it (the game
-		  itself starts on a dark screen whose monitors flicker on, so no cover picture here).
+		- The loading screen is the game's own first page (bilibili/loading/bg.png, a 480x270 frame
+		  taken from the game by bilibili/加载图.tscn): the CCTV monitor shows the game's blue boot
+		  screen, and the download fills its segmented bar; the archive computer shows the title, a
+		  line asking the player to wait a moment (the first load is slow, later ones are quick) and
+		  a tip that changes every few seconds. Text is in the game's pixel font (a subset with only
+		  these characters). export_web.sh inlines both as data: URLs (bilibili/加载界面.py).
 		- In the Bilibili app the page is never full screen (the app's bar with the Toy's like
 		  and comment buttons has to stay). On a phone held upright a note suggests turning
 		  it, once; a tap puts it away and the game plays upright too.
-		- The version and export time sit in the loading screen's top-left corner (and at the
+		- The version and export time sit in the loading screen's bottom-left corner (and at the
 		  foot of the settings menu): export_web.sh writes them in for __MEME_VERSION__, from
 		  bilibili/VERSION and the clock.
 		-->
@@ -52,6 +56,12 @@ body {
 	display: block;
 }
 
+@font-face {
+	font-family: "MemePixel";
+	src: url("__LOADING_FONT__") format("woff");
+	font-display: block;
+}
+
 #status, #rotate {
 	position: fixed;
 	inset: 0;
@@ -62,47 +72,93 @@ body {
 	align-items: center;
 }
 
-#status-title {
-	font-family: sans-serif;
-	font-size: calc(10px * var(--s, 2));
-	letter-spacing: 0.1em;
-	color: #8f8aa6;
+/* 加载界面就是游戏的第一页：480×270 的底图（bilibili/加载图.tscn 从游戏里截的），按和游戏一样的比例放大，
+   上面用游戏的像素字体叠会动的部分。--k = 一个游戏像素是多少 CSS 像素（fit() 算）。 */
+#stage {
+	position: relative;
+	width: calc(480px * var(--k, 2));
+	height: calc(270px * var(--k, 2));
+	background: url("__LOADING_BG__") 0 0 / 100% 100% no-repeat;
+	image-rendering: pixelated;
+	image-rendering: crisp-edges;
+	font-family: "MemePixel", monospace;
+	font-size: calc(14px * var(--k, 2));
+	line-height: calc(16px * var(--k, 2));
+	-webkit-font-smoothing: none;
+	transition: opacity 0.5s;
 }
 
-#status-bar {
+#stage .t {
 	position: absolute;
-	bottom: 8%;
-	left: 50%;
-	transform: translateX(-50%);
-	width: calc(96px * var(--s, 2));
-	height: calc(1px * var(--s, 2));
-	background-color: #2a2826;
+	white-space: nowrap;
 }
 
-#status-fill {
-	width: 0;
-	height: 100%;
-	background-color: #e6e0d9;
+/* 监控屏上的字：屏幕的老电视滤镜会把字的红蓝错开一点，这里也错开一点 */
+#stage .tv {
+	text-shadow: calc(-0.5px * var(--k, 2)) 0 rgba(255, 70, 70, 0.35), calc(0.5px * var(--k, 2)) 0 rgba(70, 130, 255, 0.35);
+}
+
+#boot-head { left: calc(16px * var(--k, 2)); width: calc(242px * var(--k, 2)); top: calc(100px * var(--k, 2)); text-align: center; color: rgb(228, 232, 244); }
+#boot-bar { left: calc(40px * var(--k, 2)); top: calc(126px * var(--k, 2)); width: calc(194px * var(--k, 2)); height: calc(14px * var(--k, 2));
+	box-sizing: border-box; border: calc(1px * var(--k, 2)) solid rgb(178, 190, 228); }
+#boot-fill { position: absolute; left: calc(2px * var(--k, 2)); top: calc(2px * var(--k, 2)); height: calc(8px * var(--k, 2)); width: 0;
+	background: repeating-linear-gradient(to right, rgb(232, 236, 248) 0, rgb(232, 236, 248) calc(4px * var(--k, 2)), transparent calc(4px * var(--k, 2)), transparent calc(6px * var(--k, 2))); }
+#boot-pct { left: calc(16px * var(--k, 2)); width: calc(242px * var(--k, 2)); top: calc(144px * var(--k, 2)); text-align: center; color: rgb(178, 190, 228); }
+#boot-status { left: calc(24px * var(--k, 2)); top: calc(188px * var(--k, 2)); color: rgb(124, 140, 196); }
+#boot-status::after { content: "_"; animation: blink 1s steps(1) infinite; }
+
+@keyframes blink {
+	50% { opacity: 0; }
+}
+
+/* 档案电脑上的字：开始菜单的配色（Scenes/title_menu.gd 的 WHITE、DIM） */
+#pc-head { left: calc(284px * var(--k, 2)); top: calc(10px * var(--k, 2)); color: rgb(140, 144, 166); }
+.pc { left: calc(280px * var(--k, 2)); width: calc(190px * var(--k, 2)); text-align: center; }
+#pc-title1 { top: calc(30px * var(--k, 2)); color: rgb(238, 240, 242); }
+#pc-title2 { top: calc(46px * var(--k, 2)); color: rgb(238, 240, 242); }
+#pc-sub { top: calc(64px * var(--k, 2)); color: rgb(140, 144, 166); }
+#pc-calm { top: calc(86px * var(--k, 2)); color: rgb(238, 240, 242); white-space: normal !important; }
+#pc-tip { top: calc(142px * var(--k, 2)); left: calc(288px * var(--k, 2)); width: calc(106px * var(--k, 2)); color: rgb(140, 144, 166);
+	white-space: normal !important; text-align: left; transition: opacity 0.4s; }
+
+/* 代言人：站在档案电脑主机前面笑（第一版是大笑奶龙；换人改 bilibili/加载界面.py 的 MASCOT），笑得一抖一抖 */
+#mascot {
+	position: absolute;
+	left: calc(398px * var(--k, 2));
+	bottom: 0;
+	height: calc(132px * var(--k, 2));
+	transform-origin: 50% 100%;
+	animation: laugh 0.5s ease-in-out infinite alternate;
+	pointer-events: none;
+}
+
+@keyframes laugh {
+	from { transform: scale(1, 1); }
+	to { transform: scale(1.02, 0.975) translateY(calc(-1px * var(--k, 2))); }
 }
 
 #status-version {
 	position: absolute;
-	top: 8px;
-	left: 10px;
-	color: #e6e0d9;
-	text-shadow: 0 0 3px rgba(0, 0, 0, 0.8);
-	opacity: 0.8;
-	font-family: sans-serif;
-	font-size: 12px;
+	left: calc(4px * var(--k, 2));
+	bottom: calc(1px * var(--k, 2));
+	color: rgb(140, 144, 166);
+	opacity: 0.6;
+	font-size: calc(7px * var(--k, 2));
+	line-height: 1;
+	font-family: "MemePixel", monospace;
 }
 
 #status-notice {
 	display: none;
-	margin: 0 2rem;
-	color: #e6e0d9;
-	font-family: sans-serif;
-	line-height: 1.5;
+	position: absolute;
+	left: calc(286px * var(--k, 2));
+	top: calc(110px * var(--k, 2));
+	width: calc(178px * var(--k, 2));
+	color: rgb(240, 150, 150);
 	text-align: center;
+	white-space: pre-line;
+	font-size: calc(10px * var(--k, 2));
+	line-height: 1.3;
 }
 
 #rotate {
@@ -135,10 +191,21 @@ body {
 		</noscript>
 
 		<div id="status">
-			<div id="status-title">2026热梗档案馆</div>
-			<div id="status-bar"><div id="status-fill"></div></div>
-			<div id="status-version">__MEME_VERSION__</div>
-			<div id="status-notice"></div>
+			<div id="stage">
+				<div class="t tv" id="boot-head">正在下载</div>
+				<div class="t" id="boot-bar"><div id="boot-fill"></div></div>
+				<div class="t tv" id="boot-pct">0%</div>
+				<div class="t tv" id="boot-status">连接档案馆……</div>
+				<div class="t" id="pc-head">档案馆 · 夜班</div>
+				<div class="t pc" id="pc-title1">寻找伪人，</div>
+				<div class="t pc" id="pc-title2">但未识别到人脸！</div>
+				<div class="t pc" id="pc-sub">2026 热梗档案馆</div>
+				<div class="t pc" id="pc-calm">第一次打开会慢一点，<br>稍等片刻。<br>下次打开就快了。</div>
+				<div class="t" id="pc-tip"></div>
+				<img id="mascot" src="__LOADING_MASCOT__" alt="">
+				<div id="status-notice"></div>
+				<div id="status-version">__MEME_VERSION__</div>
+			</div>
 		</div>
 
 		<div id="rotate">
@@ -229,6 +296,60 @@ window.memeVersion = document.getElementById('status-version').textContent;
 	} catch (e) { /* stays at full resolution */ }
 }());
 
+// 画面尺寸对不上的保险：页面从后台切回来（手机切 App、标签页切回来）、或者一次缩放刚结束时，
+// Godot 偶尔没跟上最新的大小（实测：画面只画在左上角一块，再缩放一下就好了）。这时补发一次 resize，让它重新对一遍。
+(function () {
+	let echoing = false;
+	let timer = 0;
+	function nudge() {
+		echoing = true;
+		window.dispatchEvent(new Event('resize'));
+		echoing = false;
+	}
+	window.addEventListener('resize', function () {
+		if (echoing) {
+			return;
+		}
+		clearTimeout(timer);
+		timer = setTimeout(nudge, 300);
+	});
+	document.addEventListener('visibilitychange', function () {
+		if (document.visibilityState === 'visible') {
+			setTimeout(nudge, 100);
+			setTimeout(nudge, 600);
+		}
+	});
+}());
+
+// 页面切到后台（手机切出 B 站 App、换标签页）：把游戏的声音停住，切回来再接着放。
+// 引擎自己不管页面隐藏：画面停了，背景音乐还在响。这里记下引擎建的 AudioContext，隐藏时 suspend、回来时 resume。
+(function () {
+	const Real = window.AudioContext || window.webkitAudioContext;
+	if (!Real) {
+		return;
+	}
+	const made = [];
+	const Wrapped = function (opts) {
+		const ctx = opts === undefined ? new Real() : new Real(opts);
+		made.push(ctx);
+		return ctx;
+	};
+	Wrapped.prototype = Real.prototype;
+	window.AudioContext = Wrapped;
+	if (window.webkitAudioContext) {
+		window.webkitAudioContext = Wrapped;
+	}
+	document.addEventListener('visibilitychange', function () {
+		for (const ctx of made) {
+			if (document.visibilityState === 'hidden') {
+				ctx.suspend().catch(function () {});
+			} else {
+				ctx.resume().catch(function () {});
+			}
+		}
+	});
+}());
+
 // The loading screen's pixel scale (a whole number of device pixels per game pixel, the
 // same way the game fits 480x270), and the turn-your-phone note on an upright phone: only a
 // suggestion, shown until the first tap, then never again.
@@ -246,6 +367,8 @@ window.memeVersion = document.getElementById('status-version').textContent;
 		const h = window.innerHeight;
 		const s = Math.max(1, Math.floor(Math.min(w / 480, h / 270) * dpr * 2)) / dpr;
 		document.documentElement.style.setProperty('--s', String(s));
+		// 加载界面和游戏一样：整块 480×270 等比铺满窗口（游戏开起来时是同样的大小和位置）
+		document.documentElement.style.setProperty('--k', String(Math.min(w / 480, h / 270)));
 		const upright = h > w && coarse !== null && coarse.matches;
 		note.style.display = upright && !dismissed ? 'flex' : 'none';
 	}
@@ -319,15 +442,44 @@ const engine = new Engine(GODOT_CONFIG);
 
 (function () {
 	const status = document.getElementById('status');
-	const fill = document.getElementById('status-fill');
+	const stage = document.getElementById('stage');
+	const fill = document.getElementById('boot-fill');
+	const head = document.getElementById('boot-head');
+	const pctText = document.getElementById('boot-pct');
+	const line = document.getElementById('boot-status');
 	const notice = document.getElementById('status-notice');
+	const tip = document.getElementById('pc-tip');
+	// 档案电脑上轮着放的提示（心急的人别走）
+	const TIPS = [
+		'提示：你是夜班监控员，只放真梗进去。',
+		'提示：长相、说话、单子不对，都是破绽。',
+		'提示：拿不准就在档案电脑上查一查。',
+		'提示：前两晚的伪人，一眼就能看出来。',
+		'提示：判对一位，馆长发一枚硬币。',
+		'提示：右上角的齿轮能调音量和画质。',
+	];
+	let tipAt = Math.floor(Math.random() * TIPS.length);
+	function nextTip() {
+		tip.style.opacity = '0';
+		setTimeout(function () {
+			tip.textContent = TIPS[tipAt % TIPS.length];
+			tipAt += 1;
+			tip.style.opacity = '1';
+		}, 400);
+	}
+	nextTip();
+	const tipTimer = setInterval(nextTip, 4200);
+	const started = Date.now();
+	// 监控屏开机画面上的自检字：跟着下载进度换，像游戏里开机那样
+	const STEPS = [[0.3, '连接档案馆……'], [0.6, '下载梗档案……'], [0.9, '载入人脸识别模块……'], [1.01, '马上就好……']];
 
 	function fail(err) {
 		console.error(err);
 		const text = err instanceof Error ? err.message : (typeof err === 'string' ? err : '出了点问题。');
 		notice.textContent = '加载失败，请刷新重试。\n' + text;
-		notice.style.whiteSpace = 'pre-line';
 		notice.style.display = 'block';
+		document.getElementById('pc-calm').style.display = 'none';
+		tip.style.display = 'none';
 	}
 
 	const missing = Engine.getMissingFeatures({
@@ -340,12 +492,34 @@ const engine = new Engine(GODOT_CONFIG);
 	engine.startGame({
 		'onProgress': function (current, total) {
 			if (current > 0 && total > 0) {
-				fill.style.width = (Math.min(1, current / total) * 100).toFixed(1) + '%';
+				const pct = Math.min(1, current / total);
+				// 进度条一格 6 个游戏像素：按整格走，和游戏里的开机进度条一样
+				const cells = Math.floor(31 * pct);
+				fill.style.width = 'calc(' + (cells * 6) + 'px * var(--k, 2))';
+				pctText.textContent = Math.floor(pct * 100) + '%';
+				if (pct >= 1) {
+					head.textContent = '正在启动';
+					line.textContent = '下载好了，启动中……';
+				} else if (Date.now() - started > 15000 && pct < 0.5) {
+					line.textContent = '网有点慢，再等等……';
+				} else {
+					for (const st of STEPS) {
+						if (pct < st[0]) {
+							line.textContent = st[1];
+							break;
+						}
+					}
+				}
 			}
 		},
 	}).then(function () {
-		status.remove();
-	}, fail);
+		clearInterval(tipTimer);
+		stage.style.opacity = '0';                // 淡到黑，游戏自己从黑屏开机
+		setTimeout(function () { status.remove(); }, 500);
+	}, function (err) {
+		clearInterval(tipTimer);
+		fail(err);
+	});
 }());
 		</script>
 	</body>

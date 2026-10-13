@@ -152,6 +152,14 @@ func _show_credits() -> void:
 	if _credits != null and is_instance_valid(_credits):
 		return
 	_credits = CreditsView.new()
+	var p1 := $PageMonitors
+	if get_tree().paused:                          # 一局里叫回来的菜单：游戏停着，监控屏的花屏要动，只让这一页动、键先锁上
+		var keys: bool = p1.keys_enabled
+		p1.keys_enabled = false
+		p1.process_mode = Node.PROCESS_MODE_ALWAYS
+		_credits.closed.connect(func() -> void:
+			p1.process_mode = Node.PROCESS_MODE_INHERIT
+			p1.keys_enabled = keys, CONNECT_ONE_SHOT)
 	_credits.open(feed)
 	if title != null:                              # 右边屏幕换成演示时的那一页：页码、下一页、返回（别的键先收起来）
 		title.show_credits_side(_credits)
@@ -167,7 +175,10 @@ func _back_to_title() -> void:
 	if page != 1:
 		_show(1)
 	_hidden_layers.clear()
-	for layer: CanvasLayer in [note, closeup, tutorial.mask]:     # 教学的遮罩在开始菜单上面，不藏就点不动菜单
+	var layers: Array = [note, closeup, tutorial.mask]          # 教学的遮罩在开始菜单上面，不藏就点不动菜单
+	if _tool_view != null and is_instance_valid(_tool_view):   # 开着的仪器页（第 140 层）也盖在菜单上面
+		layers.append(_tool_view)
+	for layer: CanvasLayer in layers:
 		if layer.visible:
 			layer.visible = false
 			_hidden_layers.append(layer)
@@ -234,7 +245,11 @@ func _start_tutorial(start: int) -> void:
 	music.set_unit(feed.unit)
 	Settings.can_return_to_title = true
 	tutorial.finished.connect(func() -> void:
-		await get_tree().create_timer(4.0).timeout
+		await get_tree().create_timer(4.0, false).timeout
+		if Packs.hd_mb() > 0.0 and not Packs.hd_ok():  # 网页版默认流畅：告诉玩家能换清晰，要多下载多少
+			note.say("嫌梗图糊？右上角齿轮换成「清晰」，要再下 %.1f MB。" % Packs.hd_mb())
+			await get_tree().create_timer(6.0, false).timeout
+			note.hide_note()
 		_start_night(), CONNECT_ONE_SHOT)
 	tutorial.run(start)
 
@@ -243,6 +258,9 @@ func _start_tutorial(start: int) -> void:
 func end_night() -> void:
 	_nav.enabled = false
 	_nav.set_exits({})
+	_close_overlays()
+	while travelling:                            # 正在切页：等它切完，不然 go_to 直接返回，会停在第二页关灯
+		await get_tree().process_frame
 	if page != 1:
 		await go_to(1)
 		_nav.enabled = false
@@ -257,6 +275,14 @@ func end_night() -> void:
 	tw.tween_property($Night, "color", Color(0.0, 0.0, 0.0), 1.2)
 	await tw.finished
 
+
+
+## 一晚结束时收起开着的仪器页和特写（最后一位判完那几秒里打开的，不然会一直盖到下一晚）。
+func _close_overlays() -> void:
+	if _tool_view != null and is_instance_valid(_tool_view):
+		_tool_view.close()
+	if closeup.is_open:
+		closeup.close()
 
 ## 下一晚开始：开灯，显示器像开场一样闪着亮起来。
 func begin_night() -> void:
@@ -366,9 +392,11 @@ func go_to(to: int) -> void:
 	_nav.enabled = false
 	add_to_group(Settings.HIDE_GROUP)
 	_nav.set_exits({})
+	_fade.mouse_filter = Control.MOUSE_FILTER_STOP    # 切页途中黑幕挡住点击：不会误按到正在淡出的那一页
 	await _fade_to(1.0)
 	_show(to)
 	await _fade_to(0.0)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	travelling = false
 	_nav.enabled = true
 	remove_from_group(Settings.HIDE_GROUP)
@@ -487,7 +515,7 @@ func _debug_shot() -> void:
 			Game.cycle_correct = 69
 			var card3 := EndCard.new()
 			add_child(card3)
-			card3.show_cycle.call_deferred(14)
+			card3.show_cycle.call_deferred(EndCard.settle_cycle(14))
 		elif arg == "--temp":                # 调试：打开测温枪
 			_open_tool.call_deferred(&"thermometer")
 		elif arg == "--shop":                # 调试：一晚结束的商店（--coins=N 改手里的硬币）

@@ -73,6 +73,11 @@ func show_form(f: Dictionary) -> void:
 		var ph := TextureRect.new()
 		ph.texture = load(photo)
 		ph.flip_h = bool(f.get("photo_mirror", false))
+		if f.has("photo_hue"):                  # 「申请单照片颜色不对」：色相转一截
+			var m := ShaderMaterial.new()
+			m.shader = _hue_shader()
+			m.set_shader_parameter("shift", float(f.photo_hue))
+			ph.material = m
 		ph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE          # 先设这个，size 才压得住大图
 		ph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		ph.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -263,7 +268,34 @@ func show_photo(corridor: String, meme: String, caption: Array) -> void:
 
 
 # 图的下沿是不是被切齐的（最底下一排有四分之一以上不透明）。
+static var _hue: Shader
+
+
+## 转色相的小着色器（申请单照片偏色用）。
+static func _hue_shader() -> Shader:
+	if _hue == null:
+		_hue = Shader.new()
+		_hue.code = """shader_type canvas_item;
+uniform float shift = 0.0;
+void fragment() {
+	vec4 c = texture(TEXTURE, UV) * COLOR;
+	vec3 k = vec3(0.57735);
+	float a = shift * 6.2831853;
+	c.rgb = c.rgb * cos(a) + cross(k, c.rgb) * sin(a) + k * dot(k, c.rgb) * (1.0 - cos(a));
+	COLOR = c;
+}"""
+	return _hue
+
+
+static var _cut_cache := {}     # 贴图 -> 底边切没切：网页上 get_image 要从显卡读回来，一张图只读一次
+
+
 func _bottom_cut(tex: Texture2D) -> bool:
+	if _cut_cache.has(tex):
+		return _cut_cache[tex]
+	var pre: Dictionary = CctvFeed.pre_edges().get(tex.resource_path, {})
+	if pre.has("bottom2"):                          # 预先算好的（美术/_工具/预算图.gd）
+		return bool(pre.bottom2)
 	var img := tex.get_image()
 	img.decompress()
 	var n := 0
@@ -272,7 +304,8 @@ func _bottom_cut(tex: Texture2D) -> bool:
 		total += 1
 		if img.get_pixel(x, img.get_height() - 2).a > 0.2:
 			n += 1
-	return float(n) / total > 0.25
+	_cut_cache[tex] = float(n) / total > 0.25
+	return _cut_cache[tex]
 
 
 func _new_form() -> void:

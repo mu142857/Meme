@@ -92,6 +92,9 @@ func set_active(on: bool) -> void:
 	_drips.emitting = on
 	if _ooze != null and not on:
 		_ooze.emitting = false
+	for c in _stains.get_children():                 # 离开 F 区：墙上留下的滴落别在暗处一直算
+		if c is CPUParticles2D:
+			c.emitting = on
 	if not on:
 		_dark.color.a = 0.0
 

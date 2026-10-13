@@ -21,6 +21,7 @@ var _desc: Label
 
 func open() -> void:
 	layer = 160
+	process_mode = Node.PROCESS_MODE_ALWAYS     # 一局里叫回来的开始菜单上也能开（游戏停着），和排行榜一样
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_STOP

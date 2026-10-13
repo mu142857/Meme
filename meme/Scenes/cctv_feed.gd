@@ -102,7 +102,17 @@ var _base := 1.0
 var _body_w := 0.0                # 来访者在画面里有多宽（像素），影子按它定大小和偏移
 var _shadow_scale := Vector2(1.6, 1.0)
 var _edges := {}
+static var _pre_edges = null
+
+
+## Data/edges.json：每张梗图四条边切没切（美术/_工具/预算图.gd 算的）。
+static func pre_edges() -> Dictionary:
+	if _pre_edges == null:
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://Data/edges.json")) if FileAccess.file_exists("res://Data/edges.json") else {}
+		_pre_edges = d if d is Dictionary else {}
+	return _pre_edges
 var _loop: Array = []
+var _loop_paths: Array = []      # 这一位的动画帧路径；_loop 里是已经载好的那几张
 var _loop_t := 0.0
 var _t := 0.0
 var _scan_id := 0
@@ -154,11 +164,19 @@ func _process(delta: float) -> void:
 	_t += delta
 	if _body.visible and _body.texture != null:
 		_animate_act(delta)
+	elif _light == null:
+		pass
+	elif _lights_broken():                         # 今夜快讯说这个单元的灯坏了：没人的时候走廊也在闪
+		_light.color = Color(Color.WHITE * _flicker(), 1.0)
+	elif _light.color != Color.WHITE:              # 人走了：上一位带来的灯光（闪、暗、红）别留在空走廊上
+		_light.color = Color.WHITE
 	_rec.visible = fmod(_t, 1.2) < 0.7 or _act.get("rec_off", false)
 	if not _act.get("time_freeze", false):
 		_clock += -delta if _act.get("time_back", false) else delta
 	var c := START_SECONDS + int(floorf(maxf(_clock, -START_SECONDS)))   # 倒着走也能一直往回退（不会卡在开机那一刻）
 	_cam.text = "CAM-0%d %s单元  %02d:%02d:%02d" % ["ABCDEF".find(unit) + 1, unit, (c / 3600) % 24, (c / 60) % 60, c % 60]
+	if _loop.size() < _loop_paths.size():          # 还没载完的动画帧：一帧载一张
+		_loop.append(load(_loop_paths[_loop.size()]))
 	if not _loop.is_empty() and not talking and not _act.get("frozen", false):
 		_loop_t += delta * float(_act.get("loop_speed", 1.0))
 		var f: Texture2D = _loop[int(_loop_t * float(visitor.get("loop_fps", 8))) % _loop.size()]
@@ -186,8 +204,9 @@ func set_visitor(v: Dictionary, scan := true) -> void:
 	_menu.visible = false
 	_loop = []
 	_loop_t = 0.0
-	for path: String in v.get("loop", []):
-		_loop.append(load(path))
+	_loop_paths = Array(v.get("loop", []))         # 动画帧一帧一帧载（_process 里每帧载一张）：一下全载完，
+	if not _loop_paths.is_empty():                  # 网页上主线程会卡上百毫秒，背景音乐的缓冲就断了
+		_loop.append(load(_loop_paths[0]))
 	_fill_menu()
 	_voice.pitch_scale = float(v.get("pitch", 1.0))
 	_apply_fx(v.get("fx", {}))
@@ -213,7 +232,7 @@ func set_visitor(v: Dictionary, scan := true) -> void:
 ## 先听到通道里的脚步声，STEPS_LEAD 秒后它才出现（set_visitor）。可以 await。
 func arrive(v: Dictionary, scan := true) -> void:
 	_sfx(&"steps")
-	await get_tree().create_timer(STEPS_LEAD).timeout
+	await get_tree().create_timer(STEPS_LEAD, false).timeout
 	set_visitor(v, scan)
 
 
@@ -246,6 +265,7 @@ func set_standby(on: bool) -> void:
 
 
 func clear_visitor() -> void:
+	_scan_id += 1                    # 上一位的人脸识别还在跑的话就此作废，别把「已归档」冲掉、别对着空走廊一直嘀
 	if _zone != null:
 		_zone.leave_stain()
 	visitor = {}
@@ -254,6 +274,7 @@ func clear_visitor() -> void:
 	if _bg != null:
 		_bg.modulate = Color.WHITE
 	_loop = []
+	_loop_paths = []
 	_body.visible = false
 	_body.texture = null                       # 人走了，图也放掉（不然上一位的几张高清图一直占着显存）
 	_twin.visible = false
@@ -277,7 +298,7 @@ func preview_unit(v: Dictionary) -> void:
 		if back != "":                                   # 左上角写着对的单元，画面是别的单元的走廊：前摇里就是这样
 			_bg.texture = load("res://Art/feed/feed_corridor_%s.png" % back))
 	_page.set_readout("待机中")
-	await get_tree().create_timer(PRE_LOOK).timeout
+	await get_tree().create_timer(PRE_LOOK, false).timeout
 
 
 ## 封存（约 3.6 秒，可以 await）：监控屏整块红光闪几下（警报；只闪这块屏，不是整个画面），监控画面猛花一下、人没了，
@@ -309,7 +330,7 @@ func capture(hold_card := false) -> void:
 	await tw.finished
 	for i in 6:                                     # 「无信号」闪
 		_card_title.visible = i % 2 == 0
-		await get_tree().create_timer(0.2).timeout
+		await get_tree().create_timer(0.2, false).timeout
 	_card_title.visible = true
 
 	tw = create_tween()
@@ -322,7 +343,7 @@ func capture(hold_card := false) -> void:
 		_page.set_readout("清除成功"))
 	tw.tween_method(_set_burst, 1.0, 0.0, 0.2)
 	await tw.finished
-	await get_tree().create_timer(0.8 if hold_card else 1.5).timeout
+	await get_tree().create_timer(0.8 if hold_card else 1.5, false).timeout
 	if hold_card:
 		return
 	burst(func() -> void: _card.visible = false)
@@ -379,15 +400,15 @@ func ask(question: String) -> void:
 	_caption.text = "你：" + question
 	if visitor.get("talk_interrupt", false):        # 你还没问完它就答了
 		_caption.text = "你：" + question.left(maxi(1, question.length() / 2)) + "——"
-		await get_tree().create_timer(0.25).timeout
+		await get_tree().create_timer(0.25, false).timeout
 	else:
-		await get_tree().create_timer(0.9).timeout
+		await get_tree().create_timer(0.9, false).timeout
 	_page.get_node("CCTV/PttDown").visible = false
 	if _gone(v):
 		return
 	var pause := float(v.get("talk_pause", 0.0))
 	if pause > 0.0:                                 # 「问完要愣很久才答」
-		await get_tree().create_timer(pause).timeout
+		await get_tree().create_timer(pause, false).timeout
 		if _gone(v):
 			return
 	var talk: Array = v.talk
@@ -395,7 +416,7 @@ func ask(question: String) -> void:
 		_turned = true
 	swap_pose(load(talk[randi() % talk.size()]))
 	if voice_on_answer:
-		play_voice()
+		play_voice(str(v.get("answers", {}).get(question, "")).begins_with("（小声）"))   # 今夜快讯「嗓子哑了」：真身小声说
 	_caption.add_theme_color_override("font_color", Color8(240, 240, 220))
 	var answer: String = str(v.answers.get(question, "……"))
 	var speed := float(v.get("talk_speed", TYPE_SPEED))
@@ -406,14 +427,14 @@ func ask(question: String) -> void:
 		for ch in answer:
 			_caption.text += ch
 			_type_tick(ch)
-			await get_tree().create_timer(speed).timeout
+			await get_tree().create_timer(speed, false).timeout
 			if _gone(v):
 				return
 	if Game.has_buff("liedetector"):               # 商店的测谎服务：答完直接告诉你
 		var lie: bool = v.get("lies", false)
 		_caption.text = answer + ("【说谎】" if lie else "【真话】")
 		_caption.add_theme_color_override("font_color", Color8(255, 120, 110) if lie else Color8(150, 236, 170))
-	await get_tree().create_timer(HOLD).timeout
+	await get_tree().create_timer(HOLD, false).timeout
 	if _gone(v):
 		return
 	_sfx(&"ptt_off")
@@ -445,8 +466,8 @@ func say(line: String, hold := 2.0) -> void:
 	for ch in line:
 		_caption.text += ch
 		_type_tick(ch)
-		await get_tree().create_timer(TYPE_SPEED).timeout
-	await get_tree().create_timer(hold).timeout
+		await get_tree().create_timer(TYPE_SPEED, false).timeout
+	await get_tree().create_timer(hold, false).timeout
 	_caption.text = ""
 	talking = false
 
@@ -461,7 +482,7 @@ func prompt(line: String, options: Array) -> String:
 	for ch in line:
 		_caption.text += ch
 		_type_tick(ch)
-		await get_tree().create_timer(TYPE_SPEED).timeout
+		await get_tree().create_timer(TYPE_SPEED, false).timeout
 	_fill_menu(options)
 	_menu.visible = true
 	if "--auto-choose" in OS.get_cmdline_user_args():     # 调试截图：自动选第一个
@@ -471,7 +492,7 @@ func prompt(line: String, options: Array) -> String:
 	choosing = false
 	_caption.add_theme_color_override("font_color", Color8(170, 200, 255))
 	_caption.text = "你：" + opt
-	await get_tree().create_timer(1.2).timeout
+	await get_tree().create_timer(1.2, false).timeout
 	_caption.text = ""
 	_fill_menu()
 	talking = false
@@ -486,27 +507,29 @@ func _type_tick(ch: String) -> void:
 
 
 ## 放它的声音（visitor.voice）。
-func play_voice() -> void:
+func play_voice(quiet := false) -> void:
 	if str(visitor.get("voice", "")) == "":
 		return
+	_voice.volume_db = -14.0 if quiet else 0.0
+	_voice2.volume_db = _voice.volume_db
 	var au: Dictionary = visitor.get("audio", {})
 	if au.get("silent", false):                     # 「该出声的时候没声音」
 		return
 	_voice.stream = load(visitor.voice)
 	var late := float(au.get("late", 0.0))
 	if late > 0.0:
-		await get_tree().create_timer(late).timeout
+		await get_tree().create_timer(late, false).timeout
 	_voice.play()
 	if au.get("double", false):                     # 第二个声音晚一点、低一点叠上去
 		_voice2.stream = _voice.stream
 		_voice2.pitch_scale = _voice.pitch_scale * 0.86
-		get_tree().create_timer(0.09).timeout.connect(_voice2.play)
+		get_tree().create_timer(0.09, false).timeout.connect(_voice2.play)
 	var len := _voice.stream.get_length() / maxf(0.1, _voice.pitch_scale)
 	if au.get("cut", false):                        # 说到一半断了
-		get_tree().create_timer(len * 0.45).timeout.connect(_voice.stop)
+		get_tree().create_timer(len * 0.45, false).timeout.connect(_voice.stop)
 	if au.get("stutter", false):                    # 开头卡两下
 		for i in 2:
-			await get_tree().create_timer(0.22).timeout
+			await get_tree().create_timer(0.22, false).timeout
 			if _voice.playing:
 				_voice.seek(0.0)
 
@@ -525,11 +548,11 @@ func laugh(times := 2) -> void:
 		var len := 2.0
 		if _voice.stream != null:
 			len = maxf(1.0, _voice.stream.get_length())
-		await get_tree().create_timer(len * 0.5).timeout
+		await get_tree().create_timer(len * 0.5, false).timeout
 		if _gone(v):
 			return
 		swap_pose(load(talk[(i + 1) % talk.size()]))
-		await get_tree().create_timer(len * 0.5 + 0.2).timeout
+		await get_tree().create_timer(len * 0.5 + 0.2, false).timeout
 		if _gone(v):
 			return
 	swap_pose(load(v.idle))
@@ -593,7 +616,7 @@ func kind_of(meme_id: String) -> String:
 func _lookscan(id: int) -> void:
 	if not Game.has_buff("lookscan"):
 		return
-	await get_tree().create_timer(1.6).timeout
+	await get_tree().create_timer(1.6, false).timeout
 	if id == _scan_id:
 		_page.set_readout("外貌:异常！" if visitor.get("looks_odd", false) else "外貌:正常")
 
@@ -604,7 +627,7 @@ func run_scan() -> void:
 	var id := _scan_id
 	_sfx(&"scan")
 	_page.set_readout("识别中……")
-	await get_tree().create_timer(1.0).timeout
+	await get_tree().create_timer(1.0, false).timeout
 	if id != _scan_id:
 		return
 	var rd: Dictionary = visitor.get("read", {})
@@ -622,11 +645,11 @@ func run_scan() -> void:
 	if rd.get("flash", false):                      # 闪过一下「识别到人脸」
 		_page.set_readout("识别到人脸")
 		_sfx(&"beep")
-		await get_tree().create_timer(0.18).timeout
+		await get_tree().create_timer(0.18, false).timeout
 	if not rd.get("skip", false):
 		_page.set_readout("未识别到人脸")
 		_sfx(&"scan")
-		await get_tree().create_timer(1.4).timeout
+		await get_tree().create_timer(1.4, false).timeout
 	if id != _scan_id:
 		return
 	var readout: CanvasItem = _page.get_node("CCTV/Readout")
@@ -636,7 +659,7 @@ func run_scan() -> void:
 		glow.visible = i % 2 == 1
 		if i % 2 == 1:
 			_sfx(&"scan")
-		await get_tree().create_timer(0.06 + randf() * 0.05).timeout
+		await get_tree().create_timer(0.06 + randf() * 0.05, false).timeout
 	readout.visible = true
 	glow.visible = true
 	if id == _scan_id:
@@ -657,7 +680,7 @@ func run_scan() -> void:
 			var other := ["人类", "画中人", "动物", "画中兽", "实体"].filter(func(k: String) -> bool: return k != kind)
 			var alt: String = other[randi() % other.size()]
 			while id == _scan_id and not (loop and shown >= LOOP_HOLD):
-				await get_tree().create_timer(0.7).timeout
+				await get_tree().create_timer(0.7, false).timeout
 				shown += 0.7
 				if id != _scan_id:
 					return
@@ -665,7 +688,7 @@ func run_scan() -> void:
 				_page.set_readout("识别类型:" + (alt if _page.get_node("CCTV/Readout").text.ends_with(kind) else kind))
 		if loop:
 			if shown < LOOP_HOLD:
-				await get_tree().create_timer(LOOP_HOLD - shown).timeout
+				await get_tree().create_timer(LOOP_HOLD - shown, false).timeout
 			if id == _scan_id:
 				run_scan()
 
@@ -744,6 +767,9 @@ func _place(tex: Texture2D) -> void:
 func _edge_cut(tex: Texture2D) -> Dictionary:
 	var key: String = tex.resource_path if tex.resource_path != "" else str(tex.get_instance_id())
 	if _edges.has(key):
+		return _edges[key]
+	if CctvFeed.pre_edges().has(key):             # 美术/_工具/预算图.gd 预先算好的：网页上不用把图从显卡读回来
+		_edges[key] = CctvFeed.pre_edges()[key]
 		return _edges[key]
 	var img := tex.get_image()
 	img.decompress()
@@ -851,8 +877,8 @@ func _animate_act(delta: float) -> void:
 		bgc = Color(1, 1, 1) * float(_act.lights_dim)
 	if _act.get("red_light", false):
 		bgc = Color(1.0, 0.45, 0.42)
-	if _act.get("lights_flicker", false) and randf() < 0.12:
-		bgc = bgc * randf_range(0.25, 0.6)
+	if _act.get("lights_flicker", false) or _lights_broken():
+		bgc = bgc * _flicker()
 	bgc.a = 1.0
 	_light.color = bgc
 	if _act.get("static_burst", false) and randf() < delta * 0.5:
@@ -1291,3 +1317,20 @@ func _label(color: Color) -> Label:
 	l.add_theme_color_override("font_color", color)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
+
+
+## 今夜快讯：现在画面上这个单元的灯坏了。
+func _lights_broken() -> bool:
+	return not NightRules.find("lights", "unit", unit).is_empty()
+
+
+var _flick_next := 0.0
+var _flick_mul := 1.0
+
+
+## 灯乱闪的亮度：每 0.05～0.12 秒换一次，三成的机会暗下去（按时间，不按帧：30 帧、60 帧闪得一样）。
+func _flicker() -> float:
+	if _t >= _flick_next:
+		_flick_next = _t + randf_range(0.05, 0.12)
+		_flick_mul = randf_range(0.25, 0.6) if randf() < 0.3 else 1.0
+	return _flick_mul

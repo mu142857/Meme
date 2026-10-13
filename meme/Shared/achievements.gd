@@ -36,6 +36,9 @@ const LIST := [
 	{"id": "wrong3", "name": "宁可错杀", "desc": "一晚封错 3 个真梗。"},
 	{"id": "miss3", "name": "睁一只眼", "desc": "一晚放走 3 个假货。"},
 	{"id": "fired", "name": "卷铺盖", "desc": "被馆长辞退。"},
+	{"id": "story_niulai", "name": "团聚", "desc": "陪牛来走完它的来访故事。"},
+	{"id": "story_shisan", "name": "站直了", "desc": "陪 14 酱走完她的来访故事。"},
+	{"id": "story_kangaroo", "name": "五星好评", "desc": "陪袋鼠团团送完最后一单。"},
 	{"id": "dayshift", "name": "镀金", "desc": "买下白班调令。最高的成就：两个排行榜上，你的名字是金色的。"},
 ]
 const GOLD := Color8(244, 206, 110)

@@ -7,7 +7,9 @@
 颜色类要原图有颜色才看得出来（14 酱是黑白的，roster 标了 mono）。
 声音类只给声音有代表性的梗用（作者 2026-10-11 定：牛来、牛妈妈、胆子真是肥嘟嘟的），
 那几个梗在 roster.json 里标了 "voice_tells": true；needs 里的 "voice" 就是要这个标记。
-跑法：python3 怪异目录.py   （改完这里重跑，再在 Godot 里看效果）"""
+跑法：python3 怪异目录.py   （改完这里重跑，再在 Godot 里看效果）
+2026-10-12 发布前复查：去掉了暗红色的眼泪和污渍（看着像血，Toy 手册和 CLAUDE.md 不要血腥）；
+镜像、对称类都要 asym（牛来左右对称，镜像了看不出）；「把亲友说成别的关系」要档案里写了关系（friend_rel）。"""
 import json, os, itertools
 HERE=os.path.dirname(os.path.abspath(__file__))
 OUT=os.path.join(os.path.dirname(os.path.dirname(HERE)),'meme','Data','anomalies.json')
@@ -26,7 +28,7 @@ VOICE='对照档案里的声音样本'
 
 COLORS={'红':[1,0.12,0.08,1],'绿':[0.2,1,0.35,1],'蓝':[0.25,0.45,1,1],'白':[1,1,0.96,1],'黄':[1,0.9,0.15,1],
         '紫':[0.75,0.25,1,1],'橙':[1,0.55,0.1,1],'青':[0.2,0.95,0.95,1],'粉':[1,0.45,0.7,1]}
-DARKS={'暗红':[0.32,0.05,0.07,1],'黑':[0.05,0.04,0.06,1],'蓝黑':[0.06,0.08,0.2,1],'墨绿':[0.06,0.2,0.08,1],
+DARKS={'黑':[0.05,0.04,0.06,1],'蓝黑':[0.06,0.08,0.2,1],'墨绿':[0.06,0.2,0.08,1],
        ' 紫黑':[0.2,0.05,0.22,1],'褐':[0.28,0.16,0.08,1],'灰白':[0.75,0.75,0.72,1]}
 
 # ---------------- 眼睛 ----------------
@@ -35,7 +37,7 @@ for i,(cn,col) in enumerate(COLORS.items()):
     add(f'eye_pulse_{i}',f'眼睛一闪一闪地发{cn}光','眼睛',PHOTO,'eye_color',fx={'eye_glow':1.0,'eye_color':col,'pulse':R(0.3,0.5)},needs=['eyes'],night=2,weight=0.5)
 add('eye_hollow','眼睛是两个黑洞','眼睛',PHOTO,'eye_color',fx={'eye_hollow':1.0},needs=['eyes'])
 add('eye_white','眼睛全白，没有瞳孔','眼睛',PHOTO,'eye_color',fx={'eye_white':1.0},needs=['eyes'])
-for cn,col in [('黑',[0.05,0.03,0.06,1]),('暗红',[0.35,0.04,0.06,1]),('蓝',[0.15,0.25,0.7,1]),('白',[0.95,0.95,0.92,1])]:
+for cn,col in [('黑',[0.05,0.03,0.06,1]),('蓝',[0.15,0.25,0.7,1]),('白',[0.95,0.95,0.92,1])]:
     add(f'eye_tears_{cn}',f'眼睛下面淌着{cn}色的东西','眼睛',PHOTO,'eye_tears',fx={'eye_tears':R(0.5,1.0),'tears_color':col},needs=['eyes'])
 add('eye_big','眼睛比档案里大很多','眼睛',PHOTO,'eye_size',fx={'eye_big':R(0.75,0.9)},needs=['eyes'])
 add('eye_big_s','眼睛比档案里大一点','眼睛',PHOTO,'eye_size',fx={'eye_big':R(0.4,0.55)},needs=['eyes'],night=3)
@@ -70,8 +72,8 @@ add('dark','整个人发黑','颜色',PHOTO,'color',fx={'dark':R(0.55,0.7)})
 
 # ---------------- 形状 ----------------
 add('mirror','左右反着站（整个人镜像）','动作',PHOTO,'symmetry',act={'mirror':True},needs=['asym'])
-add('sym_l','左右完全对称（左半边复制到右边）','形状',PHOTO,'symmetry',fx={'symmetric':1.0})
-add('sym_r','左右完全对称（右半边复制到左边）','形状',PHOTO,'symmetry',fx={'symmetric':2.0})
+add('sym_l','左右完全对称（左半边复制到右边）','形状',PHOTO,'symmetry',fx={'symmetric':1.0},needs=['asym'])
+add('sym_r','左右完全对称（右半边复制到左边）','形状',PHOTO,'symmetry',fx={'symmetric':2.0},needs=['asym'])
 add('upside','整个人倒立着','动作',RULE,'flip',act={'upside':True})
 # 2026-10-12：着色器里拉伸会把图的边切出一条平线、或者重复出半截身子（梗图都是贴着边裁的），
 # 「头变大」去掉了；拉长 / 压扁改成整张图按比例拉（cctv_feed 的 sx / sy），脚还踩在原地。
@@ -123,7 +125,7 @@ add('shake_s','有点发抖','动作',RULE,'motion',act={'shake':{'r':[0.8,1.2]}
 add('sway','整个人左右摇','动作',RULE,'motion',act={'sway':{'r':[0.08,0.12]}})
 add('tilt_l','整个人斜着站','动作',RULE,'motion',act={'tilt':{'r':[-0.16,-0.1]}})
 add('tilt_r','整个人斜着站（另一边）','动作',RULE,'motion',act={'tilt':{'r':[0.1,0.16]}})
-add('no_breath','一动不动，不呼吸','动作',RULE,'breath',act={'breath':0.0},night=2)
+# no_breath（不呼吸）删了：真身的呼吸只有 1% 的起伏，监控里根本看不出停没停（作者 2026-10-12）
 add('fast_breath','喘得很快','动作',RULE,'breath',act={'breath':{'r':[4.5,6.0]}})
 add('flicker','时不时消失一下','动作',RULE,'flicker',act={'flicker':{'r':[0.06,0.1]}})
 add('flicker_s','偶尔闪一下','动作',RULE,'flicker',act={'flicker':{'r':[0.015,0.025]}},night=3)
@@ -182,11 +184,11 @@ add('read_double','识别类型在两个之间来回跳','读数',RULE,'read_kin
 add('form_name_typo','申请单上名字错了一个字','申请单','对照档案名字','form_name',form={'op':'name_typo'},night=2)
 add('form_name_other','申请单上写的是别的梗的名字','申请单','对照档案名字','form_name',form={'op':'name_other'})
 add('form_date','申请单上走红时间不对','申请单','对照档案走红时间','form_date',form={'op':'date'})
-add('form_date_s','申请单上走红时间差了一个月','申请单','对照档案走红时间','form_date',form={'op':'date_near'},night=3)
+add('form_date_s','申请单上走红时间差了一点（一个月或一年）','申请单','对照档案走红时间','form_date',form={'op':'date_near'},night=3)
 add('form_kind','申请单上类型不对','申请单','对照档案类型','form_kind',form={'op':'kind'})
 add('form_unit','申请单上前往单元不对','申请单','对照档案类型对应的单元','unit',unit='form')
-add('form_photo_mirror','申请单照片左右反了','申请单',PHOTO,'form_photo',form={'op':'photo_mirror'},night=2)
-add('form_photo_hue','申请单照片颜色不对','申请单',PHOTO,'form_photo',form={'op':'photo_hue'})
+add('form_photo_mirror','申请单照片左右反了','申请单',PHOTO,'form_photo',form={'op':'photo_mirror'},needs=['asym'],night=2)
+add('form_photo_hue','申请单照片颜色不对','申请单',PHOTO,'form_photo',form={'op':'photo_hue'},needs=['colorful'])
 add('form_photo_none','申请单上没贴照片','申请单','对照馆规（软木板上）','form_photo',form={'op':'photo_none'})
 add('form_photo_other','申请单照片是别的梗','申请单',PHOTO,'form_photo',form={'op':'photo_other'})
 add('form_from_other','申请单上来历写的是别的梗的','申请单','对照档案备注','form_from',form={'op':'from_other'})
@@ -281,7 +283,7 @@ add('lights_dim','走廊比平时暗得多','监控',ENV,'env',act={'lights_dim'
 add('red_light','走廊泛着红光','监控',ENV,'env',act={'red_light':True})
 add('static_burst','画面一阵一阵地花','监控',ENV,'env',act={'static_burst':True})
 add('talk_friend_deny','说不认识档案里写着的亲友','问话','对照档案亲友','talk_friend',talk={'op':'friend_deny'},needs=['friend_q'])
-add('talk_friend_wrong','把亲友说成了别的关系','问话','对照档案亲友','talk_friend',talk={'op':'friend_wrong'},needs=['friend_q'],night=2)
+add('talk_friend_wrong','把亲友说成了别的关系','问话','对照档案亲友','talk_friend',talk={'op':'friend_wrong'},needs=['friend_q','friend_rel'],night=2)
 
 
 # ================= 测温（第 3 晚测温枪解锁以后才出）=================
@@ -331,7 +333,7 @@ add('talk_look_precise','长相说得精确得不正常','问话','对照档案�
 # （见 visitor_gen.gd）；OBVIOUS 里不改画的那些（倒挂、乱码说话……）照样算明显，可以作为第二、三个怪异出现。
 # 眼睛变大变小、少一只眼、多一只眼在监控画面里太小看不出来，不算「明显」（还在目录里，后面的夜里照样会出）
 OBVIOUS_LOOK={'eye_glow_0','eye_glow_1','eye_glow_3','eye_hollow','eye_white',
-              'eye_tears_黑','eye_tears_暗红','eye_tears_蓝','eye_tears_白',
+              'eye_tears_黑','eye_tears_蓝','eye_tears_白',
               'mouth_dark',
               'hue_0_冷','hue_0_暖','invert','channel_swap','tint_红','tint_绿','gray',
               'warp_long','squash','melt','slices','holes','cracks','static_skin',

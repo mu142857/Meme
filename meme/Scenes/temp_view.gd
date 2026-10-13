@@ -45,9 +45,8 @@ func open(f: CctvFeed, g: VisitorGen) -> void:
 	is_open = true
 	_root.modulate.a = 0.0
 	create_tween().tween_property(_root, "modulate:a", 1.0, 0.25)
-	var sfx := get_tree().root.get_node_or_null("Sfx")
-	if sfx != null:
-		sfx.play(self, &"paper")
+	_guard_clicks()
+	Sfx.play(self, &"paper")
 
 
 func close() -> void:
@@ -100,16 +99,19 @@ func _measure(at: Vector2) -> void:
 		note = "测到的是墙。"
 	else:
 		var r := gen.heat_range(str(v.get("meme", "")))
-		if not v.has("temp_base"):
-			v["temp_base"] = randf_range(r.x, r.y)
+		if not v.has("temp_base"):                 # 离两头各留 0.1：加上 ±0.1 的抖动，真身也不会测出档案范围
+			v["temp_base"] = randf_range(r.x + 0.1, r.y - 0.1) if r.y - r.x > 0.2 else (r.x + r.y) * 0.5
 		var tp: Dictionary = v.get("temp", {})
 		# 今夜快讯「暖气坏了」：今晚的体温都偏一截；没看快讯的假货（noshift）还是档案里的数
 		var shift := 0.0 if str(tp.get("mode", "")) == "noshift" else NightRules.temp_shift()
 		var base: float = v.temp_base + shift
 		var t := base + randf_range(-0.1, 0.1)
 		match str(tp.get("mode", "")):
-			"offset":
-				t = base + float(tp.get("d", 0.0)) + randf_range(-0.1, 0.1)
+			"offset":                                # 偏一截，而且一定落在档案范围外面至少 0.2（「稍微高一点」以前常常还在范围里）
+				var d := float(tp.get("d", 0.0))
+				t = base + d
+				t = maxf(t, r.y + shift + 0.3) if d > 0.0 else minf(t, r.x + shift - 0.3)
+				t += randf_range(-0.1, 0.1)
 			"room":
 				t = ROOM + 1.0 + randf_range(-0.3, 0.3)
 			"jump":
@@ -126,9 +128,7 @@ func _measure(at: Vector2) -> void:
 	_shots.push_front(text + ("（墙）" if not hit else ""))
 	_shots = _shots.slice(0, 4)
 	_history.text = "最近：\n" + "\n".join(_shots)
-	var sfx := get_tree().root.get_node_or_null("Sfx")
-	if sfx != null:
-		sfx.play(self, &"beep")
+	Sfx.play(self, &"beep")
 
 
 # ---------------------------------------------------------------------------
@@ -250,3 +250,12 @@ func _draw_cross() -> void:
 		for i in range(3, 9):
 			_cross.draw_rect(Rect2(p + d * i, Vector2.ONE), c)
 	_cross.draw_rect(Rect2(p, Vector2.ONE), c)
+
+
+## 刚打开的 0.35 秒里不认点击：双击仪器时，第二下会直接点进刚打开的这一页（透镜白白照掉、电话一开就关）。
+func _guard_clicks() -> void:
+	var g := Control.new()
+	g.set_anchors_preset(Control.PRESET_FULL_RECT)
+	g.mouse_filter = Control.MOUSE_FILTER_STOP
+	_root.add_child(g)
+	get_tree().create_timer(0.35).timeout.connect(g.queue_free)

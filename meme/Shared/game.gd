@@ -26,7 +26,8 @@ const UNLOCK_NIGHT := {
 ## 难度曲线在 Shared/visitor_gen.gd（一轮里越来越隐蔽，过了第一轮一直停在最难那档）。
 const CYCLE := 14
 
-## 一晚只要有判错（放走假货或者封错真梗），馆长就记一次警告；攒满 MAX_WARNINGS 次被辞退，游戏结束。
+## 判错一位（放走假货或者封错真梗）馆长就记一次警告——按错的个数记，不是一晚记一次（作者 2026-10-12：一晚一次等于无限天）；
+## 攒满 MAX_WARNINGS 次被辞退，游戏结束。假证件、赦免令兜住的不算。
 ## 改成 1 就是错一次直接结束。
 const MAX_WARNINGS := 7
 
@@ -36,7 +37,7 @@ const SHOP := [
 	{"id": "pardon", "name": "赦免令", "price": 3, "desc": "下一晚封错的第一个真梗，可以放回来。"},
 	{"id": "lookscan", "name": "外貌检测仪", "price": 4, "desc": "下一晚每一位识别完，读数窗会再报一次外貌正不正常。前几天最好用。"},
 	{"id": "liedetector", "name": "测谎服务", "price": 6, "desc": "下一晚问话时，字幕后面直接标【说谎】或【真话】。越往后越值。"},
-	{"id": "unwarn", "name": "撤销一次警告", "price": 8, "desc": "馆长的警告减一。马上生效。"},
+	{"id": "unwarn", "name": "撤销一次警告", "price": 8, "desc": "馆长的警告减一。马上生效。每买一次贵 6 枚。"},
 	# 商店第二页：收藏品（keep），买了一直留在手里（记在 owned），不管下一晚。max：最多买几个（0 = 不限）。
 	# 瓜：一局里买的第一个，瓜粒子真是金子做的，马上返 gold 枚硬币（15 买、拿回 20）；
 	# 以后再买都是生瓜蛋子，一枚不返（不然能无限刷钱）。
@@ -51,12 +52,16 @@ var buffs := {}          # 这一晚生效的道具：id -> 还剩几次（假�
 var bought := {}         # 商店里买了、等下一晚生效的
 var owned := {}          # 买下的收藏品（瓜、奶龙写真、白班调令）：id -> 几个。一局里一直留着
 var warnings := 0
+var unwarn_count := 0    # 这一局买过几次「撤销一次警告」：每买一次贵 UNWARN_STEP 枚（不然每晚买一次就能无限续命）
+const UNWARN_STEP := 6
 var judged := 0       # 一共判了几位
 var correct := 0      # 判对几位
 var following := false   # 玩家关注了作者（开始页面「直接开始」和第二晚木木的锁都看它）
 var mumu_done := false   # 第二晚木木那一段走完了
+var dayshift_thanked := false   # 买下白班调令那天结束的感谢和开发者列表放过了（一局一次）
 var mumu_gift_done := false   # 第六晚木木（撤一次警告 / 给 10 枚硬币）那一段走完了
 var lens_used := false   # 原图透镜今晚用过了（每晚一次，Night.start 清掉）
+var visits := {}         # 来访记录：{梗: {"n": 真身来过几次, "last": "pass"/"seal"}}（Shared/story.gd，跟着存档走）
 var tonight: Array = []  # 今夜快讯：今晚的规则（Shared/night_rules.gd，Night.start 抽，不进存档）
 var perfect_streak := 0  # 连着几晚全对（成就用）
 var cycle_judged := 0    # 这一轮（CYCLE 天）判了几位、判对几位：考评字卡用
@@ -89,6 +94,49 @@ static func visitors_for(n: int) -> int:
 	if n <= CYCLE:
 		return 6
 	return mini(9, 7 + (n - CYCLE - 1) / 7)
+
+
+## 交班单上的「下一个目标」（作者 2026-10-13：每天结束看到离下一个解锁还有多远，让人想接着玩）。
+## 解锁类：那一天开班时就能用（第 3 天测温枪……）；考评类：每一轮最后一天（14、28……）撑过去就考评、发奖金。
+## 每一样带第二页上它自己的像素图（交班单上画成图标：没到日子是暗影，明晚就有了才亮起来）。
+## 最后一样（原图透镜）解锁以后，交班单上的进度条换成天数榜的排名（Scenes/end_card.gd）。
+const GOALS := [[3, "测温枪", "res://Art/tools/tool_thermometer.png"], [5, "情绪扫描仪", "res://Art/tools/tool_emotion_scanner.png"],
+	[7, "电话", "res://Art/phone/phone_desk.png"], [8, "今夜快讯", "res://Art/boards/prop_paper_slip.png"],
+	[10, "原图透镜", "res://Art/tools/tool_magnifier.png"]]
+
+
+## 撑过第 done 天以后，所有装备都解锁了。
+static func all_unlocked(done: int) -> bool:
+	return done >= int(GOALS.back()[0])
+
+
+## 刚撑过第 done 天：下一个目标。返回 {left: 还要撑几晚（解锁类 0 = 明晚就有）, text: 交班单上那一句,
+## cells: 进度条一共几格（一格一晚）, filled: 已经走了几格}。
+## 「时刻」都按「撑过第几天以后」算：第 D 天解锁 = 撑过 D-1 天以后；第 R 天考评 = 撑过 R 天以后。
+static func next_goal(done: int) -> Dictionary:
+	var marks := []                                   # [时刻, 是不是考评, 名字]
+	for g: Array in GOALS:
+		marks.append([int(g[0]) - 1, false, str(g[1]), str(g[2])])
+	var r := CYCLE
+	while r <= done + CYCLE:
+		marks.append([r, true, "第 %d 轮考评" % (r / CYCLE), ""])
+		r += CYCLE
+	marks.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var prev := 0
+	for m: Array in marks:
+		var at: int = m[0]
+		if at < done or (m[1] and at == done):       # 已经过去了（今天刚考评过的也算过去）
+			prev = at
+			continue
+		var left := at - done
+		var text := ""
+		if m[1]:
+			text = "撑过明晚：两周考评、发奖金" if left == 1 else "再撑 %d 晚：两周考评、发奖金" % left
+		else:
+			text = ("明晚解锁：%s" % m[2]) if left == 0 else ("再撑 %d 晚，解锁：%s" % [left, m[2]])
+		return {"left": left, "text": text, "cells": maxi(1, at - prev), "filled": done - prev, "icon": m[3],
+			"name": m[2], "review": m[1]}
+	return {"left": 0, "text": "", "cells": 1, "filled": 1, "icon": ""}
 
 
 ## 第 n 天是不是一轮的最后一天（14、28、42……）。
@@ -153,6 +201,9 @@ func open_author_page() -> void:
 func reset_run() -> void:
 	Cloud.clear_run()                    # 存着的那一局也作废（被辞退、或者选了重新开始）
 	night = 1
+	visits = {}
+	unwarn_count = 0                          # 来访剧情从头来
+	tonight = []                         # 上一局的今夜快讯别漏进教学关
 	warnings = 0
 	judged = 0
 	correct = 0
@@ -162,23 +213,32 @@ func reset_run() -> void:
 	owned = {}
 	mumu_done = false
 	mumu_gift_done = false
+	dayshift_thanked = false
 	lens_used = false
 	perfect_streak = 0
 	cycle_judged = 0
 	cycle_correct = 0
 
 
+## 商店里这一样现在卖多少：撤销警告每买过一次贵 UNWARN_STEP 枚，别的照 SHOP 写的。
+func price_of(it: Dictionary) -> int:
+	if it.get("id", "") == "unwarn":
+		return int(it.price) + UNWARN_STEP * unwarn_count
+	return int(it.price)
+
+
 ## 买东西：钱够就扣钱、记下，返回 true。撤销警告马上生效；收藏品记进 owned，发 owned_changed。
 func buy(id: String) -> bool:
 	for it: Dictionary in SHOP:
-		if it.id == id and coins >= int(it.price):
+		if it.id == id and coins >= price_of(it):
 			if id == "unwarn" and warnings <= 0:
 				return false
-			if sold_out(it):
+			if sold_out(it) or ordered(id):
 				return false
-			coins -= int(it.price)
+			coins -= price_of(it)
 			if id == "unwarn":
 				warnings -= 1
+				unwarn_count += 1
 			elif it.get("keep", false):
 				if not owned.has(id):                # 第一个才返金子（瓜），后面的是生瓜蛋子
 					coins += int(it.get("gold", 0))
@@ -191,6 +251,14 @@ func buy(id: String) -> bool:
 
 
 ## 收藏品买到上限了（奶龙写真、白班调令只有一份）。
+## 外貌检测仪、测谎服务管一整晚，买两份也是一样：下一晚的已经下单了就不能再买。
+const ONE_PER_NIGHT := ["lookscan", "liedetector"]
+
+
+func ordered(id: String) -> bool:
+	return id in ONE_PER_NIGHT and int(bought.get(id, 0)) > 0
+
+
 func sold_out(it: Dictionary) -> bool:
 	return int(it.get("max", 0)) > 0 and int(owned.get(it.id, 0)) >= int(it.max)
 
