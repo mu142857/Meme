@@ -433,6 +433,42 @@ window.memeVersion = document.getElementById('status-version').textContent;
 		});
 	};
 }());
+
+// 加载到 100% 卡住（玩家反馈 2026-10-13）：Godot 的 index.js 编译 wasm 时只写了 .then、没接失败，
+// 编译失败（手机内存不够、边下边解压的流半路断了）时 startGame 既不成功也不报错，加载界面永远停在 100%。
+// 这里包一层：边下边编译失败就重新下一遍、整块编译再试一次；还不行就在加载界面上报错（memeBootFail，下面定义）。
+(function () {
+	if (typeof WebAssembly !== 'object') {
+		return;
+	}
+	const realStreaming = WebAssembly.instantiateStreaming;
+	const realInstantiate = WebAssembly.instantiate;
+	function report(e) {
+		if (typeof window.memeBootFail === 'function') {
+			window.memeBootFail(e);
+		}
+		throw e;
+	}
+	function again(imports) {
+		return window.fetch('index.wasm', { cache: 'no-store' }).then(function (res) {
+			return res.arrayBuffer();
+		}).then(function (buf) {
+			return realInstantiate.call(WebAssembly, buf, imports);
+		});
+	}
+	if (typeof realStreaming === 'function') {
+		WebAssembly.instantiateStreaming = function (source, imports) {
+			return realStreaming.call(WebAssembly, source, imports).catch(function (e) {
+				console.warn('wasm streaming failed, retrying', e);
+				return again(imports);
+			}).catch(report);
+		};
+	}
+	WebAssembly.instantiate = function (source, imports) {
+		const p = realInstantiate.call(WebAssembly, source, imports);
+		return source instanceof WebAssembly.Module ? p : p.catch(report);
+	};
+}());
 		</script>
 		<script src="$GODOT_URL"></script>
 		<script>
@@ -473,14 +509,38 @@ const engine = new Engine(GODOT_CONFIG);
 	// 监控屏开机画面上的自检字：跟着下载进度换，像游戏里开机那样
 	const STEPS = [[0.3, '连接档案馆……'], [0.6, '下载梗档案……'], [0.9, '载入人脸识别模块……'], [1.01, '马上就好……']];
 
+	let failed = false;
 	function fail(err) {
+		if (failed) {
+			return;
+		}
+		failed = true;
+		clearInterval(tipTimer);
 		console.error(err);
 		const text = err instanceof Error ? err.message : (typeof err === 'string' ? err : '出了点问题。');
-		notice.textContent = '加载失败，请刷新重试。\n' + text;
+		const memory = /memory|内存|allocat/i.test(text);
+		notice.textContent = (memory ? '手机内存不够，游戏没能启动。\n关掉后台的其他应用，退出这个页面再重新打开。\n'
+			: '加载失败，请退出后重新打开。\n') + text;
 		notice.style.display = 'block';
 		document.getElementById('pc-calm').style.display = 'none';
 		tip.style.display = 'none';
 	}
+	window.memeBootFail = fail;
+	// 下载完以后还要在手机上编译、启动，慢的手机要十几秒：别让人以为卡死了。一直不动就提示退出重进。
+	let fullAt = 0;
+	let booted = false;
+	const watch = setInterval(function () {
+		if (booted || failed) {
+			clearInterval(watch);
+			return;
+		}
+		if (fullAt > 0 && Date.now() - fullAt > 60000) {
+			clearInterval(watch);
+			fail('启动超时。');
+		} else if (fullAt > 0 && Date.now() - fullAt > 12000) {
+			line.textContent = '手机有点慢，正在启动……';
+		}
+	}, 1000);
 
 	const missing = Engine.getMissingFeatures({
 		threads: GODOT_THREADS_ENABLED,
@@ -498,6 +558,7 @@ const engine = new Engine(GODOT_CONFIG);
 				fill.style.width = 'calc(' + (cells * 6) + 'px * var(--k, 2))';
 				pctText.textContent = Math.floor(pct * 100) + '%';
 				if (pct >= 1) {
+					fullAt = fullAt || Date.now();
 					head.textContent = '正在启动';
 					line.textContent = '下载好了，启动中……';
 				} else if (Date.now() - started > 15000 && pct < 0.5) {
@@ -513,11 +574,11 @@ const engine = new Engine(GODOT_CONFIG);
 			}
 		},
 	}).then(function () {
+		booted = true;
 		clearInterval(tipTimer);
 		stage.style.opacity = '0';                // 淡到黑，游戏自己从黑屏开机
 		setTimeout(function () { status.remove(); }, 500);
 	}, function (err) {
-		clearInterval(tipTimer);
 		fail(err);
 	});
 }());

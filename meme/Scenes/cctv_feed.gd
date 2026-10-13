@@ -33,6 +33,7 @@ signal scanned(kind: String)
 signal chosen(option: String)
 signal unit_changed(unit: String)       # 监控切到了另一个单元（NightMusic 跟着换这个单元的音乐）
 signal visitor_changed(v: Dictionary)   # 走廊里换人了；空字典 = 没人了（NightMusic 的 D 区跟着换梗的幽灵）
+signal ask_blocked                      # 它还在说话时点了画面（问话列表不出来）：夜班贴张便利贴说一声，不然像卡死了
 
 const FONT: FontFile = preload("res://Shared/PixelFont.ttf")
 const SHADER: Shader = preload("res://Shared/cctv.gdshader")
@@ -162,8 +163,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if _body.visible and _body.texture != null:
-		_animate_act(delta)
+	if _body.texture != null and not visitor.get("no_body", false):   # 不能按 _body.visible 判：「时不时消失」「一说话就不见」
+		_animate_act(delta)                                           # 把它藏起来以后，要靠这里每帧再把它放出来
 	elif _light == null:
 		pass
 	elif _lights_broken():                         # 今夜快讯说这个单元的灯坏了：没人的时候走廊也在闪
@@ -585,6 +586,8 @@ func toggle_menu() -> void:
 		return
 	if talking or visitor.is_empty() or not can_ask:
 		_menu.visible = false
+		if talking and not visitor.is_empty():
+			ask_blocked.emit()
 		return
 	_menu.visible = not _menu.visible
 	if _menu.visible:                          # 每次打开都从第一层开始

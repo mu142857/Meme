@@ -43,6 +43,9 @@ func setup(m: Node, f: CctvFeed, n: StickyNote, c: Closeup) -> void:
 	p1.seal_opened.connect(_on_seal_opened)
 	p1.seal_pressed.connect(_on_seal)
 	main.get_node("PageInstruments").drawer_clicked.connect(_on_drawer)
+	feed.ask_blocked.connect(func() -> void:       # 「每个字都隔很久」「问完要愣很久」：说完之前点画面没反应，玩家以为卡死了
+		if _running and not _mumu_here():
+			note.nag("它还在说话，说完才能接着问。", 2.0))
 
 
 var _running := false     # 夜班开始过了（教学关里封存盖归 Tutorial 管）

@@ -163,7 +163,8 @@ func set_dev(on: bool) -> void:
 
 ## 查玩家有没有关注作者，结果交给 done(bool)。
 ## 网页上走 Toy SDK 的 toy.getAuthorRelation()（bilibili/shell.html 里的 window.memeToy 桥，SDK 最多等 10 秒）。
-## 没登录、SDK 没响应都按没关注。不在网页上（编辑器里测试）直接算关注了。
+## 只有 SDK 明明白白答了「没关注」才算没关注。查不了的（浏览器里打开没有 SDK、SDK 报错、没登录、超时）都放过、算关注了：
+## 不然第二晚木木的锁永远打不开，整局卡死（玩家反馈 2026-10-13）。不在网页上（编辑器里测试）直接算关注了。
 func check_follow(done: Callable) -> void:
 	if following or not OS.has_feature("web"):
 		following = true
@@ -179,11 +180,13 @@ func check_follow(done: Callable) -> void:
 		if answer.get("status") == "loading":
 			continue
 		var data = answer.get("data")
-		following = answer.get("status") == "ok" and data is Dictionary and data.get("status") == "ok" \
-				and data.get("data") is Dictionary and bool(data.data.get("isFollowing", false))
+		var known: bool = answer.get("status") == "ok" and data is Dictionary and data.get("status") == "ok" \
+				and data.get("data") is Dictionary and data.data.has("isFollowing")
+		following = not known or bool(data.data.isFollowing)
 		done.call(following)
 		return
-	done.call(false)
+	following = true
+	done.call(true)
 
 
 ## 打开作者主页。B 站 App 里用 toy.navigate（必须由一次点击触发，所以只在按钮回调里直接调）；
