@@ -332,6 +332,15 @@ def shanshen_shirt(a):                                  # 白 T 恤变成红的
     return recolor(a, feather(m.astype(np.float32), 1.5), (200, 30, 35), keep=0.8)
 
 
+def shanshen_shirt_step(y1):                            # 迈步那几帧（05～10）：人歪到一边，不按固定框，整行找白的，衣摆到 y1
+    def f(a):
+        h, s, v = hsv(a)
+        x, y = grid(a)
+        m = (y > 0.04) & (y < y1) & (s < 0.33) & (v > 0.72) & (a[..., 3] > 0.5)
+        return recolor(a, feather(m.astype(np.float32), 1.5), (200, 30, 35), keep=0.8)
+    return f
+
+
 # ---- 诡异的（2026-10-12 第二批：作者要更多、更好的诡异外貌）----
 
 def shisan_grin(mouth, eyes_x):                         # 小小的一字嘴，咧成了从左脸到右脸的大笑
@@ -463,7 +472,8 @@ def shanshen_noface(a):                                  # 脸上什么都没有
 
 
 NAILONG = ['nailong_calm', 'nailong', 'nailong_lean', 'nailong_front', 'nailong_head']
-SHANSHEN = [f'shanshen_loop/{i:02d}' for i in range(5)]
+SHANSHEN = [f'shanshen_loop/{i:02d}' for i in range(11)]   # 循环 11 帧都要改（只改前 5 帧的话，一迈步就露出原样：玩家反馈 2026-10-13）
+SHANSHEN_HEM = {5: 0.41, 6: 0.48, 7: 0.45, 8: 0.45, 9: 0.42, 10: 0.42}   # 迈步各帧衣摆的高度
 FEATS = {
     'niulai': [
         ('noseeyes', '鼻孔的位置长着一对眼睛', True, {'niulai': niulai_noseeyes}),
@@ -511,7 +521,7 @@ FEATS = {
     ],
     'shanshen': [
         ('noface', '脸上什么都没有', True, {n: shanshen_noface for n in SHANSHEN}),
-        ('redshirt', '白 T 恤变成了红的', True, {n: shanshen_shirt for n in SHANSHEN}),
+        ('redshirt', '白 T 恤变成了红的', True, {n: shanshen_shirt if i < 5 else shanshen_shirt_step(SHANSHEN_HEM[i]) for i, n in enumerate(SHANSHEN)}),
     ],
 }
 

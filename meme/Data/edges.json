@@ -726,5 +726,89 @@
   "left": true,
   "right": true,
   "top": true
+ },
+ "res://Art/memes/swap/shanshen_loop_noface/05.png": {
+  "bottom": false,
+  "bottom2": false,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/swap/shanshen_loop_noface/06.png": {
+  "bottom": false,
+  "bottom2": false,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/swap/shanshen_loop_noface/07.png": {
+  "bottom": false,
+  "bottom2": false,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/swap/shanshen_loop_noface/08.png": {
+  "bottom": false,
+  "bottom2": false,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/swap/shanshen_loop_noface/09.png": {
+  "bottom": false,
+  "bottom2": false,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/swap/shanshen_loop_noface/10.png": {
+  "bottom": false,
+  "bottom2": false,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/swap/shanshen_loop_redshirt/05.png": {
+  "bottom": false,
+  "bottom2": false,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/swap/shanshen_loop_redshirt/06.png": {
+  "bottom": false,
+  "bottom2": false,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/swap/shanshen_loop_redshirt/07.png": {
+  "bottom": false,
+  "bottom2": false,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/swap/shanshen_loop_redshirt/08.png": {
+  "bottom": false,
+  "bottom2": false,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/swap/shanshen_loop_redshirt/09.png": {
+  "bottom": false,
+  "bottom2": false,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/swap/shanshen_loop_redshirt/10.png": {
+  "bottom": false,
+  "bottom2": false,
+  "left": false,
+  "right": false,
+  "top": false
  }
 }

@@ -6,7 +6,6 @@
   "talk": [
    "res://Art/memes/nailong.png",
    "res://Art/memes/nailong_lean.png",
-   "res://Art/memes/nailong_front.png",
    "res://Art/memes/nailong_head.png"
   ],
   "voice": "res://Audio/nailong_laugh.mp3",
@@ -18,7 +17,7 @@
    "你认识原版奶龙吗？": "它说它才是奶龙……哈哈哈哈哈"
   },
   "looks": {
-   "眼睛": "小小的，圆的！哈哈哈哈",
+   "眼睛": "小小的，圆的！一笑就眯没了！哈哈哈",
    "嘴": "笑……笑的嘴！张得老大！哈哈哈",
    "颜色": "黄的！手脚是棕的！哈哈哈",
    "手脚": "棕色的，打拳用的！哈哈",
@@ -823,7 +822,16 @@
    "res://Art/memes/shanshen_loop/10.png",
    "res://Art/memes/shanshen_loop/10.png",
    "res://Art/memes/shanshen_loop/10.png",
-   "res://Art/memes/shanshen_loop/10.png"
+   "res://Art/memes/shanshen_loop/10.png",
+   "res://Art/memes/shanshen_loop/09.png",
+   "res://Art/memes/shanshen_loop/08.png",
+   "res://Art/memes/shanshen_loop/07.png",
+   "res://Art/memes/shanshen_loop/06.png",
+   "res://Art/memes/shanshen_loop/05.png",
+   "res://Art/memes/shanshen_loop/04.png",
+   "res://Art/memes/shanshen_loop/03.png",
+   "res://Art/memes/shanshen_loop/02.png",
+   "res://Art/memes/shanshen_loop/01.png"
   ],
   "loop_fps": 10,
   "voice_tells": false,
@@ -840,7 +848,13 @@
      "res://Art/memes/shanshen_loop/01.png": "res://Art/memes/swap/shanshen_loop_noface/01.png",
      "res://Art/memes/shanshen_loop/02.png": "res://Art/memes/swap/shanshen_loop_noface/02.png",
      "res://Art/memes/shanshen_loop/03.png": "res://Art/memes/swap/shanshen_loop_noface/03.png",
-     "res://Art/memes/shanshen_loop/04.png": "res://Art/memes/swap/shanshen_loop_noface/04.png"
+     "res://Art/memes/shanshen_loop/04.png": "res://Art/memes/swap/shanshen_loop_noface/04.png",
+     "res://Art/memes/shanshen_loop/05.png": "res://Art/memes/swap/shanshen_loop_noface/05.png",
+     "res://Art/memes/shanshen_loop/06.png": "res://Art/memes/swap/shanshen_loop_noface/06.png",
+     "res://Art/memes/shanshen_loop/07.png": "res://Art/memes/swap/shanshen_loop_noface/07.png",
+     "res://Art/memes/shanshen_loop/08.png": "res://Art/memes/swap/shanshen_loop_noface/08.png",
+     "res://Art/memes/shanshen_loop/09.png": "res://Art/memes/swap/shanshen_loop_noface/09.png",
+     "res://Art/memes/shanshen_loop/10.png": "res://Art/memes/swap/shanshen_loop_noface/10.png"
     },
     "slot": "眼睛"
    },
@@ -853,7 +867,13 @@
      "res://Art/memes/shanshen_loop/01.png": "res://Art/memes/swap/shanshen_loop_redshirt/01.png",
      "res://Art/memes/shanshen_loop/02.png": "res://Art/memes/swap/shanshen_loop_redshirt/02.png",
      "res://Art/memes/shanshen_loop/03.png": "res://Art/memes/swap/shanshen_loop_redshirt/03.png",
-     "res://Art/memes/shanshen_loop/04.png": "res://Art/memes/swap/shanshen_loop_redshirt/04.png"
+     "res://Art/memes/shanshen_loop/04.png": "res://Art/memes/swap/shanshen_loop_redshirt/04.png",
+     "res://Art/memes/shanshen_loop/05.png": "res://Art/memes/swap/shanshen_loop_redshirt/05.png",
+     "res://Art/memes/shanshen_loop/06.png": "res://Art/memes/swap/shanshen_loop_redshirt/06.png",
+     "res://Art/memes/shanshen_loop/07.png": "res://Art/memes/swap/shanshen_loop_redshirt/07.png",
+     "res://Art/memes/shanshen_loop/08.png": "res://Art/memes/swap/shanshen_loop_redshirt/08.png",
+     "res://Art/memes/shanshen_loop/09.png": "res://Art/memes/swap/shanshen_loop_redshirt/09.png",
+     "res://Art/memes/shanshen_loop/10.png": "res://Art/memes/swap/shanshen_loop_redshirt/10.png"
     },
     "slot": "颜色"
    }

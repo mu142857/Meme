@@ -7,7 +7,6 @@
   "talk": [
    "res://Art/memes/nailong.png",
    "res://Art/memes/nailong_lean.png",
-   "res://Art/memes/nailong_front.png",
    "res://Art/memes/nailong_head.png"
   ],
   "voice": "res://Audio/nailong_laugh.mp3",
@@ -27,7 +26,6 @@
   "talk": [
    "res://Art/memes/nailong.png",
    "res://Art/memes/nailong_lean.png",
-   "res://Art/memes/nailong_front.png",
    "res://Art/memes/nailong_head.png"
   ],
   "voice": "res://Audio/fake_laugh.mp3",

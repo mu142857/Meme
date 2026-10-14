@@ -135,8 +135,16 @@ func _direct() -> void:
 	_button("返回", Rect2(20, 158, 64, 22), _show_split, "back")
 
 
+## 关注了却一直查不到：和第二晚的关注卡（Scenes/follow_card.gd）一样，点过「去关注」、过了 FollowCard.ESCAPE_AFTER 秒、
+## 「我已关注」又查不到 FollowCard.ESCAPE_MISSES 次，查询结果那一行换成「关注了还是打不开？点这里」，点了就信他。
+var _went_at := -1.0
+var _misses := 0
+
+
 func _open_author() -> void:
-	Game.open_author_page()
+	Game.open_author_page()          # 要在这次点击里直接调（toy.navigate 必须由点击触发）
+	if _went_at < 0.0:
+		_went_at = Time.get_ticks_msec() / 1000.0
 
 
 func _check_follow() -> void:
@@ -145,8 +153,30 @@ func _check_follow() -> void:
 	Game.check_follow(func(ok: bool) -> void:
 		if ok:
 			_show_split()
-		elif is_instance_valid(hint):
-			hint.text = "还没查到关注，稍后再试")
+			return
+		if not is_instance_valid(hint):
+			return
+		_misses += 1
+		if _went_at < 0.0:
+			hint.text = "还没查到关注，稍后再试"
+		elif _misses >= FollowCard.ESCAPE_MISSES and Time.get_ticks_msec() / 1000.0 - _went_at >= FollowCard.ESCAPE_AFTER:
+			_escape(hint)
+		else:
+			hint.text = "刚关注要等一会儿才查得到")
+
+
+func _escape(l: Label) -> void:
+	l.text = "关注了还是打不开？点这里"
+	l.mouse_filter = Control.MOUSE_FILTER_STOP
+	l.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	l.mouse_entered.connect(func() -> void: l.add_theme_color_override("font_color", WHITE))
+	l.mouse_exited.connect(func() -> void: l.add_theme_color_override("font_color", DIM))
+	l.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			l.accept_event()
+			Sfx.play(self, &"click")
+			Game.following = true
+			_show_split())
 
 
 ## 「开发人员」演示时这块屏的样子：只写在放什么、第几页，只有「下一页」「返回」两个键（别的键都收起来，不能半路走掉）。
