@@ -1,0 +1,170 @@
+[
+ {
+  "id": "nailong_real",
+  "label": "奶龙(真)",
+  "meme": "nailong",
+  "idle": "res://Art/memes/nailong_calm.png",
+  "talk": [
+   "res://Art/memes/nailong.png",
+   "res://Art/memes/nailong_lean.png",
+   "res://Art/memes/nailong_head.png"
+  ],
+  "voice": "res://Audio/nailong_laugh.mp3",
+  "answers": {
+   "报上名来。": "哈哈哈——大……大笑奶龙！哈哈哈哈",
+   "你是哪年哪月火的？": "两千零二十六……哈哈哈哈！",
+   "你从哪来？": "一段打军体拳的视频……哈哈哈",
+   "你要去哪？": "E……E 单元！哈哈哈哈哈",
+   "你认识原版奶龙吗？": "它说它才是奶龙……哈哈哈哈哈"
+  }
+ },
+ {
+  "id": "nailong_fake",
+  "label": "奶龙(假)",
+  "meme": "nailong",
+  "idle": "res://Art/memes/nailong_calm.png",
+  "talk": [
+   "res://Art/memes/nailong.png",
+   "res://Art/memes/nailong_lean.png",
+   "res://Art/memes/nailong_head.png"
+  ],
+  "voice": "res://Audio/fake_laugh.mp3",
+  "answers": {
+   "报上名来。": "哈哈哈——大……大笑奶龙！哈哈哈哈",
+   "你是哪年哪月火的？": "两千零二十六……哈哈哈哈！",
+   "你从哪来？": "一段打军体拳的视频……哈哈哈",
+   "你要去哪？": "E……E 单元！哈哈哈哈哈",
+   "你认识原版奶龙吗？": "它说它才是奶龙……哈哈哈哈哈"
+  }
+ },
+ {
+  "id": "kangaroo",
+  "label": "袋鼠",
+  "meme": "kangaroo",
+  "idle": "res://Art/memes/kangaroo.png",
+  "talk": [
+   "res://Art/memes/kangaroo.png"
+  ],
+  "voice": "res://Audio/kangaroo_quote.mp3",
+  "answers": {
+   "报上名来。": "团团啊。你的胆子真是肥嘟嘟的啊。",
+   "你是哪年哪月火的？": "2026 年 8 月啊。",
+   "你从哪来？": "一张外卖聊天截图啊。",
+   "你要去哪？": "D 单元，送完就走啊。",
+   "你认识那位商家吗？": "不打听打听我是谁？"
+  }
+ },
+ {
+  "id": "bigdog",
+  "label": "大狗",
+  "meme": "bigdog",
+  "idle": "res://Art/memes/bigdog_calm.png",
+  "talk": [
+   "res://Art/memes/bigdog.png"
+  ],
+  "voice": "res://Audio/bigdog_quote.mp3",
+  "answers": {
+   "报上名来。": "大狗大狗……叫叫叫！",
+   "你是哪年哪月火的？": "（憋……憋……）汪！",
+   "你从哪来？": "（盯着镜头，嘴张开又闭上）",
+   "你要去哪？": "大狗……（爪子划了个 C）",
+   "你认识叮咚鸡吗？": "（尾巴摇了一下）"
+  }
+ },
+ {
+  "id": "niulai",
+  "label": "牛来",
+  "meme": "niulai",
+  "idle": "res://Art/memes/niulai.png",
+  "talk": [
+   "res://Art/memes/niulai.png"
+  ],
+  "voice": "res://Audio/niulai_quote.mp3",
+  "answers": {
+   "报上名来。": "牛——来——，妈——妈——",
+   "你是哪年哪月火的？": "八——月——",
+   "你从哪来？": "电——影——院——",
+   "你要去哪？": "D——单——元——",
+   "你饿吗？": "饿——"
+  }
+ },
+ {
+  "id": "shisan",
+  "label": "14酱",
+  "meme": "shisan",
+  "idle": "res://Art/memes/shisan.png",
+  "talk": [
+   "res://Art/memes/shisan_cry.png",
+   "res://Art/memes/shisan_blush.png"
+  ],
+  "voice": "",
+  "answers": {
+   "报上名来。": "……14。……我也要死吗？",
+   "你是哪年哪月火的？": "……一月。",
+   "你从哪来？": "……一张头像。",
+   "你要去哪？": "我也要去 B 单元吗？……好。",
+   "你害怕被封存吗？": "……对。"
+  }
+ },
+ {
+  "id": "maodie",
+  "label": "耄耋",
+  "meme": "maodie",
+  "idle": "res://Art/memes/maodie_calm.png",
+  "talk": [
+   "res://Art/memes/maodie_hiss2.png",
+   "res://Art/memes/maodie_close.png"
+  ],
+  "voice": "res://Audio/maodie_hiss.mp3",
+  "answers": {
+   "报上名来。": "哈——！哈————！！",
+   "你是哪年哪月火的？": "（盯着你，耳朵往后压）",
+   "你从哪来？": "（凑近镜头，哈了一口）",
+   "你要去哪？": "哈——（冲 C 单元哈气）",
+   "你是哈基米吗？": "……哈。"
+  }
+ },
+ {
+  "id": "shanshen",
+  "label": "闪身步",
+  "meme": "shanshen",
+  "idle": "res://Art/memes/shanshen_loop/02.png",
+  "loop": [
+   "res://Art/memes/shanshen_loop/00.png",
+   "res://Art/memes/shanshen_loop/00.png",
+   "res://Art/memes/shanshen_loop/00.png",
+   "res://Art/memes/shanshen_loop/00.png",
+   "res://Art/memes/shanshen_loop/00.png",
+   "res://Art/memes/shanshen_loop/00.png",
+   "res://Art/memes/shanshen_loop/00.png",
+   "res://Art/memes/shanshen_loop/01.png",
+   "res://Art/memes/shanshen_loop/02.png",
+   "res://Art/memes/shanshen_loop/03.png",
+   "res://Art/memes/shanshen_loop/04.png",
+   "res://Art/memes/shanshen_loop/05.png",
+   "res://Art/memes/shanshen_loop/06.png",
+   "res://Art/memes/shanshen_loop/07.png",
+   "res://Art/memes/shanshen_loop/08.png",
+   "res://Art/memes/shanshen_loop/09.png",
+   "res://Art/memes/shanshen_loop/10.png",
+   "res://Art/memes/shanshen_loop/10.png",
+   "res://Art/memes/shanshen_loop/10.png",
+   "res://Art/memes/shanshen_loop/10.png",
+   "res://Art/memes/shanshen_loop/10.png",
+   "res://Art/memes/shanshen_loop/10.png",
+   "res://Art/memes/shanshen_loop/10.png"
+  ],
+  "loop_fps": 10,
+  "talk": [
+   "res://Art/memes/shanshen_loop/02.png"
+  ],
+  "voice": "res://Audio/shanshen_name.mp3",
+  "answers": {
+   "报上名来。": "（闪了一下，又站好）",
+   "你是哪年哪月火的？": "（闪一下，比了个 9）",
+   "你从哪来？": "（一本正经地站着，等你跟着做）",
+   "你要去哪？": "（闪一下，指向 A 单元）",
+   "你膝盖疼吗？": "……（停了一拍）"
+  }
+ }
+]

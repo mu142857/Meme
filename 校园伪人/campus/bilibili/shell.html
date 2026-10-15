@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover">
+		<title>$GODOT_PROJECT_NAME</title>
+		<!--
+		寻找伪人's Bilibili (Toy) page, copied from Linger's. Differences from Godot's own shell:
+		- The engine (index.wasm) and the pack (index.pck) are fetched pre-gzipped
+		  (index.wasm.gz.bin, index.pck.gz.bin, written by bilibili/export_web.sh) and unzipped
+		  in the browser as they stream in: Toy's CDN serves .wasm uncompressed. A browser
+		  without DecompressionStream, or a missing .gz.bin, falls back to the plain files.
+		- The loading screen is the game's own first page (bilibili/loading/bg.png, a 480x270 frame
+		  taken from the game by bilibili/加载图.tscn): the CCTV monitor shows the game's blue boot
+		  screen, and the download fills its segmented bar; the archive computer shows the title, a
+		  line asking the player to wait a moment (the first load is slow, later ones are quick) and
+		  a tip that changes every few seconds. Text is in the game's pixel font (a subset with only
+		  these characters). export_web.sh inlines both as data: URLs (bilibili/加载界面.py).
+		- In the Bilibili app the page is never full screen (the app's bar with the Toy's like
+		  and comment buttons has to stay). On a phone held upright a note suggests turning
+		  it, once; a tap puts it away and the game plays upright too.
+		- The version and export time sit in the loading screen's bottom-left corner (and at the
+		  foot of the settings menu): export_web.sh writes them in for __MEME_VERSION__, from
+		  bilibili/VERSION and the clock.
+		-->
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: #e6e0d9;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+/* Pixel art drawn at a whole multiple of its size (--s, set by fit()). */
+.pixel {
+	image-rendering: pixelated;
+	image-rendering: crisp-edges;
+	display: block;
+}
+
+@font-face {
+	font-family: "MemePixel";
+	src: url("__LOADING_FONT__") format("woff");
+	font-display: block;
+}
+
+#status, #rotate {
+	position: fixed;
+	inset: 0;
+	background-color: black;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+}
+
+/* 加载界面就是游戏的第一页：480×270 的底图（bilibili/加载图.tscn 从游戏里截的），按和游戏一样的比例放大，
+   上面用游戏的像素字体叠会动的部分。--k = 一个游戏像素是多少 CSS 像素（fit() 算）。 */
+#stage {
+	position: relative;
+	width: calc(480px * var(--k, 2));
+	height: calc(270px * var(--k, 2));
+	background: url("__LOADING_BG__") 0 0 / 100% 100% no-repeat;
+	image-rendering: pixelated;
+	image-rendering: crisp-edges;
+	font-family: "MemePixel", monospace;
+	font-size: calc(14px * var(--k, 2));
+	line-height: calc(16px * var(--k, 2));
+	-webkit-font-smoothing: none;
+	transition: opacity 0.5s;
+}
+
+#stage .t {
+	position: absolute;
+	white-space: nowrap;
+}
+
+/* 监控屏上的字：屏幕的老电视滤镜会把字的红蓝错开一点，这里也错开一点 */
+#stage .tv {
+	text-shadow: calc(-0.5px * var(--k, 2)) 0 rgba(255, 70, 70, 0.35), calc(0.5px * var(--k, 2)) 0 rgba(70, 130, 255, 0.35);
+}
+
+#boot-head { left: calc(16px * var(--k, 2)); width: calc(242px * var(--k, 2)); top: calc(100px * var(--k, 2)); text-align: center; color: rgb(232, 236, 222); }
+#boot-bar { left: calc(40px * var(--k, 2)); top: calc(126px * var(--k, 2)); width: calc(194px * var(--k, 2)); height: calc(14px * var(--k, 2));
+	box-sizing: border-box; border: calc(1px * var(--k, 2)) solid rgb(178, 190, 228); }
+#boot-fill { position: absolute; left: calc(2px * var(--k, 2)); top: calc(2px * var(--k, 2)); height: calc(8px * var(--k, 2)); width: 0;
+	background: repeating-linear-gradient(to right, rgb(232, 236, 222) 0, rgb(232, 236, 222) calc(4px * var(--k, 2)), transparent calc(4px * var(--k, 2)), transparent calc(6px * var(--k, 2))); }
+#boot-pct { left: calc(16px * var(--k, 2)); width: calc(242px * var(--k, 2)); top: calc(144px * var(--k, 2)); text-align: center; color: rgb(176, 200, 178); }
+#boot-status { left: calc(24px * var(--k, 2)); top: calc(188px * var(--k, 2)); color: rgb(140, 170, 146); }
+#boot-status::after { content: "_"; animation: blink 1s steps(1) infinite; }
+
+@keyframes blink {
+	50% { opacity: 0; }
+}
+
+/* 档案电脑上的字：开始菜单的配色（Scenes/title_menu.gd 的 WHITE、DIM） */
+#pc-head { left: calc(284px * var(--k, 2)); top: calc(10px * var(--k, 2)); color: rgb(140, 144, 166); }
+.pc { left: calc(280px * var(--k, 2)); width: calc(190px * var(--k, 2)); text-align: center; }
+#pc-title1 { top: calc(30px * var(--k, 2)); color: rgb(238, 240, 242); }
+#pc-title2 { top: calc(46px * var(--k, 2)); color: rgb(238, 240, 242); }
+#pc-sub { top: calc(64px * var(--k, 2)); color: rgb(140, 144, 166); }
+#pc-calm { top: calc(86px * var(--k, 2)); color: rgb(238, 240, 242); white-space: normal !important; }
+#pc-tip { top: calc(142px * var(--k, 2)); left: calc(288px * var(--k, 2)); width: calc(106px * var(--k, 2)); color: rgb(140, 144, 166);
+	white-space: normal !important; text-align: left; transition: opacity 0.4s; }
+
+/* 代言人：站在档案电脑主机前面笑（第一版是大笑奶龙；换人改 bilibili/加载界面.py 的 MASCOT），笑得一抖一抖 */
+#mascot {
+	position: absolute;
+	left: calc(398px * var(--k, 2));
+	bottom: 0;
+	height: calc(132px * var(--k, 2));
+	transform-origin: 50% 100%;
+	animation: laugh 0.5s ease-in-out infinite alternate;
+	pointer-events: none;
+}
+
+@keyframes laugh {
+	from { transform: scale(1, 1); }
+	to { transform: scale(1.02, 0.975) translateY(calc(-1px * var(--k, 2))); }
+}
+
+#status-version {
+	position: absolute;
+	left: calc(4px * var(--k, 2));
+	bottom: calc(1px * var(--k, 2));
+	color: rgb(140, 144, 166);
+	opacity: 0.6;
+	font-size: calc(7px * var(--k, 2));
+	line-height: 1;
+	font-family: "MemePixel", monospace;
+}
+
+#status-notice {
+	display: none;
+	position: absolute;
+	left: calc(286px * var(--k, 2));
+	top: calc(110px * var(--k, 2));
+	width: calc(178px * var(--k, 2));
+	color: rgb(240, 150, 150);
+	text-align: center;
+	white-space: pre-line;
+	font-size: calc(10px * var(--k, 2));
+	line-height: 1.3;
+}
+
+#rotate {
+	display: none;
+	z-index: 10;
+	background-color: rgba(0, 0, 0, 0.82);
+	cursor: pointer;
+}
+
+#rotate-tap {
+	margin-top: 1.2em;
+	color: #a8a29c;
+	font-family: sans-serif;
+	font-size: 14px;
+}
+
+#rotate img {
+	width: calc(98px * var(--s, 2));
+}
+		</style>
+		$GODOT_HEAD_INCLUDE
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<div id="stage">
+				<div class="t tv" id="boot-head">正在下载</div>
+				<div class="t" id="boot-bar"><div id="boot-fill"></div></div>
+				<div class="t tv" id="boot-pct">0%</div>
+				<div class="t tv" id="boot-status">连接校门口……</div>
+				<div class="t" id="pc-head">木城一中 · 校门</div>
+				<div class="t pc" id="pc-title1">寻找伪人，</div>
+				<div class="t pc" id="pc-title2">但未识别到人脸！</div>
+				<div class="t pc" id="pc-sub">木城一中 校门监控</div>
+				<div class="t pc" id="pc-calm">第一次打开会慢一点，<br>稍等片刻。<br>下次打开就快了。</div>
+				<div class="t" id="pc-tip"></div>
+				<img id="mascot" src="__LOADING_MASCOT__" alt="">
+				<div id="status-notice"></div>
+				<div id="status-version">__MEME_VERSION__</div>
+			</div>
+		</div>
+
+		<div id="rotate">
+			<img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGIAAAALCAYAAACEXlicAAABUklEQVR4nMVXSQ7CMAykiFf0xI3/P4cbp3wDFNRIVjT2jJ0i5tImtR3vTrfLgfZ6vvtzvz+2sRftZ2kUtEOOBZJZPW/ms+v+nj0rowejdZ2OnDIQBcvj83gYHQI7z5Nxhn3Kvv3GMHhvjCBzmF3bLFOc1UTFI309GUhPSx9VBJNl9yw/ko/eBz1tN8jgSBFkHDIymzEdLItZ+VcrwkO2bUf++FbErFQnUipiBZVZtDu9feX8TMUrwUZ8dm9+DlmnzoiIlwWyiQH3nMOcFDmV6VkZ8ln73BkxK8YG1mrGDGSCWK2IqIWq/J6uCJbOCxwNhOK0rEOqV8FWPC/iQ63iTKgz4soE2XnhfWNG9O+/MlRBpOewrfpPspoAYUXYyP3TgWpL8Cos07vZ1XfOZLX1IrrZt30NA4F6fXQTYMowtGKw2d+wgtk+KxO1S+USoyTATPMBr/4YB5XkU8MAAAAASUVORK5CYII=" alt="请把手机横过来">
+			<div id="rotate-tap">建议横屏游玩 · 点一下继续</div>
+		</div>
+
+		<script>
+// Bilibili app: the page follows the phone (auto-rotate) and is never immersive, so the app's
+// own bar stays on screen with the Toy's like and comment buttons. Landscape is only
+// suggested (#rotate, once). Toy's SDK posts it to the app; anywhere else it rejects
+// ("unsupported"), which is fine.
+(function () {
+	const sdk = document.createElement('script');
+	sdk.src = 'https://s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js';
+	sdk.async = true;
+	sdk.onload = function () {
+		try {
+			if (window.toy && typeof window.toy.setContainerMode === 'function') {
+				window.toy.setContainerMode({ orientation: 'auto', immersive: false }).catch(function () {});
+			}
+		} catch (e) { /* not in the app */ }
+	};
+	document.head.appendChild(sdk);
+}());
+
+// Toy's SDK answers with Promises; the game can't wait on those, so each call is run here
+// under a name and its outcome kept until the game asks for it, every frame till it's back:
+// memeToy.run('rank', function (toy) { return toy.getRankList(...); }), then
+// memeToy.get('rank'): JSON of { status: 'loading' | 'ok' | 'error', data | error }.
+window.memeToy = (function () {
+	const results = {};
+	// The SDK loads on its own (async, below): a call made before it's there waits for it.
+	function sdk() {
+		return new Promise(function (resolve, reject) {
+			let waited = 0;
+			(function check() {
+				if (window.toy) {
+					resolve(window.toy);
+				} else if (waited >= 10000) {
+					reject(new Error('no_sdk'));
+				} else {
+					waited += 100;
+					setTimeout(check, 100);
+				}
+			}());
+		});
+	}
+	function run(key, make) {
+		results[key] = { status: 'loading' };
+		const promise = sdk().then(make);
+		promise.then(function (data) {
+			results[key] = { status: 'ok', data: data === undefined ? null : data };
+		}, function (e) {
+			results[key] = { status: 'error', error: String((e && (e.message || e.type)) || e) };
+		});
+	}
+	function get(key) {
+		return JSON.stringify(results[key] || { status: 'error', error: 'not_asked' });
+	}
+	return { run: run, get: get };
+}());
+
+// Smooth mode (Settings, 流畅): Godot sizes its canvas from window.devicePixelRatio, so a
+// phone renders every effect at its full resolution, about 2400x1080. While the game sets
+// window.memeSmooth, the ratio given out is just enough for the game to fill the window at
+// twice its own size (960x540 on a 16:9 screen), whole pixels, never more than the real one;
+// with window.memeLite (极简) just once its own size (480x270).
+// Godot reads it every frame, so switching takes effect at once. window.memePhone is the
+// default the game starts with.
+window.memeVersion = document.getElementById('status-version').textContent;
+
+(function () {
+	const real = window.devicePixelRatio || 1;
+	window.memeSmooth = true;   // 流畅模式默认开（游戏读完设置会再设一次）
+	window.memePhone = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)
+		|| (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+	window.memeLite = window.memePhone;   // 极简（只按游戏原尺寸 480×270 渲染）手机上默认开（游戏读完设置会再设一次）
+	try {
+		Object.defineProperty(window, 'devicePixelRatio', {
+			configurable: true,
+			get: function () {
+				if (!window.memeSmooth) {
+					return real;
+				}
+				const fit = Math.min(window.innerWidth / 480, window.innerHeight / 270);
+				return fit > 0 ? Math.min(real, (window.memeLite ? 1 : 2) / fit) : real;
+			},
+		});
+	} catch (e) { /* stays at full resolution */ }
+}());
+
+// 画面尺寸对不上的保险：页面从后台切回来（手机切 App、标签页切回来）、或者一次缩放刚结束时，
+// Godot 偶尔没跟上最新的大小（实测：画面只画在左上角一块，再缩放一下就好了）。这时补发一次 resize，让它重新对一遍。
+(function () {
+	let echoing = false;
+	let timer = 0;
+	function nudge() {
+		echoing = true;
+		window.dispatchEvent(new Event('resize'));
+		echoing = false;
+	}
+	window.addEventListener('resize', function () {
+		if (echoing) {
+			return;
+		}
+		clearTimeout(timer);
+		timer = setTimeout(nudge, 300);
+	});
+	document.addEventListener('visibilitychange', function () {
+		if (document.visibilityState === 'visible') {
+			setTimeout(nudge, 100);
+			setTimeout(nudge, 600);
+		}
+	});
+}());
+
+// 页面切到后台（手机切出 B 站 App、换标签页）：把游戏的声音停住，切回来再接着放。
+// 引擎自己不管页面隐藏：画面停了，背景音乐还在响。这里记下引擎建的 AudioContext，隐藏时 suspend、回来时 resume。
+(function () {
+	const Real = window.AudioContext || window.webkitAudioContext;
+	if (!Real) {
+		return;
+	}
+	const made = [];
+	const Wrapped = function (opts) {
+		const ctx = opts === undefined ? new Real() : new Real(opts);
+		made.push(ctx);
+		return ctx;
+	};
+	Wrapped.prototype = Real.prototype;
+	window.AudioContext = Wrapped;
+	if (window.webkitAudioContext) {
+		window.webkitAudioContext = Wrapped;
+	}
+	document.addEventListener('visibilitychange', function () {
+		for (const ctx of made) {
+			if (document.visibilityState === 'hidden') {
+				ctx.suspend().catch(function () {});
+			} else {
+				ctx.resume().catch(function () {});
+			}
+		}
+	});
+}());
+
+// The loading screen's pixel scale (a whole number of device pixels per game pixel, the
+// same way the game fits 480x270), and the turn-your-phone note on an upright phone: only a
+// suggestion, shown until the first tap, then never again.
+(function () {
+	const coarse = window.matchMedia ? window.matchMedia('(pointer: coarse)') : null;
+	const note = document.getElementById('rotate');
+	let dismissed = false;
+	note.addEventListener('click', function () {
+		dismissed = true;
+		note.style.display = 'none';
+	});
+	function fit() {
+		const dpr = window.devicePixelRatio || 1;
+		const w = window.innerWidth;
+		const h = window.innerHeight;
+		const s = Math.max(1, Math.floor(Math.min(w / 480, h / 270) * dpr * 2)) / dpr;
+		document.documentElement.style.setProperty('--s', String(s));
+		// 加载界面和游戏一样：整块 480×270 等比铺满窗口（游戏开起来时是同样的大小和位置）
+		document.documentElement.style.setProperty('--k', String(Math.min(w / 480, h / 270)));
+		const upright = h > w && coarse !== null && coarse.matches;
+		note.style.display = upright && !dismissed ? 'flex' : 'none';
+	}
+	window.addEventListener('resize', fit);
+	window.addEventListener('orientationchange', fit);
+	fit();
+}());
+
+// The engine and the pack come gzipped and are unzipped here as they stream in. Godot's
+// loader fetches them by these names and counts the bytes we hand back against the sizes it
+// was told (the unzipped ones), so its progress stays right.
+(function () {
+	const PACKED = { 'index.wasm': 'index.wasm.gz.bin', 'index.pck': 'index.pck.gz.bin' };
+	const TYPES = { 'index.wasm': 'application/wasm', 'index.pck': 'application/octet-stream' };
+	if (typeof DecompressionStream !== 'function' || typeof ReadableStream !== 'function') {
+		return;   // old browser: plain files
+	}
+	const realFetch = window.fetch.bind(window);
+	window.fetch = function (input, init) {
+		const url = typeof input === 'string' ? input : (input && input.url) || '';
+		const name = url.split('?')[0].split('/').pop();
+		if (!Object.prototype.hasOwnProperty.call(PACKED, name)) {
+			return realFetch(input, init);
+		}
+		const packedUrl = url.replace(name, PACKED[name]);
+		return realFetch(packedUrl, init).then(function (res) {
+			if (!res.ok || !res.body) {
+				return realFetch(input, init);
+			}
+			// A server that unzips it on the way (Content-Encoding) hands over plain bytes:
+			// look at the first two before deciding.
+			const reader = res.body.getReader();
+			return reader.read().then(function (first) {
+				const head = first.value || new Uint8Array(0);
+				const gz = head.length >= 2 && head[0] === 0x1f && head[1] === 0x8b;
+				let stream = new ReadableStream({
+					start: function (controller) {
+						if (head.length) {
+							controller.enqueue(head);
+						}
+						if (first.done) {
+							controller.close();
+						}
+					},
+					pull: function (controller) {
+						return reader.read().then(function (r) {
+							if (r.done) {
+								controller.close();
+							} else {
+								controller.enqueue(r.value);
+							}
+						});
+					},
+				});
+				if (gz) {
+					stream = stream.pipeThrough(new DecompressionStream('gzip'));
+				}
+				return new Response(stream, { headers: { 'content-type': TYPES[name] } });
+			});
+		}).catch(function () {
+			return realFetch(input, init);
+		});
+	};
+}());
+
+// 加载到 100% 卡住（玩家反馈 2026-10-13）：Godot 的 index.js 编译 wasm 时只写了 .then、没接失败，
+// 编译失败（手机内存不够、边下边解压的流半路断了）时 startGame 既不成功也不报错，加载界面永远停在 100%。
+// 这里包一层：边下边编译失败就重新下一遍、整块编译再试一次；还不行就在加载界面上报错（memeBootFail，下面定义）。
+(function () {
+	if (typeof WebAssembly !== 'object') {
+		return;
+	}
+	const realStreaming = WebAssembly.instantiateStreaming;
+	const realInstantiate = WebAssembly.instantiate;
+	function report(e) {
+		if (typeof window.memeBootFail === 'function') {
+			window.memeBootFail(e);
+		}
+		throw e;
+	}
+	function again(imports) {
+		return window.fetch('index.wasm', { cache: 'no-store' }).then(function (res) {
+			return res.arrayBuffer();
+		}).then(function (buf) {
+			return realInstantiate.call(WebAssembly, buf, imports);
+		});
+	}
+	if (typeof realStreaming === 'function') {
+		WebAssembly.instantiateStreaming = function (source, imports) {
+			return realStreaming.call(WebAssembly, source, imports).catch(function (e) {
+				console.warn('wasm streaming failed, retrying', e);
+				return again(imports);
+			}).catch(report);
+		};
+	}
+	WebAssembly.instantiate = function (source, imports) {
+		const p = realInstantiate.call(WebAssembly, source, imports);
+		return source instanceof WebAssembly.Module ? p : p.catch(report);
+	};
+}());
+		</script>
+		<script src="$GODOT_URL"></script>
+		<script>
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const status = document.getElementById('status');
+	const stage = document.getElementById('stage');
+	const fill = document.getElementById('boot-fill');
+	const head = document.getElementById('boot-head');
+	const pctText = document.getElementById('boot-pct');
+	const line = document.getElementById('boot-status');
+	const notice = document.getElementById('status-notice');
+	const tip = document.getElementById('pc-tip');
+	// 档案电脑上轮着放的提示（心急的人别走）
+	const TIPS = [
+		'提示：你是校门监控员，只放真同学进去。',
+		'提示：长相、说话、学生卡不对，都是破绽。',
+		'提示：拿不准就在电脑上查学生卡。',
+		'提示：下雨天，正常人都会打伞。',
+		'提示：前两天的伪人，一眼就能看出来。',
+		'提示：判对一位，校长发两枚硬币。',
+		'提示：右上角的齿轮能调音量和画质。',
+	];
+	let tipAt = Math.floor(Math.random() * TIPS.length);
+	function nextTip() {
+		tip.style.opacity = '0';
+		setTimeout(function () {
+			tip.textContent = TIPS[tipAt % TIPS.length];
+			tipAt += 1;
+			tip.style.opacity = '1';
+		}, 400);
+	}
+	nextTip();
+	const tipTimer = setInterval(nextTip, 4200);
+	const started = Date.now();
+	// 监控屏开机画面上的自检字：跟着下载进度换，像游戏里开机那样
+	const STEPS = [[0.3, '连接校门口……'], [0.6, '下载学生卡……'], [0.9, '载入人脸识别模块……'], [1.01, '马上就好……']];
+
+	let failed = false;
+	const TIMEOUT = '启动超时。';
+	function fail(err) {
+		if (failed) {
+			return;
+		}
+		failed = true;
+		clearInterval(tipTimer);
+		console.error(err);
+		const text = err instanceof Error ? err.message : (typeof err === 'string' ? err : '出了点问题。');
+		// 启动失败（不是超时）先自动刷新重来一次：多是一时内存紧，换个干净的页面再编译常常就好了（玩家反馈 2026-10-14
+		// 「一到 100 就加载失败」，同一个人早上、晚上都失败，是机型不是高峰期）。文件有缓存，第二次很快。只重来一次，不会死循环。
+		let retried = false;
+		try {
+			retried = sessionStorage.getItem('memeBootRetry') === '1';
+			if (!retried && text !== TIMEOUT) {
+				sessionStorage.setItem('memeBootRetry', '1');
+				line.textContent = '启动失败，自动重试一次……';
+				setTimeout(function () { location.reload(); }, 800);
+				return;
+			}
+		} catch (e) { /* 存不了就不重试，直接报 */ }
+		const memory = /memory|内存|allocat|oom/i.test(text);
+		notice.textContent = (memory ? '手机内存不够，游戏没能启动。\n关掉后台的其他应用，退出这个页面再重新打开。\n'
+			: '加载失败，请退出后重新打开。\n') + text;
+		notice.style.display = 'block';
+		document.getElementById('pc-calm').style.display = 'none';
+		tip.style.display = 'none';
+	}
+	window.memeBootFail = fail;
+	// 下载完以后还要在手机上编译、启动，慢的手机要十几秒：别让人以为卡死了。一直不动就提示退出重进。
+	let fullAt = 0;
+	let booted = false;
+	const watch = setInterval(function () {
+		if (booted || failed) {
+			clearInterval(watch);
+			return;
+		}
+		if (fullAt > 0 && Date.now() - fullAt > 60000) {
+			clearInterval(watch);
+			fail(TIMEOUT);
+		} else if (fullAt > 0 && Date.now() - fullAt > 12000) {
+			line.textContent = '手机有点慢，正在启动……';
+		}
+	}, 1000);
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+	if (missing.length !== 0) {
+		fail('这个浏览器缺少运行游戏所需的功能：\n' + missing.join('\n'));
+		return;
+	}
+	engine.startGame({
+		'onProgress': function (current, total) {
+			if (current > 0 && total > 0) {
+				const pct = Math.min(1, current / total);
+				// 进度条一格 6 个游戏像素：按整格走，和游戏里的开机进度条一样
+				const cells = Math.floor(31 * pct);
+				fill.style.width = 'calc(' + (cells * 6) + 'px * var(--k, 2))';
+				pctText.textContent = Math.floor(pct * 100) + '%';
+				if (pct >= 1) {
+					fullAt = fullAt || Date.now();
+					head.textContent = '正在启动';
+					line.textContent = '下载好了，启动中……';
+				} else if (Date.now() - started > 15000 && pct < 0.5) {
+					line.textContent = '网有点慢，再等等……';
+				} else {
+					for (const st of STEPS) {
+						if (pct < st[0]) {
+							line.textContent = st[1];
+							break;
+						}
+					}
+				}
+			}
+		},
+	}).then(function () {
+		booted = true;
+		try { sessionStorage.removeItem('memeBootRetry'); } catch (e) { /* 无所谓 */ }
+		clearInterval(tipTimer);
+		stage.style.opacity = '0';                // 淡到黑，游戏自己从黑屏开机
+		setTimeout(function () { status.remove(); }, 500);
+	}, function (err) {
+		fail(err);
+	});
+}());
+		</script>
+	</body>
+</html>

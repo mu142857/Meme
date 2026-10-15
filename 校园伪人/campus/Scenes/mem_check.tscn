@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/mem_check.gd" id="1"]
+[ext_resource type="PackedScene" path="res://Scenes/page_monitors.tscn" id="2"]
+
+[node name="Soak" type="Node"]
+script = ExtResource("1")
+
+[node name="PageMonitors" parent="." instance=ExtResource("2")]

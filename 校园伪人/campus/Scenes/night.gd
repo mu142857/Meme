@@ -1,0 +1,461 @@
+class_name Night
+extends Node
+
+## 正式夜班（左上角不贴便利贴提醒，教学关以外不手把手；木木那段除外）（教学关之后，或者开始页面「直接开始」）：无尽，一晚 5～7 位来访者（Game.visitors_for），随机抽梗，真假随机（至少一个假的），
+## 假货身上带 1～3 个破绽（VisitorGen）。每位：
+##   出现 → 识别读数 → 传送抽屉到件（点开看申请单）→ 你随便查、随便问 → 按归档（放行）或者掀盖按封存（拦下）
+## 判完不告诉你对不对（教学关以外不手把手）：读数窗只显示「已归档」/「已封存」。
+## 三位都判完：两台显示器老电视关机 → 关灯（整个房间变黑）→ 黑底字卡：放走了几个假货、封错了几个真梗
+## （只报数字）、馆长警告。错一个记一次警告（不是一晚一次），攒满 Game.MAX_WARNINGS 被辞退（游戏结束，重新开始）。
+## 没被辞退：开灯、显示器重新开机（和开场一样闪着亮起来），下一晚（越往后破绽越少）。
+## 成绩记在 Game：judged、correct。
+## 第二晚第一位固定是「小名是木木」（作者本人，Data/specials.json）。人设是一个互联网 bug（作者 2026-10-12 定的）：
+## 查无来历，人脸识别读不出来（读数卡在「识别中」），门禁见他就开，没人修过。他主动打招呼，然后把归档键和封存键锁上，
+## 档案电脑上弹关注卡；关注了才解锁。他永远通过：按绿键对，封存算错。
+## 第六晚第一位又是木木（_mumu_gift）：有馆长警告就帮你撤掉一次，一次警告都没有就给你 10 枚硬币。
+## 这一晚他算一位，后面再随机来 2 位。
+
+signal night_over(correct: int, total: int)
+
+## 一晚几位看这是第几天：Game.visitors_for（5 → 6 → 7）。
+
+var main: Node
+var feed: CctvFeed
+var note: StickyNote
+var closeup: Closeup
+var gen := VisitorGen.new()
+var current: Dictionary = {}
+var _queue: Array = []
+var _deciding := false
+var _correct := 0
+var _missed := 0      # 今晚放走的假货
+var _wrong := 0       # 今晚封错的真梗
+var _records: Array = []   # 今晚每一位：{label, sealed, fake, right, tells}；一晚结束时「看看错在哪」用
+
+
+func setup(m: Node, f: CctvFeed, n: StickyNote, c: Closeup) -> void:
+	main = m
+	feed = f
+	note = n
+	closeup = c
+	var p1: Node = main.get_node("PageMonitors")
+	p1.archive_pressed.connect(_on_archive)
+	p1.seal_opened.connect(_on_seal_opened)
+	p1.seal_pressed.connect(_on_seal)
+	main.get_node("PageInstruments").drawer_clicked.connect(_on_drawer)
+	feed.ask_blocked.connect(func() -> void:       # 「每个字都隔很久」「问完要愣很久」：说完之前点画面没反应，玩家以为卡死了
+		if _running and not _mumu_here():
+			note.nag("它还在说话，说完才能接着问。", 2.0))
+
+
+var _running := false     # 夜班开始过了（教学关里封存盖归 Tutorial 管）
+
+
+func start() -> void:
+	_running = true
+	_correct = 0
+	_missed = 0
+	_wrong = 0
+	_records = []
+	Game.start_buffs()                            # 昨晚在商店买的东西今晚生效
+	Game.lens_used = false                        # 原图透镜每晚一次
+	feed.voice_on_answer = true
+	feed.can_ask = true
+	note.point(Rect2())
+	note.hide_note()                              # 正式夜班不贴便利贴：开班时把前面留下的收掉（挡监控左上角的时间）
+	var mumu := Game.night == 2 and not Game.mumu_done
+	var gift := Game.night == MUMU_GIFT_NIGHT and not Game.mumu_gift_done
+	Weather.today = Weather.roll(Game.night, gen.rng)  # 今天的天气（先定天气，来访者照着天气穿戴）
+	for arg in OS.get_cmdline_user_args():          # 调试：--weather=小雨 / 大雨 / 阴 / 晴
+		if arg.begins_with("--weather="):
+			Weather.today = arg.get_slice("=", 1)
+	feed.set_weather(Weather.today)
+	Game.tonight = NightRules.roll(Game.night, gen)   # 今夜快讯：先抽规则，来访者照着规则生成
+	_queue = gen.night(Game.visitors_for(Game.night) - (1 if mumu or gift else 0), Game.night, NightRules.memes_needed())
+	for arg in OS.get_cmdline_user_args():          # 调试：--force=emo_panic,call_home 第一位换成带这些怪异的假货；--meme=niulai 指定梗
+		if arg.begins_with("--force="):
+			var meme := str(_queue[0].meme)
+			for a2 in OS.get_cmdline_user_args():
+				if a2.begins_with("--meme="):
+					meme = a2.get_slice("=", 1)
+			var base: Array = gen.roster.filter(func(r: Dictionary) -> bool: return r.meme == meme)
+			if not base.is_empty():
+				_queue[0] = gen.make_with(base[0], Array(arg.get_slice("=", 1).split(",")))
+	Settings.can_return_to_title = false            # 快讯卡（第 150 层）开着时不能返回主菜单：菜单会被它盖住
+	await get_tree().create_timer(2.0, false).timeout
+	if not Game.tonight.is_empty():                 # 开班前先看快讯（之后夹在第二页的夹子上，随时能看）
+		var card := EndCard.new()
+		main.add_child(card)
+		var ls := ["第 %d 夜：今夜快讯" % Game.night]
+		for i in Game.tonight.size():
+			ls.append("%d. %s" % [i + 1, Game.tonight[i].text])
+		ls.append("只在今晚有效。贴在第二页的夹子上，随时能看。")
+		await card._show(ls, "开始值班", [], true)
+		card.queue_free()
+	Settings.can_return_to_title = true
+	if mumu:
+		await _mumu()
+	elif gift:
+		await _mumu_gift()
+	_next()
+
+
+## 第二晚开头：木木（你的像素小人，背景是他的海上小岛头像）。先查有没有关注作者
+## （网页上问 Toy SDK；不在网页上看 Game.following）：
+## 关注了 → 他道谢「最爱你们了！」，自己就过了（算判对）；没关注 → 把键锁上、弹关注卡，关注了再道谢、过。
+func _mumu() -> void:
+	var p1: Node = main.get_node("PageMonitors")
+	var specials: Array = JSON.parse_string(FileAccess.get_file_as_string("res://Data/specials.json"))
+	current = specials[0].duplicate(true)
+	await feed.arrive(current)
+	feed.can_ask = false
+	note.say("第 1 位……读数卡住了？")
+	await feed.scanned
+	await get_tree().create_timer(0.6, false).timeout
+	await feed.prompt("你好，我是木木，这个游戏的开发者。", ["你好", "……", "你是 bug？"])
+	var followed := Game.following
+	if OS.has_feature("web") and not followed:
+		var r := [null]
+		Game.check_follow(func(ok: bool) -> void: r[0] = ok)
+		while r[0] == null:
+			await get_tree().process_frame
+		followed = r[0]
+	if not followed:
+		await feed.prompt("通关之前，帮我个忙。", ["什么忙？"])
+		p1.set_cover(true)
+		note.say("他把两个键都锁上了。关注一下作者，锁才会打开。")
+		var card := FollowCard.new()
+		card.position = p1.archive.position
+		p1.get_node("Archive").add_child(card)
+		var nag := func() -> void: note.nag("锁着呢。先在右边电脑上关注作者。")
+		p1.cover_clicked.connect(nag)
+		await card.followed
+		p1.cover_clicked.disconnect(nag)
+		p1.set_cover(false)
+	await feed.say("谢谢关注！最爱你们了！", 1.6)
+	Game.mumu_done = true
+	Achievements.unlock("mumu")
+	await _mumu_pass()
+
+
+const MUMU_GIFT_NIGHT := 6
+const MUMU_GIFT_COINS := 10
+
+
+## 第六晚开头：木木又来了。馆长有警告 → 帮你撤掉一次；一次警告都没有 → 给你 MUMU_GIFT_COINS 枚硬币。不用关注，也不锁键。
+func _mumu_gift() -> void:
+	var specials: Array = JSON.parse_string(FileAccess.get_file_as_string("res://Data/specials.json"))
+	current = specials[0].duplicate(true)
+	await feed.arrive(current)
+	feed.can_ask = false
+	note.say("第 1 位……又卡住了。是木木。")
+	await feed.scanned
+	await get_tree().create_timer(0.6, false).timeout
+	await feed.prompt("又见面了。这几天干得怎么样？", ["还行", "……", "馆长好凶"])
+	if Game.warnings > 0:
+		await feed.say("馆长的记录，我帮你删一条。", 1.6)
+		Game.warnings -= 1
+		Sfx.play(self, &"buy")
+		note.say("馆长的警告记录少了一条（现在 %d/%d）。" % [Game.warnings, Game.MAX_WARNINGS])
+	else:
+		await feed.say("一次警告都没有？给你刷几个硬币。", 1.6)
+		Game.coins += MUMU_GIFT_COINS
+		Sfx.play(self, &"buy")
+		note.say("硬币罐里凭空多了 %d 枚硬币。" % MUMU_GIFT_COINS)
+	await get_tree().create_timer(2.4, false).timeout
+	await feed.say("我先进去了，加油。", 1.4)
+	Game.mumu_gift_done = true
+	await _mumu_pass()
+
+
+## 木木自己进去了：算放行、判对，不用按绿键（第二晚、第六晚都一样）。
+func _mumu_pass() -> void:
+	var p1: Node = main.get_node("PageMonitors")
+	Game.cycle_judged += 1
+	Game.cycle_correct += 1
+	_records.append({"label": "小名是木木", "sealed": false, "fake": false, "right": true, "tells": "", "always_pass": true, "v": current})
+	Game.judged += 1
+	Game.correct += 1
+	_correct += 1
+	Game.coins += Game.COIN_PER_RIGHT
+	feed.burst(feed.clear_visitor)
+	p1.set_readout("已归档")
+	note.say("它进去了。这个 bug 没人修。")
+	await get_tree().create_timer(3.0, false).timeout
+	p1.set_readout("待机中")
+	note.hide_note()          # 便利贴贴在监控左上角，留着会一直挡住时间（正式夜班平时不贴）
+	feed.can_ask = true
+
+
+signal night_step_done
+
+
+func _next() -> void:
+	if _queue.is_empty():
+		_end()
+		return
+	current = _queue.pop_front()
+	await feed.preview_unit(current)  # 前摇：镜头先切到它要去的单元，空走廊给你看一会儿
+	await feed.arrive(current)        # 再听到通道里的脚步声，人才进来
+	if str(current.get("greet", "")) != "":         # 来访剧情：它一进门先主动说一句（第几次来、上次怎么样）
+		feed.can_ask = false                        # 说完之前不能问话：不然问话和开场白往同一行字幕里抢着打字
+		await get_tree().create_timer(0.6, false).timeout
+		while feed.talking:                         # 进门那一下已经点开问了一句：等它答完
+			await get_tree().process_frame
+		await feed.say(str(current.greet), 2.0)
+		feed.can_ask = true
+	if current.get("slip_hint", false):              # 带附条的真身（前两周）：提醒一句去翻申请单
+		feed.can_ask = false
+		await get_tree().create_timer(0.4, false).timeout
+		while feed.talking:
+			await get_tree().process_frame
+		await feed.say("申请单上夹了张附条，麻烦看一下。", 2.0)
+		feed.can_ask = true
+	main.get_node("PageInstruments").set_delivery(true)
+	_deciding = true
+
+
+func _on_drawer() -> void:
+	if not _running:                             # 教学关里抽屉归 Tutorial 管
+		return
+	if current.is_empty() or not _deciding:
+		note.nag("抽屉里还没东西。")
+		return
+	var f: Dictionary = current.form.duplicate()
+	f["photo"] = current.idle
+	closeup.show_form(f)
+
+
+func _on_archive() -> void:
+	if _deciding:
+		_judge(false)
+	elif _mumu_here():
+		note.nag("不用按，木木会自己进去。")
+
+
+## 掀封存盖：只有正在判一位的时候能掀开。别的时候（木木在、两位之间）盖子马上合回去，
+## 不然掀开的盖子会留到下一位，下一位点一下就直接封了。
+func _on_seal_opened() -> void:
+	if not _running or _deciding:
+		return
+	main.get_node("PageMonitors").close_seal()
+	if _mumu_here():
+		note.nag("封不了。封存系统认不出它。")
+
+
+## 木木正站在监控里（第二晚、第六晚开头那一段）。
+func _mumu_here() -> bool:
+	return current.get("meme", "") == "mumu" and not feed.visitor.is_empty()
+
+
+func _on_seal() -> void:
+	if _deciding:
+		_judge(true)
+
+
+func _judge(sealed: bool) -> void:
+	_deciding = false
+	main.get_node("PageInstruments").set_delivery(false)
+	var fake: bool = current.get("fake", false)
+	var need := NightRules.should_seal(current)      # 假货要封；今夜快讯封锁的梗，真的也要封
+	var right := sealed == need
+	Game.judged += 1
+	Game.cycle_judged += 1
+	if right:
+		_correct += 1
+		Game.correct += 1
+		Game.cycle_correct += 1
+	Achievements.note_judged(current, sealed)
+	Story.note_visit(current, sealed)                # 来访记录：真身来过几次、上次放行还是封存
+	var capturing := [sealed]
+	if sealed:
+		(func() -> void:
+			await feed.capture(true)                  # 停在「清除成功」上，等下一位的前摇直接切走
+			capturing[0] = false).call()
+	else:
+		main.get_node("PageMonitors").close_seal()   # 掀开盖子又改按了绿键：盖子合上，别留给下一位
+		feed.burst(feed.clear_visitor)
+		main.get_node("PageMonitors").set_readout("已归档")
+	var covered := ""                              # 判错了但被道具兜住：不算错
+	if not right:
+		if fake and not sealed and Game.use_buff("fake_id"):
+			covered = "假证件"
+		elif not need and sealed and not current.get("always_pass", false) and Game.use_buff("pardon"):
+			covered = "赦免令"
+		elif need:
+			_missed += 1                             # 该封没封（假货，或者今晚封锁的梗）
+		else:
+			_wrong += 1
+	if right:
+		Game.coins += Game.COIN_PER_RIGHT
+	_records.append({"label": str(current.get("label", current.get("meme", "？"))), "sealed": sealed, "fake": fake,
+		"right": right, "tells": gen.describe(current), "always_pass": current.get("always_pass", false),
+		"covered": covered, "quarantine": NightRules.quarantined(str(current.get("meme", ""))), "v": current})                       # 整位来访者，开发者模式（F8）拿来摊开谜底
+	note.hide_note()
+	if sealed:                                       # 封存：无信号 → 清除成功放完就直接下一位（作者：再看空走廊不对）
+		while capturing[0]:
+			await get_tree().process_frame
+	else:                                            # 放行：后摇照旧（作者：这个很正常）
+		await get_tree().create_timer(3.0, false).timeout
+		main.get_node("PageMonitors").set_readout("待机中")
+		await get_tree().create_timer(1.0, false).timeout
+	if current.get("meme", "") == "mumu":
+		night_step_done.emit()       # 木木判完，回到 start() 里接着 _next()
+	else:
+		_next()
+
+
+# ---------------------------------------------------------------------------
+# 主线剧情和卷铺盖（作者 2026-10-13：卷铺盖东西太少，直接就结束了；要来一波剧情大更新）。内容都在 Data/chapters.json。
+# ---------------------------------------------------------------------------
+
+static var _story_main := {}
+
+
+static func chapters() -> Dictionary:
+	if _story_main.is_empty():
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://Data/chapters.json"))
+		_story_main = d if d is Dictionary else {"chapters": [], "fired": {}}
+	return _story_main
+
+
+## 撑过第 day 天：这一天有信就出一封（交班单、商店都走完以后）。最后一章读完拿成就。
+func _chapter(day: int) -> void:
+	for c: Dictionary in chapters().get("chapters", []):
+		if int(c.get("day", 0)) != day:
+			continue
+		var card := EndCard.new()
+		main.add_child(card)
+		await card.show_letter(str(c.get("who", "老员工")), c.get("lines", []))
+		card.queue_free()
+		if c.get("last", false):
+			Achievements.unlock("story_main")
+
+
+## 警告攒满：手里的硬币够买「撤销一次警告」的话，馆长给一次机会。买了返回 true（接着值班）。
+func _last_chance(card: EndCard) -> bool:
+	var item := {}
+	for it: Dictionary in Game.SHOP:
+		if it.id == "unwarn":
+			item = it
+	var price := Game.price_of(item) if not item.is_empty() else 0
+	if item.is_empty() or Game.coins < price:
+		return false
+	var lines: Array = Array(chapters().get("fired", {}).get("last_chance", [])) + ["你手里有 %d 枚硬币。" % Game.coins]
+	var pick := await card.show_letter("馆长", lines, ["撤销一次警告（%d 枚）" % price, "卷铺盖走人"])
+	if not pick.begins_with("撤销") or not Game.buy("unwarn"):
+		return false
+	Sfx.play(card, &"buy")
+	Achievements.unlock("last_chance")
+	return true
+
+
+## 被辞退：馆长收工牌 → 这一局的总结 → 老员工留给下一个人的便利贴 → 屋里黑着、监控屏自己亮起来，
+## 今晚放进来的那个伪人（没有就是封错的那位真梗）冲你说一句 → 辞退字卡「重新开始」。
+func _fired_story(card: EndCard) -> void:
+	var f: Dictionary = chapters().get("fired", {})
+	var memo: Array = Array(f.get("memo", [])).map(func(l: String) -> String: return l % Game.night if "%d" in l else l)
+	await card.show_letter("馆长", memo)
+	await card.show_letter("馆长", ["你一共值了 %d 晚。" % Game.night, "判了 %d 位，判对 %d 位。" % [Game.judged, Game.correct],
+		"封存过 %d 个伪人。" % int(Achievements.stats.get("sealed", 0)), "最远撑到过第 %d 天。" % maxi(int(Achievements.stats.get("best_night", 0)), Game.night)],
+		[], "这一局")
+	await card.show_letter("老员工", f.get("note", []))
+	var last := {}
+	var line := ""
+	for r: Dictionary in _records:                    # 今晚放走的假货；没有的话，封错的真梗
+		if r.get("fake", false) and not r.get("sealed", false) and str(r.get("covered", "")) == "":
+			last = r.get("v", {})
+			line = str(f.get("missed", ""))
+	if last.is_empty():
+		for r: Dictionary in _records:
+			if not r.get("fake", false) and r.get("sealed", false) and not r.get("quarantine", false):
+				last = r.get("v", {})
+				line = str(f.get("wrong", ""))
+	if not last.is_empty() and line != "":
+		var p1: Node = main.get_node("PageMonitors")
+		p1.set_readout("")
+		p1.set_screen_power(0, true, 0.6)              # 屋里还黑着，只有监控屏亮起来
+		await get_tree().create_timer(0.8, false).timeout
+		feed.set_visitor(last, false)
+		await get_tree().create_timer(1.2, false).timeout
+		await feed.say(line, 2.4)
+		feed.burst(feed.clear_visitor)
+		await get_tree().create_timer(0.6, false).timeout
+		p1.set_screen_power(0, false)
+		await get_tree().create_timer(0.6, false).timeout
+	await card.show_fired(Game.night)
+
+
+## 买下白班调令那天交班以后（作者 2026-10-13：玩到这里很不容易，要谢谢玩家，再放开发者列表，但还能接着玩）：
+## 黑底两张字卡（调令送到、作者的感谢）→ 屋里还黑着，只有监控屏亮起来，一页一页翻开发者列表（点屏幕翻页，
+## 和开始菜单「开发人员」是同一套，Scenes/credits_view.gd）→ 最后一张字卡接回调令的梗：生效日期没填，今晚照常上班。
+func _dayshift_thanks() -> void:
+	var card := EndCard.new()
+	main.add_child(card)
+	await card._show(["第 %d 夜 · 交班以后" % Game.night, "馆长在你桌上放了一张盖好章的纸。", "「白班调令」", "名字一栏，写的是你。"], "继续")
+	await card._show(["能值到这一晚，真的很不容易。",
+		"这么多个夜里，你盯着一位又一位来访者，",
+		"认出了它们没藏好的地方。",
+		"谢谢你一直替档案馆守着门。",
+		"—— 小名是木木"], "继续")
+	card.queue_free()
+	var p1: Node = main.get_node("PageMonitors")
+	p1.set_readout("")                               # 读数窗别留着上一位的识别结果
+	p1.set_screen_power(0, true, 0.6)                 # 屋里还黑着，只有监控屏亮起来
+	await get_tree().create_timer(0.8, false).timeout
+	var credits := CreditsView.new()
+	credits.open(feed)
+	await credits.closed
+	p1.set_screen_power(0, false)
+	await get_tree().create_timer(0.6, false).timeout
+	var last := EndCard.new()
+	main.add_child(last)
+	await last._show(["调令最下面一行：即日起调往白班。", "生效日期那一栏，还空着。", "今晚，照常上班。"], "接着值班")
+	last.queue_free()
+
+
+func _end() -> void:
+	Settings.can_return_to_title = false          # 交班单、商店、考评都盖在开始菜单上面：这一段不能返回主菜单，下一晚 start() 再打开
+	night_over.emit(_correct, _records.size())
+	note.hide_note()
+	feed.can_ask = false
+	await get_tree().create_timer(1.0, false).timeout
+	await main.end_night()                       # 显示器关机 + 关灯
+	feed._card.visible = false                   # 最后一位是封存的：「清除成功」卡别留到下一晚开机
+	if _missed + _wrong > 0:
+		Game.warnings = mini(Game.MAX_WARNINGS, Game.warnings + _missed + _wrong)   # 错几个记几次
+		Game.perfect_streak = 0
+	else:
+		Game.perfect_streak += 1
+	var card := EndCard.new()
+	main.add_child(card)
+	if Game.warnings >= Game.MAX_WARNINGS and not await _last_chance(card):
+		Cloud.clear_run()                        # 先把存档作废：辞退剧情里关掉游戏也回不来
+		Achievements.note_fired()
+		await _fired_story(card)
+		Game.reset_run()
+		get_tree().reload_current_scene()
+		return
+	Achievements.note_night(Game.night, _missed, _wrong, _records.size())
+	var cycle_lines := EndCard.settle_cycle(Game.night) if Game.cycle_end(Game.night) else []   # 一轮的最后一天：考评奖金先发
+	Cloud.save_run(Game.night + 1)               # 结算完马上存（记成下一天）：在交班单、商店上关掉游戏也躲不掉警告
+	if not cycle_lines.is_empty():
+		await card.show_cycle(cycle_lines)
+	var pick := await card.show_night(Game.night, _missed, _wrong, Game.warnings, Game.MAX_WARNINGS, _records, _correct)
+	card.queue_free()
+	if Game.owned.has("dayshift") and not Game.dayshift_thanked:   # 今晚在小铺买下了白班调令：感谢 + 开发者列表，一局一次
+		Game.dayshift_thanked = true
+		await _dayshift_thanks()
+	await _chapter(Game.night)                   # 主线：撑过特定的几天，老员工 / 馆长留一封信（Data/chapters.json）
+	if pick == "保存并退出":                       # 交班单上「保存并退出」：存成下一天开头（商店里买的也算进去），回开始菜单
+		Cloud.save_run(Game.night + 1)
+		Cloud.submit_ranks()
+		Game.pending_start = ""
+		Game.buffs = {}                            # 今晚的道具用完了，别挂在开始菜单那块监控的时间下面（继续时 load_run 也会清）
+		get_tree().reload_current_scene()          # 重新开机，开始菜单上是「继续：第 N 天」
+		return
+	Game.set_night(Game.night + 1)
+	Cloud.save_run()                             # 每过完一天存一次档：退出以后从这一天开头接着玩
+	Cloud.submit_ranks()
+	await main.begin_night()                     # 开灯 + 显示器重新开机
+	start()

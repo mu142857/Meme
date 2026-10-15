@@ -1,0 +1,12 @@
+{
+ "music": {
+  "file": "music.pck",
+  "bytes": 9012396,
+  "md5": "2b8edac6798b9f269da2235b903bf33d"
+ },
+ "hd": {
+  "file": "hd.pck",
+  "bytes": 2786384,
+  "md5": "695bcaaf2dd0fdd269c75bb5c5ad4f6c"
+ }
+}

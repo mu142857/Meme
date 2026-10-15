@@ -189,21 +189,34 @@ func check_follow(done: Callable) -> void:
 	done.call(true)
 
 
-## 打开作者主页。B 站 App 里用 toy.navigate（必须由一次点击触发，所以只在按钮回调里直接调）；
-## 别的环境新开标签页（navigate 会把整个游戏页面换掉）。不在网页上用系统浏览器打开。
+## 打开作者主页。
 func open_author_page() -> void:
-	var url := "https://space.bilibili.com/" + AUTHOR_MID
+	open_bilibili("space", AUTHOR_MID, "https://space.bilibili.com/" + AUTHOR_MID)
+
+
+## 合集「像素游戏社」：作者所有游戏的主站点，也是一个 Toy（bilibili.com/toy/pixel）。开始菜单「更多游戏」打开它。
+const HUB_TOY := "pixel"
+
+
+func open_hub() -> void:
+	open_bilibili("toy", HUB_TOY, "https://www.bilibili.com/toy/%s/index.html" % HUB_TOY)
+
+
+## 跳到 B 站里的地方（type：space 主页 / video 视频 / toy 另一个 Toy）。B 站 App 里用 toy.navigate
+## （必须由一次点击触发，所以只在按钮回调里直接调）；别的环境新开标签页（navigate 会把整个游戏页面换掉）。
+## 不在网页上用系统浏览器打开。
+func open_bilibili(type: String, id: String, url: String) -> void:
 	if not OS.has_feature("web"):
 		OS.shell_open(url)
 		return
 	JavaScriptBridge.eval("""(function () {
 		var tab = function () { window.open('%s', '_blank'); };
 		if (/BiliApp/i.test(navigator.userAgent) && window.toy && typeof window.toy.navigate === 'function') {
-			window.toy.navigate({ type: 'space', id: '%s' }).catch(tab);
+			window.toy.navigate({ type: '%s', id: '%s' }).catch(tab);
 		} else {
 			tab();
 		}
-	}());""" % [url, AUTHOR_MID], true)
+	}());""" % [url, type, id], true)
 
 
 ## 重新开始（被辞退以后）：成绩、警告、夜数都清零，关注状态保留。

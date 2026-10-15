@@ -512,6 +512,7 @@ const engine = new Engine(GODOT_CONFIG);
 	const STEPS = [[0.3, '连接档案馆……'], [0.6, '下载梗档案……'], [0.9, '载入人脸识别模块……'], [1.01, '马上就好……']];
 
 	let failed = false;
+	const TIMEOUT = '启动超时。';
 	function fail(err) {
 		if (failed) {
 			return;
@@ -520,7 +521,19 @@ const engine = new Engine(GODOT_CONFIG);
 		clearInterval(tipTimer);
 		console.error(err);
 		const text = err instanceof Error ? err.message : (typeof err === 'string' ? err : '出了点问题。');
-		const memory = /memory|内存|allocat/i.test(text);
+		// 启动失败（不是超时）先自动刷新重来一次：多是一时内存紧，换个干净的页面再编译常常就好了（玩家反馈 2026-10-14
+		// 「一到 100 就加载失败」，同一个人早上、晚上都失败，是机型不是高峰期）。文件有缓存，第二次很快。只重来一次，不会死循环。
+		let retried = false;
+		try {
+			retried = sessionStorage.getItem('memeBootRetry') === '1';
+			if (!retried && text !== TIMEOUT) {
+				sessionStorage.setItem('memeBootRetry', '1');
+				line.textContent = '启动失败，自动重试一次……';
+				setTimeout(function () { location.reload(); }, 800);
+				return;
+			}
+		} catch (e) { /* 存不了就不重试，直接报 */ }
+		const memory = /memory|内存|allocat|oom/i.test(text);
 		notice.textContent = (memory ? '手机内存不够，游戏没能启动。\n关掉后台的其他应用，退出这个页面再重新打开。\n'
 			: '加载失败，请退出后重新打开。\n') + text;
 		notice.style.display = 'block';
@@ -538,7 +551,7 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 		if (fullAt > 0 && Date.now() - fullAt > 60000) {
 			clearInterval(watch);
-			fail('启动超时。');
+			fail(TIMEOUT);
 		} else if (fullAt > 0 && Date.now() - fullAt > 12000) {
 			line.textContent = '手机有点慢，正在启动……';
 		}
@@ -577,6 +590,7 @@ const engine = new Engine(GODOT_CONFIG);
 		},
 	}).then(function () {
 		booted = true;
+		try { sessionStorage.removeItem('memeBootRetry'); } catch (e) { /* 无所谓 */ }
 		clearInterval(tipTimer);
 		stage.style.opacity = '0';                // 淡到黑，游戏自己从黑屏开机
 		setTimeout(function () { status.remove(); }, 500);

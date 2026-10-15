@@ -1,0 +1,65 @@
+[
+  {
+    "id": "student_001",
+    "gender": "男",
+    "hair": "黑色短碎发",
+    "uniform": "蓝白",
+    "extras": [
+      "眼镜",
+      "书包肩带"
+    ],
+    "rain": "撑伞"
+  },
+  {
+    "id": "student_002",
+    "gender": "女",
+    "hair": "深棕色齐下巴短发",
+    "uniform": "红白",
+    "extras": [
+      "银色发卡"
+    ],
+    "rain": "透明雨衣"
+  },
+  {
+    "id": "student_003",
+    "gender": "男",
+    "hair": "深棕色侧分短发",
+    "uniform": "红白",
+    "extras": [
+      "脸颊创可贴",
+      "手表"
+    ],
+    "rain": "拉起外套帽子"
+  },
+  {
+    "id": "student_004",
+    "gender": "女",
+    "hair": "黑色低马尾",
+    "uniform": "蓝白",
+    "extras": [
+      "书包肩带"
+    ],
+    "rain": "撑伞"
+  },
+  {
+    "id": "student_005",
+    "gender": "男",
+    "hair": "浅棕色蓬松短发",
+    "uniform": "蓝白",
+    "extras": [
+      "挂颈耳机"
+    ],
+    "rain": "拉起外套帽子"
+  },
+  {
+    "id": "student_006",
+    "gender": "女",
+    "hair": "黑色低双麻花辫",
+    "uniform": "红白",
+    "extras": [
+      "蓝色发卡",
+      "学生卡挂绳"
+    ],
+    "rain": "透明雨衣"
+  }
+]

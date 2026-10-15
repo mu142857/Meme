@@ -78,12 +78,14 @@ func _show_main() -> void:
 		_button("开始游戏", Rect2(20, 94, W - 40, 22), _show_split)
 		_button("排行榜", Rect2(20, 120, half, 22), _show_rank, "rank")
 		_button("成就", Rect2(26 + half, 120, half, 22), _show_achievements, "medal")
-		_button("开发人员", Rect2(20, 146, W - 40, 22), func() -> void: show_credits.emit())
+		_button("开发人员", Rect2(20, 146, half, 22), func() -> void: show_credits.emit())
+		_button("更多游戏", Rect2(26 + half, 146, half, 22), Game.open_hub)   # 合集「像素游戏社」（Game.HUB_TOY）
 	else:
 		_button("开始游戏", Rect2(20, 80, W - 40, 26), _show_split, "play")
 		_button("排行榜", Rect2(20, 114, half, 24), _show_rank, "rank")
 		_button("成就", Rect2(26 + half, 114, half, 24), _show_achievements, "medal")
-		_button("开发人员", Rect2(20, 146, W - 40, 22), func() -> void: show_credits.emit())
+		_button("开发人员", Rect2(20, 146, half, 22), func() -> void: show_credits.emit())
+		_button("更多游戏", Rect2(26 + half, 146, half, 22), Game.open_hub)
 	var v := Settings.version()
 	var ver := _text(v if v != "" else "v0.1", Vector2(0, H - 16), Color(DIM, 0.6), true)
 	ver.mouse_filter = Control.MOUSE_FILTER_STOP

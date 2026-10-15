@@ -1,0 +1,568 @@
+class_name EndCard
+extends CanvasLayer
+
+## 一晚结束的字卡（关灯以后出现）。底子不是纯黑：关了灯的屋里一片深紫，越往下越暖，最底下透一点天快亮的光，
+## 几粒灰慢慢往上飘（_backdrop，所有字卡共用）。
+## 每晚的总结是一张「夜班交班单」（_show_sheet）：米色纸，第几夜、判对几位、放走几个假货、封错几个真梗（只报数字）、
+## 硬币、馆长警告 ●●○，右下角盖一个章（全对 / 记警告 / 已交班）；纸下面三个按键。
+## 被辞退时换成辞退的字卡，下面一个「重新开始」。
+## 底下两个选项：「看看错在哪」→ 今晚每一位一行：是谁、你判的、它是真是假、对没对；假的写上它身上的怪异；
+## 「继续」→ 下一晚。被辞退的字卡只有「重新开始」。第 150 层：在特写之上、设置菜单之下。
+## 声音：这一晚判错了（又记一次警告）字卡出来时闷响一声；被辞退是一声钟；点选项、点继续都咔一下。
+
+signal done
+
+const FONT: FontFile = preload("res://Shared/PixelFont.ttf")
+const TEXT := Color(0.9, 0.88, 0.85)
+const DIM := Color(0.6, 0.58, 0.56)
+## 交班单（颜色照商店和特写里的纸）
+const PAPER := Color8(234, 230, 218)
+const PAPER_EDGE := Color8(214, 208, 192)
+const PAPER_SHADOW := Color8(46, 34, 56, 110)
+const INK := Color8(70, 60, 80)
+const INK_DIM := Color8(132, 124, 138)
+const RED := Color8(206, 70, 86)
+const GOAL_DONE := Color8(86, 150, 98)    # 进度条走满（明晚就解锁）
+const SHEET := Rect2(120, 10, 240, 204)      # 加高了一截：警告下面是「下一个目标」的进度条
+## 按键：键面、悬停、按下、键身（下沿）、字
+const KEY := [Color8(224, 220, 226), Color8(238, 234, 240), Color8(208, 204, 212), Color8(150, 144, 160), Color8(70, 60, 80)]
+const KEY_GO := [Color8(226, 118, 74), Color8(240, 136, 90), Color8(208, 100, 62), Color8(168, 80, 58), Color8(255, 246, 236)]
+
+var _root: Control
+
+
+## 返回 "下一天" 或 "保存并退出"（Night 存档后回开始菜单）。
+func show_night(night_no: int, missed: int, wrong: int, _warnings: int, max_warnings: int, records: Array = [], correct := 0) -> String:
+	if missed + wrong > 0:
+		Sfx.play(self, &"warning")
+	var first := true
+	while true:
+		var pick: String = await _show_sheet(night_no, missed, wrong, Game.warnings, max_warnings, records.size(), correct, first)   # 警告用当下的：商店里撤销了要马上看到
+		first = false
+		if pick == "看看错在哪":
+			var detail := ["第 %d 夜：每一位" % night_no]
+			for r: Dictionary in records:
+				detail.append(_record_line(r))
+			if "返回" != await _show(detail, "", ["返回", "下一天"], true):
+				return "下一天"
+		elif pick == "去商店":
+			if "返回" != await _shop():
+				return "下一天"
+		else:
+			return pick
+	return "下一天"
+
+
+## 商店：网购页面「老员工小铺」（Scenes/shop_page.gd）。返回 "返回"（回总结）或 "下一天"。
+## 买的东西管下一晚（撤销警告马上生效），见 Game.SHOP。
+func _shop() -> String:
+	var page := ShopPage.new()
+	add_child(page)
+	return await page.run()
+
+
+## 一位来访者一行：对/错、名字、你怎么判的、它其实是什么。
+static func _record_line(r: Dictionary) -> String:
+	var mark := "【对】" if r.right else "【错】"
+	var did := "你封存了" if r.sealed else "你放行了"
+	var truth := ""
+	if str(r.get("covered", "")) != "":
+		mark = "【%s】" % r.covered
+	if r.get("always_pass", false):
+		truth = "他永远通过"
+	elif r.fake:
+		truth = "它是假的：" + str(r.tells) if str(r.tells) != "" else "它是假的"
+	else:
+		var why := str(r.get("v", {}).get("excuse", ""))
+		truth = "它是真的" + ("：" + why if why != "" else "")
+	if r.get("quarantine", false):
+		truth += "（今夜快讯封锁了它，真的也要封）"
+	return "%s%s  %s，%s。" % [mark, r.label, did, truth]
+
+
+## 一轮（Game.CYCLE 天）的最后一天：馆长考评。这一轮判对的比例 → 评级 → 奖金硬币，然后这一轮的计数清零。
+const GRADES := [
+	[0.95, "S", 10, "这两周几乎没放跑什么。我开始怀疑你是不是人了。"],
+	[0.85, "A", 7, "不错。下一轮它们会装得更像。"],
+	[0.7, "B", 5, "还行。别光盯着长相，打打电话。"],
+	[0.55, "C", 3, "放进来的东西，档案室都闻得到。"],
+	[0.0, "D", 1, "你是不是在值班的时候睡觉？"],
+]
+
+
+## 先结算（发奖金、计数清零），返回考评字卡上的几行；Night 结算完马上存档，再 show_cycle 摆出来。
+## 分开是为了退出躲不掉：字卡还没点完就关游戏，奖金和清零也已经存进去了。
+static func settle_cycle(night_no: int) -> Array:
+	var round_no := night_no / Game.CYCLE
+	var rate := float(Game.cycle_correct) / maxf(1.0, float(Game.cycle_judged))
+	var g: Array = GRADES.back()
+	for row: Array in GRADES:
+		if rate >= float(row[0]):
+			g = row
+			break
+	Game.coins += int(g[2])
+	var lines := [
+		"第 %d 轮夜班结束（第 %d～%d 天）" % [round_no, night_no - Game.CYCLE + 1, night_no],
+		"这两周判了 %d 位，判对 %d 位（%d%%）" % [Game.cycle_judged, Game.cycle_correct, roundi(rate * 100.0)],
+		"馆长考评：%s" % g[1],
+		"「%s」" % g[3],
+		"奖金 %d 枚硬币（共 %d 枚）" % [g[2], Game.coins],
+		"下一轮，它们会藏得更深。",
+	]
+	Game.cycle_judged = 0
+	Game.cycle_correct = 0
+	return lines
+
+
+func show_cycle(lines: Array) -> void:
+	await _show(lines, "继续")
+
+
+func show_fired(night_no: int) -> void:
+	Sfx.play(self, &"fired")
+	await _show(["第 %d 夜结束" % night_no, "馆长警告攒满了。", "你被辞退了。"], "重新开始")
+
+
+const OPT := Color(0.95, 0.93, 0.88)
+
+
+## 摆一张字卡，等玩家点。options 为空：点哪里都行（button 写在下面，空的话写「点一下继续」，5 秒后自己过）；
+## options 不为空：下面一排选项，返回点的那个。left = true 时一行一行左对齐、自动折行（看详情用）。
+func _show(lines: Array, button: String, options: Array = [], left := false) -> String:
+	layer = 150
+	_root = Control.new()
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_root)
+	_root.add_child(_backdrop())                 # 自己垫一层底：哪怕灯没关也看得清
+	var y := (96.0 - lines.size() * 10.0) if not left else 24.0
+	# 「看看错在哪」（左对齐、下面有选项）：一晚最多 9 位，每位常常折两行，放不下 → 标题下面一块能拖的列表
+	var list: VBoxContainer = null
+	if left and not options.is_empty():
+		var scroll := ScrollContainer.new()
+		scroll.position = Vector2(24, 48)
+		scroll.size = Vector2(444, 172)
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		_root.add_child(scroll)
+		list = VBoxContainer.new()
+		list.add_theme_constant_override("separation", 8)
+		scroll.add_child(list)
+	for i in lines.size():
+		var l := Label.new()
+		l.text = lines[i]
+		l.position = Vector2(24 if left and i > 0 else 0, y)
+		if left and i > 0:
+			l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+			l.custom_minimum_size.x = 432 if list == null else 420   # 折行的字要用最小宽度撑住，不然会被压成一字一行
+			l.add_theme_constant_override("line_spacing", -2)
+		else:
+			l.custom_minimum_size.x = 480            # 居中的字也用最小宽度撑住（reset_size 不会把它压窄）
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.add_theme_font_override("font", FONT)
+		l.add_theme_font_size_override("font_size", 14)
+		l.add_theme_color_override("font_color", TEXT if i == 0 or (left and str(lines[i]).begins_with("【错】")) else DIM)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if list != null and i > 0:
+			l.position = Vector2.ZERO
+			list.add_child(l)
+			continue
+		_root.add_child(l)
+		l.reset_size()
+		y += maxf(24.0, l.get_combined_minimum_size().y + 8.0) if left else 24.0
+	var picked := [""]
+	if options.is_empty():
+		var hint := Label.new()
+		hint.text = button if button != "" else "（点一下继续）"
+		hint.position = Vector2(0, clampf(y + 4.0, 200.0, 250.0) if left else 200.0)   # 左对齐的长字卡（今夜快讯）：跟在最后一行下面
+		hint.size = Vector2(480, 18)
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hint.add_theme_font_override("font", FONT)
+		hint.add_theme_font_size_override("font_size", 14)
+		hint.add_theme_color_override("font_color", TEXT if button != "" else Color(DIM, 0.6))
+		hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_root.add_child(hint)
+		_root.gui_input.connect(func(e: InputEvent) -> void:
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and picked[0] == "":
+				Sfx.play(self, &"click")
+				picked[0] = "继续")
+	else:
+		var row := HFlowContainer.new()             # 选项多（商店）时自动换行
+		row.alignment = FlowContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("h_separation", 40 if options.size() <= 3 else 14)
+		row.add_theme_constant_override("v_separation", 0)
+		row.position = Vector2(20, 228 if options.size() <= 3 else 212)
+		row.size = Vector2(440, 40)
+		_root.add_child(row)
+		for o: String in options:
+			var b := Button.new()
+			b.text = o
+			b.flat = true
+			b.add_theme_font_override("font", FONT)
+			b.add_theme_font_size_override("font_size", 14)
+			b.add_theme_color_override("font_color", DIM)
+			for st in [&"font_hover_color", &"font_focus_color", &"font_pressed_color", &"font_hover_pressed_color"]:
+				b.add_theme_color_override(st, OPT)
+			for st in [&"focus", &"normal", &"hover", &"pressed", &"hover_pressed"]:
+				b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+			b.pressed.connect(func() -> void:
+				Sfx.play(self, &"click")
+				picked[0] = o)
+			row.add_child(b)
+	_root.modulate.a = 0.0
+	create_tween().tween_property(_root, "modulate:a", 1.0, 0.4)
+	var t := 0.0
+	while picked[0] == "" and (not options.is_empty() or button != "" or t < 5.0):
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	var tw := create_tween()
+	tw.tween_property(_root, "modulate:a", 0.0, 0.3)
+	await tw.finished
+	_root.queue_free()
+	if picked[0] == "" or picked[0] == "继续":
+		done.emit()
+	return picked[0]
+
+
+# ---------------------------------------------------------------------------
+# 底子：关了灯的屋里，天快亮了
+# ---------------------------------------------------------------------------
+
+## 深紫的屋里，越往下越暖；最底下中间一团天快亮的光（两像素一档，一圈一圈往外淡）。几粒灰慢慢往上飘。
+func _backdrop() -> Control:
+	var bg := Control.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.draw.connect(func() -> void:
+		var top := Color8(24, 18, 32)
+		var low := Color8(44, 30, 46)
+		for y in range(0, 270, 2):
+			var k := clampf((y - 60.0) / 210.0, 0.0, 1.0)
+			bg.draw_rect(Rect2(0, y, 480, 2), top.lerp(low, k * k))
+		var dawn := Color8(96, 58, 60)                                      # 天快亮的光：底边中间最亮，一圈一圈往外淡
+		for y in range(170, 270, 2):
+			var k := (y - 170.0) / 100.0
+			for ring in 6:
+				var half := (90.0 + 260.0 * k) * (1.0 - ring * 0.15)
+				bg.draw_rect(Rect2(240 - half, y, half * 2, 2), Color(dawn, 0.08 * k * k)))
+	for i in 18:                                                            # 飘着的灰
+		var mote := ColorRect.new()
+		mote.size = Vector2(1, 1)
+		mote.color = Color8(220, 190, 170, 50 + (i * 37) % 60)
+		mote.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var x := float((i * 97 + 31) % 470) + 5.0
+		var y := float((i * 53 + 17) % 230) + 30.0
+		mote.position = Vector2(x, y)
+		bg.add_child(mote)
+		var tw := mote.create_tween().set_loops()
+		var secs := 9.0 + (i % 5) * 2.0
+		tw.tween_property(mote, "position", Vector2(x + (6.0 if i % 2 else -6.0), y - 30.0), secs).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(mote, "position", Vector2(x, y), secs).set_trans(Tween.TRANS_SINE)
+	return bg
+
+
+# ---------------------------------------------------------------------------
+# 夜班交班单
+# ---------------------------------------------------------------------------
+
+## 每晚的总结：一张交班单 + 下面三个按键。返回点的那个（"看看错在哪" / "去商店" / "下一天"）。
+## first：这晚第一次出来——纸从下面滑上来，章晚一点盖下去（砰一声）；从详情、商店回来时直接摆好。
+func _show_sheet(night_no: int, missed: int, wrong: int, warnings: int, max_warnings: int, judged: int, correct: int, first: bool) -> String:
+	layer = 150
+	_root = Control.new()
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_root)
+	_root.add_child(_backdrop())
+	var sheet := Control.new()
+	sheet.position = SHEET.position
+	sheet.size = SHEET.size
+	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sheet.draw.connect(func() -> void:
+		var w := SHEET.size.x
+		var h := SHEET.size.y
+		sheet.draw_rect(Rect2(3, 4, w, h), PAPER_SHADOW)                     # 纸的影子：淡、偏紫
+		sheet.draw_rect(Rect2(0, 0, w, h), PAPER)
+		sheet.draw_rect(Rect2(0, h - 4, w, 4), PAPER_EDGE)                   # 下沿厚度
+		sheet.draw_rect(Rect2(0, 0, w, 22), Color8(222, 216, 202))           # 抬头一条，深一档
+		for x in range(10, int(w) - 10, 6):                                  # 抬头下面一道虚线
+			sheet.draw_rect(Rect2(x, 28, 3, 1), INK_DIM)
+		for x in range(10, int(w) - 10, 6):                                  # 落款上面一道虚线
+			sheet.draw_rect(Rect2(x, h - 34, 3, 1), INK_DIM))
+	_root.add_child(sheet)
+	_sheet_text(sheet, "夜班交班单", Vector2(10, 4), INK)
+	_sheet_text(sheet, "第 %d 夜" % night_no, Vector2(10, 4), INK, SHEET.size.x - 20, true)
+	var dots := ""
+	for i in max_warnings:
+		dots += "●" if i < warnings else "○"
+	var rows := [
+		["判对", "%d 位" % correct, INK],
+		["放走的假货", "%d 个" % missed, RED if missed > 0 else INK],
+		["封错的真梗", "%d 个" % wrong, RED if wrong > 0 else INK],
+		["硬币", "+%d（共 %d）" % [correct * Game.COIN_PER_RIGHT, Game.coins], INK],
+		["馆长警告", dots, RED if warnings > 0 else INK],
+	]
+	for i in rows.size():
+		var y := 34.0 + i * 18.0
+		_sheet_text(sheet, rows[i][0], Vector2(14, y), INK_DIM)
+		_sheet_text(sheet, rows[i][1], Vector2(14, y), rows[i][2], SHEET.size.x - 28, true)
+	# 下一个目标（Game.next_goal）：左边两行字（还要几晚 / 解锁什么），右边那样东西的图标，下面一格一晚的进度条。
+	# 所有装备都解锁了（撑过第 10 天）以后，这一块换成天数榜的排名（_rank_block）。
+	if Game.all_unlocked(night_no):
+		_rank_block(sheet, night_no)
+	else:
+		var goal := Game.next_goal(night_no)
+		var left: int = goal.left
+		var soon := left == 0 if not goal.review else left == 1          # 明晚就有了
+		var when := ""
+		if goal.review:
+			when = "撑过明晚" if left == 1 else "再撑 %d 晚" % left
+		else:
+			when = "明晚解锁" if left == 0 else "再撑 %d 晚，解锁" % left
+		_sheet_text(sheet, when, Vector2(14, GOAL_Y), INK_DIM)
+		_sheet_text(sheet, "两周考评、发奖金" if goal.review else str(goal.name), Vector2(14, GOAL_Y + 16), GOAL_DONE if soon else INK)
+		var icon_path := "res://Art/tools/tool_coin_jar.png" if goal.review else str(goal.icon)
+		_goal_icon(sheet, icon_path, soon)
+		_goal_bar(sheet, int(goal.cells), int(goal.filled))
+	_sheet_text(sheet, "交班 06:00", Vector2(14, SHEET.size.y - 26), INK_DIM)
+	# 章：判错了「记警告」，全判对「全对」，一位都没来「已交班」
+	var mark := "记警告" if missed + wrong > 0 else ("全对" if judged > 0 else "已交班")
+	var stamp := Control.new()
+	var sw := 14.0 * mark.length() + 16.0
+	stamp.size = Vector2(sw, 24)
+	stamp.pivot_offset = stamp.size * 0.5
+	stamp.position = Vector2(SHEET.size.x - sw - 12, SHEET.size.y - 32)
+	stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stamp.draw.connect(func() -> void:
+		var c := Color(RED, 0.85)
+		stamp.draw_rect(Rect2(0, 0, sw, 2), c)
+		stamp.draw_rect(Rect2(0, 22, sw, 2), c)
+		stamp.draw_rect(Rect2(0, 0, 2, 24), c)
+		stamp.draw_rect(Rect2(sw - 2, 0, 2, 24), c))
+	sheet.add_child(stamp)
+	_sheet_text(stamp, mark, Vector2(0, 4), Color(RED, 0.9), sw)
+	var picked := [""]
+	var opts := [["看看错在哪", KEY], ["去商店", KEY], ["保存并退出", KEY], ["下一天 →", KEY_GO]]
+	var kw := 84.0
+	var x0 := 240.0 - (kw * opts.size() + 8 * (opts.size() - 1)) * 0.5
+	for i in opts.size():
+		var o: Array = opts[i]
+		var name := str(o[0]).trim_suffix(" →")
+		_sheet_key(str(o[0]), Rect2(x0 + i * (kw + 8), 226, kw, 24), o[1], func() -> void: picked[0] = name)
+	if first:                                                               # 纸从下面滑上来，章晚一点盖下去
+		sheet.position.y += 14
+		sheet.modulate.a = 0.0
+		stamp.visible = false
+		var tw := create_tween()
+		tw.set_parallel()
+		tw.tween_property(sheet, "position:y", SHEET.position.y, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(sheet, "modulate:a", 1.0, 0.35)
+		tw.chain().tween_interval(0.35)
+		tw.chain().tween_callback(func() -> void:
+			stamp.visible = true
+			stamp.scale = Vector2(1.8, 1.8)
+			stamp.modulate.a = 0.0
+			Sfx.play(self, &"seal_key"))
+		tw.chain().set_parallel()
+		tw.tween_property(stamp, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(stamp, "modulate:a", 1.0, 0.08)
+		Sfx.play(self, &"paper")
+	_root.modulate.a = 0.0
+	create_tween().tween_property(_root, "modulate:a", 1.0, 0.4)
+	while picked[0] == "":
+		await get_tree().process_frame
+	var out := create_tween()
+	out.tween_property(_root, "modulate:a", 0.0, 0.3)
+	await out.finished
+	_root.queue_free()
+	return picked[0]
+
+
+## 交班单「下一个目标」那一块的位置：两行字从 GOAL_Y 起，进度条在下面，图标在右边一格框里。
+const GOAL_Y := 126.0
+const ICON_BOX := Rect2(176, 124, 52, 40)
+
+
+## 下一样要解锁的东西的图标（第二页上它自己的像素图，等比缩进框里）。没到日子是暗影，明晚就有了才亮。
+func _goal_icon(sheet: Control, path: String, lit: bool) -> void:
+	if path == "" or not ResourceLoader.exists(path):
+		return
+	var t := TextureRect.new()
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE       # 先设这个，size 才压得住比框大的图
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.texture = load(path)
+	t.position = ICON_BOX.position
+	t.size = ICON_BOX.size
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.modulate = Color.WHITE if lit else Color(0.22, 0.2, 0.28, 0.9)
+	sheet.add_child(t)
+	if lit:                                              # 明晚就有：轻轻一闪一闪
+		var tw := t.create_tween().set_loops()
+		tw.tween_property(t, "modulate", Color(1.25, 1.25, 1.25), 0.6)
+		tw.tween_property(t, "modulate", Color.WHITE, 0.6)
+
+
+## 一格一晚的进度条；走满了是绿的（明晚就有）。
+func _goal_bar(sheet: Control, cells: int, filled: int) -> void:
+	var bar := Control.new()
+	bar.position = Vector2(14, GOAL_Y + 36)
+	bar.size = Vector2(156, 6)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.draw.connect(func() -> void:
+		var gap := 2.0 if cells <= 20 else 1.0
+		var w := floorf((bar.size.x - gap * (cells - 1)) / cells)
+		for i in cells:
+			var r := Rect2(i * (w + gap), 0, w, bar.size.y)
+			if i < filled:
+				bar.draw_rect(r, GOAL_DONE if filled >= cells else INK)
+			else:
+				bar.draw_rect(r, INK_DIM, false, 1.0))
+	sheet.add_child(bar)
+
+
+## 都解锁以后：天数榜上排第几、离前一名还差几晚。网页上问 Toy 的排行榜（Cloud.ask_rank），回来以前写「正在查」。
+func _rank_block(sheet: Control, night_no: int) -> void:
+	var main := _sheet_text(sheet, "天数榜：正在查……", Vector2(14, GOAL_Y + 2), INK)
+	var sub := _sheet_text(sheet, "", Vector2(14, GOAL_Y + 22), INK_DIM)
+	_goal_icon(sheet, "res://Art/achieve/medal.png", true)
+	var mine := maxi(Cloud.value(Cloud.BOARD_DAYS), night_no)
+	if not OS.has_feature("web"):
+		main.text = "最远撑过第 %d 天" % mine
+		sub.text = "在 B 站里能看到排名"
+		return
+	Cloud.ask_rank(Cloud.BOARD_DAYS, func(result: Dictionary) -> void:
+		if not is_instance_valid(main):
+			return
+		var data = result.get("data")
+		if result.get("status") != "ok" or not (data is Dictionary) or not (data.get("list") is Array):
+			main.text = "最远撑过第 %d 天" % mine
+			sub.text = "排名没查到，等下再看"
+			return
+		if str(data.get("submit", "ok")) not in ["ok", "none"]:
+			main.text = "最远撑过第 %d 天" % mine
+			sub.text = "登录 B 站后才能上榜"
+			return
+		var above := -1                                  # 比我多的人里最少的那个成绩：再撑过它就往前一名
+		var ahead := 0
+		for e in data.list:
+			if e is Dictionary:
+				var v: int = int(Cloud.decode(int(e.get("score", 0)))[0])
+				if v > mine:
+					ahead += 1
+					above = v if above < 0 else mini(above, v)
+		var rank := ahead + 1
+		var my = data.get("mine")
+		if my is Dictionary:
+			var m: Dictionary = my.data if my.get("data") is Dictionary else my
+			if int(m.get("rank", 0)) > 0:
+				rank = int(m.rank)
+		main.text = "天数榜：第 %d 名" % rank
+		sub.text = "你是第一名！" if above < 0 else "再撑 %d 晚，超过前一名" % (above + 1 - mine))
+
+
+## 主线剧情的一封信（Data/chapters.json）：老员工留的是黄色便利贴（上沿一条胶带、下面落款），
+## 馆长的是白色通知单（抬头一条）。title 写在纸的抬头；options 为空时点哪里都行，返回 "继续"；
+## 不为空时纸下面一排键（第一个是橙色的主键），返回点的那个。
+const NOTE_PAPER := Color8(236, 214, 122)
+const NOTE_TAPE := Color8(214, 190, 150, 200)
+
+
+func show_letter(who: String, lines: Array, options: Array = [], title := "") -> String:
+	layer = 150
+	_root = Control.new()
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_root)
+	_root.add_child(_backdrop())
+	var note := who == "老员工"
+	var w := 272.0
+	var h := 50.0 + lines.size() * 20.0 + (18.0 if note else 0.0)
+	var paper := Control.new()
+	paper.size = Vector2(w, h)
+	var area := 226.0 if options.is_empty() else 216.0      # 纸摆在这块里的正中（下面要留给按键或「点一下继续」）
+	paper.position = Vector2(floorf((480.0 - w) * 0.5), floorf((area - h) * 0.5))
+	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	paper.rotation_degrees = -1.2 if note else 0.0
+	paper.pivot_offset = paper.size * 0.5
+	paper.draw.connect(func() -> void:
+		paper.draw_rect(Rect2(3, 4, w, h), PAPER_SHADOW)
+		paper.draw_rect(Rect2(0, 0, w, h), NOTE_PAPER if note else PAPER)
+		if note:
+			paper.draw_rect(Rect2(w * 0.5 - 30, -6, 60, 14), NOTE_TAPE)                # 一条胶带
+		else:
+			paper.draw_rect(Rect2(0, 0, w, 22), Color8(222, 216, 202))              # 通知单的抬头
+			paper.draw_rect(Rect2(0, h - 4, w, 4), PAPER_EDGE))
+	_root.add_child(paper)
+	var head := title if title != "" else ("老员工留的便利贴" if note else "馆长通知")
+	_sheet_text(paper, head, Vector2(12, 4), INK_DIM if note else INK)
+	for i in lines.size():
+		_sheet_text(paper, str(lines[i]), Vector2(14, 30 + i * 20), INK)
+	if note:
+		_sheet_text(paper, "—— 老员工", Vector2(14, h - 26), INK_DIM, w - 28, true)
+	var picked := [""]
+	if options.is_empty():
+		var hint := _sheet_text(_root, "（点一下继续）", Vector2(0, 236), Color(0.9, 0.88, 0.85, 0.6), 480)
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_root.gui_input.connect(func(e: InputEvent) -> void:
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and picked[0] == "":
+				Sfx.play(self, &"click")
+				picked[0] = "继续")
+	else:
+		var kw := 184.0
+		var x0 := 240.0 - (kw * options.size() + 16 * (options.size() - 1)) * 0.5
+		for i in options.size():
+			var o := str(options[i])
+			_sheet_key(o, Rect2(x0 + i * (kw + 16), 228, kw, 24), KEY_GO if i == 0 else KEY, func() -> void: picked[0] = o)
+	if note:
+		Sfx.play(self, &"paper")
+	_root.modulate.a = 0.0
+	create_tween().tween_property(_root, "modulate:a", 1.0, 0.4)
+	while picked[0] == "":
+		await get_tree().process_frame
+	var out := create_tween()
+	out.tween_property(_root, "modulate:a", 0.0, 0.3)
+	await out.finished
+	_root.queue_free()
+	return picked[0]
+
+
+## 交班单上的一行字。right：在 width 里靠右。
+func _sheet_text(parent: Control, s: String, at: Vector2, color: Color, width := 0.0, right := false) -> Label:
+	var l := Label.new()
+	l.text = s
+	l.position = at
+	if width > 0.0:
+		l.custom_minimum_size.x = width
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if right else HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_override("font", FONT)
+	l.add_theme_font_size_override("font_size", 14)
+	l.add_theme_color_override("font_color", color)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(l)
+	return l
+
+
+## 一个实体按键（照商店的键）：键面 + 下沿键身，悬停亮一档，按下去沉 2 像素。c：KEY / KEY_GO。
+func _sheet_key(s: String, r: Rect2, c: Array, action: Callable) -> void:
+	var b := Button.new()
+	b.text = s
+	b.position = r.position
+	b.size = r.size
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.add_theme_font_override("font", FONT)
+	b.add_theme_font_size_override("font_size", 14)
+	for st in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
+		b.add_theme_color_override(st, c[4])
+	for pair in [[&"normal", 0, 3, 0], [&"hover", 1, 3, 0], [&"pressed", 2, 1, 2], [&"hover_pressed", 2, 1, 2], [&"focus", 0, 3, 0]]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = c[pair[1]]
+		sb.border_color = c[3]
+		sb.border_width_bottom = pair[2]
+		sb.expand_margin_top = -pair[3]                 # 按下去：键面往下沉
+		sb.content_margin_top = pair[3]
+		sb.anti_aliasing = false
+		b.add_theme_stylebox_override(pair[0], sb)
+	b.pressed.connect(func() -> void:
+		Sfx.play(self, &"click")
+		action.call())
+	_root.add_child(b)

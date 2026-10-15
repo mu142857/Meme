@@ -1,0 +1,47 @@
+#!/bin/bash
+# 导出 B 站 Toy 网页版并打 zip（照《不散》的 bilibili/export_web.sh）。
+#
+#   bash bilibili/export_web.sh   -> ../导出/B站版/meme_bilibili_web/ 和 meme_bilibili_web.zip（上传 Toy 用这个 zip）
+#   目录里：index.*（主包）、music.pck（背景音乐）、hd.pck（清晰模式的高清梗图），都要一起传
+#
+# 用 bilibili/ 里的精简引擎（只有 2D、无线程、没有 RegEx，从《不散》拷来的，配置见 custom.py）和 shell.html。
+# 再把引擎和资源包压成 *.gz.bin：Toy 的 CDN 不压缩 .wasm/.pck，shell.html 在浏览器里边下边解压；
+# 原文件留着给不支持解压的旧浏览器兜底。每次上传前先把 bilibili/VERSION 加一。
+set -euo pipefail
+cd "$(dirname "$0")/.."
+GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
+OUT="../导出/B站版/meme_bilibili_web"
+ZIP="../导出/B站版/meme_bilibili_web.zip"
+rm -rf "${OUT:?}"
+mkdir -p "$OUT"
+# 分包（Shared/packs.gd、bilibili/分包.py）：主包不带背景音乐、梗图最长边 512；音乐包、高清梗图包另外放在旁边，
+# 游戏里按需下载（音乐进游戏后在后台下，高清图选了「清晰」才下）。
+python3 bilibili/分包.py presets
+# 照片一类的图（梗图、写真）改成有损 WebP 导入：先导入一遍（新加的图生成 .import），改设置，再导入一遍
+"$GODOT" --headless --import >/dev/null 2>&1 || true
+python3 bilibili/压缩梗图.py 512
+"$GODOT" --headless --import >/dev/null 2>&1 || true
+"$GODOT" --headless -s bilibili/打包.gd -- music "$(cd "$OUT" && pwd)/music.pck"
+# 高清梗图包：拷一份工程（连 .godot 的导入缓存），按 1024 重新导入梗图，导出同样路径的图
+HD_DIR="$(mktemp -d)/meme"
+rsync -a --exclude '.git' ./ "$HD_DIR/"
+python3 "$HD_DIR/bilibili/压缩梗图.py" 1024
+"$GODOT" --headless --path "$HD_DIR" --import >/dev/null 2>&1 || true
+HD_OUT="$(cd "$OUT" && pwd)/hd.pck"
+"$GODOT" --headless --path "$HD_DIR" -s bilibili/打包.gd -- hd "$HD_OUT"
+rm -rf "$(dirname "$HD_DIR")"
+python3 bilibili/分包.py manifest "$OUT"          # 两个包的大小、md5 → Data/packs.json（主包带上它）
+"$GODOT" --headless --export-release "Bilibili" "$OUT/index.html"
+# 工程里的梗图导入设置改回 1024：编辑器里、桌面上看的还是清楚的（512 只给网页主包用）
+python3 bilibili/压缩梗图.py 1024
+"$GODOT" --headless --import >/dev/null 2>&1 || true
+# 加载界面、开始菜单、设置菜单里显示的版本号：VERSION 加北京时间，一眼看出线上是不是新版
+VERSION="v$(tr -d '[:space:]' < bilibili/VERSION) · $(TZ=Asia/Shanghai date '+%m.%d %H:%M')"
+sed -i '' "s/__MEME_VERSION__/$VERSION/" "$OUT/index.html"
+# 加载界面的底图（游戏第一页的截图）和只留用到的字的像素字体，嵌进 index.html
+python3 bilibili/加载界面.py "$OUT"
+gzip -9 -c "$OUT/index.wasm" > "$OUT/index.wasm.gz.bin"
+gzip -9 -c "$OUT/index.pck" > "$OUT/index.pck.gz.bin"
+rm -f "$ZIP"
+(cd "$OUT" && zip -q -r "../$(basename "$ZIP")" . -x '.DS_Store')
+ls -la "$OUT" "$ZIP"

@@ -1,0 +1,114 @@
+class_name Weather
+extends RefCounted
+
+## 天气（校园版）：每天开班先定今天的天气，来访者照着天气穿戴，快讯第一条写今天的天气。
+##   晴、阴：没人打伞
+##   小雨、大雨：正常的人打着伞（雨衣、拉起帽子以后有图再分）；少数没打伞的，问「怎么没打伞？」说得出理由
+## 天气类怪异（Data/anomalies.json 里带 weather 的）：
+##   no_reason      下雨天没打伞，问起来说不出像样的理由
+##   sunny_umbrella 大晴天打着伞，问起来答非所问
+## 画面（雨丝、地面变暗、伞）在 Scenes/cctv_feed.gd 的 set_weather / _place_umbrella；雨声在 Shared/room_tone.gd。
+
+const SUNNY := "晴"
+const CLOUDY := "阴"
+const RAIN := "小雨"
+const HEAVY := "大雨"
+const CLEAR_NIGHTS := 2          # 头两天都是晴天：先学会别的
+const RAIN_CHANCE := 0.35
+const HEAVY_SHARE := 0.3         # 下雨的日子里，大雨占多少
+const CLOUDY_CHANCE := 0.25
+const NO_UMBRELLA := 0.25        # 下雨天正常的人没打伞（有理由）的机会
+
+const Q_RAIN := "怎么没打伞？"
+const Q_SUN := "大晴天怎么打着伞？"
+
+## 正常的人没打伞的理由
+const REASONS := [
+	"伞借给同桌了，他住得远。",
+	"出门的时候还没下，走到半路才下的。",
+	"我家就在马路对面，跑两步就到了。",
+	"伞落在教室了，所以才回来拿啊。",
+	"早上我妈塞我书包里了……啊，书包也忘带了。",
+	"有帽子，拉起来就行。",
+	"雨不大，懒得打。",
+	"伞被风吹翻了，扔了。",
+]
+
+## 假货没打伞时的回答：答不上来、答非所问
+const FAKE_REASONS := [
+	"雨？什么雨？",
+	"伞……是什么？",
+	"我喜欢水落在脸上的感觉。很凉。很好。",
+	"雨不会落在我身上。",
+	"我是从雨里走出来的。",
+	"打伞的话，就看不清你们了。",
+	"……（抬头看着雨，一直不说话）",
+]
+
+## 假货大晴天打伞时的回答
+const SUN_REASONS := [
+	"要下雨了。马上。",
+	"太阳会看见我。",
+	"今天在下雨啊，你那边没下吗？",
+	"……（把伞压低，挡住脸）",
+	"伞是借的，要还的。",
+]
+
+static var today := SUNNY
+
+
+## 定今天的天气。
+static func roll(night: int, rng: RandomNumberGenerator) -> String:
+	if night <= CLEAR_NIGHTS:
+		return SUNNY
+	var r := rng.randf()
+	if r < RAIN_CHANCE:
+		return HEAVY if rng.randf() < HEAVY_SHARE else RAIN
+	if r < RAIN_CHANCE + CLOUDY_CHANCE:
+		return CLOUDY
+	return SUNNY
+
+
+static func raining() -> bool:
+	return today == RAIN or today == HEAVY
+
+
+## 快讯第一条。
+static func bulletin() -> String:
+	if raining():
+		return "今日天气：%s。下雨天进校门的人都会打伞；没打伞的，问问为什么。" % today
+	return "今日天气：%s。" % today
+
+
+## 天气类怪异今天能不能出。
+static func fits(kind: String) -> bool:
+	match kind:
+		"no_reason":
+			return raining()
+		"sunny_umbrella":
+			return today == SUNNY
+	return false
+
+
+## 正常的穿戴：下雨打伞；少数没打伞，问起来说得出理由。真身假货都先这样穿，假货的天气怪异再改（Anomaly.apply）。
+static func dress(v: Dictionary, rng: RandomNumberGenerator) -> void:
+	v["umbrella"] = false
+	v.get("answers", {}).erase(Q_RAIN)
+	v.get("answers", {}).erase(Q_SUN)
+	if not raining():
+		return
+	if rng.randf() < NO_UMBRELLA:
+		v.answers[Q_RAIN] = REASONS[rng.randi() % REASONS.size()]
+	else:
+		v["umbrella"] = true
+
+
+## 天气类怪异（Anomaly.apply 调）。
+static func apply(kind: String, v: Dictionary, rng: RandomNumberGenerator) -> void:
+	match kind:
+		"no_reason":
+			v["umbrella"] = false
+			v.answers[Q_RAIN] = FAKE_REASONS[rng.randi() % FAKE_REASONS.size()]
+		"sunny_umbrella":
+			v["umbrella"] = true
+			v.answers[Q_SUN] = SUN_REASONS[rng.randi() % SUN_REASONS.size()]
