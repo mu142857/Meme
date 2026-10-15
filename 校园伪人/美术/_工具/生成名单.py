@@ -87,6 +87,11 @@ def looks_of(p):
 def main():
     rng = random.Random(20261015)
     people = json.load(open(PEOPLE, encoding="utf-8"))
+    patched = os.path.join(os.path.dirname(PEOPLE), "补伞.json")      # 补伞.py 换过伞的：雨具都是撑伞
+    patched = json.load(open(patched, encoding="utf-8")) if os.path.exists(patched) else {}
+    for p in people:
+        if p["id"] in patched:
+            p["rain"] = "黑伞" if p.get("rain") == "黑伞" else "撑伞"
     pts = json.load(open(POINTS, encoding="utf-8"))
     used_names = set()
 

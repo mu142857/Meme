@@ -26,13 +26,14 @@ V2 = {"student_%03d" % i for i in range(1, 7)}
 
 def people():
     ids = sorted(os.path.basename(f)[:-4] for f in glob.glob(os.path.join(SRC, "*.png"))
-                 if "_rain" not in f and "_v2" not in f)
+                 if "_rain" not in f and "_v2" not in f and "_squat" not in f)   # 嘉豪蹲姿另做
     return ids
 
 
 def source(pid, rain):
     stem = pid + ("_v2" if pid in V2 else "") + ("_rain" if rain else "")
-    return os.path.join(SRC, stem + ".png")
+    fix = os.path.join(SRC, stem + "_fix.png")          # 补伞.py 补过的（伞完整）优先
+    return fix if rain and os.path.exists(fix) else os.path.join(SRC, stem + ".png")
 
 
 ## 自动找不准的，手标（512×768 图上的像素）：眼睛 [x, y]、嘴 [x, y, 宽, 高]（没写嘴的沿用自动找的）。
@@ -54,6 +55,10 @@ MANUAL = {
     "student_009": {"eyes": [[223, 331], [303, 326]]},
     "student_011": {"eyes": [[222, 334], [302, 321]]},
     "student_025": {"eyes": [[230, 304], [297, 298]], "mouth": [267, 357, 18, 7]},
+    "student_041": {"eyes": [[223, 267], [288, 275]], "mouth": [258, 321, 30, 8]},   # 第二批：皮肤黑一点，自动找不到脸
+    "student_042": {"eyes": None, "mouth": [252, 338, 18, 7]},
+    "student_047": {"eyes": [[221, 281], [295, 269]], "mouth": [265, 338, 24, 8]},
+    "student_057": {"eyes": [[232, 314], [309, 297]], "mouth": [305, 379, 18, 7]},   # 自动找的落在眉毛上
 }
 EYE_R = 10              # 手标的眼睛半径（像素）
 
