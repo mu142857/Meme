@@ -389,6 +389,37 @@ window.memeVersion = document.getElementById('status-version').textContent;
 		return;   // old browser: plain files
 	}
 	const realFetch = window.fetch.bind(window);
+	// 卡在 0%（玩家反馈 2026-10-15，晚高峰、刚传新版时多）：请求一直挂着不回、或者下到一半不动了，Godot 的下载器
+	// 只在「报错」时才重试，挂着就永远等。这里给它加时限：HEAD_WAIT 秒没回应、或者 CHUNK_WAIT 秒没来新数据，
+	// 就断掉、报一个错，让 Godot 重新下（它最多下 4 遍）；wasm 那边边下边编译失败的，下面的包装会整块重下。
+	const HEAD_WAIT = 15000;
+	const CHUNK_WAIT = 20000;
+	function stalled(why) {
+		const e = new Error('下载卡住了（' + why + '）');
+		e.stalled = true;
+		if (typeof window.memeNetRetry === 'function') {
+			window.memeNetRetry();
+		}
+		return e;
+	}
+	function within(promise, ms, why, ctl) {
+		let timer = 0;
+		const late = new Promise(function (resolve, reject) {
+			timer = setTimeout(function () {
+				reject(stalled(why));         // 先报「卡住」再断开：断开的错误后到，不会被当成别的错
+				if (ctl) {
+					ctl.abort();
+				}
+			}, ms);
+		});
+		return Promise.race([promise, late]).then(function (v) {
+			clearTimeout(timer);
+			return v;
+		}, function (e) {
+			clearTimeout(timer);
+			throw e;
+		});
+	}
 	window.fetch = function (input, init) {
 		const url = typeof input === 'string' ? input : (input && input.url) || '';
 		const name = url.split('?')[0].split('/').pop();
@@ -396,14 +427,16 @@ window.memeVersion = document.getElementById('status-version').textContent;
 			return realFetch(input, init);
 		}
 		const packedUrl = url.replace(name, PACKED[name]);
-		return realFetch(packedUrl, init).then(function (res) {
+		const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+		const opts = Object.assign({}, init || {}, ctl ? { signal: ctl.signal } : {});
+		return within(realFetch(packedUrl, opts), HEAD_WAIT, '连不上', ctl).then(function (res) {
 			if (!res.ok || !res.body) {
 				return realFetch(input, init);
 			}
 			// A server that unzips it on the way (Content-Encoding) hands over plain bytes:
 			// look at the first two before deciding.
 			const reader = res.body.getReader();
-			return reader.read().then(function (first) {
+			return within(reader.read(), CHUNK_WAIT, '没数据', ctl).then(function (first) {
 				const head = first.value || new Uint8Array(0);
 				const gz = head.length >= 2 && head[0] === 0x1f && head[1] === 0x8b;
 				let stream = new ReadableStream({
@@ -416,12 +449,14 @@ window.memeVersion = document.getElementById('status-version').textContent;
 						}
 					},
 					pull: function (controller) {
-						return reader.read().then(function (r) {
+						return within(reader.read(), CHUNK_WAIT, '下到一半不动了', ctl).then(function (r) {
 							if (r.done) {
 								controller.close();
 							} else {
 								controller.enqueue(r.value);
 							}
+						}, function (e) {
+							controller.error(e);
 						});
 					},
 				});
@@ -430,7 +465,10 @@ window.memeVersion = document.getElementById('status-version').textContent;
 				}
 				return new Response(stream, { headers: { 'content-type': TYPES[name] } });
 			});
-		}).catch(function () {
+		}).catch(function (e) {
+			if (e && (e.stalled || e.name === 'AbortError')) {
+				throw e;                      // 卡住的：交给 Godot 重下压缩包，别换成 28MB 的原文件
+			}
 			return realFetch(input, init);
 		});
 	};
@@ -541,6 +579,14 @@ const engine = new Engine(GODOT_CONFIG);
 		tip.style.display = 'none';
 	}
 	window.memeBootFail = fail;
+	// 下载卡住、断开重下时（上面的 fetch 包装）：告诉玩家在重连，不是死了
+	let netRetries = 0;
+	window.memeNetRetry = function () {
+		netRetries += 1;
+		if (!failed && fullAt === 0) {
+			line.textContent = netRetries < 3 ? '网络卡住了，正在重新连接……' : '人有点多，还在重新连接（第 ' + netRetries + ' 次）……';
+		}
+	};
 	// 下载完以后还要在手机上编译、启动，慢的手机要十几秒：别让人以为卡死了。一直不动就提示退出重进。
 	let fullAt = 0;
 	let booted = false;

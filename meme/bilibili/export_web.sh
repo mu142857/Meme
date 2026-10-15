@@ -32,6 +32,25 @@ HD_OUT="$(cd "$OUT" && pwd)/hd.pck"
 rm -rf "$(dirname "$HD_DIR")"
 python3 bilibili/分包.py manifest "$OUT"          # 两个包的大小、md5 → Data/packs.json（主包带上它）
 "$GODOT" --headless --export-release "Bilibili" "$OUT/index.html"
+# Godot 下载器的漏洞（2026-10-15，玩家卡在 0%）：边下边统计进度的那段读数据出错时把错误吞了，流既不结束也不报错，
+# 网络半路断一下就永远卡住，也不会重试。给它补上「出错就把错误传出去」，Godot 才会重下（最多 4 遍）。
+python3 - "$OUT/index.js" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+old = """onloadprogress(reader, controller).then(function () {
+					controller.close();
+				});"""
+new = """onloadprogress(reader, controller).then(function () {
+					controller.close();
+				}, function (err) {
+					controller.error(err);
+				});"""
+if old not in s:
+    sys.exit("index.js 里找不到下载器那段代码（Godot 版本变了？），补丁没打上")
+open(p, "w").write(s.replace(old, new))
+print("index.js：下载器出错重试的补丁已打上")
+PY
 # 工程里的梗图导入设置改回 1024：编辑器里、桌面上看的还是清楚的（512 只给网页主包用）
 python3 bilibili/压缩梗图.py 1024
 "$GODOT" --headless --import >/dev/null 2>&1 || true
