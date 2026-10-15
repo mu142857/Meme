@@ -283,8 +283,36 @@ def _mouth_pick(win, al, thresh, x0, y0, cx, sep, off):
     return pick
 
 
+## 校服红蓝对调（「穿了别的年级的校服」）：饱和的红（色相 340°～15°）换成蓝（225°），饱和的蓝（195°～250°）换成红（355°）。
+## 皮肤、腮红饱和度低，不动。只给穿校服的学生做（people.json 里 type 学生）。
+def swap_uniform(img):
+    a = np.asarray(img).astype(float) / 255.0
+    rgb, al = a[..., :3], a[..., 3:]
+    mx, mn = rgb.max(-1), rgb.min(-1)
+    d = mx - mn
+    s = np.where(mx == 0, 0, d / np.where(mx == 0, 1, mx))
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    safe = np.where(d == 0, 1, d)
+    h = np.where(mx == r, ((g - b) / safe) % 6, np.where(mx == g, (b - r) / safe + 2, (r - g) / safe + 4)) * 60.0
+    h = np.where(d == 0, 0, h)
+    red = (s > 0.42) & (mx > 0.25) & ((h >= 340) | (h <= 15))
+    blue = (s > 0.35) & (mx > 0.2) & (h >= 195) & (h <= 250)
+    nh = np.where(red, 225.0, np.where(blue, 355.0, h))
+    c = mx * s
+    hp = (nh % 360) / 60.0
+    x = c * (1 - np.abs(hp % 2 - 1))
+    z = np.zeros_like(c)
+    conds = [hp < 1, hp < 2, hp < 3, hp < 4, hp < 5, hp >= 5]
+    nr = np.select(conds, [c, x, z, z, x, c]); ng = np.select(conds, [x, c, c, x, z, z]); nb = np.select(conds, [z, z, x, c, c, x])
+    m = mx - c
+    new = np.stack([nr + m, ng + m, nb + m], -1)
+    out = np.where((red | blue)[..., None], new, rgb)
+    return Image.fromarray((np.concatenate([out, al], -1) * 255 + 0.5).clip(0, 255).astype(np.uint8), "RGBA")
+
+
 def main():
     os.makedirs(DST, exist_ok=True)
+    students = {p["id"] for p in json.load(open(os.path.join(SRC, "people.json"), encoding="utf-8")) if p.get("type") == "学生"}
     old = json.load(open(POINTS, encoding="utf-8")) if os.path.exists(POINTS) else {}
     pts = {}
     shots = []
@@ -296,6 +324,8 @@ def main():
             img = Image.open(src).convert("RGBA").resize((W, H), Image.LANCZOS)
             name = pid + ("_rain" if rain else "")
             img.save(os.path.join(DST, name + ".png"))
+            if pid in students:
+                swap_uniform(img).save(os.path.join(DST, name + "_uni.png"))
             key = "res://Art/memes/people/%s.png" % name
             if old.get(key, {}).get("manual"):
                 pts[key] = old[key]
@@ -308,6 +338,8 @@ def main():
                     base = pts.get("res://Art/memes/people/%s.png" % pid, {})
                     if base.get("eyes"):
                         pts[key] = dict(base)
+            if pid in students:                         # 换了校服颜色的图：五官一样
+                pts["res://Art/memes/people/%s_uni.png" % name] = dict(pts[key])
             shots.append((name, img, dict(pts[key], face=pts[key].get("_face"))))
     json.dump(pts, open(POINTS, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     # 检查图：只放正常版（下雨版脸的位置一样）

@@ -20,8 +20,8 @@ const REAL := {
 	"dingdong>bigdog": ["大狗出门了，", "叫我在家等通知。等通知！"],
 	"bigdog>dingdong": ["（呜……汪。）", "（听起来像在说：叮咚鸡出门了。）"],
 	"nailong_og>nailong": ["我才是奶龙！", "……哦，那个笑的？它刚出门。"],
-	"xiongxiong>shanshen": ["闪身步？刚练完功，", "说去档案馆一趟。"],
-	"langzi>shanshen": ["它啊，踢完球就走了，", "说去档案馆。"],
+	"xiongxiong>shanshen": ["闪身步？刚练完功，", "说去学校一趟。"],
+	"langzi>shanshen": ["它啊，踢完球就走了，", "说去学校。"],
 }
 
 var _handset: TextureRect
@@ -45,12 +45,12 @@ func _build() -> void:
 	_handset = _tex("phone_closeup_handset", Vector2(135, 62))
 	_handset.pivot_offset = Vector2(105, 30)
 
-	_label("电话本（档案亲友）", Vector2(PANEL_X, 22), INK)
+	_label("电话本", Vector2(PANEL_X, 22), INK)
 	var contacts: Array = v.get("contacts", [])
 	if v.is_empty():
-		_label("走廊里没人，打给谁？", Vector2(PANEL_X, 46), DIM)
+		_label("校门口没人，打给谁？", Vector2(PANEL_X, 46), DIM)
 	elif contacts.is_empty():
-		_label("%s的档案里没有亲友。" % _who(v), Vector2(PANEL_X, 46), DIM, 14, LINE_W)
+		_label("%s的学生卡上没有能打的电话。" % _who(v), Vector2(PANEL_X, 46), DIM, 14, LINE_W)
 	else:
 		_label("来访者：%s" % _who(v), Vector2(PANEL_X, 42), DIM)
 		var y := 62.0
@@ -152,7 +152,7 @@ func _answer(c: Dictionary, v: Dictionary) -> Array:
 			if v.has("call_year"):
 				wrong = int(v.call_year)
 			v["call_year"] = wrong
-			return ["%s啊，认识。" % name, "它%d年就火过一回了，" % wrong, "你们档案没写？"]
+			return ["%s啊，认识。" % name, "它%d年就来这儿了，" % wrong, "你们学生卡上没写？"]
 		"since":
 			return ["%s？" % name, "好几年没见过它了。", "它最近还好吗？"]
 	var key := "%s>%s" % [str(c.get("id", "")), str(v.meme)]
@@ -163,8 +163,8 @@ func _answer(c: Dictionary, v: Dictionary) -> Array:
 
 func _real_line(name: String, c: Dictionary) -> Array:
 	if not c.has("id"):                                      # 「那位商家」这种不是梗的
-		return ["喂？对，%s刚走，" % name, "说先去趟档案馆。"]
-	return ["%s？刚出门。" % name, "说要去档案馆一趟。"]
+		return ["喂？对，%s刚走，" % name, "说先去趟学校。"]
+	return ["%s？刚出门。" % name, "说要去学校一趟。"]
 
 
 func _hang_up() -> void:

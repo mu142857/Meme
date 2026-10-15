@@ -124,8 +124,9 @@ static func _wear_rain_art(v: Dictionary) -> void:
 
 static func _dry(v: Dictionary) -> void:
 	if v.has("dry_idle"):
-		v.idle = str(v.dry_idle)
-		v.talk = [str(v.dry_idle)]
+		var dry: String = v.get("swap_map", {}).get(str(v.dry_idle), str(v.dry_idle))   # 已经换过细节（校服颜色）的照换
+		v.idle = dry
+		v.talk = [dry]
 	v["umbrella_art"] = false
 
 

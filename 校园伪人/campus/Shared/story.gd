@@ -85,4 +85,4 @@ static func archive_line(meme: String) -> String:
 	var rec := record(meme)
 	if int(rec.n) <= 0:
 		return "来访：还没来过"
-	return "来访 %d 次，上次%s" % [int(rec.n), "放行" if rec.last == "pass" else "封存"]
+	return "来访 %d 次，上次%s" % [int(rec.n), "放行" if rec.last == "pass" else "拦下"]

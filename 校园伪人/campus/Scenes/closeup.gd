@@ -75,7 +75,7 @@ func show_form(f: Dictionary) -> void:
 	paper.size = paper.texture.get_size() * SCALE
 	paper.position = ((Vector2(480, 270) - paper.size) * 0.5).floor()
 	var at := paper.position
-	_text("入馆申请单", at + Vector2(HEADER.position.x * SCALE + 4, HEADER.position.y * SCALE + 3), INK)
+	_text("出入请假条", at + Vector2(HEADER.position.x * SCALE + 4, HEADER.position.y * SCALE + 3), INK)
 	var photo := str(f.get("photo_other", f.get("photo", "")))
 	if f.get("photo_none", false):          # 「没贴照片」
 		photo = ""
@@ -108,8 +108,13 @@ func show_form(f: Dictionary) -> void:
 	var notes: Array = f.get("note", [])
 	for i in mini(notes.size(), NOTE_LINES.size()):
 		_text(str(notes[i]), at + Vector2(5 * SCALE + 2, NOTE_LINES[i] * SCALE - 14), INK)
-	if str(f.get("unit", "")) != "":
-		_text("前往%s单元" % f.unit, at + Vector2(5 * SCALE + 2, UNIT_LINE * SCALE - 14), INK)
+	# 校园版：最下面一行写班级（工作人员写职务），右下角粉框里是班主任的签名（红笔）；没签名的空着
+	if str(f.get("cls", "")) != "":
+		_text(str(f.cls), at + Vector2(5 * SCALE + 2, UNIT_LINE * SCALE - 14), INK)
+	if f.has("sign") and str(f.sign) != "":       # 粉框就是签字栏：没签就空着
+		var sl := _text(str(f.sign), at + Vector2(48 * SCALE, 77 * SCALE), SIGN_RED)
+		sl.size.x = 24 * SCALE
+		sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if f.has("slip"):
 		_slip(f.slip, at + Vector2(paper.size.x + 6, 22))
 	_pop_in()
@@ -117,6 +122,7 @@ func show_form(f: Dictionary) -> void:
 
 ## 申请单右边别着的附条（真身写明「看着不对」的理由；假货的附条可能作假）：浅蓝小纸条，上沿一条回形针色的夹子，一行一句。
 const SLIP_RED := Color8(176, 72, 72)
+const SIGN_RED := Color8(196, 46, 46)       # 请假条上班主任的红笔签名
 const SLIP_COLORS := [Color8(206, 218, 230), Color8(150, 160, 178)]   # 纸、夹子
 
 
@@ -422,6 +428,43 @@ func show_units(d: Dictionary) -> void:
 		cell.add_child(lines)
 		grid.add_child(cell)
 	for line: String in d.get("footer", []):
+		box.add_child(_plain(line))
+	_form.add_child(paper)
+	paper.reset_size()
+	paper.position = ((Vector2(480, 270) - paper.get_combined_minimum_size()) * 0.5).floor()
+	_pop_in()
+
+
+## 校园版：今晚安排表。一行一个班，三列是高一、高二、高三。
+func show_timetable(t: Dictionary) -> void:
+	if _form != null:
+		_form.queue_free()
+	_form = Control.new()
+	_form.mouse_filter = Control.MOUSE_FILTER_STOP
+	_form.gui_input.connect(_click_close)
+	_root.add_child(_form)
+	var paper := PanelContainer.new()
+	paper.add_theme_stylebox_override("panel", _paper_style())
+	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	paper.add_child(box)
+	var head := _plain("今晚安排表（第 %d 晚）" % Game.night)
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(head)
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 0)
+	box.add_child(grid)
+	for h: String in ["", "高一", "高二", "高三"]:
+		grid.add_child(_plain(h))
+	for i in 8:
+		grid.add_child(_plain("%d 班" % (i + 1)))
+		for g: String in ["高一", "高二", "高三"]:
+			var row: Array = t.get(g, [])
+			grid.add_child(_plain(str(row[i]) if i < row.size() else "—"))
+	for line: String in ["表上没写的活动，今晚就是没有。", "说回来干什么，要和自己班对得上。"]:
 		box.add_child(_plain(line))
 	_form.add_child(paper)
 	paper.reset_size()

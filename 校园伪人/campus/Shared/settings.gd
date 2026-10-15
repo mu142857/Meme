@@ -289,7 +289,7 @@ func _on_hd_progress(_done: int, _total: int) -> void:
 
 func _on_hd_ready() -> void:
 	if Packs.hd_loaded:
-		_hd_note = "高清图下好了，下一张梗图起变清晰。"
+		_hd_note = "高清图下好了，下一张图起变清晰。"
 	elif Packs.hd_downloaded:
 		_hd_note = "高清图下好了，换成「清晰」时用上。"
 	else:

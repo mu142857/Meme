@@ -210,7 +210,7 @@ func _build() -> void:
 	_note = _label("", Vector2(PANEL_X, 92), DIM, 14)
 	var r := gen.heat_range(str(feed.visitor.get("meme", "")))
 	var who := str(feed.visitor.get("label", ""))
-	_range = _label(("档案热度：\n%.1f～%.1f℃" % [r.x, r.y]) if who != "" else "走廊里没人。", Vector2(PANEL_X, 118), INK, 14)
+	_range = _label(("卡上体温：\n%.1f～%.1f℃" % [r.x, r.y]) if who != "" else "校门口没人。", Vector2(PANEL_X, 118), INK, 14)
 	_history = _label("", Vector2(PANEL_X, 160), DIM, 14)
 	_label("点它身上测温", Vector2(VIEW.position.x, VIEW.end.y + 3), DIM, 14)
 	var put := Button.new()

@@ -194,18 +194,22 @@ func _do_tutorial(main: Node) -> void:
 	match st:
 		2:
 			for i in p1.archive.memes.size():
-				if p1.archive.memes[i].id == "nailong":
+				if p1.archive.memes[i].id == Tutorial.TUT_ID:
 					p1.archive.show_detail(i)
 		3:
 			for q: String in main.feed.visitor.get("answers", {}):
 				main.feed.ask(q)
 				await _first(main.feed.answered, 15.0)
 		4:
-			main.closeup.show_form(Tutorial.FORM)
+			main.closeup.show_form(t._form)
 			await _wait(0.5)
 			main.closeup.close()
-		6:
-			p1.archive.sample_played.emit("nailong")
+		6:                                       # 校园版：去学生卡「档案」页看班主任
+			await _first(main.feed.answered, 4.0)
+			for i in p1.archive.memes.size():
+				if p1.archive.memes[i].id == Tutorial.TUT_ID:
+					p1.archive.show_detail(i)
+			p1.archive._set_tab(0)
 		7:
 			p1.seal_pressed.emit()
 
@@ -234,8 +238,8 @@ func _do_card(card: Node) -> void:
 		if "看看错在哪" in texts and randf() < 0.3:
 			pick = "看看错在哪"
 			reviews += 1
-		elif "去商店" in texts and randf() < 0.6:
-			pick = "去商店"
+		elif "去小卖部" in texts and randf() < 0.6:
+			pick = "去小卖部"
 			shops += 1
 		elif "返回" in texts and randf() < 0.5:
 			pick = "返回"

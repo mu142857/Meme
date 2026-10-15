@@ -1,4 +1,6 @@
 # Slim web template (copied from Linger) (2D only, GL Compatibility, no threads).
+# 老安卓手机也能打开（2026-10-15）：不用 SIMD（下面 wasm_simd），编译前还要把 platform/web/detect.py 里的
+# -sSUPPORT_LONGJMP='wasm' 改成 'emscripten'（不带 wasm 异常处理）。步骤见 小游戏/Bilibili Toy 使用手册.md 附录 Q。
 platform = "web"
 target = "template_release"
 threads = "no"
@@ -53,3 +55,4 @@ module_xatlas_unwrap_enabled = "no"
 module_zip_enabled = "no"
 module_godot_physics_3d_enabled = "no"
 module_text_server_fb_enabled = "no"
+wasm_simd = "no"

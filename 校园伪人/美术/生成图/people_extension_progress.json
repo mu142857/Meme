@@ -1,0 +1,657 @@
+{
+  "status": "partial_image_usage_limit_reached",
+  "image_tool": "built-in imagegen",
+  "requested_png_count": 50,
+  "saved_png_count": 28,
+  "missing_png_count": 22,
+  "quota_reset_toronto": "2026-10-15T20:33:54-04:00",
+  "saved_paths": [
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/staff_006_rain.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_041.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_041_rain.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_042.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_042_rain.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_043.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_044.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_044_rain.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_045.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_046.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_047.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_047_rain.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_048.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_049.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_050.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_051.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_052.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_053.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_054.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_055.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_056.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_057.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_058.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_01_squat.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_02_squat.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_03_squat.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_04_squat.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/sisters_mumu_group_draft.png"
+  ],
+  "missing_paths": [
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_043_rain.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_045_rain.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_046_rain.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_048_rain.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_049_rain.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_050_rain.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_051_rain.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_052_rain.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_053_rain.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_054_rain.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_055_rain.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_056_rain.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_057_rain.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_058_rain.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_059.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_059_rain.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_060.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_060_rain.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_01_squat_rain.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_02_squat_rain.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_03_squat_rain.png",
+    "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_04_squat_rain.png"
+  ],
+  "framing_revisions": [
+    {
+      "id": "student_042",
+      "current_headroom_percent": 12.2,
+      "target_headroom_percent": 20,
+      "action": "用图像工具增加头顶留白；若已有下雨版，应基于修正版重做对应雨版。"
+    },
+    {
+      "id": "student_043",
+      "current_headroom_percent": 15.8,
+      "target_headroom_percent": 20,
+      "action": "用图像工具增加头顶留白；若已有下雨版，应基于修正版重做对应雨版。"
+    },
+    {
+      "id": "student_044",
+      "current_headroom_percent": 14.8,
+      "target_headroom_percent": 20,
+      "action": "用图像工具增加头顶留白；若已有下雨版，应基于修正版重做对应雨版。"
+    },
+    {
+      "id": "student_045",
+      "current_headroom_percent": 11.1,
+      "target_headroom_percent": 20,
+      "action": "用图像工具增加头顶留白；若已有下雨版，应基于修正版重做对应雨版。"
+    },
+    {
+      "id": "student_048",
+      "current_headroom_percent": 14.5,
+      "target_headroom_percent": 20,
+      "action": "用图像工具增加头顶留白；若已有下雨版，应基于修正版重做对应雨版。"
+    },
+    {
+      "id": "student_054",
+      "current_headroom_percent": 15.5,
+      "target_headroom_percent": 20,
+      "action": "用图像工具增加头顶留白；若已有下雨版，应基于修正版重做对应雨版。"
+    },
+    {
+      "id": "student_057",
+      "current_headroom_percent": 16.5,
+      "target_headroom_percent": 20,
+      "action": "用图像工具增加头顶留白；若已有下雨版，应基于修正版重做对应雨版。"
+    }
+  ],
+  "group_draft": {
+    "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/sisters_mumu_group_draft.png",
+    "needs_revision": [
+      "左右各留透明空白，头顶约四分之一空白",
+      "GPT 发卡改为明确六瓣，目前仍五瓣"
+    ],
+    "style_reference": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/campus/Art/memes/people/student_001.png",
+    "palette_reference": "/Users/jiamulin/Desktop/项目草稿与常用视频素材/safara.png"
+  },
+  "planned_students": [
+    {
+      "id": "student_041",
+      "type": "学生",
+      "gender": "男",
+      "hair": "黑色寸头",
+      "uniform": "蓝白",
+      "extras": [
+        "书包肩带"
+      ],
+      "rain": "撑伞"
+    },
+    {
+      "id": "student_042",
+      "type": "学生",
+      "gender": "女",
+      "hair": "黑色齐耳短发",
+      "uniform": "红白",
+      "extras": [
+        "学生卡挂绳"
+      ],
+      "rain": "雨衣"
+    },
+    {
+      "id": "student_043",
+      "type": "学生",
+      "gender": "男",
+      "hair": "黑色极短平头",
+      "uniform": "红白",
+      "extras": [
+        "方框眼镜"
+      ],
+      "rain": "拉起外套帽子"
+    },
+    {
+      "id": "student_044",
+      "type": "学生",
+      "gender": "女",
+      "hair": "深棕色高马尾",
+      "uniform": "蓝白",
+      "extras": [
+        "黑色发圈",
+        "手表"
+      ],
+      "rain": "撑伞"
+    },
+    {
+      "id": "student_045",
+      "type": "学生",
+      "gender": "男",
+      "hair": "黑色寸头",
+      "uniform": "蓝白",
+      "extras": [
+        "手拿书本"
+      ],
+      "rain": "雨衣"
+    },
+    {
+      "id": "student_046",
+      "type": "学生",
+      "gender": "女",
+      "hair": "黑色低马尾",
+      "uniform": "红白",
+      "extras": [
+        "黑色发圈",
+        "书包肩带"
+      ],
+      "rain": "拉起外套帽子"
+    },
+    {
+      "id": "student_047",
+      "type": "学生",
+      "gender": "男",
+      "hair": "深棕色极短平头",
+      "uniform": "红白",
+      "extras": [
+        "鼻梁创可贴"
+      ],
+      "rain": "撑伞"
+    },
+    {
+      "id": "student_048",
+      "type": "学生",
+      "gender": "女",
+      "hair": "黑色双麻花辫",
+      "uniform": "蓝白",
+      "extras": [
+        "黑色发圈",
+        "手拿保温杯"
+      ],
+      "rain": "雨衣"
+    },
+    {
+      "id": "student_049",
+      "type": "学生",
+      "gender": "男",
+      "hair": "黑色短碎发",
+      "uniform": "蓝白",
+      "extras": [
+        "学生卡挂绳"
+      ],
+      "rain": "拉起外套帽子"
+    },
+    {
+      "id": "student_050",
+      "type": "学生",
+      "gender": "女",
+      "hair": "深棕色厚刘海齐耳短发",
+      "uniform": "红白",
+      "extras": [
+        "小黑发卡"
+      ],
+      "rain": "撑伞"
+    },
+    {
+      "id": "student_051",
+      "type": "学生",
+      "gender": "男",
+      "hair": "黑色短自然卷发",
+      "uniform": "红白",
+      "extras": [
+        "圆框眼镜",
+        "书包肩带"
+      ],
+      "rain": "雨衣"
+    },
+    {
+      "id": "student_052",
+      "type": "学生",
+      "gender": "女",
+      "hair": "黑色两条麻花辫",
+      "uniform": "蓝白",
+      "extras": [
+        "黑色发圈",
+        "学生卡挂绳"
+      ],
+      "rain": "拉起外套帽子"
+    },
+    {
+      "id": "student_053",
+      "type": "学生",
+      "gender": "男",
+      "hair": "黑色中分短发",
+      "uniform": "蓝白",
+      "extras": [
+        "手拿保温杯"
+      ],
+      "rain": "撑伞"
+    },
+    {
+      "id": "student_054",
+      "type": "学生",
+      "gender": "女",
+      "hair": "黑色高马尾",
+      "uniform": "红白",
+      "extras": [
+        "黑色发圈",
+        "书包肩带"
+      ],
+      "rain": "雨衣"
+    },
+    {
+      "id": "student_055",
+      "type": "学生",
+      "gender": "男",
+      "hair": "深棕色锅盖短发",
+      "uniform": "红白",
+      "extras": [
+        "手表"
+      ],
+      "rain": "拉起外套帽子"
+    },
+    {
+      "id": "student_056",
+      "type": "学生",
+      "gender": "女",
+      "hair": "黑色齐耳波波头",
+      "uniform": "蓝白",
+      "extras": [
+        "小黑发卡",
+        "手拿书本"
+      ],
+      "rain": "撑伞"
+    },
+    {
+      "id": "student_057",
+      "type": "学生",
+      "gender": "男",
+      "hair": "黑色刺猬短发",
+      "uniform": "蓝白",
+      "extras": [
+        "书包肩带"
+      ],
+      "rain": "雨衣"
+    },
+    {
+      "id": "student_058",
+      "type": "学生",
+      "gender": "女",
+      "hair": "深棕色低马尾",
+      "uniform": "红白",
+      "extras": [
+        "黑色发圈",
+        "手表"
+      ],
+      "rain": "拉起外套帽子"
+    },
+    {
+      "id": "student_059",
+      "type": "学生",
+      "gender": "男",
+      "hair": "黑色侧分短发",
+      "uniform": "红白",
+      "extras": [
+        "黑框眼镜",
+        "学生卡挂绳"
+      ],
+      "rain": "撑伞"
+    },
+    {
+      "id": "student_060",
+      "type": "学生",
+      "gender": "女",
+      "hair": "黑色短双马尾配厚刘海",
+      "uniform": "蓝白",
+      "extras": [
+        "黑色发圈",
+        "书包肩带"
+      ],
+      "rain": "雨衣"
+    }
+  ],
+  "verification": [
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/staff_006_rain.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "00b9651ef57142e67f22b138a309ba3b98fd47d7a5f49fb4f16f0f61e08c6435"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_041.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "00ddfda8ced6611fcd302a891fe3c5b4aa5bebecdebabc4478df31ab91c78c5a"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_041_rain.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "a9e50f28cab3205dc16daa6693abc9de43638089bd613c2093f6ab69e9de86a0"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_042.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "89f2ba3eb37baf42acfb3c71a8e300a58096946fc6d7d86fb18003e935929627"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_042_rain.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "a23887574145b42aae5d5c038041a65d9f720b25b30f58debc02775964f45f37"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_043.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "57555ad44e64773327ccc3f229fe790a7d1fe9d66d1994dc9f4448f2338692b8"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_044.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "43f042d6da8e3126abaee3e6c1611867594e6096ff035fea06d9421f58c32c79"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_044_rain.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "b86d8c6f91006bd1f6325aa9c219b1fb71742bd0913e5c0b7ffd1642b94ee3f9"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_045.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "8ec0c5d5dd4756993331cd25411053d29c8d9e8a4227a9539e58dd09a04953b3"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_046.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "21142336facc00142bedb1b0c1c6c6c5274377db30f6b8275908c62261155b99"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_047.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "sha256": "8b3499f79032169de0d36b86feabc4b65fa916271be213b08cf62d41230535e1"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_047_rain.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "2a535f2965a7afa86fd97de4bca85849f1a5022e5074711ed1fce7b2c6b5e01d"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_048.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "dcbcec79e1a4f33460a45e8e5efd31044171033146bf030f31d90d38a9e034cf"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_049.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "b6863457cef0420e332b8b9652d0079c405ca0447b94b9a648a7b0a1e7bae7d6"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_050.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "cf99ad8fa8338dc8a6a61b2b81ea9faef7fe42b59c785aa6c898a93c34139c9a"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_051.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "72eeccb5fbe6ea9d3fb74aad8cef99c814c8fbf3a98feb4a0e8bd39d313f5567"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_052.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "1bb0f6609f3466e574de565d8a1878623652ede8aeda1cb22b2fca716823833e"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_053.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "5ee566cb2e2dd768935d72eacb173a313476a983bd965bb47bed5cb9fa0a9b24"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_054.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "c71251f4e42cda9672b5e5d4a776fc29b1f6eb6666a100580d22e62b2001aee1"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_055.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "8bb6133b8c64f5e145629f796f7d4686e89b447fd089da771b4ea10f5108c714"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_056.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "1a875d46c38e2a3709a6010e6ed48b965ed9b385600b9374a8a1e84b10b73574"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_057.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "6b6b1336d3673fa153ba95eb6f8be2cd208e103dbeb1fd1d43b8c35de64d436d"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_058.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "58e0db321153f36069ea580db400f30c41435807b0188ef1f847bb6b5d13da61"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_01_squat.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "3fbbde3e08ee71a29db8e72ac2a6d927dbc3d5ce08393cc0610f56c682418eb1"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_02_squat.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "240b672e62324d81ddfaa0419815e44159f1395371c52c9b395ce9a12ce0b63b"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_03_squat.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "fbea8c8aca06bac749a86f4f220cc76c39520399ebc75b69028c0951ef1bb678"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_04_squat.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "71c2f959215b7d0a3d5e957c085496fd38e90677e5dc8046716a30bd309e2ebe"
+    },
+    {
+      "file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/sisters_mumu_group_draft.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "sha256": "a1e89989db37c6ac3fb5c04e9c80b8cf49ed55dd8a9ee62db587ab8445371388"
+    }
+  ]
+}

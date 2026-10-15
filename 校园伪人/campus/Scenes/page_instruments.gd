@@ -63,13 +63,13 @@ func _ready() -> void:
 			drawer_clicked.emit())
 	add_child(hit)
 	_hover(hit, "传送抽屉", func() -> String:
-		return "到件了，点开看申请单。" if $Drawer/LampOn.visible else "空的。来访者的申请单会从这里送来。", [$Drawer])
+		return "到件了，点开看请假条。" if $Drawer/LampOn.visible else "空的。来访者的请假条会从这里送来。", [$Drawer])
 	var cork: Array = JSON.parse_string(FileAccess.get_file_as_string("res://Art/page2.json")).board_cork_big
 	var ch := Control.new()                       # 板子：垫在纸条下面，只悬停
 	ch.position = Vector2(cork[0], cork[1])
 	ch.size = Vector2(cork[2], cork[3])
 	add_child(ch)
-	_hover(ch, "馆规（老员工手抄）", func() -> String: return "纸条和照片一张一张点开看。", [$Cork/Board])
+	_hover(ch, "校规（老员工手抄）", func() -> String: return "纸条和照片一张一张点开看。", [$Cork/Board])
 	var items: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://Data/rules.json")).items
 	for key: String in items:
 		var it: Dictionary = items[key]
@@ -83,13 +83,11 @@ func _ready() -> void:
 				area.accept_event()
 				cork_clicked.emit(key))
 		add_child(area)
-		var title := "馆规：" + str(it.title) if it.type == "note" else "老员工拍的照片"
-		var hint := "点开看。" if it.type == "note" else "点开看：%s单元。" % it.unit
+		var title := "校规：" + str(it.title) if it.type == "note" else "老员工拍的照片"
+		var hint := "点开看。"
 		_hover(area, title, func() -> String: return hint, [node])
 	var chart: Sprite2D = $Rail/UnitChart
-	chart.visible = false                           # 校园版没有单元，分区对照表收掉
-	var uh := Control.new()
-	uh.visible = false
+	var uh := Control.new()                         # 校园版：这张纸是「今晚安排表」（Closeup.show_timetable）
 	uh.position = chart.position
 	uh.size = chart.texture.get_size()
 	uh.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -98,7 +96,7 @@ func _ready() -> void:
 			uh.accept_event()
 			units_clicked.emit())
 	add_child(uh)
-	_hover(uh, "分区对照表", func() -> String: return "点开看：哪一类梗去哪个单元。", [chart])
+	_hover(uh, "今晚安排表", func() -> String: return "点开看：今晚各班在干什么。说的进校理由要对得上。", [chart])
 	# 夹子条第一张纸：今夜快讯（Shared/night_rules.gd）
 	var slip: Sprite2D = $Rail/Slip1
 	var bh := Control.new()
@@ -110,13 +108,13 @@ func _ready() -> void:
 			bh.accept_event()
 			bulletin_clicked.emit())
 	add_child(bh)
-	_hover(bh, "今夜快讯", func() -> String:
+	_hover(bh, "今晚快讯", func() -> String:
 		return ("今晚 %d 条，只在今晚有效。点开看。" % Game.tonight.size()) if not Game.tonight.is_empty() else "今晚没有快讯。", [slip])
 	# 只看不点的东西：仪器、电话（还没解锁的写哪晚解锁）
-	for spec in [["Phone", "电话", &"phone", "打给档案里的亲友，问问本尊在哪。关系对不对，要靠它。"],
-			["Pegboard/Thermometer", "测温枪", &"thermometer", "点开，对准它测体温，和档案热度对照。"],
+	for spec in [["Phone", "电话", &"phone", "打给同桌、班主任、宿管，问问本人在哪。"],
+			["Pegboard/Thermometer", "测温枪", &"thermometer", "点开，对准它测体温，和卡上体温对照。"],
 			["Pegboard/Magnifier", "原图透镜", &"lens", "照出它的真身。每晚只能照一位。"],
-			["Shelf/Scanner", "情绪扫描仪", &"scanner", "读它的情绪，和档案数值页的情绪对照。"],
+			["Shelf/Scanner", "情绪扫描仪", &"scanner", "读它的情绪，和学生卡数值页的情绪对照。"],
 			["Shelf/Camera", "拍立得", &"camera", "老员工留下的。好像坏了。"],
 			["Shelf/CoinJar", "硬币罐", &"coin_jar", "罐里有 %d 枚硬币。点一下数一数。"]]:
 		var node: Sprite2D = get_node(spec[0])
@@ -283,7 +281,7 @@ func _build_pinup() -> void:
 			area.accept_event()
 			pinup_clicked.emit())
 	add_child(area)
-	_hover(area, "奶龙写真", func() -> String: return "在老员工小铺买的。点开看。", [pin])
+	_hover(area, "奶龙写真", func() -> String: return "在校门口小卖部买的。点开看。", [pin])
 	_pinup = [pin, area]
 	Game.owned_changed.connect(_refresh_pinup)     # 连方法不连 lambda：被辞退重载场景后，旧页面的连接跟着自动断开
 	Game.night_changed.connect(_refresh_pinup)

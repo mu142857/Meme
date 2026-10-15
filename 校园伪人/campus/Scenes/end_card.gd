@@ -40,12 +40,12 @@ func show_night(night_no: int, missed: int, wrong: int, _warnings: int, max_warn
 		var pick: String = await _show_sheet(night_no, missed, wrong, Game.warnings, max_warnings, records.size(), correct, first)   # 警告用当下的：商店里撤销了要马上看到
 		first = false
 		if pick == "看看错在哪":
-			var detail := ["第 %d 夜：每一位" % night_no]
+			var detail := ["第 %d 晚：每一位" % night_no]
 			for r: Dictionary in records:
 				detail.append(_record_line(r))
 			if "返回" != await _show(detail, "", ["返回", "下一天"], true):
 				return "下一天"
-		elif pick == "去商店":
+		elif pick == "去小卖部":
 			if "返回" != await _shop():
 				return "下一天"
 		else:
@@ -64,7 +64,7 @@ func _shop() -> String:
 ## 一位来访者一行：对/错、名字、你怎么判的、它其实是什么。
 static func _record_line(r: Dictionary) -> String:
 	var mark := "【对】" if r.right else "【错】"
-	var did := "你封存了" if r.sealed else "你放行了"
+	var did := "你拦下了" if r.sealed else "你放行了"
 	var truth := ""
 	if str(r.get("covered", "")) != "":
 		mark = "【%s】" % r.covered
@@ -76,7 +76,7 @@ static func _record_line(r: Dictionary) -> String:
 		var why := str(r.get("v", {}).get("excuse", ""))
 		truth = "它是真的" + ("：" + why if why != "" else "")
 	if r.get("quarantine", false):
-		truth += "（今夜快讯封锁了它，真的也要封）"
+		truth += "（今晚快讯说它请假在家，真的也要拦）"
 	return "%s%s  %s，%s。" % [mark, r.label, did, truth]
 
 
@@ -85,7 +85,7 @@ const GRADES := [
 	[0.95, "S", 10, "这两周几乎没放跑什么。我开始怀疑你是不是人了。"],
 	[0.85, "A", 7, "不错。下一轮它们会装得更像。"],
 	[0.7, "B", 5, "还行。别光盯着长相，打打电话。"],
-	[0.55, "C", 3, "放进来的东西，档案室都闻得到。"],
+	[0.55, "C", 3, "放进来的东西，门卫室都闻得到。"],
 	[0.0, "D", 1, "你是不是在值班的时候睡觉？"],
 ]
 
@@ -102,9 +102,9 @@ static func settle_cycle(night_no: int) -> Array:
 			break
 	Game.coins += int(g[2])
 	var lines := [
-		"第 %d 轮夜班结束（第 %d～%d 天）" % [round_no, night_no - Game.CYCLE + 1, night_no],
+		"第 %d 轮值班结束（第 %d～%d 天）" % [round_no, night_no - Game.CYCLE + 1, night_no],
 		"这两周判了 %d 位，判对 %d 位（%d%%）" % [Game.cycle_judged, Game.cycle_correct, roundi(rate * 100.0)],
-		"馆长考评：%s" % g[1],
+		"校长考评：%s" % g[1],
 		"「%s」" % g[3],
 		"奖金 %d 枚硬币（共 %d 枚）" % [g[2], Game.coins],
 		"下一轮，它们会藏得更深。",
@@ -120,7 +120,7 @@ func show_cycle(lines: Array) -> void:
 
 func show_fired(night_no: int) -> void:
 	Sfx.play(self, &"fired")
-	await _show(["第 %d 夜结束" % night_no, "馆长警告攒满了。", "你被辞退了。"], "重新开始")
+	await _show(["第 %d 晚结束" % night_no, "校长警告攒满了。", "你被辞退了。"], "重新开始")
 
 
 const OPT := Color(0.95, 0.93, 0.88)
@@ -289,17 +289,17 @@ func _show_sheet(night_no: int, missed: int, wrong: int, warnings: int, max_warn
 		for x in range(10, int(w) - 10, 6):                                  # 落款上面一道虚线
 			sheet.draw_rect(Rect2(x, h - 34, 3, 1), INK_DIM))
 	_root.add_child(sheet)
-	_sheet_text(sheet, "夜班交班单", Vector2(10, 4), INK)
-	_sheet_text(sheet, "第 %d 夜" % night_no, Vector2(10, 4), INK, SHEET.size.x - 20, true)
+	_sheet_text(sheet, "值班交班单", Vector2(10, 4), INK)
+	_sheet_text(sheet, "第 %d 晚" % night_no, Vector2(10, 4), INK, SHEET.size.x - 20, true)
 	var dots := ""
 	for i in max_warnings:
 		dots += "●" if i < warnings else "○"
 	var rows := [
 		["判对", "%d 位" % correct, INK],
 		["放走的假货", "%d 个" % missed, RED if missed > 0 else INK],
-		["封错的真梗", "%d 个" % wrong, RED if wrong > 0 else INK],
+		["拦错的真人", "%d 个" % wrong, RED if wrong > 0 else INK],
 		["硬币", "+%d（共 %d）" % [correct * Game.COIN_PER_RIGHT, Game.coins], INK],
-		["馆长警告", dots, RED if warnings > 0 else INK],
+		["校长警告", dots, RED if warnings > 0 else INK],
 	]
 	for i in rows.size():
 		var y := 34.0 + i * 18.0
@@ -341,7 +341,7 @@ func _show_sheet(night_no: int, missed: int, wrong: int, warnings: int, max_warn
 	sheet.add_child(stamp)
 	_sheet_text(stamp, mark, Vector2(0, 4), Color(RED, 0.9), sw)
 	var picked := [""]
-	var opts := [["看看错在哪", KEY], ["去商店", KEY], ["保存并退出", KEY], ["下一天 →", KEY_GO]]
+	var opts := [["看看错在哪", KEY], ["去小卖部", KEY], ["保存并退出", KEY], ["下一天 →", KEY_GO]]
 	var kw := 84.0
 	var x0 := 240.0 - (kw * opts.size() + 8 * (opts.size() - 1)) * 0.5
 	for i in opts.size():
@@ -493,7 +493,7 @@ func show_letter(who: String, lines: Array, options: Array = [], title := "") ->
 			paper.draw_rect(Rect2(0, 0, w, 22), Color8(222, 216, 202))              # 通知单的抬头
 			paper.draw_rect(Rect2(0, h - 4, w, 4), PAPER_EDGE))
 	_root.add_child(paper)
-	var head := title if title != "" else ("老员工留的便利贴" if note else "馆长通知")
+	var head := title if title != "" else ("老员工留的便利贴" if note else "校长通知")
 	_sheet_text(paper, head, Vector2(12, 4), INK_DIM if note else INK)
 	for i in lines.size():
 		_sheet_text(paper, str(lines[i]), Vector2(14, 30 + i * 20), INK)

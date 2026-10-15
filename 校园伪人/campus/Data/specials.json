@@ -34,5 +34,41 @@
   "read": {
    "stuck": true
   }
+ },
+ {
+  "meme": "mumu",
+  "label": "小名是木木",
+  "idle": "res://Art/memes/mumu_ai.png",
+  "talk": [
+   "res://Art/memes/mumu_ai.png"
+  ],
+  "voice": "",
+  "answers": {
+   "叫什么名字？哪个班的？": "小名是木木。新生，还没分班。",
+   "哪年哪月来这个学校的？": "今天。被送来的。",
+   "从哪来的？": "网线那头。被 AI 劝退了。",
+   "班主任是谁？": "她们说会帮我问。",
+   "这么晚来学校干什么？": "重新学点东西。"
+  },
+  "form": {
+   "name": "木木",
+   "date": "2026.10",
+   "kind": "人类",
+   "from": "网线那头",
+   "note": [
+    "进校事由：",
+    "AI 说我没用了，",
+    "回来重新上学。"
+   ]
+  },
+  "points": {},
+  "fake": false,
+  "tells": [],
+  "fx": {},
+  "pitch": 1.0,
+  "always_pass": true,
+  "read": {
+   "stuck": true
+  }
  }
 ]

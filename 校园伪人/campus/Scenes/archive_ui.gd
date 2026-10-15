@@ -54,6 +54,14 @@ const KNOB_MIN := 12
 const PREVIEW_PHOTO := 30          # 链接预览卡里的小照片边长
 const PHOTO_BG := Color8(92, 150, 214)     # 照片底：证件照蓝（学生证上的那种，偏亮一点，和藏青校服分得开）。原来浅灰，和下面的浅色信息栏连成一片，照片发虚
 const PHOTO_INK := Color8(196, 214, 238)   # 蓝底上的「暂无」「?」
+# 照片的相纸白边（_photo_frame）：上沿、左沿受光，下沿、右沿背光，右下错开一点半透明的投影。不描深色边。
+const PAPER := Color8(232, 230, 222)
+const PAPER_HI := Color8(248, 246, 240)
+const PAPER_LO := Color8(196, 192, 180)
+const PAPER_SHADOW := Color(0.04, 0.14, 0.08, 0.35)
+const ZOOM_PHOTO := Vector2(114, 151)      # 点照片放大：照片本身多大（详情页那张 52×69 的约 2.2 倍，比例一样）
+const ZOOM_BORDER := 4
+const ZOOM_CAPTION := 18                   # 白边下面写名字的那一条
 
 var memes: Array = []
 var current := -1          # 详情页打开的是第几条；-1 = 列表页
@@ -203,6 +211,7 @@ func show_list() -> void:
 	_bg.texture = LIST_TEX
 	_list.visible = true
 	_detail.visible = false
+	_close_zoom()
 	_fill_list()
 
 
@@ -371,6 +380,10 @@ var _content: Array[Label] = []
 var _sample: Control
 var _preview: Panel        # 链接预览卡
 var _pv_photo: TextureRect
+var _photo_hit: Control
+var _zoom: Control           # 放大的照片（_open_zoom），第一次点时才搭
+var _zoom_photo: TextureRect
+var _zoom_name: Label
 var _pv_q: Label
 var _pv_name: Label
 var _pv_rel: Label
@@ -385,15 +398,10 @@ func _build_detail() -> void:
 	_no = _text(_detail, "", Vector2(19, 1), WHITE)
 	_pass_tag = _text(_detail, PASS_TAG, Vector2(0, 1), MINT)
 
-	var back := ColorRect.new()                              # 照片底：证件照蓝
-	back.position = PHOTO.position
-	back.size = PHOTO.size
-	back.color = PHOTO_BG
-	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_detail.add_child(back)
+	_photo_frame(_detail, PHOTO, Rect2(2, 2, PHOTO.size.x - 4, PHOTO.size.y - 4), 1)   # 白边相纸 + 证件照蓝底
 	_photo_rect = TextureRect.new()
 	_photo_rect.position = PHOTO.position + Vector2(2, 2)
-	_photo_rect.size = PHOTO.size - Vector2(4, 2)   # 下边不留空：半身照的切口贴着框底，像证件照被框截住（留空的话切口悬在灰底上，很扎眼）
+	_photo_rect.size = PHOTO.size - Vector2(4, 4)   # 填满蓝底：半身照的切口贴着白边下沿，像证件照被框截住（留空的话切口悬在蓝底上，很扎眼）
 	_photo_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_photo_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_photo_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR   # 梗图保持高清，不像素化
@@ -405,6 +413,7 @@ func _build_detail() -> void:
 	_photo_q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_photo_q.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_photo_q.add_theme_font_size_override("font_size", 42)
+	_photo_hit = _hit(_detail, PHOTO, _open_zoom)              # 点照片放大看
 
 	for y in FIELDS_TOP:
 		_fields.append(_text(_detail, "", Vector2(FIELDS_X, y + 1), WHITE))
@@ -501,6 +510,8 @@ func show_detail(index: int) -> void:
 	_photo_rect.texture = tex
 	_photo_none.visible = tex == null and not m.get("hidden_photo", false)
 	_photo_q.visible = m.get("hidden_photo", false)
+	_photo_hit.visible = tex != null and not m.get("hidden_photo", false)
+	_close_zoom()
 	for i in _fields.size():
 		_fields[i].text = NightRules.archive_field(str(m.id), i, str(m.fields[i]))   # 今夜快讯「档案被人改过」
 	_fields[0].add_theme_color_override("font_color", MINT if always else WHITE)
@@ -516,7 +527,10 @@ func _set_tab(t: int) -> void:
 	var m: Dictionary = memes[current]
 	var lines: Array = [m.file, m.note, m.stats][t].duplicate()
 	if t == 2:
-		lines.append("声音样本：[ 播放 ]" if str(m.sound) != "" else "声音样本：未录入")
+		if m.has("people"):                          # 校园版：同学、工作人员没有声音样本，这一行是今晚的刷卡记录
+			lines.append("今晚刷卡：%s" % ((str(Game.swipes[m.id]) + " 已进校") if Game.swipes.has(m.id) else "还没刷过"))
+		else:
+			lines.append("声音样本：[ 播放 ]" if str(m.sound) != "" else "声音样本：未录入")
 		lines.append(Story.archive_line(str(m.id)))   # 来访记录（Shared/story.gd）：对照它进门说的话
 	_sample.visible = t == 2 and str(m.sound) != ""
 	if t == 0:
@@ -644,6 +658,75 @@ func _text(parent: Control, s: String, glyph_top: Vector2, color: Color) -> Labe
 
 
 # 一块能点的透明区域，悬停时鼠标变手。
+## 一张照片的相纸：r 是整张（含白边），photo 是里面蓝底那块（相对 r 的位置）。shadow：投影往右下错开几像素。
+func _photo_frame(parent: Control, r: Rect2, photo: Rect2, shadow: int) -> Control:
+	var c := Control.new()
+	c.position = r.position
+	c.size = r.size
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func() -> void:
+		var w := r.size.x
+		var h := r.size.y
+		c.draw_rect(Rect2(shadow, shadow, w, h), PAPER_SHADOW)
+		c.draw_rect(Rect2(0, 0, w, h), PAPER)
+		c.draw_rect(Rect2(0, 0, w, 1), PAPER_HI)
+		c.draw_rect(Rect2(0, 0, 1, h), PAPER_HI)
+		c.draw_rect(Rect2(0, h - 1, w, 1), PAPER_LO)
+		c.draw_rect(Rect2(w - 1, 0, 1, h), PAPER_LO)
+		c.draw_rect(photo, PHOTO_BG))
+	parent.add_child(c)
+	return c
+
+
+## 点详情页的照片：档案屏上压暗，中间一张放大的证件照（白边，下面写名字）。点哪里都收起来。
+## 放在档案屏里面（不是整个画面的特写），屏幕玻璃的扫描线、反光照样盖在上面，像在电脑上点开了大图。
+func _open_zoom() -> void:
+	if current < 0 or _photo_rect.texture == null:
+		return
+	if _zoom == null:
+		_zoom = Control.new()
+		_zoom.size = size
+		_zoom.mouse_filter = Control.MOUSE_FILTER_STOP
+		_zoom.gui_input.connect(func(e: InputEvent) -> void:
+			var mb := e as InputEventMouseButton
+			if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+				_zoom.accept_event()
+				Sfx.play(self, &"click")
+				_close_zoom())
+		var dim := ColorRect.new()
+		dim.size = size
+		dim.color = Color(0.02, 0.05, 0.04, 0.72)
+		dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_zoom.add_child(dim)
+		var paper := ZOOM_PHOTO + Vector2(ZOOM_BORDER * 2, ZOOM_BORDER + ZOOM_CAPTION)
+		var at := ((size - paper) * 0.5).floor()
+		_photo_frame(_zoom, Rect2(at, paper), Rect2(Vector2(ZOOM_BORDER, ZOOM_BORDER), ZOOM_PHOTO), 2)
+		_zoom_photo = TextureRect.new()
+		_zoom_photo.position = at + Vector2(ZOOM_BORDER, ZOOM_BORDER)
+		_zoom_photo.size = ZOOM_PHOTO
+		_zoom_photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_zoom_photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_zoom_photo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		_zoom_photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_zoom.add_child(_zoom_photo)
+		_zoom_name = _text(_zoom, "", Vector2(at.x, at.y + ZOOM_BORDER + ZOOM_PHOTO.y + 3), NAVY)
+		_zoom_name.size.x = paper.x
+		_zoom_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_zoom.visible = false
+		add_child(_zoom)
+	_zoom_photo.texture = _photo_rect.texture
+	_zoom_name.text = _fields[0].text
+	move_child(_zoom, -1)
+	_zoom.visible = true
+	_zoom.modulate.a = 0.0
+	create_tween().tween_property(_zoom, "modulate:a", 1.0, 0.12)
+
+
+func _close_zoom() -> void:
+	if _zoom != null:
+		_zoom.visible = false
+
+
 func _hit(parent: Control, r: Rect2, action: Callable) -> Control:
 	var c := Control.new()
 	c.position = r.position

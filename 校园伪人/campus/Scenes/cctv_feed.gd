@@ -498,10 +498,11 @@ func _gone(v: Dictionary) -> bool:
 
 
 ## 它主动问你一句，等你从 options 里选一个，返回选了哪个。
-func say(line: String, hold := 2.0) -> void:
+## color：字幕颜色，几个人轮流说话时用来分人（木木和三位 AI 姐姐）。
+func say(line: String, hold := 2.0, color := Color8(240, 240, 220)) -> void:
 	talking = true
 	_menu.visible = false
-	_caption.add_theme_color_override("font_color", Color8(240, 240, 220))
+	_caption.add_theme_color_override("font_color", color)
 	_caption.text = ""
 	for ch in line:
 		_caption.text += ch
@@ -513,11 +514,11 @@ func say(line: String, hold := 2.0) -> void:
 
 
 ## （prompt 见下）它自己说一句不用你选的话用 say()，说完停 hold 秒。
-func prompt(line: String, options: Array) -> String:
+func prompt(line: String, options: Array, color := Color8(240, 240, 220)) -> String:
 	talking = true
 	choosing = true
 	_menu.visible = false
-	_caption.add_theme_color_override("font_color", Color8(240, 240, 220))
+	_caption.add_theme_color_override("font_color", color)
 	_caption.text = ""
 	for ch in line:
 		_caption.text += ch
@@ -1389,12 +1390,12 @@ var _buffs: Label
 func _refresh_buffs() -> void:
 	var parts := []
 	if Game.has_buff("lookscan"):
-		parts.append("外貌检测仪→读数")
+		parts.append("读卡器升级→读数")
 	if Game.has_buff("liedetector"):
-		parts.append("测谎→字幕")
+		parts.append("心理热线→字幕")
 	for id: String in ["fake_id", "pardon"]:
 		if Game.has_buff(id):
-			parts.append("%s×%d" % [{"fake_id": "假证件", "pardon": "赦免令"}[id], int(Game.buffs[id])])
+			parts.append("%s×%d" % [{"fake_id": "检讨书", "pardon": "道歉信"}[id], int(Game.buffs[id])])
 	var was_empty := _buffs.text == ""
 	# 一样一行，后面几行和第一行的道具名对齐（「已激活：」正好四个全角字宽）
 	_buffs.text = ("已激活：" + "\n　　　　".join(parts)) if not parts.is_empty() else ""

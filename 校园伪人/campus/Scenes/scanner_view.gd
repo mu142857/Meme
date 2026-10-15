@@ -48,12 +48,12 @@ func _build() -> void:
 	_reading = _label("", Vector2(PAPER.position.x + 8, 148), LCD, 14, PAPER.size.x - 16)
 	if v.is_empty():
 		_mode = "flat"
-		_reading.text = "走廊里没人。"
+		_reading.text = "校门口没人。"
 	else:
 		_mode = str(v.get("emo", {}).get("mode", ""))
 		_read = _reading_of(v)
 		var base: Array = v.get("emo_base", [])
-		_label("档案情绪：" + (_fmt(base) if not base.is_empty() else "？"), Vector2(PAPER.position.x, 192), INK, 14, PAPER.size.x)
+		_label("卡上情绪：" + (_fmt(base) if not base.is_empty() else "？"), Vector2(PAPER.position.x, 192), INK, 14, PAPER.size.x)
 		var top := 0
 		for e: Array in _read:
 			top = maxi(top, int(e[1]))
@@ -94,7 +94,7 @@ func _reading_of(v: Dictionary) -> Array:
 		"human":
 			out = HUMAN[gen.rng.randi() % HUMAN.size()].duplicate(true)
 		"want":
-			out = [["渴望被归档", 100]]
+			out = [["渴望被放行", 100]]
 		"flat":
 			out = []
 		"off":

@@ -35,7 +35,81 @@ func _init() -> void:
 
 
 ## 一晚的来访者：count 位，不重复的梗，至少一个假的。must：今夜快讯点了名的梗，保证今晚会来（顺序照样打乱）。
+## 校园版：今晚各班安排（第二页「今晚安排表」）。同学说的进校理由要和自己班的安排对得上（假货可能说成别的，见 schedule_lie）。
+const ACTS := {
+	"晚自习": ["晚自习落了东西，回来拿。", "晚自习上完，作业本忘在教室了。"],
+	"竞赛": ["竞赛加训，刚结束。", "物理竞赛加训，老师拖堂了。"],
+	"校队": ["校队训练完了。", "篮球队加练，刚散。"],
+	"模考": ["模考刚考完。", "模考考完了，脑子是空的。"],
+	"实验": ["化学实验拖堂了。", "实验课做完了才让走。"],
+}
+const ACT_WEIGHT := {"晚自习": 6, "竞赛": 1, "校队": 1, "模考": 1, "实验": 1}
+const GRADES := ["高一", "高二", "高三"]
+
+
+func roll_timetable() -> Dictionary:
+	var t := {}
+	for g: String in GRADES:
+		var row := []
+		for i in 8:
+			var w := ACT_WEIGHT.duplicate()
+			if g == "高三":
+				w["模考"] = 4                        # 高三三天两头模考
+			var total := 0
+			for k: String in w:
+				total += int(w[k])
+			var r := rng.randi_range(1, total)
+			for k: String in w:
+				r -= int(w[k])
+				if r <= 0:
+					row.append(k)
+					break
+		t[g] = row
+	return t
+
+
+## 「高二(4)班」→ ["高二", 4]；不是这个格式的（工作人员、木木）返回空。
+static func class_of(v: Dictionary) -> Array:
+	var c := str(v.get("form", {}).get("cls", ""))
+	var a := c.find("(")
+	var b := c.find(")")
+	if a != 2 or b <= a + 1 or not c.substr(a + 1, b - a - 1).is_valid_int():
+		return []
+	return [c.left(2), int(c.substr(a + 1, b - a - 1))]
+
+
+## 同学的进校理由：按今晚自己班的安排说（问话「这么晚来学校干什么？」和请假条事由一起改）。
+func _schedule_reason(v: Dictionary) -> void:
+	if str(v.get("people", "")) != "学生" or Game.timetable.is_empty():
+		return
+	var gc := class_of(v)
+	if gc.is_empty():
+		return
+	var act: String = Game.timetable[gc[0]][gc[1] - 1]
+	v["schedule"] = act
+	_say_why(v, act)
+
+
+func _say_why(v: Dictionary, act: String) -> void:
+	var lines: Array = ACTS[act]
+	var why: String = lines[rng.randi() % lines.size()]
+	v.answers[Q_WHY] = why
+	if v.has("form"):
+		v.form["note"] = ["进校事由：", why]
+
+
+## 假货：说的是别的安排（自己班今晚没有这个）。
+func schedule_lie(v: Dictionary) -> void:
+	var mine := str(v.get("schedule", "晚自习"))
+	var others := ACTS.keys().filter(func(k: String) -> bool: return k != mine)
+	_say_why(v, others[rng.randi() % others.size()])
+
+
+const Q_WHY := "这么晚来学校干什么？"
+
+
 func night(count: int, night_no: int, must: Array = []) -> Array:
+	Game.timetable = roll_timetable()                # 先排好今晚的安排，同学照着说进校理由
 	# 校园版：来的主要是同学、工作人员；热梗伪人的梗角色（roster 里 meme_cameo）每天来一个当彩蛋
 	var people := roster.filter(func(r: Dictionary) -> bool: return not r.get("meme_cameo", false))
 	var cameos := roster.filter(func(r: Dictionary) -> bool: return r.get("meme_cameo", false))
@@ -55,7 +129,27 @@ func night(count: int, night_no: int, must: Array = []) -> Array:
 		any_fake = any_fake or fake
 		out.append(make(pool[i], fake, night_no))
 	out.shuffle()
+	_roll_swipes(out)
 	return out
+
+
+## 今晚的刷卡记录：几位不来门口的同学早就刷卡进校了（凑数，让记录不是空的）；
+## 冒用学生卡的假货（怪异 card_used），它的卡今晚已经被真身刷过一次。
+func _roll_swipes(tonight: Array) -> void:
+	Game.swipes = {}
+	var coming := tonight.map(func(v: Dictionary) -> String: return str(v.meme))
+	var others := roster.filter(func(r: Dictionary) -> bool: return r.has("people") and not str(r.meme) in coming)
+	others.shuffle()
+	for r: Dictionary in others.slice(0, 8):
+		Game.swipes[str(r.meme)] = _swipe_time()
+	for v: Dictionary in tonight:
+		if v.has("card_used"):
+			Game.swipes[str(v.meme)] = str(v.card_used)
+
+
+func _swipe_time() -> String:
+	var m := rng.randi_range(21 * 60, 25 * 60 + 59)      # 21:00 ～ 次日 01:59（监控是凌晨两点多）
+	return "%02d:%02d" % [(m / 60) % 24, m % 60]
 
 
 func make(base: Dictionary, fake: bool, night_no := 1) -> Dictionary:
@@ -151,7 +245,7 @@ static func _on_face(a: Dictionary) -> bool:
 
 ## 记下这个假货「说话有没有在骗你」「样子有没有不对」：商店里的测谎服务、外貌检测仪看这两个。
 static func _mark(v: Dictionary, picked: Array) -> void:
-	v["lies"] = picked.any(func(a: Dictionary) -> bool: return a.cat == "问话") \
+	v["lies"] = picked.any(func(a: Dictionary) -> bool: return a.cat == "问话" or a.cat == "安排表") \
 			or v.get("rule_tells", []).any(func(t: String) -> bool: return "大声" in t or "老的" in t or "来过" in t or "还没发生" in t) \
 			or v.get("look_modes", {}).values().any(func(m: String) -> bool: return m != "admit")   # 外貌照原样说、装傻
 	# 读数也算（作者 2026-10-12：比如没经过「未识别到人脸」直接出类型，外貌检测仪要报异常）。
@@ -202,6 +296,7 @@ func _fresh(base: Dictionary) -> Dictionary:
 	v.get("answers", {}).erase(Anomaly.Q_UNIT)      # 校园版没有单元，不问「你要去哪」
 	NightRules.apply_all(v, self)                   # 今夜快讯：嗓子哑、灯坏了……真身假货都先照规则来
 	Weather.dress(v, rng)                           # 下雨天：打伞，或者没打伞但说得出理由（Shared/weather.gd）
+	_schedule_reason(v)                             # 校园版：进校理由跟着今晚安排表
 	Story.assign(v, rng)                            # 来访剧情：第几次来、进门说什么（Data/story.json）
 	return v
 
@@ -250,7 +345,7 @@ const CATEGORY_WEIGHT := {"读数": 0.7, "单元": 0.6, "监控": 0.5, "冒牌":
 
 
 const CHECKLIST_CATS := ["问话", "测温", "情绪"]
-const DEEP_CATS := ["申请单", "关系", "声音", "读数", "单元", "冒牌"]
+const DEEP_CATS := ["请假条", "关系", "声音", "读数", "单元", "冒牌"]
 
 
 # ---------------------------------------------------------------------------
@@ -264,8 +359,8 @@ const DISGUISE_FROM := 26
 const SLIP_HINT_UNTIL := 14
 const EXCUSES := {
 	"temp_hot": {"from": 5, "slip": ["附条：", "一路跑过来的，", "体温可能偏高。"], "why": "体温偏高，附条写了一路跑过来的"},
-	"emo_panic": {"from": 7, "slip": ["附条：", "刚在走廊里", "被吓了一跳，", "可能有点慌。"], "why": "一阵阵慌张，附条写了刚被吓到"},
-	"date_fix": {"from": 9, "slip": ["附条：", "时间填错了，", "应为 %s。", "（已盖更正章）"], "why": "申请单时间填错过，附条更正后是对的"},
+	"emo_panic": {"from": 7, "slip": ["附条：", "刚在校门口", "被吓了一跳，", "可能有点慌。"], "why": "一阵阵慌张，附条写了刚被吓到"},
+	"date_fix": {"from": 9, "slip": ["附条：", "时间填错了，", "应为 %s。", "（已盖更正章）"], "why": "请假条时间填错过，附条更正后是对的"},
 }
 
 

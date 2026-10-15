@@ -39,21 +39,23 @@ const COIN_PER_RIGHT := 2
 ## 2026-10-13 判对一位改发 2 枚以后，管一晚的道具涨价（作者定的价）：假证件、赦免令 5，外貌检测仪 7，测谎服务 11，
 ## 撤销警告 12、每买一次贵 3 枚（UNWARN_STEP）。收藏品（瓜、写真、白班调令）不动，攒钱买它们快了一倍。
 const SHOP := [
-	{"id": "fake_id", "name": "假证件", "price": 5, "desc": "下一晚放走的第一个假货，馆长发现不了。"},
-	{"id": "pardon", "name": "赦免令", "price": 5, "desc": "下一晚封错的第一个真梗，可以放回来。"},
-	{"id": "lookscan", "name": "外貌检测仪", "price": 7, "desc": "下一晚每一位识别完，读数窗会再报一次外貌正不正常。前几天最好用。"},
-	{"id": "liedetector", "name": "测谎服务", "price": 11, "desc": "下一晚问话时，字幕后面直接标【说谎】或【真话】。越往后越值。"},
-	{"id": "unwarn", "name": "撤销一次警告", "price": 12, "desc": "馆长的警告减一。马上生效。每买一次贵 3 枚。"},
+	{"id": "fake_id", "name": "检讨书", "price": 5, "desc": "下一晚放走的第一个假货，交一份检讨书，校长不追究。"},
+	{"id": "pardon", "name": "道歉信", "price": 5, "desc": "下一晚拦错的第一个真人，写封道歉信，放回来，不记过。"},
+	{"id": "lookscan", "name": "读卡器升级", "price": 7, "desc": "下一晚每一位刷完卡，读数窗会再报一次长相正不正常。前几天最好用。"},
+	{"id": "liedetector", "name": "心理老师热线", "price": 11, "desc": "下一晚问话时，心理老师在电话那头听着，字幕后面直接标【说谎】或【真话】。越往后越值。"},
+	{"id": "unwarn", "name": "消处分申请", "price": 12, "desc": "校长的警告减一。马上生效。每交一次贵 3 枚。"},
 	# 商店第二页：收藏品（keep），买了一直留在手里（记在 owned），不管下一晚。max：最多买几个（0 = 不限）。
 	# 瓜：一局里买的第一个，瓜粒子真是金子做的，马上返 gold 枚硬币（15 买、拿回 20）；
 	# 以后再买都是生瓜蛋子，一枚不返（不然能无限刷钱）。
 	{"id": "melon", "name": "保熟的瓜", "price": 15, "keep": true, "max": 0, "gold": 20, "desc": "瓜皮和瓜粒子是金子做的。"},
 	{"id": "nailong_photo", "name": "奶龙写真", "price": 23, "keep": true, "max": 1, "desc": "限定版。照片有点糊。挂在仪器页墙上，点开看。"},
-	{"id": "dayshift", "name": "白班调令", "price": 200, "keep": true, "max": 1, "desc": "馆长签了字，生效日期那栏空着。买下来，两个排行榜上你的名字镀金。"},
+	{"id": "dayshift", "name": "转正通知", "price": 200, "keep": true, "max": 1, "desc": "门卫转事业编，校长签了字，生效日期那栏空着。买下来，两个排行榜上你的名字镀金。"},
 ]
 
 var night := 1
 var coins := 0
+var swipes := {}        # 校园版：今晚已经刷卡进过校的（学生卡 id -> "21:43"），学生卡「数值」页显示（VisitorGen.night 每晚生成）
+var timetable := {}     # 校园版：今晚各班的安排（"高一"/"高二"/"高三" -> 8 个班的安排），第二页夹子上的「今晚安排表」
 var buffs := {}          # 这一晚生效的道具：id -> 还剩几次（假证件、赦免令）/ true（测谎、外貌检测）
 var bought := {}         # 商店里买了、等下一晚生效的
 var owned := {}          # 买下的收藏品（瓜、奶龙写真、白班调令）：id -> 几个。一局里一直留着
@@ -107,7 +109,7 @@ static func visitors_for(n: int) -> int:
 ## 每一样带第二页上它自己的像素图（交班单上画成图标：没到日子是暗影，明晚就有了才亮起来）。
 ## 最后一样（原图透镜）解锁以后，交班单上的进度条换成天数榜的排名（Scenes/end_card.gd）。
 const GOALS := [[3, "测温枪", "res://Art/tools/tool_thermometer.png"], [5, "情绪扫描仪", "res://Art/tools/tool_emotion_scanner.png"],
-	[7, "电话", "res://Art/phone/phone_desk.png"], [8, "今夜快讯", "res://Art/boards/prop_paper_slip.png"],
+	[7, "电话", "res://Art/phone/phone_desk.png"], [8, "今晚快讯", "res://Art/boards/prop_paper_slip.png"],
 	[10, "原图透镜", "res://Art/tools/tool_magnifier.png"]]
 
 

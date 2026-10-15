@@ -3,7 +3,7 @@
   "id": "eye_glow_0",
   "name": "眼睛在发红光",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_color",
   "needs": [
    "eyes"
@@ -31,7 +31,7 @@
   "id": "eye_pulse_0",
   "name": "眼睛一闪一闪地发红光",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_color",
   "needs": [
    "eyes"
@@ -58,7 +58,7 @@
   "id": "eye_glow_1",
   "name": "眼睛在发绿光",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_color",
   "needs": [
    "eyes"
@@ -86,7 +86,7 @@
   "id": "eye_pulse_1",
   "name": "眼睛一闪一闪地发绿光",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_color",
   "needs": [
    "eyes"
@@ -113,7 +113,7 @@
   "id": "eye_glow_2",
   "name": "眼睛在发蓝光",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_color",
   "needs": [
    "eyes"
@@ -139,7 +139,7 @@
   "id": "eye_pulse_2",
   "name": "眼睛一闪一闪地发蓝光",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_color",
   "needs": [
    "eyes"
@@ -166,7 +166,7 @@
   "id": "eye_glow_3",
   "name": "眼睛在发白光",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_color",
   "needs": [
    "eyes"
@@ -194,7 +194,7 @@
   "id": "eye_pulse_3",
   "name": "眼睛一闪一闪地发白光",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_color",
   "needs": [
    "eyes"
@@ -221,7 +221,7 @@
   "id": "eye_glow_4",
   "name": "眼睛在发黄光",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_color",
   "needs": [
    "eyes"
@@ -247,7 +247,7 @@
   "id": "eye_pulse_4",
   "name": "眼睛一闪一闪地发黄光",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_color",
   "needs": [
    "eyes"
@@ -274,7 +274,7 @@
   "id": "eye_glow_5",
   "name": "眼睛在发紫光",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_color",
   "needs": [
    "eyes"
@@ -300,7 +300,7 @@
   "id": "eye_pulse_5",
   "name": "眼睛一闪一闪地发紫光",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_color",
   "needs": [
    "eyes"
@@ -327,7 +327,7 @@
   "id": "eye_glow_6",
   "name": "眼睛在发橙光",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_color",
   "needs": [
    "eyes"
@@ -353,7 +353,7 @@
   "id": "eye_pulse_6",
   "name": "眼睛一闪一闪地发橙光",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_color",
   "needs": [
    "eyes"
@@ -380,7 +380,7 @@
   "id": "eye_glow_7",
   "name": "眼睛在发青光",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_color",
   "needs": [
    "eyes"
@@ -406,7 +406,7 @@
   "id": "eye_pulse_7",
   "name": "眼睛一闪一闪地发青光",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_color",
   "needs": [
    "eyes"
@@ -433,7 +433,7 @@
   "id": "eye_glow_8",
   "name": "眼睛在发粉光",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_color",
   "needs": [
    "eyes"
@@ -459,7 +459,7 @@
   "id": "eye_pulse_8",
   "name": "眼睛一闪一闪地发粉光",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_color",
   "needs": [
    "eyes"
@@ -486,7 +486,7 @@
   "id": "eye_hollow",
   "name": "眼睛是两个黑洞",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_color",
   "needs": [
    "eyes"
@@ -503,7 +503,7 @@
   "id": "eye_white",
   "name": "眼睛全白，没有瞳孔",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_color",
   "needs": [
    "eyes"
@@ -520,7 +520,7 @@
   "id": "eye_tears_黑",
   "name": "眼睛下面淌着黑色的东西",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_tears",
   "needs": [
    "eyes"
@@ -548,7 +548,7 @@
   "id": "eye_tears_蓝",
   "name": "眼睛下面淌着蓝色的东西",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_tears",
   "needs": [
    "eyes"
@@ -576,7 +576,7 @@
   "id": "eye_tears_白",
   "name": "眼睛下面淌着白色的东西",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_tears",
   "needs": [
    "eyes"
@@ -602,9 +602,9 @@
  },
  {
   "id": "eye_big",
-  "name": "眼睛比档案里大很多",
+  "name": "眼睛比学生卡里大很多",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_size",
   "needs": [
    "eyes"
@@ -622,9 +622,9 @@
  },
  {
   "id": "eye_big_s",
-  "name": "眼睛比档案里大一点",
+  "name": "眼睛比学生卡里大一点",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_size",
   "needs": [
    "eyes"
@@ -644,7 +644,7 @@
   "id": "eye_small",
   "name": "眼睛缩成了小点",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_size",
   "needs": [
    "eyes"
@@ -662,9 +662,9 @@
  },
  {
   "id": "eye_small_s",
-  "name": "眼睛比档案里小一点",
+  "name": "眼睛比学生卡里小一点",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_size",
   "needs": [
    "eyes"
@@ -684,7 +684,7 @@
   "id": "eye_shift_往上挪了",
   "name": "眼睛往上挪了",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_pos",
   "needs": [
    "eyes2"
@@ -702,7 +702,7 @@
   "id": "eye_shift_往下挪了",
   "name": "眼睛往下挪了",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_pos",
   "needs": [
    "eyes2"
@@ -720,7 +720,7 @@
   "id": "eye_shift_往左挪了",
   "name": "眼睛往左挪了",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_pos",
   "needs": [
    "eyes2"
@@ -738,7 +738,7 @@
   "id": "eye_shift_往右挪了",
   "name": "眼睛往右挪了",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_pos",
   "needs": [
    "eyes2"
@@ -756,7 +756,7 @@
   "id": "eye_shift_歪到一边",
   "name": "眼睛歪到一边",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_pos",
   "needs": [
    "eyes2"
@@ -774,7 +774,7 @@
   "id": "eye_one",
   "name": "只剩一只眼",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_count",
   "needs": [
    "eyes2"
@@ -789,7 +789,7 @@
   "id": "eye_extra_forehead",
   "name": "额头上多了一只眼",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_count",
   "needs": [
    "eyes"
@@ -806,7 +806,7 @@
   "id": "eye_extra_cheek",
   "name": "脸颊上多了一只眼",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_count",
   "needs": [
    "eyes"
@@ -823,7 +823,7 @@
   "id": "eye_extra_chin",
   "name": "下巴上多了一只眼",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_count",
   "needs": [
    "eyes"
@@ -840,7 +840,7 @@
   "id": "eye_extra_crown",
   "name": "头顶上多了一只眼",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_count",
   "needs": [
    "eyes"
@@ -857,7 +857,7 @@
   "id": "eye_spin",
   "name": "眼睛里的东西在转",
   "cat": "眼睛",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "eye_size",
   "needs": [
    "eyes"
@@ -877,7 +877,7 @@
   "id": "mouth_dark",
   "name": "嘴里黑洞洞的",
   "cat": "嘴",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "mouth",
   "needs": [
    "mouth"
@@ -894,7 +894,7 @@
   "id": "hue_0_冷",
   "name": "颜色偏了一大截（偏冷）",
   "cat": "颜色",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "color",
   "needs": [
    "colorful"
@@ -916,7 +916,7 @@
   "id": "hue_0_暖",
   "name": "颜色偏了一大截（偏暖）",
   "cat": "颜色",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "color",
   "needs": [
    "colorful"
@@ -938,7 +938,7 @@
   "id": "hue_1_冷",
   "name": "颜色偏了不少（偏冷）",
   "cat": "颜色",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "color",
   "needs": [
    "colorful"
@@ -958,7 +958,7 @@
   "id": "hue_1_暖",
   "name": "颜色偏了不少（偏暖）",
   "cat": "颜色",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "color",
   "needs": [
    "colorful"
@@ -978,7 +978,7 @@
   "id": "hue_2_冷",
   "name": "颜色有点偏（偏冷）",
   "cat": "颜色",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "color",
   "needs": [
    "colorful"
@@ -998,7 +998,7 @@
   "id": "hue_2_暖",
   "name": "颜色有点偏（偏暖）",
   "cat": "颜色",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "color",
   "needs": [
    "colorful"
@@ -1018,7 +1018,7 @@
   "id": "gray",
   "name": "褪成了黑白",
   "cat": "颜色",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "color",
   "needs": [
    "colorful"
@@ -1035,7 +1035,7 @@
   "id": "gray_s",
   "name": "颜色发灰",
   "cat": "颜色",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "color",
   "needs": [
    "colorful"
@@ -1055,7 +1055,7 @@
   "id": "saturate",
   "name": "颜色鲜艳得刺眼",
   "cat": "颜色",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "color",
   "needs": [
    "colorful"
@@ -1075,7 +1075,7 @@
   "id": "invert",
   "name": "反色了",
   "cat": "颜色",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "color",
   "needs": [],
   "night": 1,
@@ -1090,7 +1090,7 @@
   "id": "posterize",
   "name": "颜色一块一块的，像劣质压缩",
   "cat": "颜色",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "quality",
   "needs": [],
   "night": 2,
@@ -1108,7 +1108,7 @@
   "id": "channel_swap",
   "name": "红绿蓝互换了",
   "cat": "颜色",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "color",
   "needs": [
    "colorful"
@@ -1125,7 +1125,7 @@
   "id": "tint_红",
   "name": "整个人泛着红色",
   "cat": "颜色",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "color",
   "needs": [],
   "night": 1,
@@ -1151,7 +1151,7 @@
   "id": "tint_绿",
   "name": "整个人泛着绿色",
   "cat": "颜色",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "color",
   "needs": [],
   "night": 1,
@@ -1177,7 +1177,7 @@
   "id": "tint_蓝",
   "name": "整个人泛着蓝色",
   "cat": "颜色",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "color",
   "needs": [],
   "night": 2,
@@ -1201,7 +1201,7 @@
   "id": "tint_紫",
   "name": "整个人泛着紫色",
   "cat": "颜色",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "color",
   "needs": [],
   "night": 2,
@@ -1225,7 +1225,7 @@
   "id": "tint_黄",
   "name": "整个人泛着黄色",
   "cat": "颜色",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "color",
   "needs": [],
   "night": 2,
@@ -1249,7 +1249,7 @@
   "id": "pale",
   "name": "惨白，没有颜色",
   "cat": "颜色",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "color",
   "needs": [],
   "night": 1,
@@ -1267,7 +1267,7 @@
   "id": "dark",
   "name": "整个人发黑",
   "cat": "颜色",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "color",
   "needs": [],
   "night": 1,
@@ -1285,7 +1285,7 @@
   "id": "mirror",
   "name": "左右反着站（整个人镜像）",
   "cat": "动作",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "symmetry",
   "needs": [
    "asym"
@@ -1300,7 +1300,7 @@
   "id": "sym_l",
   "name": "左右完全对称（左半边复制到右边）",
   "cat": "形状",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "symmetry",
   "needs": [
    "asym"
@@ -1315,7 +1315,7 @@
   "id": "sym_r",
   "name": "左右完全对称（右半边复制到左边）",
   "cat": "形状",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "symmetry",
   "needs": [
    "asym"
@@ -1330,7 +1330,7 @@
   "id": "upside",
   "name": "整个人倒立着",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "flip",
   "needs": [],
   "night": 1,
@@ -1344,7 +1344,7 @@
   "id": "warp_long",
   "name": "身子被拉长了",
   "cat": "形状",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "warp",
   "needs": [],
   "night": 1,
@@ -1368,9 +1368,9 @@
  },
  {
   "id": "warp_long_s",
-  "name": "身子比档案里长一点",
+  "name": "身子比学生卡里长一点",
   "cat": "形状",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "warp",
   "needs": [],
   "night": 3,
@@ -1394,7 +1394,7 @@
   "id": "squash",
   "name": "身子被压扁了",
   "cat": "形状",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "warp",
   "needs": [],
   "night": 1,
@@ -1420,7 +1420,7 @@
   "id": "twist",
   "name": "身子拧成了麻花",
   "cat": "形状",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "warp",
   "needs": [],
   "night": 2,
@@ -1438,7 +1438,7 @@
   "id": "lean_左",
   "name": "整个人往左歪着",
   "cat": "形状",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "warp",
   "needs": [],
   "night": 2,
@@ -1456,7 +1456,7 @@
   "id": "lean_右",
   "name": "整个人往右歪着",
   "cat": "形状",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "warp",
   "needs": [],
   "night": 2,
@@ -1474,7 +1474,7 @@
   "id": "wave",
   "name": "身子像水一样晃",
   "cat": "形状",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "distort",
   "needs": [],
   "night": 1,
@@ -1492,7 +1492,7 @@
   "id": "wave_s",
   "name": "身子在轻轻晃",
   "cat": "形状",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "distort",
   "needs": [],
   "night": 3,
@@ -1510,7 +1510,7 @@
   "id": "melt",
   "name": "下半截在往下化",
   "cat": "形状",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "distort",
   "needs": [],
   "night": 1,
@@ -1530,7 +1530,7 @@
   "id": "melt_s",
   "name": "下半截有点化开",
   "cat": "形状",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "distort",
   "needs": [],
   "night": 3,
@@ -1548,7 +1548,7 @@
   "id": "slices",
   "name": "身上一条条横着错开",
   "cat": "形状",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "distort",
   "needs": [],
   "night": 1,
@@ -1568,7 +1568,7 @@
   "id": "slices_s",
   "name": "身上有几条错开的缝",
   "cat": "形状",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "distort",
   "needs": [],
   "night": 3,
@@ -1586,7 +1586,7 @@
   "id": "pixelate",
   "name": "身体是马赛克",
   "cat": "形状",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "quality",
   "needs": [],
   "night": 1,
@@ -1604,7 +1604,7 @@
   "id": "pixelate_s",
   "name": "身体有点马赛克",
   "cat": "形状",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "quality",
   "needs": [],
   "night": 3,
@@ -1622,7 +1622,7 @@
   "id": "blur",
   "name": "身体糊了，背景却很清楚",
   "cat": "形状",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "quality",
   "needs": [],
   "night": 2,
@@ -1640,7 +1640,7 @@
   "id": "stain_黑_大块",
   "name": "身上有大块黑色污渍",
   "cat": "表面",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "stain",
   "needs": [],
   "night": 1,
@@ -1667,7 +1667,7 @@
   "id": "stain_黑_碎点",
   "name": "身上有碎点黑色污渍",
   "cat": "表面",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "stain",
   "needs": [],
   "night": 2,
@@ -1692,7 +1692,7 @@
   "id": "stain_蓝黑_大块",
   "name": "身上有大块蓝黑色污渍",
   "cat": "表面",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "stain",
   "needs": [],
   "night": 1,
@@ -1719,7 +1719,7 @@
   "id": "stain_蓝黑_碎点",
   "name": "身上有碎点蓝黑色污渍",
   "cat": "表面",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "stain",
   "needs": [],
   "night": 2,
@@ -1744,7 +1744,7 @@
   "id": "stain_墨绿_大块",
   "name": "身上有大块墨绿色污渍",
   "cat": "表面",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "stain",
   "needs": [],
   "night": 1,
@@ -1771,7 +1771,7 @@
   "id": "stain_墨绿_碎点",
   "name": "身上有碎点墨绿色污渍",
   "cat": "表面",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "stain",
   "needs": [],
   "night": 2,
@@ -1796,7 +1796,7 @@
   "id": "stain_紫黑_大块",
   "name": "身上有大块紫黑色污渍",
   "cat": "表面",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "stain",
   "needs": [],
   "night": 1,
@@ -1823,7 +1823,7 @@
   "id": "stain_紫黑_碎点",
   "name": "身上有碎点紫黑色污渍",
   "cat": "表面",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "stain",
   "needs": [],
   "night": 2,
@@ -1848,7 +1848,7 @@
   "id": "stain_褐_大块",
   "name": "身上有大块褐色污渍",
   "cat": "表面",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "stain",
   "needs": [],
   "night": 1,
@@ -1875,7 +1875,7 @@
   "id": "stain_褐_碎点",
   "name": "身上有碎点褐色污渍",
   "cat": "表面",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "stain",
   "needs": [],
   "night": 2,
@@ -1900,7 +1900,7 @@
   "id": "stain_灰白_大块",
   "name": "身上有大块灰白色污渍",
   "cat": "表面",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "stain",
   "needs": [],
   "night": 1,
@@ -1927,7 +1927,7 @@
   "id": "stain_灰白_碎点",
   "name": "身上有碎点灰白色污渍",
   "cat": "表面",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "stain",
   "needs": [],
   "night": 2,
@@ -1952,7 +1952,7 @@
   "id": "stripes_黑",
   "name": "身上多了黑色条纹",
   "cat": "表面",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "pattern",
   "needs": [],
   "night": 1,
@@ -1978,7 +1978,7 @@
   "id": "spots_黑",
   "name": "身上多了黑色圆点",
   "cat": "表面",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "pattern",
   "needs": [],
   "night": 1,
@@ -2004,7 +2004,7 @@
   "id": "stripes_白",
   "name": "身上多了白色条纹",
   "cat": "表面",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "pattern",
   "needs": [],
   "night": 1,
@@ -2030,7 +2030,7 @@
   "id": "spots_白",
   "name": "身上多了白色圆点",
   "cat": "表面",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "pattern",
   "needs": [],
   "night": 1,
@@ -2056,7 +2056,7 @@
   "id": "stripes_红",
   "name": "身上多了红色条纹",
   "cat": "表面",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "pattern",
   "needs": [],
   "night": 1,
@@ -2082,7 +2082,7 @@
   "id": "spots_红",
   "name": "身上多了红色圆点",
   "cat": "表面",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "pattern",
   "needs": [],
   "night": 1,
@@ -2108,7 +2108,7 @@
   "id": "stripes_蓝",
   "name": "身上多了蓝色条纹",
   "cat": "表面",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "pattern",
   "needs": [],
   "night": 1,
@@ -2134,7 +2134,7 @@
   "id": "spots_蓝",
   "name": "身上多了蓝色圆点",
   "cat": "表面",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "pattern",
   "needs": [],
   "night": 1,
@@ -2160,7 +2160,7 @@
   "id": "cracks",
   "name": "身上全是裂纹",
   "cat": "表面",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "pattern",
   "needs": [],
   "night": 1,
@@ -2178,9 +2178,9 @@
  },
  {
   "id": "holes",
-  "name": "身上有洞，能看见后面的走廊",
+  "name": "身上有洞，能看见后面的校门口",
   "cat": "表面",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "see",
   "needs": [],
   "night": 1,
@@ -2200,7 +2200,7 @@
   "id": "holes_s",
   "name": "身上有几个小洞",
   "cat": "表面",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "see",
   "needs": [],
   "night": 3,
@@ -2218,7 +2218,7 @@
   "id": "fade",
   "name": "半透明，能看见后面",
   "cat": "表面",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "see",
   "needs": [],
   "night": 1,
@@ -2236,7 +2236,7 @@
   "id": "fade_s",
   "name": "有点透明",
   "cat": "表面",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "see",
   "needs": [],
   "night": 3,
@@ -2254,7 +2254,7 @@
   "id": "ghost_左边",
   "name": "左边多了一个重影",
   "cat": "表面",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "see",
   "needs": [],
   "night": 1,
@@ -2278,7 +2278,7 @@
   "id": "ghost_右边",
   "name": "右边多了一个重影",
   "cat": "表面",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "see",
   "needs": [],
   "night": 1,
@@ -2302,7 +2302,7 @@
   "id": "ghost_上面",
   "name": "上面多了一个重影",
   "cat": "表面",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "see",
   "needs": [],
   "night": 1,
@@ -2326,7 +2326,7 @@
   "id": "outline_红",
   "name": "身体边缘发红光",
   "cat": "表面",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "outline",
   "needs": [],
   "night": 1,
@@ -2352,7 +2352,7 @@
   "id": "outline_白",
   "name": "身体边缘发白光",
   "cat": "表面",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "outline",
   "needs": [],
   "night": 1,
@@ -2378,7 +2378,7 @@
   "id": "outline_绿",
   "name": "身体边缘发绿光",
   "cat": "表面",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "outline",
   "needs": [],
   "night": 1,
@@ -2404,7 +2404,7 @@
   "id": "outline_紫",
   "name": "身体边缘发紫光",
   "cat": "表面",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "outline",
   "needs": [],
   "night": 1,
@@ -2430,7 +2430,7 @@
   "id": "static_skin",
   "name": "身上是雪花点",
   "cat": "表面",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "pattern",
   "needs": [],
   "night": 1,
@@ -2450,7 +2450,7 @@
   "id": "scan_skin",
   "name": "身上有自己的扫描线，像屏幕里的屏幕",
   "cat": "表面",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "pattern",
   "needs": [],
   "night": 2,
@@ -2468,7 +2468,7 @@
   "id": "pulse",
   "name": "身上一明一暗地闪",
   "cat": "表面",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "outline",
   "needs": [],
   "night": 1,
@@ -2486,7 +2486,7 @@
   "id": "no_shadow",
   "name": "脚下没有影子",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "shadow",
   "needs": [
    "stands"
@@ -2501,7 +2501,7 @@
   "id": "shadow_side",
   "name": "影子歪到了一边",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "shadow",
   "needs": [
    "stands"
@@ -2521,7 +2521,7 @@
   "id": "two_shadows",
   "name": "脚下有两个影子",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "shadow",
   "needs": [
    "stands"
@@ -2537,7 +2537,7 @@
   "id": "hover",
   "name": "脚离开了地面，飘着",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "height",
   "needs": [
    "stands"
@@ -2558,7 +2558,7 @@
   "id": "hover_s",
   "name": "脚好像没踩到地",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "height",
   "needs": [
    "stands"
@@ -2578,7 +2578,7 @@
   "id": "sink",
   "name": "下半截陷进了地里",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "height",
   "needs": [
    "stands"
@@ -2599,7 +2599,7 @@
   "id": "shake",
   "name": "一直在发抖",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "motion",
   "needs": [],
   "night": 1,
@@ -2618,7 +2618,7 @@
   "id": "shake_s",
   "name": "有点发抖",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "motion",
   "needs": [],
   "night": 3,
@@ -2636,7 +2636,7 @@
   "id": "sway",
   "name": "整个人左右摇",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "motion",
   "needs": [],
   "night": 1,
@@ -2654,7 +2654,7 @@
   "id": "tilt_l",
   "name": "整个人斜着站",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "motion",
   "needs": [],
   "night": 1,
@@ -2672,7 +2672,7 @@
   "id": "tilt_r",
   "name": "整个人斜着站（另一边）",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "motion",
   "needs": [],
   "night": 1,
@@ -2690,7 +2690,7 @@
   "id": "fast_breath",
   "name": "喘得很快",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "breath",
   "needs": [],
   "night": 1,
@@ -2708,7 +2708,7 @@
   "id": "flicker",
   "name": "时不时消失一下",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "flicker",
   "needs": [],
   "night": 1,
@@ -2727,7 +2727,7 @@
   "id": "flicker_s",
   "name": "偶尔闪一下",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "flicker",
   "needs": [],
   "night": 3,
@@ -2745,7 +2745,7 @@
   "id": "teleport",
   "name": "一会儿在这一会儿在那，瞬移",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "flicker",
   "needs": [],
   "night": 1,
@@ -2759,7 +2759,7 @@
   "id": "turn_talk",
   "name": "一说话就转过身去",
   "cat": "动作",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "motion",
   "needs": [
    "asym"
@@ -2774,7 +2774,7 @@
   "id": "scale_pulse",
   "name": "身子一胀一缩",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "breath",
   "needs": [],
   "night": 1,
@@ -2792,7 +2792,7 @@
   "id": "frozen_loop",
   "name": "本该一直动，现在一动不动",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "breath",
   "needs": [
    "loop"
@@ -2807,7 +2807,7 @@
   "id": "loop_fast",
   "name": "动作快得不正常",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "breath",
   "needs": [
    "loop"
@@ -2827,7 +2827,7 @@
   "id": "creep",
   "name": "一直在慢慢往前凑",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "height",
   "needs": [
    "stands"
@@ -2842,7 +2842,7 @@
   "id": "pitch_hi",
   "name": "声音尖得不对",
   "cat": "声音",
-  "check": "对照档案里的声音样本",
+  "check": "对照学生卡里的声音样本",
   "group": "pitch",
   "needs": [
    "voice"
@@ -2862,7 +2862,7 @@
   "id": "pitch_hi_s",
   "name": "声音比样本尖一点",
   "cat": "声音",
-  "check": "对照档案里的声音样本",
+  "check": "对照学生卡里的声音样本",
   "group": "pitch",
   "needs": [
    "voice"
@@ -2882,7 +2882,7 @@
   "id": "pitch_lo",
   "name": "声音闷得发沉",
   "cat": "声音",
-  "check": "对照档案里的声音样本",
+  "check": "对照学生卡里的声音样本",
   "group": "pitch",
   "needs": [
    "voice"
@@ -2902,7 +2902,7 @@
   "id": "pitch_lo_s",
   "name": "声音比样本低一点",
   "cat": "声音",
-  "check": "对照档案里的声音样本",
+  "check": "对照学生卡里的声音样本",
   "group": "pitch",
   "needs": [
    "voice"
@@ -2922,7 +2922,7 @@
   "id": "echo",
   "name": "声音有回声",
   "cat": "声音",
-  "check": "对照档案里的声音样本",
+  "check": "对照学生卡里的声音样本",
   "group": "voice_fx",
   "needs": [
    "voice"
@@ -2937,7 +2937,7 @@
   "id": "reverb",
   "name": "声音像在空房间里",
   "cat": "声音",
-  "check": "对照档案里的声音样本",
+  "check": "对照学生卡里的声音样本",
   "group": "voice_fx",
   "needs": [
    "voice"
@@ -2952,7 +2952,7 @@
   "id": "distort",
   "name": "声音破了，沙沙的",
   "cat": "声音",
-  "check": "对照档案里的声音样本",
+  "check": "对照学生卡里的声音样本",
   "group": "voice_fx",
   "needs": [
    "voice"
@@ -2967,7 +2967,7 @@
   "id": "muffled",
   "name": "声音像隔着墙",
   "cat": "声音",
-  "check": "对照档案里的声音样本",
+  "check": "对照学生卡里的声音样本",
   "group": "voice_fx",
   "needs": [
    "voice"
@@ -2982,7 +2982,7 @@
   "id": "phone",
   "name": "声音像从电话里出来的",
   "cat": "声音",
-  "check": "对照档案里的声音样本",
+  "check": "对照学生卡里的声音样本",
   "group": "voice_fx",
   "needs": [
    "voice"
@@ -2997,7 +2997,7 @@
   "id": "double",
   "name": "有两个声音叠在一起",
   "cat": "声音",
-  "check": "对照档案里的声音样本",
+  "check": "对照学生卡里的声音样本",
   "group": "voice_fx",
   "needs": [
    "voice"
@@ -3012,7 +3012,7 @@
   "id": "stutter",
   "name": "声音一卡一卡地重复",
   "cat": "声音",
-  "check": "对照档案里的声音样本",
+  "check": "对照学生卡里的声音样本",
   "group": "voice_time",
   "needs": [
    "voice"
@@ -3027,7 +3027,7 @@
   "id": "late",
   "name": "嘴动了半天才出声",
   "cat": "声音",
-  "check": "对照档案里的声音样本",
+  "check": "对照学生卡里的声音样本",
   "group": "voice_time",
   "needs": [
    "voice"
@@ -3047,7 +3047,7 @@
   "id": "cut",
   "name": "声音说到一半断了",
   "cat": "声音",
-  "check": "对照档案里的声音样本",
+  "check": "对照学生卡里的声音样本",
   "group": "voice_time",
   "needs": [
    "voice"
@@ -3062,7 +3062,7 @@
   "id": "silent",
   "name": "该出声的时候没声音",
   "cat": "声音",
-  "check": "对照档案里的声音样本",
+  "check": "对照学生卡里的声音样本",
   "group": "voice_swap",
   "needs": [
    "voice"
@@ -3075,9 +3075,9 @@
  },
  {
   "id": "voice_other",
-  "name": "声音是别的梗的",
+  "name": "声音是别人的",
   "cat": "声音",
-  "check": "对照档案里的声音样本",
+  "check": "对照学生卡里的声音样本",
   "group": "voice_swap",
   "needs": [
    "voice"
@@ -3092,7 +3092,7 @@
   "id": "voice_fake",
   "name": "声音是冒牌货的",
   "cat": "声音",
-  "check": "对照档案里的声音样本",
+  "check": "对照学生卡里的声音样本",
   "group": "voice_swap",
   "needs": [
    "fake_voice"
@@ -3105,9 +3105,9 @@
  },
  {
   "id": "talk_name_other",
-  "name": "报的名字是别的梗",
+  "name": "报的名字是别人",
   "cat": "问话",
-  "check": "对照档案名字",
+  "check": "对照学生卡名字",
   "group": "talk_name",
   "needs": [
    "q:叫什么名字？哪个班的？"
@@ -3122,7 +3122,7 @@
   "id": "talk_name_typo",
   "name": "报的名字错了一个字",
   "cat": "问话",
-  "check": "对照档案名字",
+  "check": "对照学生卡名字",
   "group": "talk_name",
   "needs": [
    "q:叫什么名字？哪个班的？"
@@ -3135,9 +3135,9 @@
  },
  {
   "id": "talk_quote_other",
-  "name": "报名时说的是别的梗的台词",
+  "name": "报名时说的是别人的台词",
   "cat": "问话",
-  "check": "对照档案口头禅",
+  "check": "对照学生卡口头禅",
   "group": "talk_name",
   "needs": [
    "q:叫什么名字？哪个班的？"
@@ -3150,9 +3150,9 @@
  },
  {
   "id": "talk_date",
-  "name": "走红时间答错了",
+  "name": "入学时间答错了",
   "cat": "问话",
-  "check": "对照档案走红时间",
+  "check": "对照学生卡入学时间",
   "group": "talk_date",
   "needs": [
    "q:哪年哪月来这个学校的？"
@@ -3165,9 +3165,9 @@
  },
  {
   "id": "talk_date_s",
-  "name": "走红时间差了一点",
+  "name": "入学时间差了一点",
   "cat": "问话",
-  "check": "对照档案走红时间",
+  "check": "对照学生卡入学时间",
   "group": "talk_date",
   "needs": [
    "q:哪年哪月来这个学校的？"
@@ -3180,9 +3180,9 @@
  },
  {
   "id": "talk_from_other",
-  "name": "说的来历是别的梗的",
+  "name": "说的来历是别人的",
   "cat": "问话",
-  "check": "对照档案备注",
+  "check": "对照学生卡备注",
   "group": "talk_from",
   "needs": [
    "q:从哪来的？"
@@ -3197,7 +3197,7 @@
   "id": "talk_echo",
   "name": "问什么就重复什么",
   "cat": "问话",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "talk_style",
   "needs": [],
   "night": 1,
@@ -3211,7 +3211,7 @@
   "id": "talk_service",
   "name": "一股客服腔",
   "cat": "问话",
-  "check": "对照档案口头禅",
+  "check": "对照学生卡口头禅",
   "group": "talk_style",
   "needs": [],
   "night": 1,
@@ -3224,7 +3224,7 @@
   "id": "talk_reverse",
   "name": "话是倒着说的",
   "cat": "问话",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "talk_style",
   "needs": [],
   "night": 1,
@@ -3238,7 +3238,7 @@
   "id": "talk_real",
   "name": "每句都要加一句「我是真的」",
   "cat": "问话",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "talk_style",
   "needs": [],
   "night": 1,
@@ -3251,7 +3251,7 @@
   "id": "talk_dots",
   "name": "问什么都只回「……」",
   "cat": "问话",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "talk_style",
   "needs": [],
   "night": 2,
@@ -3265,7 +3265,7 @@
   "id": "talk_fast",
   "name": "话一下子全冒出来，不像在说",
   "cat": "问话",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "talk_speed",
   "needs": [],
   "night": 1,
@@ -3278,7 +3278,7 @@
   "id": "talk_slow",
   "name": "每个字都隔很久",
   "cat": "问话",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "talk_speed",
   "needs": [],
   "night": 2,
@@ -3291,7 +3291,7 @@
   "id": "talk_pause",
   "name": "问完要愣很久才答",
   "cat": "问话",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "talk_speed",
   "needs": [],
   "night": 2,
@@ -3309,7 +3309,7 @@
   "id": "talk_shuffle",
   "name": "答的不是你问的那句",
   "cat": "问话",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "talk_style",
   "needs": [],
   "night": 1,
@@ -3322,7 +3322,7 @@
   "id": "talk_unit",
   "name": "说要去的单元不对",
   "cat": "问话",
-  "check": "对照档案类型对应的单元",
+  "check": "对照学生卡类型对应的单元",
   "group": "unit",
   "needs": [
    "q:你要去哪？"
@@ -3333,9 +3333,9 @@
  },
  {
   "id": "read_kind",
-  "name": "识别类型和档案对不上",
+  "name": "识别类型和学生卡对不上",
   "cat": "读数",
-  "check": "对照档案类型",
+  "check": "对照学生卡类型",
   "group": "read_kind",
   "needs": [],
   "night": 1,
@@ -3348,7 +3348,7 @@
   "id": "read_flash",
   "name": "读数闪过一下「识别到人脸」",
   "cat": "读数",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "read_extra",
   "needs": [],
   "night": 2,
@@ -3361,7 +3361,7 @@
   "id": "read_stuck",
   "name": "读数一直卡在「识别中」",
   "cat": "读数",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "read_extra",
   "needs": [],
   "night": 1,
@@ -3374,7 +3374,7 @@
   "id": "read_garble",
   "name": "识别类型是乱码",
   "cat": "读数",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "read_kind",
   "needs": [],
   "night": 1,
@@ -3388,7 +3388,7 @@
   "id": "read_double",
   "name": "识别类型在两个之间来回跳",
   "cat": "读数",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "read_kind",
   "needs": [],
   "night": 2,
@@ -3399,9 +3399,9 @@
  },
  {
   "id": "form_name_typo",
-  "name": "申请单上名字错了一个字",
-  "cat": "申请单",
-  "check": "对照档案名字",
+  "name": "请假条上名字错了一个字",
+  "cat": "请假条",
+  "check": "对照学生卡名字",
   "group": "form_name",
   "needs": [],
   "night": 2,
@@ -3412,9 +3412,9 @@
  },
  {
   "id": "form_name_other",
-  "name": "申请单上写的是别的梗的名字",
-  "cat": "申请单",
-  "check": "对照档案名字",
+  "name": "请假条上写的是别人的名字",
+  "cat": "请假条",
+  "check": "对照学生卡名字",
   "group": "form_name",
   "needs": [],
   "night": 1,
@@ -3425,9 +3425,9 @@
  },
  {
   "id": "form_date",
-  "name": "申请单上走红时间不对",
-  "cat": "申请单",
-  "check": "对照档案走红时间",
+  "name": "请假条上入学时间不对",
+  "cat": "请假条",
+  "check": "对照学生卡入学时间",
   "group": "form_date",
   "needs": [],
   "night": 1,
@@ -3438,9 +3438,9 @@
  },
  {
   "id": "form_date_s",
-  "name": "申请单上走红时间差了一点（一个月或一年）",
-  "cat": "申请单",
-  "check": "对照档案走红时间",
+  "name": "请假条上入学时间差了一点（一个月或一年）",
+  "cat": "请假条",
+  "check": "对照学生卡入学时间",
   "group": "form_date",
   "needs": [],
   "night": 3,
@@ -3451,9 +3451,9 @@
  },
  {
   "id": "form_fix_wrong",
-  "name": "附条更正了走红时间，可更正后的还是和档案对不上",
-  "cat": "申请单",
-  "check": "对照档案走红时间",
+  "name": "附条更正了入学时间，可更正后的还是和学生卡对不上",
+  "cat": "请假条",
+  "check": "对照学生卡入学时间",
   "group": "form_date",
   "needs": [
    "num_date"
@@ -3466,9 +3466,9 @@
  },
  {
   "id": "form_kind",
-  "name": "申请单上类型不对",
-  "cat": "申请单",
-  "check": "对照档案类型",
+  "name": "请假条上类型不对",
+  "cat": "请假条",
+  "check": "对照学生卡类型",
   "group": "form_kind",
   "needs": [],
   "night": 1,
@@ -3479,9 +3479,9 @@
  },
  {
   "id": "form_unit",
-  "name": "申请单上前往单元不对",
-  "cat": "申请单",
-  "check": "对照档案类型对应的单元",
+  "name": "请假条上前往单元不对",
+  "cat": "请假条",
+  "check": "对照学生卡类型对应的单元",
   "group": "unit",
   "needs": [],
   "night": 1,
@@ -3490,9 +3490,9 @@
  },
  {
   "id": "form_photo_mirror",
-  "name": "申请单照片左右反了",
-  "cat": "申请单",
-  "check": "对照档案照片",
+  "name": "请假条照片左右反了",
+  "cat": "请假条",
+  "check": "对照学生卡照片",
   "group": "form_photo",
   "needs": [
    "asym"
@@ -3505,9 +3505,9 @@
  },
  {
   "id": "form_photo_hue",
-  "name": "申请单照片颜色不对",
-  "cat": "申请单",
-  "check": "对照档案照片",
+  "name": "请假条照片颜色不对",
+  "cat": "请假条",
+  "check": "对照学生卡照片",
   "group": "form_photo",
   "needs": [
    "colorful"
@@ -3520,9 +3520,9 @@
  },
  {
   "id": "form_photo_none",
-  "name": "申请单上没贴照片",
-  "cat": "申请单",
-  "check": "对照馆规（软木板上）",
+  "name": "请假条上没贴照片",
+  "cat": "请假条",
+  "check": "对照校规（软木板上）",
   "group": "form_photo",
   "needs": [],
   "night": 1,
@@ -3533,9 +3533,9 @@
  },
  {
   "id": "form_photo_other",
-  "name": "申请单照片是别的梗",
-  "cat": "申请单",
-  "check": "对照档案照片",
+  "name": "请假条照片是别人",
+  "cat": "请假条",
+  "check": "对照学生卡照片",
   "group": "form_photo",
   "needs": [],
   "night": 1,
@@ -3546,9 +3546,9 @@
  },
  {
   "id": "form_from_other",
-  "name": "申请单上来历写的是别的梗的",
-  "cat": "申请单",
-  "check": "对照档案备注",
+  "name": "请假条上来历写的是别人的",
+  "cat": "请假条",
+  "check": "对照学生卡备注",
   "group": "form_from",
   "needs": [],
   "night": 1,
@@ -3559,9 +3559,9 @@
  },
  {
   "id": "wrong_unit",
-  "name": "走错了单元（监控里是别的单元的走廊）",
+  "name": "走错了单元（监控里是别的单元的校门口）",
   "cat": "单元",
-  "check": "对照档案类型对应的单元",
+  "check": "对照学生卡类型对应的单元",
   "group": "unit",
   "needs": [],
   "night": 1,
@@ -3572,7 +3572,7 @@
   "id": "fake_pose",
   "name": "长得不对，是冒牌货",
   "cat": "冒牌",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "pose",
   "needs": [
    "fake_pose"
@@ -3587,9 +3587,9 @@
  },
  {
   "id": "detail_swap",
-  "name": "身上的东西和档案照片不一样",
+  "name": "身上的东西和学生卡照片不一样",
   "cat": "冒牌",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "swap",
   "needs": [
    "swap"
@@ -3606,7 +3606,7 @@
   "id": "detail_swap_s",
   "name": "身上少了点东西",
   "cat": "冒牌",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "swap",
   "needs": [
    "swap_s"
@@ -3621,7 +3621,7 @@
   "id": "talk_name_half",
   "name": "名字只报了一半",
   "cat": "问话",
-  "check": "对照档案名字",
+  "check": "对照学生卡名字",
   "group": "talk_name",
   "needs": [
    "q:叫什么名字？哪个班的？"
@@ -3636,7 +3636,7 @@
   "id": "talk_name_suffix",
   "name": "名字后面多了个「二号」",
   "cat": "问话",
-  "check": "对照档案名字",
+  "check": "对照学生卡名字",
   "group": "talk_name",
   "needs": [
    "q:叫什么名字？哪个班的？"
@@ -3651,7 +3651,7 @@
   "id": "talk_name_rev",
   "name": "名字是倒着报的",
   "cat": "问话",
-  "check": "对照档案名字",
+  "check": "对照学生卡名字",
   "group": "talk_name",
   "needs": [
    "q:叫什么名字？哪个班的？"
@@ -3666,7 +3666,7 @@
   "id": "talk_name_dunno",
   "name": "连自己叫什么都说不上来",
   "cat": "问话",
-  "check": "对照档案名字",
+  "check": "对照学生卡名字",
   "group": "talk_name",
   "needs": [
    "q:叫什么名字？哪个班的？"
@@ -3681,7 +3681,7 @@
   "id": "talk_quote_typo",
   "name": "报名时台词错了一个字",
   "cat": "问话",
-  "check": "对照档案口头禅",
+  "check": "对照学生卡口头禅",
   "group": "talk_name",
   "needs": [
    "q:叫什么名字？哪个班的？",
@@ -3697,7 +3697,7 @@
   "id": "talk_quote_half",
   "name": "报名只说了一半",
   "cat": "问话",
-  "check": "对照档案口头禅",
+  "check": "对照学生卡口头禅",
   "group": "talk_name",
   "needs": [
    "q:叫什么名字？哪个班的？",
@@ -3713,7 +3713,7 @@
   "id": "talk_quote_twice",
   "name": "报名的话说了两遍还加了句「对吧」",
   "cat": "问话",
-  "check": "对照档案口头禅",
+  "check": "对照学生卡口头禅",
   "group": "talk_name",
   "needs": [
    "q:叫什么名字？哪个班的？",
@@ -3729,7 +3729,7 @@
   "id": "talk_quote_explain",
   "name": "报完名还解释了一番",
   "cat": "问话",
-  "check": "对照档案口头禅",
+  "check": "对照学生卡口头禅",
   "group": "talk_name",
   "needs": [
    "q:叫什么名字？哪个班的？",
@@ -3745,7 +3745,7 @@
   "id": "talk_date_future",
   "name": "说自己是明年火的",
   "cat": "问话",
-  "check": "对照档案走红时间",
+  "check": "对照学生卡入学时间",
   "group": "talk_date",
   "needs": [
    "q:哪年哪月来这个学校的？"
@@ -3760,7 +3760,7 @@
   "id": "talk_date_old",
   "name": "说自己二十多年前就火了",
   "cat": "问话",
-  "check": "对照档案走红时间",
+  "check": "对照学生卡入学时间",
   "group": "talk_date",
   "needs": [
    "q:哪年哪月来这个学校的？"
@@ -3773,9 +3773,9 @@
  },
  {
   "id": "talk_date_vague",
-  "name": "走红时间说得含含糊糊",
+  "name": "入学时间说得含含糊糊",
   "cat": "问话",
-  "check": "对照档案走红时间",
+  "check": "对照学生卡入学时间",
   "group": "talk_date",
   "needs": [
    "q:哪年哪月来这个学校的？"
@@ -3790,7 +3790,7 @@
   "id": "talk_date_bad",
   "name": "说了一个不存在的月份",
   "cat": "问话",
-  "check": "对照档案走红时间",
+  "check": "对照学生卡入学时间",
   "group": "talk_date",
   "needs": [
    "q:哪年哪月来这个学校的？"
@@ -3805,7 +3805,7 @@
   "id": "talk_from_vague",
   "name": "来历只说「网上」",
   "cat": "问话",
-  "check": "对照档案备注",
+  "check": "对照学生卡备注",
   "group": "talk_from",
   "needs": [
    "q:从哪来的？"
@@ -3820,7 +3820,7 @@
   "id": "talk_from_ai",
   "name": "说自己是被生成出来的",
   "cat": "问话",
-  "check": "对照档案备注",
+  "check": "对照学生卡备注",
   "group": "talk_from",
   "needs": [
    "q:从哪来的？"
@@ -3835,7 +3835,7 @@
   "id": "talk_robot",
   "name": "每句话前面都加「回答：」",
   "cat": "问话",
-  "check": "对照馆规（软木板上）、档案口头禅",
+  "check": "对照校规（软木板上）、学生卡口头禅",
   "group": "talk_style",
   "needs": [],
   "night": 1,
@@ -3848,7 +3848,7 @@
   "id": "talk_third",
   "name": "用第三人称说自己",
   "cat": "问话",
-  "check": "对照馆规（软木板上）、档案口头禅",
+  "check": "对照校规（软木板上）、学生卡口头禅",
   "group": "talk_style",
   "needs": [],
   "night": 1,
@@ -3861,7 +3861,7 @@
   "id": "talk_askback",
   "name": "反问你「你猜？」",
   "cat": "问话",
-  "check": "对照馆规（软木板上）、档案口头禅",
+  "check": "对照校规（软木板上）、学生卡口头禅",
   "group": "talk_style",
   "needs": [],
   "night": 1,
@@ -3874,7 +3874,7 @@
   "id": "talk_hehe",
   "name": "每句都先「嘿嘿」",
   "cat": "问话",
-  "check": "对照馆规（软木板上）、档案口头禅",
+  "check": "对照校规（软木板上）、学生卡口头禅",
   "group": "talk_style",
   "needs": [],
   "night": 1,
@@ -3887,7 +3887,7 @@
   "id": "talk_sigh",
   "name": "每句都先叹气",
   "cat": "问话",
-  "check": "对照馆规（软木板上）、档案口头禅",
+  "check": "对照校规（软木板上）、学生卡口头禅",
   "group": "talk_style",
   "needs": [],
   "night": 2,
@@ -3900,7 +3900,7 @@
   "id": "talk_same",
   "name": "问什么都答同一句",
   "cat": "问话",
-  "check": "对照馆规（软木板上）、档案口头禅",
+  "check": "对照校规（软木板上）、学生卡口头禅",
   "group": "talk_style",
   "needs": [],
   "night": 1,
@@ -3913,7 +3913,7 @@
   "id": "talk_unsure",
   "name": "每句结尾都是「……吧？」",
   "cat": "问话",
-  "check": "对照馆规（软木板上）、档案口头禅",
+  "check": "对照校规（软木板上）、学生卡口头禅",
   "group": "talk_style",
   "needs": [],
   "night": 2,
@@ -3926,7 +3926,7 @@
   "id": "talk_disclaimer",
   "name": "开口先说「作为一个梗，」",
   "cat": "问话",
-  "check": "对照馆规（软木板上）、档案口头禅",
+  "check": "对照校规（软木板上）、学生卡口头禅",
   "group": "talk_style",
   "needs": [],
   "night": 1,
@@ -3939,7 +3939,7 @@
   "id": "talk_bracket",
   "name": "话外面套着方括号，像在念稿",
   "cat": "问话",
-  "check": "对照馆规（软木板上）、档案口头禅",
+  "check": "对照校规（软木板上）、学生卡口头禅",
   "group": "talk_style",
   "needs": [],
   "night": 1,
@@ -3952,7 +3952,7 @@
   "id": "talk_polite",
   "name": "客客气气的，一口一个「您」",
   "cat": "问话",
-  "check": "对照馆规（软木板上）、档案口头禅",
+  "check": "对照校规（软木板上）、学生卡口头禅",
   "group": "talk_style",
   "needs": [],
   "night": 2,
@@ -3965,7 +3965,7 @@
   "id": "talk_counting",
   "name": "每句后面都在数数",
   "cat": "问话",
-  "check": "对照馆规（软木板上）、档案口头禅",
+  "check": "对照校规（软木板上）、学生卡口头禅",
   "group": "talk_style",
   "needs": [],
   "night": 2,
@@ -3978,7 +3978,7 @@
   "id": "talk_whisper",
   "name": "答的话越说越小声（越来越短）",
   "cat": "问话",
-  "check": "对照馆规（软木板上）、档案口头禅",
+  "check": "对照校规（软木板上）、学生卡口头禅",
   "group": "talk_style",
   "needs": [],
   "night": 3,
@@ -3991,7 +3991,7 @@
   "id": "talk_interrupt",
   "name": "你还没问完它就答了",
   "cat": "问话",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "talk_speed",
   "needs": [],
   "night": 1,
@@ -4002,9 +4002,9 @@
  },
  {
   "id": "form_name_blank",
-  "name": "申请单名字一栏空着",
-  "cat": "申请单",
-  "check": "对照档案名字",
+  "name": "请假条名字一栏空着",
+  "cat": "请假条",
+  "check": "对照学生卡名字",
   "group": "form_name",
   "needs": [],
   "night": 1,
@@ -4015,9 +4015,9 @@
  },
  {
   "id": "form_name_suffix",
-  "name": "申请单名字后面多了个「2」",
-  "cat": "申请单",
-  "check": "对照档案名字",
+  "name": "请假条名字后面多了个「2」",
+  "cat": "请假条",
+  "check": "对照学生卡名字",
   "group": "form_name",
   "needs": [],
   "night": 1,
@@ -4028,9 +4028,9 @@
  },
  {
   "id": "form_date_future",
-  "name": "申请单上走红时间是明年",
-  "cat": "申请单",
-  "check": "对照档案走红时间",
+  "name": "请假条上入学时间是明年",
+  "cat": "请假条",
+  "check": "对照学生卡入学时间",
   "group": "form_date",
   "needs": [],
   "night": 1,
@@ -4041,9 +4041,9 @@
  },
  {
   "id": "form_date_bad",
-  "name": "申请单上的月份不存在",
-  "cat": "申请单",
-  "check": "对照档案走红时间",
+  "name": "请假条上的月份不存在",
+  "cat": "请假条",
+  "check": "对照学生卡入学时间",
   "group": "form_date",
   "needs": [],
   "night": 1,
@@ -4054,9 +4054,9 @@
  },
  {
   "id": "form_date_blank",
-  "name": "申请单走红时间空着",
-  "cat": "申请单",
-  "check": "对照档案走红时间",
+  "name": "请假条入学时间空着",
+  "cat": "请假条",
+  "check": "对照学生卡入学时间",
   "group": "form_date",
   "needs": [],
   "night": 2,
@@ -4067,9 +4067,9 @@
  },
  {
   "id": "form_kind_blank",
-  "name": "申请单类型空着",
-  "cat": "申请单",
-  "check": "对照档案类型",
+  "name": "请假条类型空着",
+  "cat": "请假条",
+  "check": "对照学生卡类型",
   "group": "form_kind",
   "needs": [],
   "night": 2,
@@ -4080,9 +4080,9 @@
  },
  {
   "id": "form_unit_blank",
-  "name": "申请单前往单元空着",
-  "cat": "申请单",
-  "check": "对照档案类型对应的单元",
+  "name": "请假条前往单元空着",
+  "cat": "请假条",
+  "check": "对照学生卡类型对应的单元",
   "group": "unit",
   "needs": [],
   "night": 2,
@@ -4093,9 +4093,9 @@
  },
  {
   "id": "form_from_blank",
-  "name": "申请单来历空着",
-  "cat": "申请单",
-  "check": "对照档案备注",
+  "name": "请假条来历空着",
+  "cat": "请假条",
+  "check": "对照学生卡备注",
   "group": "form_from",
   "needs": [],
   "night": 2,
@@ -4106,9 +4106,9 @@
  },
  {
   "id": "form_from_vague",
-  "name": "申请单来历只写了「网上」",
-  "cat": "申请单",
-  "check": "对照档案备注",
+  "name": "请假条来历只写了「网上」",
+  "cat": "请假条",
+  "check": "对照学生卡备注",
   "group": "form_from",
   "needs": [],
   "night": 2,
@@ -4119,9 +4119,9 @@
  },
  {
   "id": "form_two_names",
-  "name": "申请单名字是两个梗拼起来的",
-  "cat": "申请单",
-  "check": "对照档案名字",
+  "name": "请假条名字是两个人拼起来的",
+  "cat": "请假条",
+  "check": "对照学生卡名字",
   "group": "form_name",
   "needs": [],
   "night": 1,
@@ -4132,9 +4132,9 @@
  },
  {
   "id": "form_plead",
-  "name": "申请事由写着「求求你放我进去」",
-  "cat": "申请单",
-  "check": "对照馆规（软木板上）",
+  "name": "进校事由写着「求求你放我进去」",
+  "cat": "请假条",
+  "check": "对照校规（软木板上）",
   "group": "form_note",
   "needs": [],
   "night": 2,
@@ -4145,9 +4145,9 @@
  },
  {
   "id": "form_note_blank",
-  "name": "申请事由一个字都没写",
-  "cat": "申请单",
-  "check": "对照馆规（软木板上）",
+  "name": "进校事由一个字都没写",
+  "cat": "请假条",
+  "check": "对照校规（软木板上）",
   "group": "form_note",
   "needs": [],
   "night": 3,
@@ -4160,7 +4160,7 @@
   "id": "read_face_stay",
   "name": "读数一直显示「识别到人脸」",
   "cat": "读数",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "read_extra",
   "needs": [],
   "night": 1,
@@ -4174,7 +4174,7 @@
   "id": "read_none",
   "name": "识别类型是「无」",
   "cat": "读数",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "read_kind",
   "needs": [],
   "night": 1,
@@ -4187,7 +4187,7 @@
   "id": "read_loop",
   "name": "识别了一遍又从头识别",
   "cat": "读数",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "read_extra",
   "needs": [],
   "night": 2,
@@ -4200,7 +4200,7 @@
   "id": "read_skip",
   "name": "没经过「未识别到人脸」直接出类型",
   "cat": "读数",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "read_extra",
   "needs": [],
   "night": 3,
@@ -4213,7 +4213,7 @@
   "id": "read_meme",
   "name": "识别类型显示成「梗」",
   "cat": "读数",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "read_kind",
   "needs": [],
   "night": 2,
@@ -4224,9 +4224,9 @@
  },
  {
   "id": "cam_mismatch",
-  "name": "监控左上角写着该去的单元，画面却是别的单元的走廊",
+  "name": "监控左上角写着该去的单元，画面却是别的单元的校门口",
   "cat": "单元",
-  "check": "对照单元走廊",
+  "check": "对照单元校门口",
   "group": "unit",
   "needs": [],
   "night": 1,
@@ -4259,8 +4259,8 @@
  },
  {
   "id": "form_forbidden",
-  "name": "申请单上写着前往 F 单元",
-  "cat": "申请单",
+  "name": "请假条上写着前往 F 单元",
+  "cat": "请假条",
   "check": "对照分区对照表（F 是禁区）",
   "group": "unit",
   "needs": [],
@@ -4272,7 +4272,7 @@
   "id": "time_back",
   "name": "监控上的时间在倒着走",
   "cat": "监控",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "camera",
   "needs": [],
   "night": 1,
@@ -4285,7 +4285,7 @@
   "id": "time_freeze",
   "name": "监控上的时间停住了",
   "cat": "监控",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "camera",
   "needs": [],
   "night": 2,
@@ -4298,7 +4298,7 @@
   "id": "rec_off",
   "name": "监控的 REC 不闪了",
   "cat": "监控",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "camera",
   "needs": [],
   "night": 3,
@@ -4311,7 +4311,7 @@
   "id": "twin",
   "name": "一模一样的站着两个",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "count",
   "needs": [],
   "night": 1,
@@ -4325,7 +4325,7 @@
   "id": "near",
   "name": "凑得太近，快贴到镜头上了",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "height",
   "needs": [
    "stands"
@@ -4346,7 +4346,7 @@
   "id": "far",
   "name": "站得特别远",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "height",
   "needs": [
    "stands"
@@ -4366,7 +4366,7 @@
   "id": "edge_l",
   "name": "站在画面最左边，半个身子在外面",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "place",
   "needs": [],
   "night": 1,
@@ -4380,7 +4380,7 @@
   "id": "edge_r",
   "name": "站在画面最右边，半个身子在外面",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "place",
   "needs": [],
   "night": 1,
@@ -4392,9 +4392,9 @@
  },
  {
   "id": "wander",
-  "name": "在走廊里来回走",
+  "name": "在校门口里来回走",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "place",
   "needs": [
    "stands"
@@ -4414,7 +4414,7 @@
   "id": "bob",
   "name": "一上一下地蹦",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "motion",
   "needs": [
    "stands"
@@ -4435,7 +4435,7 @@
   "id": "backs",
   "name": "一直在慢慢往后退",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "height",
   "needs": [
    "stands"
@@ -4450,7 +4450,7 @@
   "id": "ceiling",
   "name": "倒挂在天花板上",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "flip",
   "needs": [
    "stands"
@@ -4466,7 +4466,7 @@
   "id": "talk_vanish",
   "name": "一说话就不见了",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "flicker",
   "needs": [],
   "night": 1,
@@ -4480,7 +4480,7 @@
   "id": "shadow_wander",
   "name": "影子自己在动",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "shadow",
   "needs": [
    "stands"
@@ -4495,7 +4495,7 @@
   "id": "shadow_big",
   "name": "影子大得不正常",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "shadow",
   "needs": [
    "stands"
@@ -4511,7 +4511,7 @@
   "id": "spin",
   "name": "整个人在慢慢转圈",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "flip",
   "needs": [],
   "night": 2,
@@ -4530,7 +4530,7 @@
   "id": "jitter_size",
   "name": "忽大忽小",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "breath",
   "needs": [],
   "night": 1,
@@ -4544,7 +4544,7 @@
   "id": "slide",
   "name": "一动不动地平着滑过来",
   "cat": "动作",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "place",
   "needs": [
    "stands"
@@ -4557,9 +4557,9 @@
  },
  {
   "id": "lights_flicker",
-  "name": "走廊的灯一直在乱闪",
+  "name": "校门口的灯一直在乱闪",
   "cat": "监控",
-  "check": "对照馆规（监控画面稳定）",
+  "check": "对照校规（监控画面稳定）",
   "group": "env",
   "needs": [],
   "night": 1,
@@ -4571,9 +4571,9 @@
  },
  {
   "id": "lights_dim",
-  "name": "走廊比平时暗得多",
+  "name": "校门口比平时暗得多",
   "cat": "监控",
-  "check": "对照馆规（监控画面稳定）",
+  "check": "对照校规（监控画面稳定）",
   "group": "env",
   "needs": [],
   "night": 2,
@@ -4589,9 +4589,9 @@
  },
  {
   "id": "red_light",
-  "name": "走廊泛着红光",
+  "name": "校门口泛着红光",
   "cat": "监控",
-  "check": "对照馆规（监控画面稳定）",
+  "check": "对照校规（监控画面稳定）",
   "group": "env",
   "needs": [],
   "night": 1,
@@ -4605,7 +4605,7 @@
   "id": "static_burst",
   "name": "画面一阵一阵地花",
   "cat": "监控",
-  "check": "对照馆规（监控画面稳定）",
+  "check": "对照校规（监控画面稳定）",
   "group": "env",
   "needs": [],
   "night": 1,
@@ -4617,9 +4617,9 @@
  },
  {
   "id": "talk_friend_deny",
-  "name": "说不认识档案里写着的亲友",
+  "name": "说不认识学生卡里写着的亲友",
   "cat": "问话",
-  "check": "对照档案亲友",
+  "check": "对照同桌",
   "group": "talk_friend",
   "needs": [
    "friend_q"
@@ -4634,7 +4634,7 @@
   "id": "talk_friend_wrong",
   "name": "把亲友说成了别的关系",
   "cat": "问话",
-  "check": "对照档案亲友",
+  "check": "对照同桌",
   "group": "talk_friend",
   "needs": [
    "friend_q",
@@ -4648,9 +4648,9 @@
  },
  {
   "id": "temp_hot",
-  "name": "体温比档案里高很多",
+  "name": "体温比学生卡里高很多",
   "cat": "测温",
-  "check": "对照档案热度（数值页）",
+  "check": "对照学生卡体温（数值页）",
   "group": "temp",
   "needs": [],
   "night": 3,
@@ -4667,9 +4667,9 @@
  },
  {
   "id": "temp_low",
-  "name": "体温比档案里低很多",
+  "name": "体温比学生卡里低很多",
   "cat": "测温",
-  "check": "对照档案热度（数值页）",
+  "check": "对照学生卡体温（数值页）",
   "group": "temp",
   "needs": [],
   "night": 3,
@@ -4686,9 +4686,9 @@
  },
  {
   "id": "temp_hot_s",
-  "name": "体温比档案里稍微高一点",
+  "name": "体温比学生卡里稍微高一点",
   "cat": "测温",
-  "check": "对照档案热度（数值页）",
+  "check": "对照学生卡体温（数值页）",
   "group": "temp",
   "needs": [],
   "night": 4,
@@ -4705,9 +4705,9 @@
  },
  {
   "id": "temp_low_s",
-  "name": "体温比档案里稍微低一点",
+  "name": "体温比学生卡里稍微低一点",
   "cat": "测温",
-  "check": "对照档案热度（数值页）",
+  "check": "对照学生卡体温（数值页）",
   "group": "temp",
   "needs": [],
   "night": 4,
@@ -4748,7 +4748,7 @@
   "id": "temp_room",
   "name": "摸着是凉的，体温和室温差不多",
   "cat": "测温",
-  "check": "对照档案热度（数值页）",
+  "check": "对照学生卡体温（数值页）",
   "group": "temp",
   "needs": [],
   "night": 3,
@@ -4761,7 +4761,7 @@
   "id": "temp_jump",
   "name": "每次测出来的体温都差很多",
   "cat": "测温",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "temp",
   "needs": [],
   "night": 3,
@@ -4774,7 +4774,7 @@
   "id": "temp_none",
   "name": "测不出温度，读数一直是「---」",
   "cat": "测温",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "temp",
   "needs": [],
   "night": 3,
@@ -4787,7 +4787,7 @@
   "id": "temp_spot",
   "name": "头上一处烫得不正常",
   "cat": "测温",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "temp",
   "needs": [],
   "night": 4,
@@ -4800,7 +4800,7 @@
   "id": "temp_neg",
   "name": "测出来的体温是负的",
   "cat": "测温",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "temp",
   "needs": [],
   "night": 3,
@@ -4811,9 +4811,9 @@
  },
  {
   "id": "emo_other",
-  "name": "读出来的情绪是别的梗的",
+  "name": "读出来的情绪是别人的",
   "cat": "情绪",
-  "check": "对照档案情绪（数值页）",
+  "check": "对照学生卡情绪（数值页）",
   "group": "emo",
   "needs": [],
   "night": 5,
@@ -4826,7 +4826,7 @@
   "id": "emo_flat",
   "name": "情绪是一条平直线，什么都读不出来",
   "cat": "情绪",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "emo",
   "needs": [],
   "night": 5,
@@ -4839,7 +4839,7 @@
   "id": "emo_human",
   "name": "读出来是人的情绪（尴尬、想下班……）",
   "cat": "情绪",
-  "check": "对照档案情绪（数值页）",
+  "check": "对照学生卡情绪（数值页）",
   "group": "emo",
   "needs": [],
   "night": 5,
@@ -4852,7 +4852,7 @@
   "id": "emo_want",
   "name": "读出「渴望被归档」",
   "cat": "情绪",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "emo",
   "needs": [],
   "night": 6,
@@ -4865,7 +4865,7 @@
   "id": "emo_off",
   "name": "情绪对，但比例差得远",
   "cat": "情绪",
-  "check": "对照档案情绪（数值页）",
+  "check": "对照学生卡情绪（数值页）",
   "group": "emo",
   "needs": [
    "emo_pct"
@@ -4886,7 +4886,7 @@
   "id": "emo_panic",
   "name": "波形里一阵一阵冒出「慌张」",
   "cat": "情绪",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "emo",
   "needs": [],
   "night": 7,
@@ -4899,7 +4899,7 @@
   "id": "emo_off_s",
   "name": "情绪对，但比例差了十几个点",
   "cat": "情绪",
-  "check": "对照档案情绪（数值页）",
+  "check": "对照学生卡情绪（数值页）",
   "group": "emo",
   "needs": [
    "emo_pct"
@@ -4920,7 +4920,7 @@
   "id": "call_home",
   "name": "打给亲友：本尊就在亲友身边",
   "cat": "关系",
-  "check": "打给档案亲友",
+  "check": "打给同桌",
   "group": "call",
   "needs": [
    "friends"
@@ -4935,7 +4935,7 @@
   "id": "call_stranger",
   "name": "打给亲友：亲友说不认识它",
   "cat": "关系",
-  "check": "打给档案亲友",
+  "check": "打给同桌",
   "group": "call",
   "needs": [
    "friends"
@@ -4948,9 +4948,9 @@
  },
  {
   "id": "call_answered",
-  "name": "档案写着打不通，电话却有人接",
+  "name": "学生卡写着打不通，电话却有人接",
   "cat": "关系",
-  "check": "打给档案亲友",
+  "check": "打给同桌",
   "group": "call",
   "needs": [
    "dead_line"
@@ -4963,9 +4963,9 @@
  },
  {
   "id": "call_date",
-  "name": "打给亲友：亲友说的走红时间和档案对不上",
+  "name": "打给亲友：亲友说的入学时间和学生卡对不上",
   "cat": "关系",
-  "check": "打给档案亲友",
+  "check": "打给同桌",
   "group": "call",
   "needs": [
    "friends"
@@ -4980,7 +4980,7 @@
   "id": "call_since",
   "name": "打给亲友：亲友说好久没见过它了",
   "cat": "关系",
-  "check": "打给档案亲友",
+  "check": "打给同桌",
   "group": "call",
   "needs": [
    "friends"
@@ -4995,7 +4995,7 @@
   "id": "talk_garble",
   "name": "说话夹着乱码，听不清",
   "cat": "问话",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "talk_style",
   "needs": [],
   "night": 1,
@@ -5009,7 +5009,7 @@
   "id": "talk_swallow",
   "name": "话说到一半字被吞掉了",
   "cat": "问话",
-  "check": "对照馆规（软木板上）",
+  "check": "对照校规（软木板上）",
   "group": "talk_style",
   "needs": [],
   "night": 1,
@@ -5023,7 +5023,7 @@
   "id": "talk_look_dunno",
   "name": "说不出自己长什么样",
   "cat": "问话",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "talk_look",
   "needs": [
    "looks"
@@ -5036,9 +5036,9 @@
  },
  {
   "id": "talk_look_other",
-  "name": "说的长相是别的梗的",
+  "name": "说的长相是别人的",
   "cat": "问话",
-  "check": "对照档案照片",
+  "check": "对照学生卡照片",
   "group": "talk_look",
   "needs": [
    "looks"
@@ -5068,7 +5068,7 @@
   "id": "talk_look_precise",
   "name": "长相说得精确得不正常",
   "cat": "问话",
-  "check": "对照档案口头禅",
+  "check": "对照学生卡口头禅",
   "group": "talk_look",
   "needs": [
    "looks"
@@ -5102,5 +5102,76 @@
   "weight": 0.8,
   "weather": "sunny_umbrella",
   "obvious": true
+ },
+ {
+  "id": "form_sign_other",
+  "name": "请假条上班主任签名是别班老师的",
+  "cat": "签字",
+  "check": "对照学生卡上的班主任",
+  "group": "form_sign",
+  "needs": [
+   "form_sign"
+  ],
+  "night": 2,
+  "weight": 1.2,
+  "form": {
+   "op": "sign_other"
+  }
+ },
+ {
+  "id": "form_sign_blank",
+  "name": "请假条上没有班主任签字",
+  "cat": "签字",
+  "check": "对照校规（软木板上）",
+  "group": "form_sign",
+  "needs": [
+   "form_sign"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "form": {
+   "op": "sign_blank"
+  }
+ },
+ {
+  "id": "form_cls_other",
+  "name": "请假条上写的班级不对",
+  "cat": "签字",
+  "check": "对照学生卡上的班级",
+  "group": "form_cls",
+  "needs": [
+   "form_sign"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "form": {
+   "op": "cls_other"
+  }
+ },
+ {
+  "id": "card_used",
+  "name": "这张学生卡今晚已经刷过一次（门口这个是冒用的）",
+  "cat": "学生卡",
+  "check": "对照学生卡数值页的刷卡记录",
+  "group": "card",
+  "needs": [
+   "people"
+  ],
+  "night": 3,
+  "weight": 1.3,
+  "card": "used"
+ },
+ {
+  "id": "schedule_lie",
+  "name": "说的进校理由和今晚安排表对不上",
+  "cat": "安排表",
+  "check": "对照第二页夹子上的今晚安排表",
+  "group": "why",
+  "needs": [
+   "schedule"
+  ],
+  "night": 4,
+  "weight": 1.1,
+  "schedule": "lie"
  }
 ]

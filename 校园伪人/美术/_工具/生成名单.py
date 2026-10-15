@@ -106,7 +106,9 @@ def main():
             d["job"] = p.get("job", "后勤")
             d["date"] = "%d.%02d" % (rng.randint(2008, 2025), rng.randint(1, 12))
         else:
-            grade = rng.choice(list(GRADES))
+            # 校规：高一、高三穿蓝白，高二穿红白（嘉豪嘉欣一身黑，不按校服分）
+            uni = p.get("uniform", "")
+            grade = "高二" if uni == "红白" else (rng.choice(["高一", "高三"]) if uni == "蓝白" else rng.choice(list(GRADES)))
             cls = rng.randint(1, 8)
             d.update(grade=grade, cls=cls, date=GRADES[grade], teacher=TEACHERS[cls - 1],
                      board=rng.random() < 0.5, seat=rng.randint(1, 50))
@@ -179,11 +181,19 @@ def main():
             "meme": pid, "label": d["name"], "idle": idle, "talk": [idle],
             "voice": "", "answers": answers, "looks": looks_of(p), "tic": "",
             "form": {"name": d["name"], "date": d["date"], "kind": "人类", "from": form_from, "unit": "A",
+                     "cls": cls_text, "sign": "后勤处" if t == "工作人员" else d["teacher"],
                      "note": ["进校事由：", answers.get(Q_WHY, "有事。")]},
             "points": {k: {kk: vv for kk, vv in pts.get(k, {}).items() if not kk.startswith("_")} for k in (idle, rain)},
             "voice_tells": False, "stands": False, "own_art": True, "asym": True,
             "rain_art": rain, "rain_gear": p.get("rain", "撑伞"), "people": t,
         }
+        if t == "学生" and os.path.exists(os.path.join(CAMPUS, "Art/memes/people/%s_uni.png" % pid)):
+            # 换细节（Anomaly._swap，subtle）：穿了别的年级的校服；对照校规里的校服颜色
+            r["swaps"] = [{"id": "uniform", "name": "穿了别的年级的校服（%s）" % ("蓝白" if p.get("uniform") == "红白" else "红白"),
+                           "obvious": False, "slot": "身子",
+                           "map": {idle: idle[:-4] + "_uni.png", rain: rain[:-4] + "_uni.png"}}]
+            for k in (idle, rain):
+                r["points"][k[:-4] + "_uni.png"] = r["points"][k]
         roster.append(r)
 
     # 梗角色：留着当彩蛋，问话换成新说法
@@ -199,6 +209,10 @@ def main():
             if "xian" in rel:
                 rel.pop("xian")
                 rel["maggie"] = "画师大人"
+            # 第二天三位 AI 姐姐送他来上学（night.gd 的 _mumu）：学生卡换成新生
+            m["fields"] = ["小名是木木", "2026.10", "人类", "新生 · 未分班", "困 88%"]
+            m["file"] = ["班主任：还没分", "AI 送来的 · 走读", "随身：无糖可乐、笔记本"]
+            m["note"] = ["本游戏开发者。", "立绘和大部分代码", "都让 AI 做了，", "回来重新上学。"]
     old_memes = [MAGGIE if m["id"] == "xian" else m for m in old_memes]
 
     json.dump(memes + old_memes, open(os.path.join(CAMPUS, "Data/memes.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)

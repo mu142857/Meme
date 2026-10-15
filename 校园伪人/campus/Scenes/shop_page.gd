@@ -51,22 +51,22 @@ const PER_ROW := 5
 
 ## 每样商品在店里的样子：短名（卡片上放得下）、商品图底色、已售、买家评价（每条不超过一行）。
 const INFO := {
-	"fake_id": {"short": "假证件", "tint": Color8(204, 220, 224), "sold": "3.1万",
-		"reviews": ["★★★★★ 照片我画的，馆长没看出来。", "★★★☆☆ 只管一个，第二个被逮了。"]},
-	"pardon": {"short": "赦免令", "tint": Color8(232, 220, 200), "sold": "1.8万",
-		"reviews": ["★★★★★ 手一抖封了奶龙，救回来了。", "★★★★☆ 纸挺香的。"]},
-	"liedetector": {"short": "测谎服务", "tint": Color8(222, 214, 236), "sold": "9999+",
-		"reviews": ["★★★★★ 问一句标一句，不用复查。", "★★★★☆ 准是准，它说我也在说谎。"]},
-	"lookscan": {"short": "外貌检测仪", "tint": Color8(206, 226, 214), "sold": "5240",
+	"fake_id": {"short": "检讨书", "tint": Color8(204, 220, 224), "sold": "3.1万",
+		"reviews": ["★★★★★ 三千字，校长看哭了。", "★★★☆☆ 只管一个，第二个被逮了。"]},
+	"pardon": {"short": "道歉信", "tint": Color8(232, 220, 200), "sold": "1.8万",
+		"reviews": ["★★★★★ 手一抖拦了班长，救回来了。", "★★★★☆ 信纸挺香的。"]},
+	"liedetector": {"short": "心理热线", "tint": Color8(222, 214, 236), "sold": "9999+",
+		"reviews": ["★★★★★ 问一句标一句，不用复查。", "★★★★☆ 准是准，老师说我也在说谎。"]},
+	"lookscan": {"short": "读卡器升级", "tint": Color8(206, 226, 214), "sold": "5240",
 		"reviews": ["★★★★★ 比我眼睛好使。", "★★★☆☆ 半夜一直滴滴响，有点吓人。"]},
-	"unwarn": {"short": "撤销警告", "tint": Color8(238, 226, 196), "sold": "666",
-		"reviews": ["★★★★★ 贵，但是饭碗保住了。", "★★★★★ 馆长：？"]},
+	"unwarn": {"short": "消处分", "tint": Color8(238, 226, 196), "sold": "666",
+		"reviews": ["★★★★★ 贵，但是饭碗保住了。", "★★★★★ 校长：？"]},
 	"melon": {"short": "保熟的瓜", "tint": Color8(214, 232, 200), "sold": "2.5万",
 		"reviews": ["★☆☆☆☆ 华强：吸铁石。", "★☆☆☆☆ 华强：你这瓜不保熟啊！"], "toast": "瓜粒子真是金子做的！硬币 +20。"},
 	"nailong_photo": {"short": "奶龙写真", "tint": Color8(222, 214, 198), "sold": "520",
 		"reviews": ["★☆☆☆☆ 糊成一片黄，23 块就这？", "★★★★★ 别听楼上的，点开看。"], "toast": "下单成功！已经挂到仪器页墙上了。"},
-	"dayshift": {"short": "白班调令", "tint": Color8(248, 232, 196), "sold": "1",
-		"reviews": ["★★★★★ 名字金闪闪的，值。", "★☆☆☆☆ 等了三个月，还是夜班。"], "toast": "调令到手！排行榜上，你的名字镀金了。"},
+	"dayshift": {"short": "转正通知", "tint": Color8(248, 232, 196), "sold": "1",
+		"reviews": ["★★★★★ 名字金闪闪的，值。", "★☆☆☆☆ 等了三个月，编制还没下来。"], "toast": "转正通知到手！排行榜上，你的名字镀金了。"},
 }
 
 var _root: Control
@@ -133,11 +133,11 @@ func _build() -> void:
 	_root.add_child(shell)
 
 	# 地址栏
-	_label("laoyuangong.shop/夜班专供", Vector2(48, 10), Color8(150, 146, 172))
+	_label("木城一中 · 校门口小卖部", Vector2(48, 10), Color8(150, 146, 172))
 	# 店铺抬头
 	_icon("shop_logo", Vector2(18, 31))
-	_label("老员工小铺", Vector2(40, 32), WHITE)
-	_label("夜班同事专供，明晚上班前送到", Vector2(118, 32), Color8(252, 218, 196))
+	_label("小卖部", Vector2(40, 32), WHITE)
+	_label("值班专供，明晚上班前送到门卫室", Vector2(118, 32), Color8(252, 218, 196))
 	_icon("shop_coin", Vector2(330, 35))                   # 余额往左让一点：白班调令要攒到三位数
 	_coins = _label("", Vector2(343, 32), WHITE)
 	_icon("shop_warn", Vector2(404, 35))
@@ -372,7 +372,7 @@ func _buy(it: Dictionary) -> void:
 		return
 	Sfx.play(self, &"buy")
 	Achievements.note_bought("melon_raw" if raw else str(it.id))
-	var toast := "馆长警告 -1，马上生效。" if it.id == "unwarn" else "下单成功！明晚上班前送到。"
+	var toast := "校长警告 -1，马上生效。" if it.id == "unwarn" else "下单成功！明晚上班前送到。"
 	if raw:
 		toast = "买到生瓜蛋子了。一枚金子都没有。"
 	_say(str(INFO.get(it.id, {}).get("toast", toast)) if not raw else toast)

@@ -46,14 +46,14 @@ func _build() -> void:
 	_note = _label("", Vector2(PANEL_X, 46), DIM, 14, 170)
 	_result = _label("", Vector2(PANEL_X, 110), INK, 14, 170)
 	if v.is_empty():
-		_note.text = "走廊里没人。"
+		_note.text = "校门口没人。"
 	elif spent:
 		_note.text = "透镜今晚已经照过一位了，要充一天电。明晚再用。"
 	elif _lit:
 		_show_result()
 	else:
 		_note.text = "点它身上，照出它的真身。\n每晚只能照一位。"
-	_label("照出来的和档案一样，就是真的。", Vector2(VIEW.position.x, VIEW.end.y + 3), DIM)
+	_label("照出来的和学生卡一样，就是真的。", Vector2(VIEW.position.x, VIEW.end.y + 3), DIM)
 	_put_down()
 
 
@@ -85,7 +85,7 @@ func _show_result() -> void:
 		_result.text = "真身：一团噪点。\n它不是%s。" % str(v.get("label", "它"))
 		_result.add_theme_color_override("font_color", Color8(240, 130, 130))
 	else:
-		_result.text = "照出来和档案一样。"
+		_result.text = "照出来和学生卡一样。"
 		_result.add_theme_color_override("font_color", LCD)
 
 

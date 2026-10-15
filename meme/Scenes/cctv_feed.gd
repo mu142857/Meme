@@ -534,10 +534,17 @@ func _type_tick(ch: String) -> void:
 	_sfx(&"type")
 
 
-## 放它的声音（visitor.voice）。
+## 放它的声音（visitor.voice）。voice_max（秒，roster 里写）：声音太长的梗只放这么久，然后 VOICE_FADE 秒淡出
+## （琵琶曲那段 10 秒，每答一句从头放一遍，玩家说吵：2026-10-15）。
+const VOICE_FADE := 0.8
+var _voice_id := 0
+
+
 func play_voice(quiet := false) -> void:
 	if str(visitor.get("voice", "")) == "":
 		return
+	_voice_id += 1
+	var id := _voice_id
 	_voice.volume_db = -14.0 if quiet else 0.0
 	_voice2.volume_db = _voice.volume_db
 	var au: Dictionary = visitor.get("audio", {})
@@ -553,6 +560,18 @@ func play_voice(quiet := false) -> void:
 		_voice2.pitch_scale = _voice.pitch_scale * 0.86
 		get_tree().create_timer(0.09, false).timeout.connect(_voice2.play)
 	var len := _voice.stream.get_length() / maxf(0.1, _voice.pitch_scale)
+	var cap := float(visitor.get("voice_max", 0.0))
+	if cap > 0.0 and len > cap + VOICE_FADE:
+		get_tree().create_timer(cap, false).timeout.connect(func() -> void:
+			if id != _voice_id or not _voice.playing:      # 已经又放了一遍、或者已经停了：不管
+				return
+			var tw := create_tween().set_parallel()
+			for p: AudioStreamPlayer in [_voice, _voice2]:
+				tw.tween_property(p, "volume_db", -40.0, VOICE_FADE)
+			tw.chain().tween_callback(func() -> void:
+				if id == _voice_id:
+					_voice.stop()
+					_voice2.stop()))
 	if au.get("cut", false):                        # 说到一半断了
 		get_tree().create_timer(len * 0.45, false).timeout.connect(_voice.stop)
 	if au.get("stutter", false):                    # 开头卡两下

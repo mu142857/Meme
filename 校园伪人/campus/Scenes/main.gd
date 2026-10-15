@@ -78,9 +78,9 @@ func _ready() -> void:
 		else:
 			closeup.show_photo("res://Art/feed/feed_corridor_%s.png" % it.unit, str(it.meme), it.caption))
 	$PageInstruments.bulletin_clicked.connect(func() -> void:  # 夹子条上的今夜快讯
-		closeup.show_paper("今夜快讯（第 %d 夜）" % Game.night, NightRules.lines() if not Game.tonight.is_empty() else [Weather.bulletin(), "今晚没有别的快讯，照校规来。"]))
+		closeup.show_paper("今晚快讯（第 %d 晚）" % Game.night, NightRules.lines() if not Game.tonight.is_empty() else [Weather.bulletin(), "今晚没有别的快讯，照校规来。"]))
 	$PageInstruments.units_clicked.connect(func() -> void:     # 夹子条上的分区对照表
-		closeup.show_units(JSON.parse_string(FileAccess.get_file_as_string("res://Data/units.json"))))
+		closeup.show_timetable(Game.timetable))       # 校园版：今晚安排表
 	$PageInstruments.pinup_clicked.connect(closeup.show_pinup)  # 墙上的奶龙写真（商店收藏品）
 	_show(page)
 	Settings.to_title.connect(_back_to_title)
@@ -253,7 +253,7 @@ func _start_tutorial(start: int) -> void:
 	tutorial.finished.connect(func() -> void:
 		await get_tree().create_timer(4.0, false).timeout
 		if Packs.hd_mb() > 0.0 and not Packs.hd_ok():  # 网页版默认流畅：告诉玩家能换清晰，要多下载多少
-			note.say("嫌梗图糊？右上角齿轮换成「清晰」，要再下 %.1f MB。" % Packs.hd_mb())
+			note.say("嫌图糊？右上角齿轮换成「清晰」，要再下 %.1f MB。" % Packs.hd_mb())
 			await get_tree().create_timer(6.0, false).timeout
 		note.hide_note()                                # 「干得好」那张也收掉：便利贴在监控左上角，留着会挡住时间
 		_start_night(), CONNECT_ONE_SHOT)
@@ -447,12 +447,12 @@ func _debug_shot() -> void:
 			var ph: Sprite2D = $PageInstruments/Phone
 			$PageInstruments._show_tip.call_deferred(Rect2(ph.position, ph.texture.get_size()), "电话", "第 5 晚解锁。")
 		elif arg == "--review":              # 调试：一晚结束的详情页
-			night._records = [{"label": "牛来", "sealed": false, "fake": true, "right": false, "tells": "问完要愣很久才答、申请单上的月份不存在"},
+			night._records = [{"label": "牛来", "sealed": false, "fake": true, "right": false, "tells": "问完要愣很久才答、请假条上的月份不存在"},
 				{"label": "大狗叫", "sealed": true, "fake": false, "right": false, "tells": ""},
 				{"label": "胆子真是肥嘟嘟的", "sealed": true, "fake": true, "right": true, "tells": "声音像隔着墙"}]
 			var card := EndCard.new()
 			add_child(card)
-			card._show.call_deferred(["第 1 夜：每一位"] + night._records.map(func(r: Dictionary) -> String: return EndCard._record_line(r)), "", ["返回", "继续"], true)
+			card._show.call_deferred(["第 1 晚：每一位"] + night._records.map(func(r: Dictionary) -> String: return EndCard._record_line(r)), "", ["返回", "继续"], true)
 		elif arg == "--temp-shot":           # 调试：打开测温枪，4 秒后对着画面正中测一下
 			get_tree().create_timer(4.0).timeout.connect(func() -> void:
 				_open_tool(&"thermometer")
@@ -553,8 +553,12 @@ func _debug_shot() -> void:
 			Game.owned_changed.emit()
 			if "--pinup-open" in OS.get_cmdline_user_args():
 				$PageInstruments.pinup_clicked.emit.call_deferred()
-		elif arg == "--form":
-			closeup.show_form.call_deferred(Tutorial.FORM)
+		elif arg == "--form":                # 调试：教学关那位同学的请假条
+			var rows: Array = JSON.parse_string(FileAccess.get_file_as_string("res://Data/roster.json")).filter(
+				func(x: Dictionary) -> bool: return x.meme == Tutorial.TUT_ID)
+			var f: Dictionary = rows[0].form.duplicate(true)
+			f["photo"] = rows[0].idle
+			closeup.show_form.call_deferred(f)
 		elif arg == "--settings":
 			Settings.open.call_deferred()
 		elif arg == "--to-title":            # 调试：一局里返回主菜单（配 --night）

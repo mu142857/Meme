@@ -84,7 +84,7 @@ static func _make(t: String, gen: VisitorGen, used: Dictionary) -> Dictionary:
 			var r: Dictionary = pick_meme.call(func(_r: Dictionary) -> bool: return true)
 			if r.is_empty():
 				return {}
-			return {"type": t, "meme": r.meme, "text": "「%s」今天请假在家：来了一律封存，真的也封。" % r.label}
+			return {"type": t, "meme": r.meme, "text": "「%s」今天请假在家：来了一律拦下，真的也要拦。" % r.label}
 		"hoarse":
 			var r: Dictionary = pick_meme.call(func(x: Dictionary) -> bool:     # 报名字是一句话的（不是「（动作）」）
 				return not str(x.answers.get(Anomaly.Q_QUOTE, "（")).begins_with("（"))
@@ -103,7 +103,7 @@ static func _make(t: String, gen: VisitorGen, used: Dictionary) -> Dictionary:
 		"temp":
 			var d := (0.5 * rng.randi_range(3, 6)) * (-1.0 if rng.randf() < 0.5 else 1.0)
 			return {"type": t, "d": d,
-				"text": ("暖气坏了：今晚测出来的体温，都比档案低 %.1f℃。" if d < 0 else "暖气开太大：今晚测出来的体温，都比档案高 %.1f℃。") % absf(d)}
+				"text": ("门卫室暖气坏了：今晚测出来的体温，都比学生卡上低 %.1f℃。" if d < 0 else "门卫室暖气开太大：今晚测出来的体温，都比学生卡上高 %.1f℃。") % absf(d)}
 		"flash":
 			return {"type": t, "text": "识别器在升级：今晚读数会先闪「识别到人脸」，正常。"}
 		"lights":
@@ -217,7 +217,7 @@ static func ignore_some(v: Dictionary, gen: VisitorGen) -> int:
 	var tp := find("tamper", "meme", v.meme)
 	if not tp.is_empty() and rng.randf() < ignore:
 		v.form["date"] = str(tp.wrong)
-		tells.append("没看快讯：申请单照抄了被改错的档案时间")
+		tells.append("没看快讯：请假条照抄了被改错的档案时间")
 	if not find("temp").is_empty() and not v.has("temp") and rng.randf() < ignore * 0.6:
 		v["temp"] = {"mode": "noshift"}
 		tells.append("没看快讯：体温还是档案里的数，没按快讯偏")

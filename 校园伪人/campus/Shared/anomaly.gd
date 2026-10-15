@@ -106,6 +106,15 @@ static func fits(a: Dictionary, v: Dictionary, night_no: int) -> bool:
 					return false
 			"still":
 				pass
+			"people":                            # 校园版：同学、工作人员（有学生卡、工作证的人）
+				if not v.has("people"):
+					return false
+			"schedule":                          # 校园版：今晚安排表上有它的班（普通同学）
+				if not v.has("schedule"):
+					return false
+			"form_sign":                         # 校园版：请假条上有班主任签名（学生）
+				if str(v.get("form", {}).get("sign", "")) == "":
+					return false
 			"friends":                           # 档案里有能打通的亲友（电话用）
 				if not v.get("contacts", []).any(func(c: Dictionary) -> bool: return not c.get("dead", false)):
 					return false
@@ -166,6 +175,10 @@ static func apply(a: Dictionary, v: Dictionary, gen: VisitorGen) -> void:
 					v.fx[k] = val
 	if a.has("weather"):
 		Weather.apply(str(a.weather), v, rng)
+	if a.has("card"):                                   # 校园版：冒用学生卡，真身今晚已经刷卡进过校（VisitorGen._roll_swipes 记进刷卡记录）
+		v["card_used"] = gen._swipe_time()
+	if a.has("schedule"):                               # 校园版：进校理由和今晚安排表对不上
+		gen.schedule_lie(v)
 	if a.has("act"):
 		for k: String in a.act:
 			if k == "fake_pose":                      # 冒牌货的样子：fake_poses 里随机一张（没有就用 fake_pose）
@@ -258,6 +271,7 @@ static func _swap(v: Dictionary, kind: String, rng: RandomNumberGenerator) -> vo
 	v.talk = v.talk.map(func(p: String) -> String: return m.get(p, p))
 	if v.has("loop"):                                 # 循环动画（闪身步）每一帧都换
 		v.loop = v.loop.map(func(p: String) -> String: return m.get(p, p))
+	v["swap_map"] = m                                  # 天气改回不打伞的图时也要照这个换（Weather._dry）
 	v["swap_name"] = str(s.name)
 	v["swap_slot"] = str(s.get("slot", ""))
 
@@ -634,6 +648,16 @@ static func typo(text: String, name: String, rng: RandomNumberGenerator) -> Stri
 # 申请单
 # ---------------------------------------------------------------------------
 
+## 名单里别人请假条上的某一栏（和 mine 不一样的），校园版的签名、班级用。
+static func _other_value(gen: VisitorGen, key: String, mine: String, rng: RandomNumberGenerator) -> String:
+	var pool := []
+	for r: Dictionary in gen.roster:
+		var s := str(r.get("form", {}).get(key, ""))
+		if s != "" and s != mine and not s in pool:
+			pool.append(s)
+	return pool[rng.randi() % pool.size()] if not pool.is_empty() else mine
+
+
 static func _form(op: String, v: Dictionary, gen: VisitorGen) -> void:
 	var rng := gen.rng
 	var f: Dictionary = v.form
@@ -693,6 +717,12 @@ static func _form(op: String, v: Dictionary, gen: VisitorGen) -> void:
 		"from_vague":
 			f["from"] = "网上"
 		"plead":
-			f["note"] = ["申请事由：", "求求你", "放我进去。"]
+			f["note"] = ["进校事由：", "求求你", "放我进去。"]
 		"note_blank":
-			f["note"] = ["申请事由：", "", ""]
+			f["note"] = ["进校事由：", "", ""]
+		"sign_other":                               # 校园版：班主任签名是别班老师的
+			f["sign"] = _other_value(gen, "sign", str(f.get("sign", "")), rng)
+		"sign_blank":
+			f["sign"] = ""
+		"cls_other":                                # 校园版：请假条上的班级不对
+			f["cls"] = _other_value(gen, "cls", str(f.get("cls", "")), rng)
