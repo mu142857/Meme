@@ -52,6 +52,8 @@ const BEVEL_LO := Color8(132, 142, 152)
 const KNOB_FILL := Color8(176, 184, 190)
 const KNOB_MIN := 12
 const PREVIEW_PHOTO := 30          # 链接预览卡里的小照片边长
+const PHOTO_BG := Color8(92, 150, 214)     # 照片底：证件照蓝（学生证上的那种，偏亮一点，和藏青校服分得开）。原来浅灰，和下面的浅色信息栏连成一片，照片发虚
+const PHOTO_INK := Color8(196, 214, 238)   # 蓝底上的「暂无」「?」
 
 var memes: Array = []
 var current := -1          # 详情页打开的是第几条；-1 = 列表页
@@ -383,22 +385,22 @@ func _build_detail() -> void:
 	_no = _text(_detail, "", Vector2(19, 1), WHITE)
 	_pass_tag = _text(_detail, PASS_TAG, Vector2(0, 1), MINT)
 
-	var back := ColorRect.new()                              # 照片底：浅灰，像证件照
+	var back := ColorRect.new()                              # 照片底：证件照蓝
 	back.position = PHOTO.position
 	back.size = PHOTO.size
-	back.color = Color8(214, 218, 224)
+	back.color = PHOTO_BG
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_detail.add_child(back)
 	_photo_rect = TextureRect.new()
 	_photo_rect.position = PHOTO.position + Vector2(2, 2)
-	_photo_rect.size = PHOTO.size - Vector2(4, 4)
+	_photo_rect.size = PHOTO.size - Vector2(4, 2)   # 下边不留空：半身照的切口贴着框底，像证件照被框截住（留空的话切口悬在灰底上，很扎眼）
 	_photo_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_photo_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_photo_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR   # 梗图保持高清，不像素化
 	_photo_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_detail.add_child(_photo_rect)
-	_photo_none = _text(_detail, "暂无", PHOTO.position + Vector2(14, 28), DIM)
-	_photo_q = _text(_detail, "?", PHOTO.position, DIM)
+	_photo_none = _text(_detail, "暂无", PHOTO.position + Vector2(14, 28), PHOTO_INK)
+	_photo_q = _text(_detail, "?", PHOTO.position, PHOTO_INK)
 	_photo_q.size = PHOTO.size
 	_photo_q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_photo_q.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -438,7 +440,7 @@ func _build_preview() -> void:
 	var back := ColorRect.new()
 	back.position = Vector2(4, 4)
 	back.size = Vector2(PREVIEW_PHOTO, PREVIEW_PHOTO)
-	back.color = Color8(214, 218, 224)
+	back.color = PHOTO_BG
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_preview.add_child(back)
 	_pv_photo = TextureRect.new()
@@ -518,10 +520,20 @@ func _set_tab(t: int) -> void:
 		lines.append(Story.archive_line(str(m.id)))   # 来访记录（Shared/story.gd）：对照它进门说的话
 	_sample.visible = t == 2 and str(m.sound) != ""
 	if t == 0:
-		lines.append("亲友：")
+		lines.append(_friend_label(m))
 	for i in _content.size():
 		_content[i].text = lines[i] if i < lines.size() else ""
 	_show_friends(m if t == 0 else {})
+
+
+# 校园版：同学的「亲友」是同桌，工作人员没有；梗角色照旧是「亲友」。
+func _friend_label(m: Dictionary) -> String:
+	match str(m.get("people", "")):
+		"学生", "嘉豪", "嘉欣":
+			return "同桌："
+		"工作人员":
+			return "同事："
+	return "亲友："
 
 
 # 「亲友：」后面一个接一个排名字：馆里有档案的蓝字、能点，没有的普通字。
@@ -534,7 +546,7 @@ func _show_friends(m: Dictionary) -> void:
 	if m.is_empty():
 		return
 	var y: float = CONTENT_ROWS[3]
-	var x := 6.0 + FONT.get_string_size("亲友：", HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	var x := 6.0 + FONT.get_string_size(_friend_label(m), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 	var list: Array = m.get("friends", [])
 	var relations: Dictionary = m.get("relations", {})
 	for k in list.size():

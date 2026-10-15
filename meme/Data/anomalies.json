@@ -4228,7 +4228,9 @@
   "cat": "单元",
   "check": "对照单元走廊",
   "group": "unit",
-  "needs": [],
+  "needs": [
+   "stands"
+  ],
   "night": 1,
   "weight": 1.0,
   "unit": "cam"

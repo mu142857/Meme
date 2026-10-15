@@ -36,9 +36,16 @@ func _init() -> void:
 
 ## 一晚的来访者：count 位，不重复的梗，至少一个假的。must：今夜快讯点了名的梗，保证今晚会来（顺序照样打乱）。
 func night(count: int, night_no: int, must: Array = []) -> Array:
-	var pool := roster.duplicate()
-	pool.shuffle()
-	pool.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.meme in must and not b.meme in must)
+	# 校园版：来的主要是同学、工作人员；热梗伪人的梗角色（roster 里 meme_cameo）每天来一个当彩蛋
+	var people := roster.filter(func(r: Dictionary) -> bool: return not r.get("meme_cameo", false))
+	var cameos := roster.filter(func(r: Dictionary) -> bool: return r.get("meme_cameo", false))
+	people.shuffle()
+	cameos.shuffle()
+	var pool := people
+	if not cameos.is_empty() and count >= 2:
+		pool.insert(rng.randi() % mini(count, pool.size() + 1), cameos[0])
+	var musts := roster.filter(func(r: Dictionary) -> bool: return r.meme in must)
+	pool = musts + pool.filter(func(r: Dictionary) -> bool: return not r.meme in must)
 	var out := []
 	var any_fake := false
 	for i in mini(count, pool.size()):

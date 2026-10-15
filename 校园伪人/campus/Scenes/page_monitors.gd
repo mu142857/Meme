@@ -7,6 +7,9 @@ extends Node2D
 ## - 两块屏幕、读数窗、指示灯、主机的数码管是自己发光的：不受压暗（unshaded）。
 ## - 屏幕外一圈微光（halo，叠加），再往外一盏 PointLight2D 照亮边框和墙，冷色，轻轻闪。
 ## - 档案电脑的界面（archive_ui.gd）也是屏幕上的东西，同样不受压暗。
+## - 档案屏最上面盖一层显示器玻璃（Shared/screen_glass.gdshader，和商店页同一个）：扫描线、噪点、滚动亮带、
+##   四角压暗、反光。高清的同学照片贴在像素界面上太干净，有了这层才像在老电脑屏幕上。
+##   后来挂到档案屏上的东西（关注卡这些）也压在玻璃下面，只有黑幕在玻璃上面（_glass_on_top）。
 ##
 ## 下边框的两个判定键：
 ## - 归档键（绿）：按下去 → archive_pressed。键会陷下去一下再弹起。
@@ -21,6 +24,7 @@ extends Node2D
 
 const ArchiveUI := preload("res://Scenes/archive_ui.gd")
 const GLOW: Texture2D = preload("res://Art/light/light_glow.png")
+const GLASS: Shader = preload("res://Shared/screen_glass.gdshader")
 const FLICKER := 0.04
 
 signal archive_pressed
@@ -42,6 +46,7 @@ var _bake := LightBake.new()      # 流畅模式：灯关掉，亮度烘焙到�
 var _baked := false
 var _relight_queued := false
 var _bake_dirty := true             # 加了新东西、要整页重烘
+var _glass: Array[CanvasItem] = []   # 档案屏的玻璃：[先复制一遍屏幕, 玻璃]
 
 
 func _ready() -> void:
@@ -58,6 +63,23 @@ func _ready() -> void:
 	archive.material = unshaded
 	$Archive.add_child(archive)
 	_unshade_children(archive)
+	var sr: Array = g.archive.screen
+	# 监控滤镜也读屏幕，一帧只自动复制一次（在画档案界面之前）：不强制再复制，玻璃读到的是没有界面的旧画面。
+	# 只复制档案屏那一块（COPY_MODE_RECT）实测不行（兼容渲染器里还是旧画面），只能整屏复制；
+	# 流畅 960×540、极简 480×270，整屏复制一次很便宜。
+	var copy := BackBufferCopy.new()
+	copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+	var glass := ColorRect.new()
+	glass.position = Vector2(sr[0], sr[1])
+	glass.size = Vector2(sr[2], sr[3])
+	glass.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	glass.material = ShaderMaterial.new()
+	(glass.material as ShaderMaterial).shader = GLASS
+	(glass.material as ShaderMaterial).set_shader_parameter("lines", sr[3] * 0.5)   # 两像素一条
+	_glass = [copy, glass]
+	for n in _glass:
+		$Archive.add_child(n)
+	$Archive.child_entered_tree.connect(func(_n: Node) -> void: _glass_on_top.call_deferred())
 
 	_key_hit(g.cctv.archive_key, _press_archive)
 	_key_hit(g.cctv.seal, _press_seal)
@@ -65,8 +87,8 @@ func _ready() -> void:
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	add.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-	for spec in [["cctv", g.cctv.screen, Color(0.6, 0.92, 0.62), 0.22],
-			["archive", g.archive.screen, Color(0.66, 0.96, 0.7), 0.18]]:
+	for spec in [["cctv", g.cctv.screen, Color(0.7, 0.82, 0.86), 0.22],
+			["archive", g.archive.screen, Color(0.72, 0.86, 0.8), 0.18]]:
 		var r: Array = spec[1]
 		var halo := Sprite2D.new()
 		halo.texture = load("res://Art/light/halo_%s.png" % spec[0])
@@ -183,9 +205,17 @@ func _make_covers() -> void:
 		_covers.append(c)
 	# 监控屏的黑幕放在外壳下面、画面上面；档案电脑的放在最上面（盖住档案界面和开始菜单）
 	$CCTV.move_child(_covers[0], $CCTV/Frame.get_index())
-	$Archive.move_child(_covers[1], -1)
+	_glass_on_top()
 	for h in _halos:
 		_halo_alpha.append(h.modulate.a)
+
+
+## 档案屏从上往下：黑幕、玻璃、其余（档案界面、后来挂上的卡片）。有东西新挂上来就重排一次。
+func _glass_on_top() -> void:
+	for n in _glass:
+		$Archive.move_child(n, -1)
+	if _covers.size() > 1:
+		$Archive.move_child(_covers[1], -1)
 
 
 ## 关注罩（第二晚木木扣上来的）：透明亚克力罩住归档键和封存键，扣着的时候两个键都按不了，点罩子 → cover_clicked。

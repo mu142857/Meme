@@ -10,7 +10,7 @@ extends RefCounted
 ## self_modulate 只有这里用（悬停变亮用的是 modulate），关掉流畅模式时 clear 把它们还原成白色。
 
 ## 房间平时的暗度（main.tscn 里 Night 的颜色，Main.NIGHT_COLOR）。关灯、开灯的过渡里两页的灯都是关着的，不用跟着变。
-const AMBIENT := Color(0.26, 0.36, 0.3)
+const AMBIENT := Color(0.3, 0.31, 0.38)
 
 var _items: Array = []        # [CanvasItem, PackedFloat32Array 每盏灯的系数]
 var _lights: Array = []

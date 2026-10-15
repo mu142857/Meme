@@ -25,7 +25,7 @@ const PAGES := {
 signal page_changed(page: int)
 signal travel_started
 
-const NIGHT_COLOR := Color(0.26, 0.36, 0.3)   # 平时房间的暗度（main.tscn 里 Night 的颜色）
+const NIGHT_COLOR := Color(0.3, 0.31, 0.38)   # 平时房间的暗度（main.tscn 里 Night 的颜色）
 
 var page := 1
 var travelling := false

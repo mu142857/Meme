@@ -8,7 +8,7 @@ extends RefCounted
 ## 每条规则怎么生效：
 ##   reroute     某一类改走别的单元：真身走廊、说的、申请单都换成新单元；没看快讯的假货还去老单元
 ##   quarantine  封锁某个梗：今晚它来了一律封存，真的也封（should_seal）
-##   hoarse      某个梗嗓子哑了：真身「报上名来」前面带「（小声）」；没看快讯的假货照常大声
+##   hoarse      某个人嗓子哑了：真身报名字时前面带「（小声）」；没看快讯的假货照常大声
 ##   tamper      档案被人改过：快讯写着某个梗正确的走红时间，档案电脑上显示的是错的；
 ##               真身的申请单写对的（和档案对不上），没看快讯的假货照抄档案（和快讯对不上）
 ##   temp        暖气坏了 / 开太大：今晚真身的体温都比档案偏 d℃；没看快讯的假货测出来还是档案里的数
@@ -84,7 +84,7 @@ static func _make(t: String, gen: VisitorGen, used: Dictionary) -> Dictionary:
 			var r: Dictionary = pick_meme.call(func(_r: Dictionary) -> bool: return true)
 			if r.is_empty():
 				return {}
-			return {"type": t, "meme": r.meme, "text": "今晚封锁「%s」：来了一律封存，真的也封。" % r.label}
+			return {"type": t, "meme": r.meme, "text": "「%s」今天请假在家：来了一律封存，真的也封。" % r.label}
 		"hoarse":
 			var r: Dictionary = pick_meme.call(func(x: Dictionary) -> bool:     # 报名字是一句话的（不是「（动作）」）
 				return not str(x.answers.get(Anomaly.Q_QUOTE, "（")).begins_with("（"))
@@ -99,7 +99,7 @@ static func _make(t: String, gen: VisitorGen, used: Dictionary) -> Dictionary:
 			var y := int(d.get_slice(".", 0)) - rng.randi_range(1, 3)
 			var wrong := "%d.%02d" % [y, rng.randi_range(1, 12)]
 			return {"type": t, "meme": r.meme, "right": d, "wrong": wrong,
-				"text": "档案被人改过：「%s」的走红时间应该是 %s，档案电脑上写的不对。" % [r.label, d]}
+				"text": "学生卡被人改过：「%s」来学校的时间应该是 %s，电脑上写的不对。" % [r.label, d]}
 		"temp":
 			var d := (0.5 * rng.randi_range(3, 6)) * (-1.0 if rng.randf() < 0.5 else 1.0)
 			return {"type": t, "d": d,

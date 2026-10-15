@@ -3110,7 +3110,7 @@
   "check": "对照档案名字",
   "group": "talk_name",
   "needs": [
-   "q:报上名来。"
+   "q:叫什么名字？哪个班的？"
   ],
   "night": 1,
   "weight": 1.0,
@@ -3125,7 +3125,7 @@
   "check": "对照档案名字",
   "group": "talk_name",
   "needs": [
-   "q:报上名来。"
+   "q:叫什么名字？哪个班的？"
   ],
   "night": 2,
   "weight": 1.0,
@@ -3140,7 +3140,7 @@
   "check": "对照档案口头禅",
   "group": "talk_name",
   "needs": [
-   "q:报上名来。"
+   "q:叫什么名字？哪个班的？"
   ],
   "night": 1,
   "weight": 1.0,
@@ -3155,7 +3155,7 @@
   "check": "对照档案走红时间",
   "group": "talk_date",
   "needs": [
-   "q:你是哪年哪月火的？"
+   "q:哪年哪月来这个学校的？"
   ],
   "night": 1,
   "weight": 1.0,
@@ -3170,7 +3170,7 @@
   "check": "对照档案走红时间",
   "group": "talk_date",
   "needs": [
-   "q:你是哪年哪月火的？"
+   "q:哪年哪月来这个学校的？"
   ],
   "night": 3,
   "weight": 1.0,
@@ -3185,7 +3185,7 @@
   "check": "对照档案备注",
   "group": "talk_from",
   "needs": [
-   "q:你从哪来？"
+   "q:从哪来的？"
   ],
   "night": 1,
   "weight": 1.0,
@@ -3624,7 +3624,7 @@
   "check": "对照档案名字",
   "group": "talk_name",
   "needs": [
-   "q:报上名来。"
+   "q:叫什么名字？哪个班的？"
   ],
   "night": 2,
   "weight": 1.0,
@@ -3639,7 +3639,7 @@
   "check": "对照档案名字",
   "group": "talk_name",
   "needs": [
-   "q:报上名来。"
+   "q:叫什么名字？哪个班的？"
   ],
   "night": 1,
   "weight": 1.0,
@@ -3654,7 +3654,7 @@
   "check": "对照档案名字",
   "group": "talk_name",
   "needs": [
-   "q:报上名来。"
+   "q:叫什么名字？哪个班的？"
   ],
   "night": 1,
   "weight": 1.0,
@@ -3669,7 +3669,7 @@
   "check": "对照档案名字",
   "group": "talk_name",
   "needs": [
-   "q:报上名来。"
+   "q:叫什么名字？哪个班的？"
   ],
   "night": 1,
   "weight": 1.0,
@@ -3684,7 +3684,7 @@
   "check": "对照档案口头禅",
   "group": "talk_name",
   "needs": [
-   "q:报上名来。",
+   "q:叫什么名字？哪个班的？",
    "spoken_quote"
   ],
   "night": 2,
@@ -3700,7 +3700,7 @@
   "check": "对照档案口头禅",
   "group": "talk_name",
   "needs": [
-   "q:报上名来。",
+   "q:叫什么名字？哪个班的？",
    "spoken_quote"
   ],
   "night": 2,
@@ -3716,7 +3716,7 @@
   "check": "对照档案口头禅",
   "group": "talk_name",
   "needs": [
-   "q:报上名来。",
+   "q:叫什么名字？哪个班的？",
    "spoken_quote"
   ],
   "night": 1,
@@ -3732,7 +3732,7 @@
   "check": "对照档案口头禅",
   "group": "talk_name",
   "needs": [
-   "q:报上名来。",
+   "q:叫什么名字？哪个班的？",
    "spoken_quote"
   ],
   "night": 1,
@@ -3748,7 +3748,7 @@
   "check": "对照档案走红时间",
   "group": "talk_date",
   "needs": [
-   "q:你是哪年哪月火的？"
+   "q:哪年哪月来这个学校的？"
   ],
   "night": 1,
   "weight": 1.0,
@@ -3763,7 +3763,7 @@
   "check": "对照档案走红时间",
   "group": "talk_date",
   "needs": [
-   "q:你是哪年哪月火的？"
+   "q:哪年哪月来这个学校的？"
   ],
   "night": 1,
   "weight": 1.0,
@@ -3778,7 +3778,7 @@
   "check": "对照档案走红时间",
   "group": "talk_date",
   "needs": [
-   "q:你是哪年哪月火的？"
+   "q:哪年哪月来这个学校的？"
   ],
   "night": 2,
   "weight": 1.0,
@@ -3793,7 +3793,7 @@
   "check": "对照档案走红时间",
   "group": "talk_date",
   "needs": [
-   "q:你是哪年哪月火的？"
+   "q:哪年哪月来这个学校的？"
   ],
   "night": 1,
   "weight": 1.0,
@@ -3808,7 +3808,7 @@
   "check": "对照档案备注",
   "group": "talk_from",
   "needs": [
-   "q:你从哪来？"
+   "q:从哪来的？"
   ],
   "night": 2,
   "weight": 1.0,
@@ -3823,7 +3823,7 @@
   "check": "对照档案备注",
   "group": "talk_from",
   "needs": [
-   "q:你从哪来？"
+   "q:从哪来的？"
   ],
   "night": 1,
   "weight": 1.0,

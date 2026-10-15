@@ -1,0 +1,340 @@
+"""把 Codex 画的人（生成图/）放进校园版工程，顺便找出眼睛和嘴的位置。
+
+1. 缩小：1024×1536 → 512×768，存到 campus/Art/memes/people/<id>.png 和 <id>_rain.png
+   （放在 Art/memes 下面，美术/_工具/预算图.gd 会顺带算切边和档案缩略图）。
+   student_001～006 用 _v2 那版（第一版是按旧提示词画的：有染发、戴耳机的）。
+2. 五官：在脸上找两只眼睛（深色的瞳孔块）和嘴（脸下半部正中的深色小块），
+   写进 美术/_工具/五官.json：{图的 res 路径: {"eyes": [[x, y, 半径], ...], "mouth": [x, y, 宽, 高]}}，
+   坐标都是贴图坐标 0～1，半径按宽度算（和梗图的 points 一样，见 Shared/visitor_fx.gdshader）。
+   五官.json 里手改过的（"manual": true）不会被覆盖。
+3. 检查图：每个人的脸放大，画上找到的眼睛（绿圈）和嘴（红框），存到 美术/五官检查.png。
+用法：python3 同学入库.py
+"""
+import os, glob, json
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SRC = os.path.normpath(os.path.join(HERE, "../生成图"))
+DST = os.path.normpath(os.path.join(HERE, "../../campus/Art/memes/people"))
+POINTS = os.path.join(HERE, "五官.json")
+SHEET = os.path.normpath(os.path.join(HERE, "../五官检查.png"))
+W, H = 512, 768
+V2 = {"student_%03d" % i for i in range(1, 7)}
+
+
+def people():
+    ids = sorted(os.path.basename(f)[:-4] for f in glob.glob(os.path.join(SRC, "*.png"))
+                 if "_rain" not in f and "_v2" not in f)
+    return ids
+
+
+def source(pid, rain):
+    stem = pid + ("_v2" if pid in V2 else "") + ("_rain" if rain else "")
+    return os.path.join(SRC, stem + ".png")
+
+
+## 自动找不准的，手标（512×768 图上的像素）：眼睛 [x, y]、嘴 [x, y, 宽, 高]（没写嘴的沿用自动找的）。
+## 口罩挡着的没有嘴。看 美术/五官检查.png 发现不对就加在这里。
+MANUAL = {
+    "jiahao_01": {"eyes": [[224, 294], [300, 279]]},
+    "jiahao_02": {"eyes": [[214, 282], [294, 268]]},
+    "jiahao_03": {"eyes": [[220, 283], [298, 274]]},
+    "jiahao_04": {"eyes": [[222, 286], [299, 272]]},
+    "jiaxin_01": {"eyes": [[222, 332], [303, 327]]},
+    "jiaxin_02": {"eyes": [[222, 325], [304, 329]]},
+    "jiaxin_03": {"eyes": [[218, 351], [303, 341]]},
+    "jiaxin_04": {"eyes": [[224, 316], [307, 321]]},
+    "staff_003": {"eyes": [[225, 290], [303, 286]], "mouth": [265, 351, 30, 8]},
+    "staff_005": {"eyes": None, "mouth": [260, 334, 28, 7]},           # 自动找的嘴落在胡子上
+    "staff_008": {"eyes": [[224, 280], [289, 269]], "mouth": [259, 338, 28, 8]},
+    "student_002": {"eyes": None, "mouth": [260, 437, 14, 6]},
+    "student_029": {"eyes": None, "mouth": [262, 342, 14, 6]},          # 自动找的落在下巴轮廓上
+    "student_009": {"eyes": [[223, 331], [303, 326]]},
+    "student_011": {"eyes": [[222, 334], [302, 321]]},
+    "student_025": {"eyes": [[230, 304], [297, 298]], "mouth": [267, 357, 18, 7]},
+}
+EYE_R = 10              # 手标的眼睛半径（像素）
+
+
+def _manual(pid, auto):
+    m = MANUAL.get(pid)
+    if m is None:
+        return auto
+    out = {"eyes": [[round(x / W, 3), round(y / H, 3), round(EYE_R / W, 3)] for x, y in m["eyes"]]} \
+        if m.get("eyes") else {"eyes": auto.get("eyes", [])}               # eyes 写 None：眼睛用自动找的
+    if "mouth" in m:
+        x, y, w, h = m["mouth"]
+        out["mouth"] = [round(x / W, 3), round(y / H, 3), round(w / W, 3), round(h / H, 3)]
+    elif "mouth" in auto and not pid.startswith(MASKED):
+        out["mouth"] = auto["mouth"]
+    out["_face"] = auto.get("_face")
+    return out
+
+
+MASKED = ("jiahao_", "jiaxin_")      # 戴黑口罩：脸只露口罩上面一截，没有嘴
+
+
+def face_points(img, masked=False):
+    a = np.asarray(img).astype(float)
+    rgb, al = a[..., :3], a[..., 3]
+    lum = rgb @ np.array([0.3, 0.59, 0.11])
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    skin = (al > 200) & (r > 200) & (g > 168) & (b > 145) & (r >= g - 2) & (g >= b - 8) & (r - b < 80)
+    # 脸：头部那一块（横向中间、纵向 18%～55%）里最大的皮肤块，补上里面的洞（眼睛、嘴）
+    zone = np.zeros_like(skin)
+    zone[int(H * 0.18):int(H * (0.42 if masked else 0.55)), int(W * 0.22):int(W * 0.78)] = True
+    lab, n = ndimage.label(ndimage.binary_opening(skin & zone, iterations=2))
+    if n == 0:
+        return None
+    sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
+    face = lab == (int(np.argmax(sizes)) + 1)
+    ys, xs = np.nonzero(face)
+    # 脖子会连着脸往下长：脸框的下沿取「这一行的皮肤宽度还超过最宽处 55%」的最后一行
+    widths = face.sum(1)
+    rows = np.nonzero(widths > widths.max() * 0.55)[0]
+    fy0, fy1 = ys.min(), rows.max()
+    if masked:                                  # 口罩上沿就是能看见的脸的下沿：按脸宽补出整张脸的下巴
+        fy1 = int(fy0 + (xs.max() - xs.min()) * 1.05)
+    fx0, fx1 = xs.min(), xs.max()
+    fw, fh = fx1 - fx0, fy1 - fy0
+    fcx = (fx0 + fx1) / 2
+    out = {"face": [int(fx0), int(fy0), int(fx1), int(fy1)]}
+    # 眼睛：深色、去掉细发丝以后还剩的实心块（瞳孔）
+    dark = (lum < 118) & (al > 200)
+    solid = ndimage.binary_opening(dark, structure=np.ones((5, 5)))
+    box = np.zeros_like(solid)
+    box[fy0 + int(fh * 0.12):fy0 + int(fh * 0.75), fx0 + 2:fx1 - 2] = True
+    lab, n = ndimage.label(solid & box)
+    cands = []
+    for i, sl in enumerate(ndimage.find_objects(lab), 1):
+        if sl is None:
+            continue
+        y0, y1, x0, x1 = sl[0].start, sl[0].stop, sl[1].start, sl[1].stop
+        bw, bh = x1 - x0, y1 - y0
+        area = int((lab[sl] == i).sum())
+        if bw < 6 or bh < 6 or bw > fw * 0.32 or bh > fh * 0.3:
+            continue
+        if y0 <= fy0 + int(fh * 0.12) + 1 or x0 <= fx0 + 3 or x1 >= fx1 - 3:   # 顶着框边：刘海、鬓角
+            continue
+        cands.append((area, (x0 + x1) / 2, (y0 + y1) / 2, bw, bh))
+    best = _by_template(lum, fx0, fx1, fy0, fy1, fw)
+    if best is None:
+        best = _by_ratio(lum, al, skin, fx0, fx1, fy1, fw)
+    if best is None:
+        best = _pair(cands, fh, fw, fcx)
+    if best:
+        _, l, rr = best
+        out["eyes"] = [[round(c[1] / W, 3), round(c[2] / H, 3), round(max(c[3], c[4]) * 0.62 / W, 3)] for c in (l, rr)]
+        ey = (l[2] + rr[2]) / 2
+        cx = (l[1] + rr[1]) / 2
+        sep = rr[1] - l[1]
+        if not masked:
+            _mouth(out, lum, al, skin, ey, cx, sep, fy1)
+    return out
+
+
+## 模板匹配：眼睛模板/ 里是几张找对了的眼睛（按脸宽 100 缩放过），把脸缩到同样尺度，
+## 每个模板在脸的上半部分做归一化相关，取最像的两处（左右分开、高度差不多、在脸中线两边）。
+_TEMPLATES = None
+
+
+def _templates():
+    global _TEMPLATES
+    if _TEMPLATES is None:
+        import cv2
+        _TEMPLATES = [cv2.imread(f, cv2.IMREAD_GRAYSCALE).astype(np.float32)
+                      for f in sorted(glob.glob(os.path.join(HERE, "眼睛模板", "*.png")))]
+    return _TEMPLATES
+
+
+def _by_template(lum, fx0, fx1, fy0, fy1, fw):
+    import cv2
+    k = 100.0 / fw
+    y0, y1 = max(0, int(fy0 - fw * 0.1)), int(fy1 - fw * 0.25)
+    x0, x1 = max(0, int(fx0 - fw * 0.05)), min(W, int(fx1 + fw * 0.05))
+    roi = lum[y0:y1, x0:x1].astype(np.float32)
+    roi = cv2.resize(roi, (max(1, int(roi.shape[1] * k)), max(1, int(roi.shape[0] * k))), interpolation=cv2.INTER_AREA)
+    resp = None
+    for t in _templates():
+        for sc in (0.85, 1.0, 1.15):
+            tt = cv2.resize(t, (max(4, int(t.shape[1] * sc)), max(4, int(t.shape[0] * sc))))
+            if tt.shape[0] >= roi.shape[0] or tt.shape[1] >= roi.shape[1]:
+                continue
+            r = cv2.matchTemplate(roi, tt, cv2.TM_CCOEFF_NORMED)
+            full = np.full(roi.shape, -1.0, np.float32)            # 响应挪到模板中心
+            oy, ox = tt.shape[0] // 2, tt.shape[1] // 2
+            full[oy:oy + r.shape[0], ox:ox + r.shape[1]] = r
+            resp = full if resp is None else np.maximum(resp, full)
+    if resp is None:
+        return None
+    # 找几个峰
+    peaks = []
+    rr = resp.copy()
+    for _ in range(8):
+        iy, ix = np.unravel_index(int(np.argmax(rr)), rr.shape)
+        if rr[iy, ix] < 0.35:
+            break
+        peaks.append((float(rr[iy, ix]), ix, iy))
+        rr[max(0, iy - 9):iy + 10, max(0, ix - 9):ix + 10] = -1
+    cx = (fx1 - fx0) / 2 * k + (fx0 - x0) * k
+    best = None
+    for i in range(len(peaks)):
+        for j in range(i + 1, len(peaks)):
+            a, b = sorted([peaks[i], peaks[j]], key=lambda p: p[1])
+            sep = b[1] - a[1]
+            if abs(a[2] - b[2]) > 9 or not (30 < sep < 70) or abs((a[1] + b[1]) / 2 - cx) > 16:
+                continue
+            sc = a[0] + b[0]
+            if best is None or sc > best[0]:
+                best = (sc, a, b)
+    if best is None:
+        return None
+    def back(p):
+        return (p[0], x0 + p[1] / k, y0 + p[2] / k, fw * 0.16, fw * 0.16)
+    return (best[0], back(best[1]), back(best[2]))
+
+
+## 按比例先猜（找对的几张量出来的：眼睛在脸宽的 24%、76%，下巴往上 0.6 个脸宽），
+## 再在猜的位置附近找瞳孔里的高光（亮点、周围一圈很暗），瞳孔中心在高光偏下一点。
+def _by_ratio(lum, al, skin, fx0, fx1, fy1, fw):
+    ey0 = fy1 - fw * 0.6
+    dark = ndimage.uniform_filter((lum < 105).astype(float), 9)
+    eyes = []
+    for fx in (0.24, 0.76):
+        gx, gy = fx0 + fw * fx, ey0
+        x0, x1 = int(gx - fw * 0.14), int(gx + fw * 0.14)
+        y0, y1 = int(gy - fw * 0.16), int(gy + fw * 0.14)
+        win_l = lum[y0:y1, x0:x1]
+        win_d = dark[y0:y1, x0:x1]
+        hl = (win_l > 200) & (win_d > 0.45)
+        if not hl.any():
+            return None
+        ys, xs = np.nonzero(hl)
+        k = int(np.argmax(win_d[ys, xs] - 0.002 * np.hypot(xs + x0 - gx, ys + y0 - gy)))
+        hx, hy = xs[k] + x0, ys[k] + y0
+        # 瞳孔：高光附近的暗块
+        r = int(fw * 0.09)
+        sub = (lum[hy - r:hy + r * 2, hx - r * 2:hx + r * 2] < 110)
+        lab, n = ndimage.label(sub)
+        if n == 0:
+            return None
+        cy, cx = ndimage.center_of_mass(sub)
+        ys2, xs2 = np.nonzero(sub)
+        bw = min(xs2.max() - xs2.min(), fw * 0.22)
+        bh = min(ys2.max() - ys2.min(), fw * 0.22)
+        eyes.append((0, hx - r * 2 + cx, hy - r + cy, bw, bh))
+    if abs(eyes[0][2] - eyes[1][2]) > fw * 0.1:
+        return None
+    return (0, eyes[0], eyes[1])
+
+
+def _pair(cands, fh, fw, fcx):
+    best = None
+    for i in range(len(cands)):
+        for j in range(i + 1, len(cands)):
+            l, rr = sorted([cands[i], cands[j]], key=lambda c: c[1])
+            sep = rr[1] - l[1]
+            mid = (l[1] + rr[1]) / 2
+            if abs(l[2] - rr[2]) > fh * 0.1 or not (fw * 0.22 < sep < fw * 0.75) or abs(mid - fcx) > fw * 0.18:
+                continue
+            score = min(l[0], rr[0]) - abs(l[0] - rr[0]) * 0.3
+            if best is None or score > best[0]:
+                best = (score, l, rr)
+    return best
+
+
+def _mouth(out, lum, al, skin, ey, cx, sep, fy1):
+    # 嘴：两眼中点正下方 0.6～1.3 个眼距，比周围皮肤暗一截的横向小块（嘴线常常很淡，用相对亮度）。
+    # 鼻子是更靠上、更小的一点；下巴轮廓线在两边，都排除。
+    y0, y1 = int(ey + sep * 0.6), int(min(fy1 + 4, ey + sep * 1.3))
+    x0, x1 = int(cx - sep * 0.3), int(cx + sep * 0.3)
+    win = lum[y0:y1, x0:x1]
+    if win.size == 0:
+        return
+    base = float(np.median(win))
+    pick = None
+    for drop, off in ((28, 0.18), (18, 0.28)):     # 先严后松：淡的、偏一点的嘴第二轮再找
+        if pick is not None:
+            break
+        pick = _mouth_pick(win, al[y0:y1, x0:x1], base - drop, x0, y0, cx, sep, off)
+    if pick:
+        _, px0, py0, px1, py1 = pick
+        out["mouth"] = [round((px0 + px1) / 2 / W, 3), round((py0 + py1) / 2 / H, 3),
+                        round(max(px1 - px0, 10) * 1.4 / W, 3), round(max(py1 - py0, 5) * 1.8 / H, 3)]
+
+
+def _mouth_pick(win, al, thresh, x0, y0, cx, sep, off):
+    lab, n = ndimage.label((win < thresh) & (al > 200))
+    pick = None
+    for i, sl in enumerate(ndimage.find_objects(lab), 1):
+        if sl is None:
+            continue
+        a0, a1, b0, b1 = sl[0].start, sl[0].stop, sl[1].start, sl[1].stop
+        area = int((lab[sl] == i).sum())
+        bw, bh = b1 - b0, a1 - a0
+        mx = x0 + (b0 + b1) / 2
+        if area < 3 or bw > sep * 0.7 or bh > sep * 0.35 or abs(mx - cx) > sep * off:
+            continue
+        score = bw * 2.0 + (a0 + a1) / 2 * 0.15 - abs(mx - cx) * 0.8 - (6 if bw <= bh else 0)
+        if pick is None or score > pick[0]:
+            pick = (score, x0 + b0, y0 + a0, x0 + b1, y0 + a1)
+    return pick
+
+
+def main():
+    os.makedirs(DST, exist_ok=True)
+    old = json.load(open(POINTS, encoding="utf-8")) if os.path.exists(POINTS) else {}
+    pts = {}
+    shots = []
+    for pid in people():
+        for rain in (False, True):
+            src = source(pid, rain)
+            if not os.path.exists(src):
+                continue
+            img = Image.open(src).convert("RGBA").resize((W, H), Image.LANCZOS)
+            name = pid + ("_rain" if rain else "")
+            img.save(os.path.join(DST, name + ".png"))
+            key = "res://Art/memes/people/%s.png" % name
+            if old.get(key, {}).get("manual"):
+                pts[key] = old[key]
+            else:
+                p = face_points(img, pid.startswith(MASKED)) or {}
+                auto = {k: v for k, v in p.items() if k != "face"}
+                auto["_face"] = p.get("face")
+                pts[key] = _manual(pid, auto)
+                if rain:                                # 下雨版是拿正常版改的，脸没动：五官照抄正常版
+                    base = pts.get("res://Art/memes/people/%s.png" % pid, {})
+                    if base.get("eyes"):
+                        pts[key] = dict(base)
+            shots.append((name, img, dict(pts[key], face=pts[key].get("_face"))))
+    json.dump(pts, open(POINTS, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    # 检查图：只放正常版（下雨版脸的位置一样）
+    shots = [s for s in shots if not s[0].endswith("_rain")]
+    cols, tw, th = 8, 220, 220
+    sheet = Image.new("RGB", (cols * tw, ((len(shots) + cols - 1) // cols) * (th + 14)), (50, 50, 50))
+    d = ImageDraw.Draw(sheet)
+    for i, (name, img, p) in enumerate(shots):
+        f = p.get("face") or [128, 160, 384, 416]
+        cxf, cyf = (f[0] + f[2]) // 2, (f[1] + f[3]) // 2
+        x0, y0 = cxf - 110, cyf - 110
+        crop = img.crop((x0, y0, x0 + 220, y0 + 220))
+        bg = Image.new("RGBA", crop.size, (120, 140, 125, 255)); bg.alpha_composite(crop)
+        dd = ImageDraw.Draw(bg)
+        for e in p.get("eyes", []):
+            cx, cy, r = e[0] * W - x0, e[1] * H - y0, e[2] * W
+            dd.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(0, 255, 0, 255), width=3)
+        if "mouth" in p:
+            m = p["mouth"]
+            cx, cy, mw, mh = m[0] * W - x0, m[1] * H - y0, m[2] * W, m[3] * H
+            dd.rectangle([cx - mw / 2, cy - mh / 2, cx + mw / 2, cy + mh / 2], outline=(255, 40, 40, 255), width=3)
+        bx, by = (i % cols) * tw, (i // cols) * (th + 14)
+        sheet.paste(bg.convert("RGB").resize((tw, th)), (bx, by))
+        d.text((bx + 3, by + th), name + ("" if p.get("eyes") else " 无眼") + ("" if p.get("mouth") else " 无嘴"), fill=(255, 255, 255))
+    sheet.save(SHEET)
+    print("入库 %d 张，检查图 %s" % (len(pts), SHEET))
+
+
+if __name__ == "__main__":
+    main()

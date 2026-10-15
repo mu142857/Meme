@@ -668,7 +668,7 @@ func _scroll_rain(delta: float) -> void:
 
 ## 伞跟着头顶：身子的图顶边就是头顶（梗图、同学立绘都是贴着头顶裁的），伞面下沿压住头顶一点点。
 func _place_umbrella() -> void:
-	var on := bool(visitor.get("umbrella", false)) and _body.visible
+	var on: bool = bool(visitor.get("umbrella", false)) and not visitor.get("umbrella_art", false) and _body.visible   # 立绘里已经画了伞的不叠
 	_umbrella.visible = on
 	if not on:
 		return

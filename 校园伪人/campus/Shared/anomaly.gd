@@ -20,10 +20,10 @@ extends RefCounted
 ##   swap   → 换细节：roster 里的 swaps 是换好的整套图（比如 14 酱的十字架项链换成骷髅头），idle、talk 按 map 换掉
 ## 改外貌的怪异所有梗都能用（作者 2026-10-12 定）；颜色类要原图有颜色（needs colorful，roster 标了 mono 的不出）。
 
-const Q_NAME := "报上名来。"
-const Q_QUOTE := "报上名来。"   # 名字和代表台词合并成一个问题了（2026-10-11 作者定），台词类怪异也改这一句
-const Q_DATE := "你是哪年哪月火的？"
-const Q_FROM := "你从哪来？"
+const Q_NAME := "叫什么名字？哪个班的？"   # 校园版的问法（美术/_工具/生成名单.py 里一起改）
+const Q_QUOTE := "叫什么名字？哪个班的？"   # 名字和代表台词合并成一个问题了（2026-10-11 作者定），台词类怪异也改这一句
+const Q_DATE := "哪年哪月来这个学校的？"
+const Q_FROM := "从哪来的？"
 const Q_UNIT := "你要去哪？"
 ## 外貌问话（作者 2026-10-12）：问话分「身份 / 外貌」两层，外貌按格子问。roster 里每个梗的 looks 写着每一格的真话
 ## （不会说话的 mute 用动作展示），加进 answers；visitor.look_qs 记下哪几句是外貌问题，监控的问题列表按这个分组。

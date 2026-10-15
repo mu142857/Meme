@@ -251,7 +251,8 @@ add('read_loop','识别了一遍又从头识别','读数',RULE,'read_extra',read
 add('read_skip','没经过「未识别到人脸」直接出类型','读数',RULE,'read_extra',read={'skip':True},night=3)
 add('read_meme','识别类型显示成「梗」','读数',RULE,'read_kind',read={'meme':True},night=2)
 # ---- 单元、监控 ----
-add('cam_mismatch','监控左上角写着该去的单元，画面却是别的单元的走廊','单元','对照单元走廊','unit',unit='cam')
+# 只给站着、露出走廊的来访者：半身像（14 酱、牛来……）把走廊挡掉大半，看不出是哪个单元的走廊（玩家反馈 2026-10-15）
+add('cam_mismatch','监控左上角写着该去的单元，画面却是别的单元的走廊','单元','对照单元走廊','unit',unit='cam',needs=['stands'])
 # F 区是禁区：任何东西不得出入（分区对照表、馆规里写着）。出现在那里、说要去、申请单写着去，都是假的
 FORBID='对照分区对照表（F 是禁区）'
 add('walk_forbidden','闯进了禁区 F','单元',FORBID,'unit',unit='walk_f',night=2,weight=0.7)

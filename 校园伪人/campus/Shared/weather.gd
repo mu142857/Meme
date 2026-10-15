@@ -91,16 +91,42 @@ static func fits(kind: String) -> bool:
 
 
 ## 正常的穿戴：下雨打伞；少数没打伞，问起来说得出理由。真身假货都先这样穿，假货的天气怪异再改（Anomaly.apply）。
+## 有下雨版立绘的（同学、工作人员，roster 里 rain_art）：打伞时直接换成那张（伞、雨衣、拉起帽子都算），不叠通用的伞；
+## rain_gear「淋湿」的（嘉豪）不打伞，换成淋湿的那张，问起来说打伞不酷。
 static func dress(v: Dictionary, rng: RandomNumberGenerator) -> void:
 	v["umbrella"] = false
+	v["umbrella_art"] = false
 	v.get("answers", {}).erase(Q_RAIN)
 	v.get("answers", {}).erase(Q_SUN)
+	if not v.has("dry_idle"):
+		v["dry_idle"] = v.idle
 	if not raining():
+		return
+	if str(v.get("rain_gear", "")) == "淋湿":
+		_wear_rain_art(v)
+		v.answers[Q_RAIN] = ["打伞？不酷。", "淋点雨怎么了，帅就行。", "伞会挡住我的发型。"][rng.randi() % 3]
 		return
 	if rng.randf() < NO_UMBRELLA:
 		v.answers[Q_RAIN] = REASONS[rng.randi() % REASONS.size()]
 	else:
 		v["umbrella"] = true
+		if v.has("rain_art"):
+			_wear_rain_art(v)
+
+
+static func _wear_rain_art(v: Dictionary) -> void:
+	if not v.has("rain_art"):
+		return
+	v.idle = str(v.rain_art)
+	v.talk = [str(v.rain_art)]
+	v["umbrella_art"] = true
+
+
+static func _dry(v: Dictionary) -> void:
+	if v.has("dry_idle"):
+		v.idle = str(v.dry_idle)
+		v.talk = [str(v.dry_idle)]
+	v["umbrella_art"] = false
 
 
 ## 天气类怪异（Anomaly.apply 调）。
@@ -108,7 +134,10 @@ static func apply(kind: String, v: Dictionary, rng: RandomNumberGenerator) -> vo
 	match kind:
 		"no_reason":
 			v["umbrella"] = false
+			_dry(v)
 			v.answers[Q_RAIN] = FAKE_REASONS[rng.randi() % FAKE_REASONS.size()]
 		"sunny_umbrella":
 			v["umbrella"] = true
+			if str(v.get("rain_gear", "")) in ["撑伞", "黑伞"]:   # 下雨版本来就是撑伞的那张：直接用
+				_wear_rain_art(v)
 			v.answers[Q_SUN] = SUN_REASONS[rng.randi() % SUN_REASONS.size()]

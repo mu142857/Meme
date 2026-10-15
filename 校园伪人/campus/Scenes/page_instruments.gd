@@ -47,7 +47,7 @@ func _ready() -> void:
 	# 上面显示器漏下来的冷光：越往上越亮，墙和东西都照
 	_light("TopSpill", Vector2(240, -40), Vector2(620, 330), Color(0.55, 0.7, 0.85), 0.6, WALL_MASK)
 	# 补光：铺满整页、很柔，只照解锁了的装备（item_cull_mask = 4），所以它们比暗处的亮一截
-	_light("Fill", Vector2(240, 150), Vector2(900, 700), Color(0.82, 0.95, 0.84), 0.5, 4)
+	_light("Fill", Vector2(240, 150), Vector2(900, 700), Color(0.86, 0.88, 0.92), 0.5, 4)
 	Game.night_changed.connect(_apply_unlocks)
 	_apply_unlocks()
 	Settings.smooth_changed.connect(_queue_relight)
