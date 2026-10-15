@@ -800,6 +800,8 @@ func _place(tex: Texture2D) -> void:
 	var size := _screen.size
 	var w := float(tex.get_width())
 	var h := float(tex.get_height())
+	if visitor.has("people"):                        # 校园版：Codex 画的人都是同一种半身像，一律按高度放、站在正中
+		e = {"bottom": true, "top": false, "left": false, "right": false}   # （肩膀碰到画布两边的按宽度放，头会出画面）
 	if e.bottom:
 		_base = size.x / w if e.left and e.right else size.y * BUST_H / h
 		var half := w * _base * 0.5

@@ -87,11 +87,6 @@ def looks_of(p):
 def main():
     rng = random.Random(20261015)
     people = json.load(open(PEOPLE, encoding="utf-8"))
-    patched = os.path.join(os.path.dirname(PEOPLE), "补伞.json")      # 补伞.py 换过伞的：雨具都是撑伞
-    patched = json.load(open(patched, encoding="utf-8")) if os.path.exists(patched) else {}
-    for p in people:
-        if p["id"] in patched:
-            p["rain"] = "黑伞" if p.get("rain") == "黑伞" else "撑伞"
     pts = json.load(open(POINTS, encoding="utf-8"))
     used_names = set()
 
@@ -190,14 +185,19 @@ def main():
                      "note": ["进校事由：", answers.get(Q_WHY, "有事。")]},
             "points": {k: {kk: vv for kk, vv in pts.get(k, {}).items() if not kk.startswith("_")} for k in (idle, rain)},
             "voice_tells": False, "stands": False, "own_art": True, "asym": True,
-            "rain_art": rain, "rain_gear": p.get("rain", "撑伞"), "people": t,
+            "rain_gear": p.get("rain", "撑伞"), "people": t,
         }
+        has_rain = os.path.exists(os.path.join(CAMPUS, "Art/memes/people/%s_rain.png" % pid))
+        if has_rain:                       # 没有下雨版的（Codex 还没画）：下雨天不来校门（VisitorGen.night）
+            r["rain_art"] = rain
+        else:
+            r["points"].pop(rain, None)
         if t == "学生" and os.path.exists(os.path.join(CAMPUS, "Art/memes/people/%s_uni.png" % pid)):
             # 换细节（Anomaly._swap，subtle）：穿了别的年级的校服；对照校规里的校服颜色
             r["swaps"] = [{"id": "uniform", "name": "穿了别的年级的校服（%s）" % ("蓝白" if p.get("uniform") == "红白" else "红白"),
                            "obvious": False, "slot": "身子",
-                           "map": {idle: idle[:-4] + "_uni.png", rain: rain[:-4] + "_uni.png"}}]
-            for k in (idle, rain):
+                           "map": {k: k[:-4] + "_uni.png" for k in ((idle, rain) if has_rain else (idle,))}}]
+            for k in ((idle, rain) if has_rain else (idle,)):
                 r["points"][k[:-4] + "_uni.png"] = r["points"][k]
         roster.append(r)
 

@@ -112,6 +112,8 @@ func night(count: int, night_no: int, must: Array = []) -> Array:
 	Game.timetable = roll_timetable()                # 先排好今晚的安排，同学照着说进校理由
 	# 校园版：来的主要是同学、工作人员；热梗伪人的梗角色（roster 里 meme_cameo）每天来一个当彩蛋
 	var people := roster.filter(func(r: Dictionary) -> bool: return not r.get("meme_cameo", false))
+	if Weather.raining():                          # 还没有下雨版立绘的人（Codex 没画完）下雨天不来，免得淋着雨又没理由
+		people = people.filter(func(r: Dictionary) -> bool: return not r.has("people") or r.has("rain_art"))
 	var cameos := roster.filter(func(r: Dictionary) -> bool: return r.get("meme_cameo", false))
 	people.shuffle()
 	cameos.shuffle()

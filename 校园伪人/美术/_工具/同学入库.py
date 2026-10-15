@@ -32,8 +32,7 @@ def people():
 
 def source(pid, rain):
     stem = pid + ("_v2" if pid in V2 else "") + ("_rain" if rain else "")
-    fix = os.path.join(SRC, stem + "_fix.png")          # 补伞.py 补过的（伞完整）优先
-    return fix if rain and os.path.exists(fix) else os.path.join(SRC, stem + ".png")
+    return os.path.join(SRC, stem + ".png")
 
 
 ## 自动找不准的，手标（512×768 图上的像素）：眼睛 [x, y]、嘴 [x, y, 宽, 高]（没写嘴的沿用自动找的）。
@@ -321,6 +320,7 @@ def main():
     old = json.load(open(POINTS, encoding="utf-8")) if os.path.exists(POINTS) else {}
     pts = {}
     shots = []
+    written = set()
     for pid in people():
         for rain in (False, True):
             src = source(pid, rain)
@@ -329,8 +329,10 @@ def main():
             img = Image.open(src).convert("RGBA").resize((W, H), Image.LANCZOS)
             name = pid + ("_rain" if rain else "")
             img.save(os.path.join(DST, name + ".png"))
+            written.add(name + ".png")
             if pid in students:
                 swap_uniform(img).save(os.path.join(DST, name + "_uni.png"))
+                written.add(name + "_uni.png")
             key = "res://Art/memes/people/%s.png" % name
             if old.get(key, {}).get("manual"):
                 pts[key] = old[key]
@@ -346,6 +348,12 @@ def main():
             if pid in students:                         # 换了校服颜色的图：五官一样
                 pts["res://Art/memes/people/%s_uni.png" % name] = dict(pts[key])
             shots.append((name, img, dict(pts[key], face=pts[key].get("_face"))))
+    for f in os.listdir(DST):                   # 原图已经没有了的（删掉的、改名的）：工程里那份也删掉
+        if f.endswith(".png") and f not in written:
+            os.remove(os.path.join(DST, f))
+            if os.path.exists(os.path.join(DST, f + ".import")):
+                os.remove(os.path.join(DST, f + ".import"))
+            print("删掉旧图", f)
     json.dump(pts, open(POINTS, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     # 检查图：只放正常版（下雨版脸的位置一样）
     shots = [s for s in shots if not s[0].endswith("_rain")]
