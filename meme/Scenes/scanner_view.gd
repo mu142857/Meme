@@ -54,6 +54,8 @@ func _build() -> void:
 		_read = _reading_of(v)
 		var base: Array = v.get("emo_base", [])
 		_label("档案情绪：" + (_fmt(base) if not base.is_empty() else "？"), Vector2(PAPER.position.x, 192), INK, 14, PAPER.size.x)
+		# 真身的比例本来就会上下抖两三个点（_reading_of），玩家看到差 1% 就封、封错了（反馈 2026-10-16）：写明尺度
+		_label("真身会差两三个点，差十几个才算不对", Vector2(PAPER.position.x, 212), DIM, 14, PAPER.size.x)
 		var top := 0
 		for e: Array in _read:
 			top = maxi(top, int(e[1]))

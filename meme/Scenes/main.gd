@@ -235,6 +235,7 @@ func _leave_title(mode: String) -> void:
 	if mode == "continue":                      # 存档里的一局：重启一遍监控，再从存着的那一天开头接着玩
 		await _boot(true)
 		$PageMonitors.hold_readout(false)
+		await Cloud.wait_ready(5.0)             # 云端那份还没读回来就等一下：本地留着旧存档时，用云端新的那份开局
 		Cloud.load_run()
 		_start_night()
 		return

@@ -521,6 +521,308 @@
     "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_040_rain.png"
   },
   {
+    "id": "student_041",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色寸头",
+    "uniform": "蓝白",
+    "extras": [
+      "书包肩带"
+    ],
+    "rain": "撑伞",
+    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_041.png",
+    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_041_rain.png"
+  },
+  {
+    "id": "student_042",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色齐耳短发",
+    "uniform": "红白",
+    "extras": [
+      "学生卡挂绳"
+    ],
+    "rain": "雨衣",
+    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_042.png",
+    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_042_rain.png"
+  },
+  {
+    "id": "student_043",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色极短平头",
+    "uniform": "红白",
+    "extras": [
+      "方框眼镜"
+    ],
+    "rain": "拉起外套帽子",
+    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_043.png",
+    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_043_rain.png"
+  },
+  {
+    "id": "student_044",
+    "type": "学生",
+    "gender": "女",
+    "hair": "深棕色高马尾",
+    "uniform": "蓝白",
+    "extras": [
+      "黑色发圈",
+      "手表"
+    ],
+    "rain": "撑伞",
+    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_044.png",
+    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_044_rain.png"
+  },
+  {
+    "id": "student_045",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色寸头",
+    "uniform": "蓝白",
+    "extras": [
+      "手拿书本"
+    ],
+    "rain": "雨衣",
+    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_045.png",
+    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_045_rain.png"
+  },
+  {
+    "id": "student_046",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色低马尾",
+    "uniform": "红白",
+    "extras": [
+      "黑色发圈",
+      "书包肩带"
+    ],
+    "rain": "拉起外套帽子",
+    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_046.png",
+    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_046_rain.png"
+  },
+  {
+    "id": "student_047",
+    "type": "学生",
+    "gender": "男",
+    "hair": "深棕色极短平头",
+    "uniform": "红白",
+    "extras": [
+      "鼻梁创可贴"
+    ],
+    "rain": "撑伞",
+    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_047.png",
+    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_047_rain.png"
+  },
+  {
+    "id": "student_048",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色双麻花辫",
+    "uniform": "蓝白",
+    "extras": [
+      "黑色发圈",
+      "手拿保温杯"
+    ],
+    "rain": "雨衣",
+    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_048.png",
+    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_048_rain.png"
+  },
+  {
+    "id": "student_049",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色短碎发",
+    "uniform": "蓝白",
+    "extras": [
+      "学生卡挂绳"
+    ],
+    "rain": "拉起外套帽子",
+    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_049.png",
+    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_049_rain.png"
+  },
+  {
+    "id": "student_050",
+    "type": "学生",
+    "gender": "女",
+    "hair": "深棕色厚刘海齐耳短发",
+    "uniform": "红白",
+    "extras": [
+      "小黑发卡"
+    ],
+    "rain": "撑伞",
+    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_050.png",
+    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_050_rain.png",
+    "rain_canvas_size": [
+      1024,
+      1536
+    ],
+    "rain_canvas_origin_offset_px": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "student_051",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色短自然卷发",
+    "uniform": "红白",
+    "extras": [
+      "圆框眼镜",
+      "书包肩带"
+    ],
+    "rain": "雨衣",
+    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_051.png",
+    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_051_rain.png"
+  },
+  {
+    "id": "student_052",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色两条麻花辫",
+    "uniform": "蓝白",
+    "extras": [
+      "黑色发圈",
+      "学生卡挂绳"
+    ],
+    "rain": "拉起外套帽子",
+    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_052.png",
+    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_052_rain.png"
+  },
+  {
+    "id": "student_053",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色中分短发",
+    "uniform": "蓝白",
+    "extras": [
+      "手拿保温杯"
+    ],
+    "rain": "撑伞",
+    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_053.png",
+    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_053_rain.png",
+    "rain_canvas_size": [
+      1024,
+      1536
+    ],
+    "rain_canvas_origin_offset_px": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "student_054",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色高马尾",
+    "uniform": "红白",
+    "extras": [
+      "黑色发圈",
+      "书包肩带"
+    ],
+    "rain": "雨衣",
+    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_054.png",
+    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_054_rain.png"
+  },
+  {
+    "id": "student_055",
+    "type": "学生",
+    "gender": "男",
+    "hair": "深棕色锅盖短发",
+    "uniform": "红白",
+    "extras": [
+      "手表"
+    ],
+    "rain": "拉起外套帽子",
+    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_055.png",
+    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_055_rain.png"
+  },
+  {
+    "id": "student_056",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色齐耳波波头",
+    "uniform": "蓝白",
+    "extras": [
+      "小黑发卡",
+      "手拿书本"
+    ],
+    "rain": "撑伞",
+    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_056.png",
+    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_056_rain.png",
+    "rain_canvas_size": [
+      1024,
+      1536
+    ],
+    "rain_canvas_origin_offset_px": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "student_057",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色刺猬短发",
+    "uniform": "蓝白",
+    "extras": [
+      "书包肩带"
+    ],
+    "rain": "雨衣",
+    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_057.png",
+    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_057_rain.png"
+  },
+  {
+    "id": "student_058",
+    "type": "学生",
+    "gender": "女",
+    "hair": "深棕色低马尾",
+    "uniform": "红白",
+    "extras": [
+      "黑色发圈",
+      "手表"
+    ],
+    "rain": "拉起外套帽子",
+    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_058.png",
+    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_058_rain.png"
+  },
+  {
+    "id": "student_059",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色侧分短发",
+    "uniform": "红白",
+    "extras": [
+      "黑框眼镜",
+      "学生卡挂绳"
+    ],
+    "rain": "撑伞",
+    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_059.png",
+    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_059_rain.png",
+    "rain_canvas_size": [
+      1024,
+      1536
+    ],
+    "rain_canvas_origin_offset_px": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "student_060",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色短双马尾配厚刘海",
+    "uniform": "蓝白",
+    "extras": [
+      "黑色发圈",
+      "书包肩带"
+    ],
+    "rain": "雨衣",
+    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_060.png",
+    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_060_rain.png"
+  },
+  {
     "id": "staff_001",
     "type": "工作人员",
     "gender": "男",
@@ -702,7 +1004,8 @@
     "rain": "淋湿",
     "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_01.png",
     "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_01_rain.png",
-    "squat_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_01_squat.png"
+    "squat_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_01_squat.png",
+    "squat_rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_01_squat_rain.png"
   },
   {
     "id": "jiahao_02",
@@ -716,7 +1019,8 @@
     "rain": "淋湿",
     "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_02.png",
     "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_02_rain.png",
-    "squat_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_02_squat.png"
+    "squat_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_02_squat.png",
+    "squat_rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_02_squat_rain.png"
   },
   {
     "id": "jiahao_03",
@@ -730,7 +1034,8 @@
     "rain": "淋湿",
     "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_03.png",
     "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_03_rain.png",
-    "squat_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_03_squat.png"
+    "squat_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_03_squat.png",
+    "squat_rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_03_squat_rain.png"
   },
   {
     "id": "jiahao_04",
@@ -744,7 +1049,8 @@
     "rain": "淋湿",
     "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_04.png",
     "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_04_rain.png",
-    "squat_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_04_squat.png"
+    "squat_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_04_squat.png",
+    "squat_rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiahao_04_squat_rain.png"
   },
   {
     "id": "jiaxin_01",
@@ -793,233 +1099,5 @@
     "rain": "黑伞",
     "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiaxin_04.png",
     "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiaxin_04_rain.png"
-  },
-  {
-    "id": "student_041",
-    "type": "学生",
-    "gender": "男",
-    "hair": "黑色寸头",
-    "uniform": "蓝白",
-    "extras": [
-      "书包肩带"
-    ],
-    "rain": "撑伞",
-    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_041.png",
-    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_041_rain.png"
-  },
-  {
-    "id": "student_042",
-    "type": "学生",
-    "gender": "女",
-    "hair": "黑色齐耳短发",
-    "uniform": "红白",
-    "extras": [
-      "学生卡挂绳"
-    ],
-    "rain": "雨衣",
-    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_042.png",
-    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_042_rain.png"
-  },
-  {
-    "id": "student_043",
-    "type": "学生",
-    "gender": "男",
-    "hair": "黑色极短平头",
-    "uniform": "红白",
-    "extras": [
-      "方框眼镜"
-    ],
-    "rain": "拉起外套帽子",
-    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_043.png"
-  },
-  {
-    "id": "student_044",
-    "type": "学生",
-    "gender": "女",
-    "hair": "深棕色高马尾",
-    "uniform": "蓝白",
-    "extras": [
-      "黑色发圈",
-      "手表"
-    ],
-    "rain": "撑伞",
-    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_044.png",
-    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_044_rain.png"
-  },
-  {
-    "id": "student_045",
-    "type": "学生",
-    "gender": "男",
-    "hair": "黑色寸头",
-    "uniform": "蓝白",
-    "extras": [
-      "手拿书本"
-    ],
-    "rain": "雨衣",
-    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_045.png"
-  },
-  {
-    "id": "student_046",
-    "type": "学生",
-    "gender": "女",
-    "hair": "黑色低马尾",
-    "uniform": "红白",
-    "extras": [
-      "黑色发圈",
-      "书包肩带"
-    ],
-    "rain": "拉起外套帽子",
-    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_046.png"
-  },
-  {
-    "id": "student_047",
-    "type": "学生",
-    "gender": "男",
-    "hair": "深棕色极短平头",
-    "uniform": "红白",
-    "extras": [
-      "鼻梁创可贴"
-    ],
-    "rain": "撑伞",
-    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_047.png",
-    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_047_rain.png"
-  },
-  {
-    "id": "student_048",
-    "type": "学生",
-    "gender": "女",
-    "hair": "黑色双麻花辫",
-    "uniform": "蓝白",
-    "extras": [
-      "黑色发圈",
-      "手拿保温杯"
-    ],
-    "rain": "雨衣",
-    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_048.png"
-  },
-  {
-    "id": "student_049",
-    "type": "学生",
-    "gender": "男",
-    "hair": "黑色短碎发",
-    "uniform": "蓝白",
-    "extras": [
-      "学生卡挂绳"
-    ],
-    "rain": "拉起外套帽子",
-    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_049.png"
-  },
-  {
-    "id": "student_050",
-    "type": "学生",
-    "gender": "女",
-    "hair": "深棕色厚刘海齐耳短发",
-    "uniform": "红白",
-    "extras": [
-      "小黑发卡"
-    ],
-    "rain": "撑伞",
-    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_050.png"
-  },
-  {
-    "id": "student_051",
-    "type": "学生",
-    "gender": "男",
-    "hair": "黑色短自然卷发",
-    "uniform": "红白",
-    "extras": [
-      "圆框眼镜",
-      "书包肩带"
-    ],
-    "rain": "雨衣",
-    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_051.png"
-  },
-  {
-    "id": "student_052",
-    "type": "学生",
-    "gender": "女",
-    "hair": "黑色两条麻花辫",
-    "uniform": "蓝白",
-    "extras": [
-      "黑色发圈",
-      "学生卡挂绳"
-    ],
-    "rain": "拉起外套帽子",
-    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_052.png"
-  },
-  {
-    "id": "student_053",
-    "type": "学生",
-    "gender": "男",
-    "hair": "黑色中分短发",
-    "uniform": "蓝白",
-    "extras": [
-      "手拿保温杯"
-    ],
-    "rain": "撑伞",
-    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_053.png"
-  },
-  {
-    "id": "student_054",
-    "type": "学生",
-    "gender": "女",
-    "hair": "黑色高马尾",
-    "uniform": "红白",
-    "extras": [
-      "黑色发圈",
-      "书包肩带"
-    ],
-    "rain": "雨衣",
-    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_054.png"
-  },
-  {
-    "id": "student_055",
-    "type": "学生",
-    "gender": "男",
-    "hair": "深棕色锅盖短发",
-    "uniform": "红白",
-    "extras": [
-      "手表"
-    ],
-    "rain": "拉起外套帽子",
-    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_055.png"
-  },
-  {
-    "id": "student_056",
-    "type": "学生",
-    "gender": "女",
-    "hair": "黑色齐耳波波头",
-    "uniform": "蓝白",
-    "extras": [
-      "小黑发卡",
-      "手拿书本"
-    ],
-    "rain": "撑伞",
-    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_056.png"
-  },
-  {
-    "id": "student_057",
-    "type": "学生",
-    "gender": "男",
-    "hair": "黑色刺猬短发",
-    "uniform": "蓝白",
-    "extras": [
-      "书包肩带"
-    ],
-    "rain": "雨衣",
-    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_057.png"
-  },
-  {
-    "id": "student_058",
-    "type": "学生",
-    "gender": "女",
-    "hair": "深棕色低马尾",
-    "uniform": "红白",
-    "extras": [
-      "黑色发圈",
-      "手表"
-    ],
-    "rain": "拉起外套帽子",
-    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_058.png"
   }
 ]

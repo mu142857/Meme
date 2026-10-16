@@ -878,7 +878,8 @@
     "slot": "颜色"
    }
   ],
-  "small_face": true
+  "small_face": true,
+  "foot_pad": 74
  },
  {
   "meme": "dingdong",

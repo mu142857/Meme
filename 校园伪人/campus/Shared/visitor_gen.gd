@@ -106,6 +106,7 @@ func schedule_lie(v: Dictionary) -> void:
 
 
 const Q_WHY := "这么晚来学校干什么？"
+const SQUAT_CHANCE := 0.5
 
 
 func night(count: int, night_no: int, must: Array = []) -> Array:
@@ -297,6 +298,15 @@ func _fresh(base: Dictionary) -> Dictionary:
 	Anomaly.add_looks(v)                            # 外貌问话：looks 加进 answers，排在身份问题后面
 	v.get("answers", {}).erase(Anomaly.Q_UNIT)      # 校园版没有单元，不问「你要去哪」
 	NightRules.apply_all(v, self)                   # 今夜快讯：嗓子哑、灯坏了……真身假货都先照规则来
+	if v.has("squat") and (rng.randf() < SQUAT_CHANCE or "--squat" in OS.get_cmdline_user_args()):   # 嘉豪经典蹲姿（调试 --squat 必蹲）：全身入镜蹲在地上，脸小（不出眼睛、嘴的怪异）
+		v.idle = str(v.squat)
+		v.talk = [str(v.squat)]
+		if v.has("squat_rain"):
+			v["rain_art"] = str(v.squat_rain)
+		else:
+			v.erase("rain_art")
+		v["squat_pose"] = true
+		v["small_face"] = true
 	Weather.dress(v, rng)                           # 下雨天：打伞，或者没打伞但说得出理由（Shared/weather.gd）
 	_schedule_reason(v)                             # 校园版：进校理由跟着今晚安排表
 	Story.assign(v, rng)                            # 来访剧情：第几次来、进门说什么（Data/story.json）

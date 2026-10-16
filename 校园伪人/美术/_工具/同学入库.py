@@ -7,10 +7,10 @@
    写进 美术/_工具/五官.json：{图的 res 路径: {"eyes": [[x, y, 半径], ...], "mouth": [x, y, 宽, 高]}}，
    坐标都是贴图坐标 0～1，半径按宽度算（和梗图的 points 一样，见 Shared/visitor_fx.gdshader）。
    五官.json 里手改过的（"manual": true）不会被覆盖。
-3. 检查图：每个人的脸放大，画上找到的眼睛（绿圈）和嘴（红框），存到 美术/五官检查.png。
+3. 检查图：每个人的脸放大，画上找到的眼睛（绿圈）和嘴（红框），存到系统临时文件夹（不放进项目）。
 用法：python3 同学入库.py
 """
-import os, glob, json
+import os, glob, json, tempfile
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.normpath(os.path.join(HERE, "../生成图"))
 DST = os.path.normpath(os.path.join(HERE, "../../campus/Art/memes/people"))
 POINTS = os.path.join(HERE, "五官.json")
-SHEET = os.path.normpath(os.path.join(HERE, "../五官检查.png"))
+SHEET = os.path.join(tempfile.gettempdir(), "五官检查.png")   # 看一眼就扔的检查图，不放进项目
 W, H = 512, 768
 V2 = {"student_%03d" % i for i in range(1, 7)}
 
@@ -32,7 +32,8 @@ def people():
 
 def source(pid, rain):
     stem = pid + ("_v2" if pid in V2 else "") + ("_rain" if rain else "")
-    return os.path.join(SRC, stem + ".png")
+    fix = os.path.join(SRC, stem + "_fix.png")          # 伞柄对中.py 挪过伞面的优先
+    return fix if rain and os.path.exists(fix) else os.path.join(SRC, stem + ".png")
 
 
 ## 自动找不准的，手标（512×768 图上的像素）：眼睛 [x, y]、嘴 [x, y, 宽, 高]（没写嘴的沿用自动找的）。
@@ -57,9 +58,16 @@ MANUAL = {
     "student_041": {"eyes": [[223, 267], [288, 275]], "mouth": [258, 321, 30, 8]},   # 第二批：皮肤黑一点，自动找不到脸
     "student_042": {"eyes": None, "mouth": [252, 338, 18, 7]},
     "student_047": {"eyes": [[221, 281], [295, 269]], "mouth": [265, 338, 24, 8]},
+    "student_059": {"eyes": [[218, 292], [305, 290]], "mouth": [271, 350, 22, 7]},   # 黑框眼镜被当成了眼睛
     "student_057": {"eyes": [[232, 314], [309, 297]], "mouth": [305, 379, 18, 7]},   # 自动找的落在眉毛上
 }
 EYE_R = 10              # 手标的眼睛半径（像素）
+SQUAT_EYES = {          # 嘉豪蹲姿两只眼睛（512×768 图上的像素；下雨版同一个姿势，照抄）
+    "jiahao_01": [[231, 260], [288, 242]],
+    "jiahao_02": [[243, 258], [309, 248]],
+    "jiahao_03": [[236, 268], [291, 253]],
+    "jiahao_04": [[233, 273], [283, 263]],
+}
 
 
 def _manual(pid, auto):
@@ -77,7 +85,41 @@ def _manual(pid, auto):
     return out
 
 
-MASKED = ("jiahao_", "jiaxin_")      # 戴黑口罩：脸只露口罩上面一截，没有嘴
+MASKED = ("jiahao_", "jiaxin_")
+
+
+## 下雨版里脸相对正常版挪了多少（像素）：拿正常版两眼一带的灰度图，在下雨版附近 ±40 像素里找最像的位置。
+## Codex 第二批画的下雨版没有和正常版逐像素对齐，照抄五官会偏。
+def _face_offset(normal, rain, p):
+    import cv2
+    e = p["eyes"]
+    cx, cy = (e[0][0] + e[1][0]) / 2 * W, (e[0][1] + e[1][1]) / 2 * H
+    sep = max((e[1][0] - e[0][0]) * W, 30)
+    x0, x1 = int(cx - sep), int(cx + sep)
+    y0, y1 = int(cy - sep * 0.5), int(cy + sep * 0.9)
+    g = lambda im: cv2.cvtColor(np.asarray(im.convert("RGB")), cv2.COLOR_RGB2GRAY).astype(np.float32)
+    tpl = g(normal)[y0:y1, x0:x1]
+    R = 40
+    area = g(rain)[max(0, y0 - R):y1 + R, max(0, x0 - R):x1 + R]
+    if tpl.size == 0 or area.shape[0] < tpl.shape[0] or area.shape[1] < tpl.shape[1]:
+        return (0, 0)
+    r = cv2.matchTemplate(area, tpl, cv2.TM_CCOEFF_NORMED)
+    _, score, _, loc = cv2.minMaxLoc(r)
+    if score < 0.5:
+        return (0, 0)
+    return (loc[0] - (x0 - max(0, x0 - R)), loc[1] - (y0 - max(0, y0 - R)))
+
+
+def _shifted(p, off):
+    dx, dy = off[0] / W, off[1] / H
+    out = dict(p)
+    out["eyes"] = [[round(e[0] + dx, 3), round(e[1] + dy, 3), e[2]] for e in p["eyes"]]
+    if "mouth" in p:
+        m = p["mouth"]
+        out["mouth"] = [round(m[0] + dx, 3), round(m[1] + dy, 3), m[2], m[3]]
+    if off != (0, 0):
+        out["_shift"] = list(off)
+    return out      # 戴黑口罩：脸只露口罩上面一截，没有嘴
 
 
 def face_points(img, masked=False):
@@ -327,6 +369,8 @@ def main():
             if not os.path.exists(src):
                 continue
             img = Image.open(src).convert("RGBA").resize((W, H), Image.LANCZOS)
+            if not rain:
+                normal_img = img
             name = pid + ("_rain" if rain else "")
             img.save(os.path.join(DST, name + ".png"))
             written.add(name + ".png")
@@ -341,13 +385,27 @@ def main():
                 auto = {k: v for k, v in p.items() if k != "face"}
                 auto["_face"] = p.get("face")
                 pts[key] = _manual(pid, auto)
-                if rain:                                # 下雨版是拿正常版改的，脸没动：五官照抄正常版
+                if rain:                                # 下雨版是拿正常版改的：五官照抄正常版，按脸挪了多少平移过去
                     base = pts.get("res://Art/memes/people/%s.png" % pid, {})
                     if base.get("eyes"):
-                        pts[key] = dict(base)
+                        pts[key] = _shifted(base, _face_offset(normal_img, img, base))
             if pid in students:                         # 换了校服颜色的图：五官一样
                 pts["res://Art/memes/people/%s_uni.png" % name] = dict(pts[key])
             shots.append((name, img, dict(pts[key], face=pts[key].get("_face"))))
+    # 嘉豪蹲姿（全身入镜，蹲在地上）：脸小，眼睛按 SQUAT_EYES 手标，口罩挡着没有嘴
+    for sid, eyes in SQUAT_EYES.items():
+        for suf in ("", "_rain"):
+            src = os.path.join(SRC, "%s_squat%s.png" % (sid, suf))
+            if not os.path.exists(src):
+                continue
+            name = "%s_squat%s" % (sid, suf)
+            img = Image.open(src).convert("RGBA").resize((W, H), Image.LANCZOS)
+            bottom = img.getbbox()[3] if img.getbbox() else H        # 鞋底下面的空白裁掉：游戏按图的底边放脚
+            img = img.crop((0, 0, W, bottom))
+            img.save(os.path.join(DST, name + ".png"))
+            written.add(name + ".png")
+            pts["res://Art/memes/people/%s.png" % name] = {
+                "eyes": [[round(x / W, 3), round(y / bottom, 3), round(6 / W, 3)] for x, y in eyes]}
     for f in os.listdir(DST):                   # 原图已经没有了的（删掉的、改名的）：工程里那份也删掉
         if f.endswith(".png") and f not in written:
             os.remove(os.path.join(DST, f))

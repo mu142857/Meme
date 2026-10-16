@@ -100,6 +100,7 @@ var _menu: PanelContainer
 var _menu_list: VBoxContainer
 var _voice: AudioStreamPlayer
 var _base := 1.0
+var _foot_pad := 0.0              # 这一位脚底下透明的那截（原图像素，visitor.foot_pad），_place 里往下挪掉
 var _body_w := 0.0                # 来访者在画面里有多宽（像素），影子按它定大小和偏移
 var _shadow_scale := Vector2(1.6, 1.0)
 var _edges := {}
@@ -785,6 +786,12 @@ func _place(tex: Texture2D) -> void:
 		_base = VISITOR_H / h
 		_holder.position = Vector2(size.x * 0.5, FLOOR_Y)
 		_shadow.visible = not _act.get("no_shadow", false) and not visitor.get("no_body", false)
+		# foot_pad（roster 里写，原图像素）：图的脚底下还空着一截透明的，往下挪这么多，脚才踩在影子上
+		# （闪身步的循环帧底下空 74 像素，以前在监控里离地 14 像素，看着像「飘着」的假货：玩家反馈 2026-10-16）
+		_foot_pad = float(visitor.get("foot_pad", 0.0)) if visitor.get("stands", false) else 0.0   # 换了姿势图的假货（fake_pose 会把 stands 关掉）不挪
+		_body.offset.y += _foot_pad
+	if e.bottom:
+		_foot_pad = 0.0
 	_base *= float(_act.get("scale_mul", 1.0))
 	_holder.position.x += float(_act.get("offset_x", 0.0))
 	if _act.has("edge"):                             # 站在画面最边上，半个身子在外面
@@ -903,7 +910,7 @@ func _animate_act(delta: float) -> void:
 	_body.position = pos
 	var sink := float(_act.get("sink", 0.0))
 	if sink > 0.0:                                   # 陷进地里：地面以下那截切掉，不是整个往下挪
-		var th := float(_body.texture.get_height())
+		var th := float(_body.texture.get_height()) - _foot_pad   # 从脚底那一行往上算（底下透明的那截不算）
 		var keep := th - minf(sink / maxf(_body.scale.y, 0.001), th * 0.6)
 		_body.region_enabled = true
 		_body.region_rect = Rect2(0, 0, _body.texture.get_width(), keep)

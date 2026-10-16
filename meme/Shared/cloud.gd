@@ -8,7 +8,11 @@ extends Node
 ## - 本地 user://run.cfg，网页上再存一份到 Toy 云存档（键 CLOUD_KEY，一个值不超过 1024 字节）。
 ## - 开始菜单有存档就出「继续：第 N 天」→ load_run()。被辞退、或者选了重新开始 → clear_run()（Game.reset_run 里调）。
 ## 云存档里还带着成就（Achievements.got / stats）。启动时读云端那份合并：成就取并集、累计数取大的；
-## 一局的进度只有本地没有时才用云端的。合并完之前不往云端写（新设备上的空存档会把云端那份盖掉）。
+## 一局的进度本地、云端谁新用谁（存档时记下 saved_at；作废时留 cleared_at，旧存档不会复活）。
+## 合并完之前不往云端写（新设备上的空存档会把云端那份盖掉）。
+## 玩家反馈 2026-10-16（1-908：从第 11 天玩到 53 天，保存并退出后又变回 11 天）：以前是「本地有就用本地」，
+## 本地留着旧的那份就把云端新的盖掉；启动时读云端失败一次（SDK 慢、限流）整局就不再存云端。
+## 现在读失败会隔一会儿重试，存失败也重试；短时间里的多次存档、传榜合并成一次（Toy 云存档、排行榜限流约 50 次/秒）。
 ##
 ## 排行榜两个：BOARD_DAYS 天数榜（最远撑过第几天，Achievements.stats.best_night）、BOARD_ACH 成就榜（拿了几个成就）。
 ## 拿到白班调令（最高的成就）的人，两个榜上名字都镀金：编在分数里，见 score / decode。
@@ -29,8 +33,16 @@ const RUN_KEYS := ["night", "coins", "warnings", "judged", "correct", "bought", 
 var run := {}                # 存着的一局；空 = 没有
 var _cloud := "waiting"      # "waiting" 等云端那份；"ready" 可以写；"off" 没有 SDK、没登录或不在网页上
 var _cloud_dirty := false    # 等待期间存过档：合并完再上传
-var _toy_waiting := {}
-var _discarded := false      # 这次启动里丢过存档（重新开始、被辞退）       # 调用名 -> 回调
+var _toy_waiting := {}       # 调用名 -> 回调
+var _discarded := false      # 这次启动里丢过存档（重新开始、被辞退）
+var in_use := false          # 这次启动里已经开始玩一局了（继续、或者开了新的）：云端那份晚到了也不换掉正在玩的
+var _load_tries := 0
+var _saving := false         # 一次云存档正在路上
+var _save_queued := false    # 路上那次回来以后再存一次（期间又存过档）
+var _ranks_queued := false
+const LOAD_RETRY := [3.0, 6.0, 12.0, 24.0, 45.0, 60.0]   # 读云端失败后隔多久再试（最后一个一直重复）
+const SAVE_RETRY := 10.0
+const RANK_DELAY := 2.0
 
 
 func _ready() -> void:
@@ -101,12 +113,15 @@ func save_run(next_night := 0) -> void:
 		run["night"] = next_night
 	if Game.dev and DevPanel._coins_before >= 0:      # 开发者模式里的 9999 枚硬币别存进去
 		run["coins"] = DevPanel._coins_before
+	run["saved_at"] = int(Time.get_unix_time_from_system())   # 本地、云端两份谁新用谁
+	in_use = true
 	_write_local()
 	_cloud_save()
 
 
 ## 开始菜单「继续」：把存着的一局放回 Game。
 func load_run() -> void:
+	in_use = true
 	for k: String in RUN_KEYS:
 		if not run.has(k):
 			continue
@@ -140,8 +155,9 @@ func load_run() -> void:
 
 
 func clear_run() -> void:
-	run = {}
+	run = {"cleared_at": int(Time.get_unix_time_from_system())}   # 作废也记时间：别处更旧的存档不会因此复活
 	_discarded = true            # 云端那份还没读回来时丢掉的存档，读回来以后别又复活
+	in_use = true
 	_write_local()
 	_cloud_save()
 
@@ -177,6 +193,11 @@ func _cloud_save() -> void:
 	if _cloud == "waiting":
 		_cloud_dirty = true
 		return
+	if _saving:                  # 上一次还没回来：回来以后再存一次最新的
+		_save_queued = true
+		return
+	_saving = true
+	_save_queued = false
 	var a := JSON.stringify(_cloud_data())
 	var b := JSON.stringify(_cloud_ach())
 	for s: String in [a, b]:
@@ -185,8 +206,19 @@ func _cloud_save() -> void:
 	toy_call("cloud_save", "return toy.setCloudStorage({ %s: %s, %s: %s });"
 			% [CLOUD_KEY, JSON.stringify(a), ACH_KEY, JSON.stringify(b)],   # 再 stringify 一次：变成 JS 字符串字面量
 			func(answer: Dictionary) -> void:
+				_saving = false
 				if answer.get("status") != "ok":
-					print("Cloud: 云存档没存上：", answer.get("error", "")))
+					print("Cloud: 云存档没存上，%d 秒后重试：" % int(SAVE_RETRY), answer.get("error", ""))
+					get_tree().create_timer(SAVE_RETRY).timeout.connect(_cloud_save)
+				elif _save_queued:
+					_cloud_save())
+
+
+## 「继续」之前等一下云端那份（最多 timeout 秒）：别拿本地的旧存档开局，把云端新的盖掉。
+func wait_ready(timeout := 5.0) -> void:
+	var until := Time.get_ticks_msec() + int(timeout * 1000.0)
+	while _cloud == "waiting" and Time.get_ticks_msec() < until:
+		await get_tree().process_frame
 
 
 func _cloud_load() -> void:
@@ -199,7 +231,12 @@ func _cloud_load() -> void:
 ## 合并：成就取并集、累计数取大的；一局的进度只有本地没有时才用云端的。
 func _on_cloud_loaded(answer: Dictionary) -> void:
 	if answer.get("status") != "ok":
-		_cloud = "off"              # 没有 SDK、没登录或出错：永远不要覆盖云端
+		# 没有 SDK、没登录、SDK 来得慢、被限流：先别写云端（还不知道云端有什么），隔一会儿再读。
+		# 以前这里直接放弃，整局都不再存云端，本地存储又被 B 站清掉的话，这一局就白玩了。
+		var wait: float = LOAD_RETRY[mini(_load_tries, LOAD_RETRY.size() - 1)]
+		_load_tries += 1
+		print("Cloud: 读云存档失败（%s），%d 秒后重试" % [answer.get("error", ""), int(wait)])
+		get_tree().create_timer(wait).timeout.connect(_cloud_load)
 		return
 	var stored = answer.get("data")
 	if stored is Dictionary and not stored.has(CLOUD_KEY) and stored.get("data") is Dictionary:
@@ -216,16 +253,30 @@ func _on_cloud_loaded(answer: Dictionary) -> void:
 			changed_any = Achievements.merge(src.get("ach", []), src.get("st", {})) or changed_any
 	if copy is Dictionary:
 		var r = copy.get("run")
-		if not has_run() and not _discarded and r is Dictionary and int(r.get("night", 0)) > 1:
-			run = r
-			_write_local()
+		if r is Dictionary and not _discarded and _newer(r, run):
+			if in_use:                               # 正在玩的一局不换（wait_ready 一般已经等到云端了，这里很少见）
+				print("Cloud: 云端的存档更新，但这一局已经开始了，先不换")
+			else:
+				run = r
+				_write_local()
 			changed_any = true
+		elif not (r is Dictionary) or _newer(run, r):
+			changed_any = true                       # 本地的更新：推上去
 	_cloud = "ready"
 	if changed_any or _cloud_dirty:
 		_cloud_dirty = false
 		_cloud_save()
 	submit_ranks()
 	changed.emit()
+
+
+## a 比 b 新吗：看 saved_at / cleared_at；都没有（老版本的存档）就比天数。
+static func _newer(a: Dictionary, b: Dictionary) -> bool:
+	var ta := float(a.get("saved_at", a.get("cleared_at", 0)))
+	var tb := float(b.get("saved_at", b.get("cleared_at", 0)))
+	if ta > 0.0 or tb > 0.0:
+		return ta > tb
+	return int(a.get("night", 0)) > int(b.get("night", 0))
 
 
 # ---------------------------------------------------------------------------
@@ -260,9 +311,16 @@ static func decode(s: int) -> Array:
 	return [(s - GOLD_BASE) / 10, (s - GOLD_BASE) % 10 == 1]
 
 
+## 传两个榜。短时间里叫好几次（过完一天、连着拿成就）只传一次。
 func submit_ranks() -> void:
-	if not OS.has_feature("web") or not Achievements.persist:
+	if not OS.has_feature("web") or not Achievements.persist or _ranks_queued:
 		return
+	_ranks_queued = true
+	get_tree().create_timer(RANK_DELAY).timeout.connect(_submit_ranks_now)
+
+
+func _submit_ranks_now() -> void:
+	_ranks_queued = false
 	for board in [BOARD_DAYS, BOARD_ACH]:
 		if score(board) > 0:
 			toy_call("rank_submit_%d" % board, "return toy.submitScore({ board: %d, score: %d });" % [board, score(board)],

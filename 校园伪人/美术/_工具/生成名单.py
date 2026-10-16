@@ -192,6 +192,15 @@ def main():
             r["rain_art"] = rain
         else:
             r["points"].pop(rain, None)
+        squat = "res://Art/memes/people/%s_squat.png" % pid
+        if os.path.exists(os.path.join(CAMPUS, "Art/memes/people/%s_squat.png" % pid)):
+            # 嘉豪经典蹲姿：来的时候有一半机会蹲着（VisitorGen._fresh），下雨换淋湿的蹲姿
+            r["squat"] = squat
+            r["points"][squat] = {kk: vv for kk, vv in pts.get(squat, {}).items() if not kk.startswith("_")}
+            sr = squat[:-4] + "_rain.png"
+            if os.path.exists(os.path.join(CAMPUS, "Art/memes/people/%s_squat_rain.png" % pid)):
+                r["squat_rain"] = sr
+                r["points"][sr] = {kk: vv for kk, vv in pts.get(sr, {}).items() if not kk.startswith("_")}
         if t == "学生" and os.path.exists(os.path.join(CAMPUS, "Art/memes/people/%s_uni.png" % pid)):
             # 换细节（Anomaly._swap，subtle）：穿了别的年级的校服；对照校规里的校服颜色
             r["swaps"] = [{"id": "uniform", "name": "穿了别的年级的校服（%s）" % ("蓝白" if p.get("uniform") == "红白" else "红白"),
