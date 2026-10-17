@@ -19,9 +19,39 @@
         "unchanged_character_pixels": 602103,
         "changed_local_foreground_pixels": 133449,
         "face_pixels_equal": true,
-        "normal_pixels_outside_additions_equal": true
+        "normal_pixels_outside_additions_equal": true,
+        "composite_config": {
+          "arm_dx": 7,
+          "canopy_color_match": {
+            "old_material_rgb": [
+              153.0,
+              74.0,
+              74.0
+            ],
+            "generated_material_rgb": [
+              164.0,
+              62.0,
+              63.0
+            ],
+            "rgb_scale": [
+              0.9329268292682927,
+              1.1935483870967742,
+              1.1746031746031746
+            ]
+          }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
       },
-      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-98e254bc-7a6a-4e0c-99a2-b7a97e9ec935.png"
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-98e254bc-7a6a-4e0c-99a2-b7a97e9ec935.png",
+      "final_sha256": "ac1f91c25d2ac63fe4a4e8213e49e001fd8086cf8219da0d9cf55f07dc858049"
     },
     {
       "id": "student_053",
@@ -42,9 +72,61 @@
         "unchanged_character_pixels": 631152,
         "changed_local_foreground_pixels": 182248,
         "face_pixels_equal": true,
-        "normal_pixels_outside_additions_equal": true
+        "normal_pixels_outside_additions_equal": true,
+        "composite_config": {
+          "canopy_box": [
+            12,
+            65,
+            1012,
+            480
+          ],
+          "arm_left": 0,
+          "front_y": 900,
+          "face_box": [
+            250,
+            430,
+            780,
+            890
+          ],
+          "hand_top": 990,
+          "shaft_bottom": 1190,
+          "remove_old_hand": [
+            330,
+            1230,
+            565,
+            1450
+          ],
+          "repair_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-75e99f4d-d023-4fe7-bd16-f83f9f08cad9.png",
+          "canopy_color_match": {
+            "old_material_rgb": [
+              77.0,
+              74.0,
+              74.0
+            ],
+            "generated_material_rgb": [
+              90.0,
+              88.0,
+              89.0
+            ],
+            "rgb_scale": [
+              0.8555555555555555,
+              0.8409090909090909,
+              0.8314606741573034
+            ]
+          }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
       },
-      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-cde07827-5c45-41cd-942d-5790078f4978.png"
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-cde07827-5c45-41cd-942d-5790078f4978.png",
+      "final_sha256": "f0925d9686c358d0bc943513c903c12f88f8d2c7c288f89dc94a8a9a43b1e647"
     },
     {
       "id": "student_056",
@@ -65,9 +147,91 @@
         "unchanged_character_pixels": 702014,
         "changed_local_foreground_pixels": 72822,
         "face_pixels_equal": true,
-        "normal_pixels_outside_additions_equal": true
+        "normal_pixels_outside_additions_equal": true,
+        "composite_config": {
+          "canopy_box": [
+            10,
+            25,
+            1014,
+            435
+          ],
+          "arm_left": 0,
+          "arm_top": 900,
+          "front_y": 900,
+          "face_box": [
+            250,
+            430,
+            780,
+            885
+          ],
+          "hand_top": 900,
+          "shaft_bottom": 1100,
+          "restore_polygons": [
+            [
+              [
+                325,
+                1178
+              ],
+              [
+                740,
+                1250
+              ],
+              [
+                752,
+                1395
+              ],
+              [
+                1004,
+                1450
+              ],
+              [
+                1024,
+                1536
+              ],
+              [
+                223,
+                1536
+              ],
+              [
+                225,
+                1360
+              ],
+              [
+                280,
+                1350
+              ]
+            ]
+          ],
+          "canopy_color_match": {
+            "old_material_rgb": [
+              69.0,
+              66.0,
+              70.0
+            ],
+            "generated_material_rgb": [
+              71.0,
+              69.0,
+              73.0
+            ],
+            "rgb_scale": [
+              0.971830985915493,
+              0.9565217391304348,
+              0.958904109589041
+            ]
+          }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
       },
-      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-e43b6104-687e-44f4-99cc-9da5805e5822.png"
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-e43b6104-687e-44f4-99cc-9da5805e5822.png",
+      "final_sha256": "eae71ae1bc945158a36563749efa55f85ec1ff8a04180cd8ef818072553f96c5"
     },
     {
       "id": "student_059",
@@ -108,10 +272,37 @@
               1008,
               477
             ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              69.0,
+              65.0,
+              64.0
+            ],
+            "generated_material_rgb": [
+              81.0,
+              77.0,
+              77.0
+            ],
+            "rgb_scale": [
+              0.8518518518518519,
+              0.8441558441558441,
+              0.8311688311688312
+            ]
           }
-        }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
       },
-      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-be89ae6c-808e-4575-86ff-69ea37b9fa4b.png"
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-be89ae6c-808e-4575-86ff-69ea37b9fa4b.png",
+      "final_sha256": "09d7748fdeb8d26db9362989bfcdb26e2fc45ba991a85d7a5f7cfcb58494d4c4"
     },
     {
       "id": "student_001_v2",
@@ -152,10 +343,37 @@
               1024,
               594
             ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              108.0,
+              115.0,
+              136.0
+            ],
+            "generated_material_rgb": [
+              120.0,
+              131.0,
+              159.0
+            ],
+            "rgb_scale": [
+              0.9,
+              0.8778625954198473,
+              0.8553459119496856
+            ]
           }
-        }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
       },
-      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-74f40910-db04-4fe7-a75c-4874b1e45c0f.png"
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-74f40910-db04-4fe7-a75c-4874b1e45c0f.png",
+      "final_sha256": "193f5a2bf70fb7cad48c23fe99def602a34c6a9129714c007d1e12723b3072b9"
     },
     {
       "id": "student_004_v2",
@@ -196,10 +414,37 @@
               1022,
               619
             ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              85.0,
+              80.0,
+              84.0
+            ],
+            "generated_material_rgb": [
+              83.0,
+              79.0,
+              82.0
+            ],
+            "rgb_scale": [
+              1.0240963855421688,
+              1.0126582278481013,
+              1.024390243902439
+            ]
           }
-        }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
       },
-      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-372aee2a-f40c-4595-915a-928d3b9c3e29.png"
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-372aee2a-f40c-4595-915a-928d3b9c3e29.png",
+      "final_sha256": "521ac0691a25c4fd955dadf3b1f5aa4e9df1c871e24e952469083cb06ce16ba1"
     },
     {
       "id": "student_007",
@@ -240,10 +485,37 @@
               1024,
               575
             ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              63.0,
+              62.0,
+              67.0
+            ],
+            "generated_material_rgb": [
+              74.0,
+              73.0,
+              79.0
+            ],
+            "rgb_scale": [
+              0.8513513513513513,
+              0.8493150684931506,
+              0.8481012658227848
+            ]
           }
-        }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
       },
-      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-0088f46d-73b1-4d33-a144-4ed779f9d9a8.png"
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-0088f46d-73b1-4d33-a144-4ed779f9d9a8.png",
+      "final_sha256": "b9aaa2c3865a54c59730b590878f3a118bb64ef7de5555e81d6ee62830f56ab9"
     },
     {
       "id": "student_010",
@@ -261,32 +533,33 @@
           310
         ],
         "axis_x": 512,
-        "unchanged_character_pixels": 634540,
-        "changed_local_foreground_pixels": 114691,
+        "unchanged_character_pixels": 638509,
+        "changed_local_foreground_pixels": 110722,
         "face_pixels_equal": true,
         "normal_pixels_outside_additions_equal": true,
         "composite_config": {
           "auto": true,
+          "mirror_arm": true,
           "patches": [
             {
               "target": [
-                540,
-                1470,
-                760,
+                330,
+                1480,
+                475,
                 1536
               ],
               "source": [
-                550,
+                580,
                 1290,
-                770,
-                1356
+                725,
+                1346
               ]
             }
           ],
           "arm_top": 952,
           "hand_top": 1020,
           "arm_left": 0,
-          "arm_dx": 0,
+          "arm_dx": 1,
           "arm_dy": 0,
           "front_y": 955,
           "shaft_bottom": 1172,
@@ -300,10 +573,37 @@
               1022,
               587
             ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              61.0,
+              57.0,
+              60.0
+            ],
+            "generated_material_rgb": [
+              76.0,
+              72.0,
+              74.0
+            ],
+            "rgb_scale": [
+              0.8026315789473685,
+              0.7916666666666666,
+              0.8108108108108109
+            ]
           }
-        }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
       },
-      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-93b3d068-d219-4806-9cd1-001c6a7a1ef1.png"
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-93b3d068-d219-4806-9cd1-001c6a7a1ef1.png",
+      "final_sha256": "f7fa35f8ae177c831ae930125ac5c906a40c07343010c1af92a6d8ba3b8518f8"
     },
     {
       "id": "student_013",
@@ -344,10 +644,37 @@
               1013,
               576
             ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              68.0,
+              65.0,
+              65.0
+            ],
+            "generated_material_rgb": [
+              71.0,
+              69.0,
+              69.0
+            ],
+            "rgb_scale": [
+              0.9577464788732394,
+              0.9420289855072463,
+              0.9420289855072463
+            ]
           }
-        }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
       },
-      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-e459cc90-1e14-4aa8-a2f1-db44746f37e2.png"
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-e459cc90-1e14-4aa8-a2f1-db44746f37e2.png",
+      "final_sha256": "3dcd08d8233b391b108d6e9810a48e3c01bab969758c876e2f6500e40efa7c0a"
     },
     {
       "id": "student_016",
@@ -388,10 +715,37 @@
               995,
               588
             ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              43.0,
+              46.0,
+              56.0
+            ],
+            "generated_material_rgb": [
+              68.0,
+              85.0,
+              124.0
+            ],
+            "rgb_scale": [
+              0.6323529411764706,
+              0.5411764705882353,
+              0.45161290322580644
+            ]
           }
-        }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
       },
-      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-6360a4cb-926b-49a1-8199-bda470adc11c.png"
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-6360a4cb-926b-49a1-8199-bda470adc11c.png",
+      "final_sha256": "d70a10fc2a91ecc60544d75ba157774c916806c742b8ca58d0ceb188dda60379"
     },
     {
       "id": "student_019",
@@ -432,10 +786,37 @@
               1013,
               531
             ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              76.0,
+              71.0,
+              74.0
+            ],
+            "generated_material_rgb": [
+              80.0,
+              76.0,
+              78.0
+            ],
+            "rgb_scale": [
+              0.95,
+              0.9342105263157895,
+              0.9487179487179487
+            ]
           }
-        }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
       },
-      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-1b4d8524-822e-4086-8c4a-8295b312aa75.png"
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-1b4d8524-822e-4086-8c4a-8295b312aa75.png",
+      "final_sha256": "5d45e12fbd402fd18fead376b942063ab7a33a3727569b0ce2c7276a625c0938"
     },
     {
       "id": "student_022",
@@ -476,10 +857,37 @@
               1022,
               636
             ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              87.0,
+              80.0,
+              83.0
+            ],
+            "generated_material_rgb": [
+              76.0,
+              70.0,
+              73.0
+            ],
+            "rgb_scale": [
+              1.144736842105263,
+              1.1428571428571428,
+              1.1369863013698631
+            ]
           }
-        }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
       },
-      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-b3f141f1-b69b-4917-8d63-2bf8a6271337.png"
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-b3f141f1-b69b-4917-8d63-2bf8a6271337.png",
+      "final_sha256": "d2926ea2d91565a06b778c163879e7ff151da1d981ec179232e1a5ae2456f536"
     },
     {
       "id": "student_025",
@@ -487,7 +895,70 @@
       "target": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_025_rain.png",
       "normal_sha256": "86ae7971ab162af8084eb262e7a2e86ee4268cacafd61f51af173a3c6a201119",
       "old_rain_sha256": "b27a4f3eb8c3b22f0d5627146c7b7291bc77b08378a5fc97b21bcc041c709ba7",
-      "status": "pending"
+      "status": "complete",
+      "qa": {
+        "id": "student_025",
+        "canopy_bbox": [
+          67,
+          58,
+          958,
+          310
+        ],
+        "axis_x": 512,
+        "unchanged_character_pixels": 692185,
+        "changed_local_foreground_pixels": 124220,
+        "face_pixels_equal": true,
+        "normal_pixels_outside_additions_equal": true,
+        "composite_config": {
+          "auto": true,
+          "arm_top": 928,
+          "hand_top": 996,
+          "arm_left": 0,
+          "arm_dx": 1,
+          "arm_dy": 12,
+          "front_y": 955,
+          "shaft_bottom": 1160,
+          "detected": {
+            "shaft_x": 511,
+            "hand_top": 998,
+            "arm_dy": 12,
+            "canopy_box": [
+              4,
+              48,
+              1018,
+              545
+            ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              70.0,
+              70.0,
+              75.0
+            ],
+            "generated_material_rgb": [
+              71.0,
+              72.0,
+              77.0
+            ],
+            "rgb_scale": [
+              0.9859154929577465,
+              0.9722222222222222,
+              0.974025974025974
+            ]
+          }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
+      },
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-9d046db1-c585-49ff-a044-ed725c509838.png",
+      "final_sha256": "a894d7f190f5f13d3e6e8a0c38aafb1acda8c6330e16b198569e342c68149e19"
     },
     {
       "id": "student_028",
@@ -495,7 +966,70 @@
       "target": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_028_rain.png",
       "normal_sha256": "076ebe59e0e834edb43cb23154576f2f9168d8a60edb976da3c467d34b7f6406",
       "old_rain_sha256": "35404d1798eff46f28827d4da68db78561d9cfe14416db71eb72eae068b84d21",
-      "status": "pending"
+      "status": "complete",
+      "qa": {
+        "id": "student_028",
+        "canopy_bbox": [
+          67,
+          58,
+          955,
+          310
+        ],
+        "axis_x": 512,
+        "unchanged_character_pixels": 630472,
+        "changed_local_foreground_pixels": 106715,
+        "face_pixels_equal": true,
+        "normal_pixels_outside_additions_equal": true,
+        "composite_config": {
+          "auto": true,
+          "arm_top": 951,
+          "hand_top": 1019,
+          "arm_left": 0,
+          "arm_dx": 0,
+          "arm_dy": 0,
+          "front_y": 955,
+          "shaft_bottom": 1171,
+          "detected": {
+            "shaft_x": 512,
+            "hand_top": 1021,
+            "arm_dy": 0,
+            "canopy_box": [
+              2,
+              36,
+              1022,
+              543
+            ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              81.0,
+              76.0,
+              81.0
+            ],
+            "generated_material_rgb": [
+              71.0,
+              68.0,
+              72.0
+            ],
+            "rgb_scale": [
+              1.1408450704225352,
+              1.1176470588235294,
+              1.125
+            ]
+          }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
+      },
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-74a0298c-c70a-438b-9db4-cb2e051b8da0.png",
+      "final_sha256": "c89eebc26e1801c11c5a8e61327a8ff7c46e61219782376d3e2bf6b3f6a7cf1b"
     },
     {
       "id": "student_031",
@@ -503,7 +1037,86 @@
       "target": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_031_rain.png",
       "normal_sha256": "bc832b640cdd9b5c093de21b673cf67e781670776947164929e8c37122b911e1",
       "old_rain_sha256": "b1c550907620fa37e441326b8fbfa04f6414c8b2c9665f3baf5571b818b2d06c",
-      "status": "pending"
+      "status": "complete",
+      "qa": {
+        "id": "student_031",
+        "canopy_bbox": [
+          66,
+          58,
+          959,
+          310
+        ],
+        "axis_x": 512,
+        "unchanged_character_pixels": 698850,
+        "changed_local_foreground_pixels": 121144,
+        "face_pixels_equal": true,
+        "normal_pixels_outside_additions_equal": true,
+        "composite_config": {
+          "auto": true,
+          "patches": [
+            {
+              "target": [
+                410,
+                1490,
+                525,
+                1536
+              ],
+              "source": [
+                450,
+                1400,
+                565,
+                1446
+              ]
+            }
+          ],
+          "arm_top": 944,
+          "hand_top": 1012,
+          "arm_left": 0,
+          "arm_dx": 0,
+          "arm_dy": 0,
+          "front_y": 955,
+          "shaft_bottom": 1164,
+          "detected": {
+            "shaft_x": 512,
+            "hand_top": 1014,
+            "arm_dy": 0,
+            "canopy_box": [
+              0,
+              56,
+              1024,
+              547
+            ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              85.0,
+              77.0,
+              80.0
+            ],
+            "generated_material_rgb": [
+              91.0,
+              86.0,
+              88.0
+            ],
+            "rgb_scale": [
+              0.9340659340659341,
+              0.8953488372093024,
+              0.9090909090909091
+            ]
+          }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
+      },
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-205ca5a7-7adb-4487-a494-9c532824a9d3.png",
+      "final_sha256": "aace344968a6fb55edee71348b5a1c68a59580b53a9529b335fb33b7a2a55b96"
     },
     {
       "id": "student_034",
@@ -511,7 +1124,71 @@
       "target": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_034_rain.png",
       "normal_sha256": "7bd6dac5b783dd611ab4f85373b558aa29afbcee2a4ce979fb30e9eb895e8639",
       "old_rain_sha256": "a97c182f0f14a49c3e1ccd227f1fbab48b2260070ce0d84b467ab192a7292985",
-      "status": "pending"
+      "status": "complete",
+      "qa": {
+        "id": "student_034",
+        "canopy_bbox": [
+          68,
+          58,
+          954,
+          310
+        ],
+        "axis_x": 512,
+        "unchanged_character_pixels": 642586,
+        "changed_local_foreground_pixels": 105182,
+        "face_pixels_equal": true,
+        "normal_pixels_outside_additions_equal": true,
+        "composite_config": {
+          "auto": true,
+          "extra_arm_dy": 20,
+          "arm_top": 946,
+          "hand_top": 1014,
+          "arm_left": 0,
+          "arm_dx": 0,
+          "arm_dy": 20,
+          "front_y": 955,
+          "shaft_bottom": 1186,
+          "detected": {
+            "shaft_x": 512,
+            "hand_top": 1016,
+            "arm_dy": 20,
+            "canopy_box": [
+              12,
+              49,
+              1012,
+              584
+            ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              85.0,
+              78.0,
+              79.0
+            ],
+            "generated_material_rgb": [
+              87.0,
+              82.0,
+              82.0
+            ],
+            "rgb_scale": [
+              0.9770114942528736,
+              0.9512195121951219,
+              0.9634146341463414
+            ]
+          }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
+      },
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-6b6871c3-e0b9-4826-8e0e-ee787d88f1c8.png",
+      "final_sha256": "cdec8b0c401dfcb112aa7b204b46a39a598add4872ebc36cb18b129fb5ea77da"
     },
     {
       "id": "student_037",
@@ -519,7 +1196,70 @@
       "target": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_037_rain.png",
       "normal_sha256": "dcf50f36a3f2a86856c53404ea519571980e031cc602b39b1ee80d9e46e5b871",
       "old_rain_sha256": "70e7b6cbfcc0398f3ac7b5f3e9a97cbed25018be378f5cb0d61eec2c341793a2",
-      "status": "pending"
+      "status": "complete",
+      "qa": {
+        "id": "student_037",
+        "canopy_bbox": [
+          67,
+          58,
+          957,
+          310
+        ],
+        "axis_x": 512,
+        "unchanged_character_pixels": 680191,
+        "changed_local_foreground_pixels": 101269,
+        "face_pixels_equal": true,
+        "normal_pixels_outside_additions_equal": true,
+        "composite_config": {
+          "auto": true,
+          "arm_top": 976,
+          "hand_top": 1044,
+          "arm_left": 0,
+          "arm_dx": 0,
+          "arm_dy": 0,
+          "front_y": 955,
+          "shaft_bottom": 1196,
+          "detected": {
+            "shaft_x": 512,
+            "hand_top": 1046,
+            "arm_dy": 0,
+            "canopy_box": [
+              4,
+              53,
+              1020,
+              552
+            ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              82.0,
+              79.0,
+              82.0
+            ],
+            "generated_material_rgb": [
+              79.0,
+              76.0,
+              78.0
+            ],
+            "rgb_scale": [
+              1.0379746835443038,
+              1.0394736842105263,
+              1.0512820512820513
+            ]
+          }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
+      },
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-a3e2dcb2-794f-4730-be53-86bf14209b02.png",
+      "final_sha256": "0ea3c2abce8de4eabb3a2ec383b94aef471db297129530554ffa1fb8116072de"
     },
     {
       "id": "student_040",
@@ -527,7 +1267,70 @@
       "target": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_040_rain.png",
       "normal_sha256": "f83fa7d3e477fc96b8977b05c39e1d284791ef551214c7dc77d37fcc49f1d562",
       "old_rain_sha256": "516c16d7718a52764ea1a1bcd5c3d6280e9c0e8d5f03b088001300e5e58e406e",
-      "status": "pending"
+      "status": "complete",
+      "qa": {
+        "id": "student_040",
+        "canopy_bbox": [
+          69,
+          58,
+          957,
+          310
+        ],
+        "axis_x": 512,
+        "unchanged_character_pixels": 664929,
+        "changed_local_foreground_pixels": 120539,
+        "face_pixels_equal": true,
+        "normal_pixels_outside_additions_equal": true,
+        "composite_config": {
+          "auto": true,
+          "arm_top": 955,
+          "hand_top": 1023,
+          "arm_left": 0,
+          "arm_dx": 1,
+          "arm_dy": 0,
+          "front_y": 955,
+          "shaft_bottom": 1175,
+          "detected": {
+            "shaft_x": 511,
+            "hand_top": 1025,
+            "arm_dy": 0,
+            "canopy_box": [
+              5,
+              52,
+              1017,
+              581
+            ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              89.0,
+              88.0,
+              96.0
+            ],
+            "generated_material_rgb": [
+              75.0,
+              74.0,
+              82.0
+            ],
+            "rgb_scale": [
+              1.1866666666666668,
+              1.1891891891891893,
+              1.170731707317073
+            ]
+          }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
+      },
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-d43c7949-54ae-41bb-8ed8-61419a3f72c3.png",
+      "final_sha256": "1369f06de009c2984800d6e36741a21afcec15e34236aab894fd45ce3916dfc5"
     },
     {
       "id": "student_041",
@@ -535,7 +1338,70 @@
       "target": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_041_rain.png",
       "normal_sha256": "00ddfda8ced6611fcd302a891fe3c5b4aa5bebecdebabc4478df31ab91c78c5a",
       "old_rain_sha256": "a9e50f28cab3205dc16daa6693abc9de43638089bd613c2093f6ab69e9de86a0",
-      "status": "pending"
+      "status": "complete",
+      "qa": {
+        "id": "student_041",
+        "canopy_bbox": [
+          67,
+          58,
+          955,
+          310
+        ],
+        "axis_x": 512,
+        "unchanged_character_pixels": 773134,
+        "changed_local_foreground_pixels": 133475,
+        "face_pixels_equal": true,
+        "normal_pixels_outside_additions_equal": true,
+        "composite_config": {
+          "auto": true,
+          "arm_top": 988,
+          "hand_top": 1056,
+          "arm_left": 0,
+          "arm_dx": -1,
+          "arm_dy": 0,
+          "front_y": 955,
+          "shaft_bottom": 1208,
+          "detected": {
+            "shaft_x": 513,
+            "hand_top": 1058,
+            "arm_dy": 0,
+            "canopy_box": [
+              2,
+              60,
+              1024,
+              616
+            ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              137.0,
+              147.0,
+              168.0
+            ],
+            "generated_material_rgb": [
+              129.0,
+              144.0,
+              175.0
+            ],
+            "rgb_scale": [
+              1.062015503875969,
+              1.0208333333333333,
+              0.96
+            ]
+          }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
+      },
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-bac99b8d-751d-464f-99d1-d37557e7f767.png",
+      "final_sha256": "d21fae6c12c6ed354ce7f7f73c5e5dfe01b031794f6001b586cad3015c1d59d3"
     },
     {
       "id": "student_044",
@@ -543,7 +1409,70 @@
       "target": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_044_rain.png",
       "normal_sha256": "43f042d6da8e3126abaee3e6c1611867594e6096ff035fea06d9421f58c32c79",
       "old_rain_sha256": "b86d8c6f91006bd1f6325aa9c219b1fb71742bd0913e5c0b7ffd1642b94ee3f9",
-      "status": "pending"
+      "status": "complete",
+      "qa": {
+        "id": "student_044",
+        "canopy_bbox": [
+          62,
+          58,
+          962,
+          310
+        ],
+        "axis_x": 512,
+        "unchanged_character_pixels": 740961,
+        "changed_local_foreground_pixels": 112261,
+        "face_pixels_equal": true,
+        "normal_pixels_outside_additions_equal": true,
+        "composite_config": {
+          "auto": true,
+          "arm_top": 922,
+          "hand_top": 990,
+          "arm_left": 0,
+          "arm_dx": -1,
+          "arm_dy": 18,
+          "front_y": 955,
+          "shaft_bottom": 1160,
+          "detected": {
+            "shaft_x": 513,
+            "hand_top": 992,
+            "arm_dy": 18,
+            "canopy_box": [
+              0,
+              73,
+              1024,
+              627
+            ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              126.0,
+              138.0,
+              156.0
+            ],
+            "generated_material_rgb": [
+              111.0,
+              128.0,
+              160.0
+            ],
+            "rgb_scale": [
+              1.135135135135135,
+              1.078125,
+              0.975
+            ]
+          }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
+      },
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-29d48ea6-81a0-4d07-8bd4-74955f2777ed.png",
+      "final_sha256": "cef64ecde195de6e3548c4b022f0cc50a2e9e9b49739949afa4351fb611597eb"
     },
     {
       "id": "student_047",
@@ -551,7 +1480,70 @@
       "target": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_047_rain.png",
       "normal_sha256": "8b3499f79032169de0d36b86feabc4b65fa916271be213b08cf62d41230535e1",
       "old_rain_sha256": "2a535f2965a7afa86fd97de4bca85849f1a5022e5074711ed1fce7b2c6b5e01d",
-      "status": "pending"
+      "status": "complete",
+      "qa": {
+        "id": "student_047",
+        "canopy_bbox": [
+          64,
+          58,
+          960,
+          310
+        ],
+        "axis_x": 512,
+        "unchanged_character_pixels": 711279,
+        "changed_local_foreground_pixels": 132586,
+        "face_pixels_equal": true,
+        "normal_pixels_outside_additions_equal": true,
+        "composite_config": {
+          "auto": true,
+          "arm_top": 962,
+          "hand_top": 1030,
+          "arm_left": 0,
+          "arm_dx": 0,
+          "arm_dy": 0,
+          "front_y": 955,
+          "shaft_bottom": 1182,
+          "detected": {
+            "shaft_x": 512,
+            "hand_top": 1032,
+            "arm_dy": 0,
+            "canopy_box": [
+              0,
+              39,
+              1024,
+              577
+            ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              126.0,
+              139.0,
+              161.0
+            ],
+            "generated_material_rgb": [
+              127.0,
+              142.0,
+              166.0
+            ],
+            "rgb_scale": [
+              0.9921259842519685,
+              0.9788732394366197,
+              0.9698795180722891
+            ]
+          }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
+      },
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-d7138955-35ed-484d-bf1d-2b33770bddf2.png",
+      "final_sha256": "6582774ffa221f0dc93bdad120991643d8870ede8358159991ee9ca95224349b"
     },
     {
       "id": "staff_001",
@@ -559,7 +1551,70 @@
       "target": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/staff_001_rain.png",
       "normal_sha256": "a34e55c025ebfb5be4b29937733dbda6ae7256f7d1ea349a49a7a356fa302642",
       "old_rain_sha256": "eff7affce2831095ee830bcb537b73d94585dc412b9d0f3f0215c606c9b2261e",
-      "status": "pending"
+      "status": "complete",
+      "qa": {
+        "id": "staff_001",
+        "canopy_bbox": [
+          64,
+          57,
+          959,
+          310
+        ],
+        "axis_x": 512,
+        "unchanged_character_pixels": 820873,
+        "changed_local_foreground_pixels": 129201,
+        "face_pixels_equal": true,
+        "normal_pixels_outside_additions_equal": true,
+        "composite_config": {
+          "auto": true,
+          "arm_top": 923,
+          "hand_top": 991,
+          "arm_left": 0,
+          "arm_dx": 0,
+          "arm_dy": 17,
+          "front_y": 955,
+          "shaft_bottom": 1160,
+          "detected": {
+            "shaft_x": 512,
+            "hand_top": 993,
+            "arm_dy": 17,
+            "canopy_box": [
+              0,
+              19,
+              1024,
+              574
+            ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              103.0,
+              102.0,
+              108.0
+            ],
+            "generated_material_rgb": [
+              139.0,
+              138.0,
+              143.0
+            ],
+            "rgb_scale": [
+              0.7410071942446043,
+              0.7391304347826086,
+              0.7552447552447552
+            ]
+          }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
+      },
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-7720efa1-b2bc-4509-a81d-ef4b59407420.png",
+      "final_sha256": "2c35fc8ed6febaf6037b953b6780c1a39b8a0e4f8fe3c2b44039b52796f500f0"
     },
     {
       "id": "staff_003",
@@ -567,7 +1622,70 @@
       "target": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/staff_003_rain.png",
       "normal_sha256": "d1a8dbd5567fe6eafedf94e327d4bac6f88548626a000771e5ed87ed8a5ed85e",
       "old_rain_sha256": "5fded52b621112aa130d47da356e0f453736ed12debd58af425312c00ade71bf",
-      "status": "pending"
+      "status": "complete",
+      "qa": {
+        "id": "staff_003",
+        "canopy_bbox": [
+          67,
+          58,
+          957,
+          310
+        ],
+        "axis_x": 512,
+        "unchanged_character_pixels": 779293,
+        "changed_local_foreground_pixels": 127918,
+        "face_pixels_equal": true,
+        "normal_pixels_outside_additions_equal": true,
+        "composite_config": {
+          "auto": true,
+          "arm_top": 924,
+          "hand_top": 992,
+          "arm_left": 0,
+          "arm_dx": 0,
+          "arm_dy": 16,
+          "front_y": 955,
+          "shaft_bottom": 1160,
+          "detected": {
+            "shaft_x": 512,
+            "hand_top": 994,
+            "arm_dy": 16,
+            "canopy_box": [
+              11,
+              53,
+              1013,
+              551
+            ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              138.0,
+              133.0,
+              132.0
+            ],
+            "generated_material_rgb": [
+              217.0,
+              209.0,
+              205.0
+            ],
+            "rgb_scale": [
+              0.6359447004608295,
+              0.6363636363636364,
+              0.6439024390243903
+            ]
+          }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
+      },
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-89033f50-a0ce-4c19-b886-cf0b0c056276.png",
+      "final_sha256": "e655606cdc4e458c85a01d094f65dd6fd441ebb9943d5c809d525461471d865a"
     },
     {
       "id": "staff_006",
@@ -575,7 +1693,70 @@
       "target": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/staff_006_rain.png",
       "normal_sha256": "3d9fb6118e63c016673e24b065121ecd2d4fcf87c4dd8fea64a80a78c1ac270b",
       "old_rain_sha256": "00b9651ef57142e67f22b138a309ba3b98fd47d7a5f49fb4f16f0f61e08c6435",
-      "status": "pending"
+      "status": "complete",
+      "qa": {
+        "id": "staff_006",
+        "canopy_bbox": [
+          66,
+          58,
+          958,
+          310
+        ],
+        "axis_x": 512,
+        "unchanged_character_pixels": 754375,
+        "changed_local_foreground_pixels": 112627,
+        "face_pixels_equal": true,
+        "normal_pixels_outside_additions_equal": true,
+        "composite_config": {
+          "auto": true,
+          "arm_top": 905,
+          "hand_top": 973,
+          "arm_left": 0,
+          "arm_dx": 1,
+          "arm_dy": 35,
+          "front_y": 955,
+          "shaft_bottom": 1160,
+          "detected": {
+            "shaft_x": 511,
+            "hand_top": 975,
+            "arm_dy": 35,
+            "canopy_box": [
+              0,
+              52,
+              1024,
+              596
+            ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              163.0,
+              162.0,
+              170.0
+            ],
+            "generated_material_rgb": [
+              162.0,
+              162.0,
+              173.0
+            ],
+            "rgb_scale": [
+              1.0061728395061729,
+              1.0,
+              0.9826589595375722
+            ]
+          }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
+      },
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-aae308bb-5826-4ae3-b64c-731e450a01bd.png",
+      "final_sha256": "933c62af844350376a3617f529106730ca4a062131b4bcfafa027550c975e28d"
     },
     {
       "id": "staff_008",
@@ -583,7 +1764,70 @@
       "target": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/staff_008_rain.png",
       "normal_sha256": "95544c98bf5a6ded0265aef203311918912534f998c43987e6cf62766a750a3d",
       "old_rain_sha256": "4f6321dab66294129fe95187b7f30d6d16beb696b9419404498a7607eeb58336",
-      "status": "pending"
+      "status": "complete",
+      "qa": {
+        "id": "staff_008",
+        "canopy_bbox": [
+          67,
+          58,
+          957,
+          310
+        ],
+        "axis_x": 512,
+        "unchanged_character_pixels": 720415,
+        "changed_local_foreground_pixels": 112841,
+        "face_pixels_equal": true,
+        "normal_pixels_outside_additions_equal": true,
+        "composite_config": {
+          "auto": true,
+          "arm_top": 953,
+          "hand_top": 1021,
+          "arm_left": 0,
+          "arm_dx": 0,
+          "arm_dy": 0,
+          "front_y": 955,
+          "shaft_bottom": 1173,
+          "detected": {
+            "shaft_x": 512,
+            "hand_top": 1023,
+            "arm_dy": 0,
+            "canopy_box": [
+              0,
+              18,
+              1024,
+              543
+            ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              134.0,
+              129.0,
+              130.0
+            ],
+            "generated_material_rgb": [
+              140.0,
+              133.0,
+              133.0
+            ],
+            "rgb_scale": [
+              0.9571428571428572,
+              0.9699248120300752,
+              0.9774436090225563
+            ]
+          }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
+      },
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-fee9ceb1-c9a4-43cf-8e57-502b4928bc63.png",
+      "final_sha256": "6776e9040d0249775913035eedd0d5e83be784d16d90805714b4357b3ed2dadc"
     },
     {
       "id": "staff_010",
@@ -591,7 +1835,70 @@
       "target": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/staff_010_rain.png",
       "normal_sha256": "87b191a171e4b26536ad88362b65be78a3e8765daa203e86665362ad6ba696b0",
       "old_rain_sha256": "733af19d3a801ef9cd3b334926cb9962c1d62569b52649e4def9b81beba56c05",
-      "status": "pending"
+      "status": "complete",
+      "qa": {
+        "id": "staff_010",
+        "canopy_bbox": [
+          67,
+          58,
+          958,
+          310
+        ],
+        "axis_x": 512,
+        "unchanged_character_pixels": 743522,
+        "changed_local_foreground_pixels": 128542,
+        "face_pixels_equal": true,
+        "normal_pixels_outside_additions_equal": true,
+        "composite_config": {
+          "auto": true,
+          "arm_top": 964,
+          "hand_top": 1032,
+          "arm_left": 0,
+          "arm_dx": -3,
+          "arm_dy": 0,
+          "front_y": 955,
+          "shaft_bottom": 1184,
+          "detected": {
+            "shaft_x": 515,
+            "hand_top": 1034,
+            "arm_dy": 0,
+            "canopy_box": [
+              0,
+              69,
+              1024,
+              592
+            ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              126.0,
+              127.0,
+              136.0
+            ],
+            "generated_material_rgb": [
+              104.0,
+              111.0,
+              136.0
+            ],
+            "rgb_scale": [
+              1.2115384615384615,
+              1.1441441441441442,
+              1.0
+            ]
+          }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
+      },
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-36969bb4-b23a-4e45-bb86-12cded19a29a.png",
+      "final_sha256": "32233470e25c81571ca33e3cf558843f76151e44d33eaf1e1f5ec05f5ff403a6"
     },
     {
       "id": "jiaxin_01",
@@ -599,7 +1906,70 @@
       "target": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiaxin_01_rain.png",
       "normal_sha256": "e6050c44f60f668e93e8a642acfcb51fa9604e560d1b476f3a6ae9117674f06e",
       "old_rain_sha256": "9874a2b294beea93fb9c1947f0ee30cb96cd03a3a6110e72146886132f40b90b",
-      "status": "pending"
+      "status": "complete",
+      "qa": {
+        "id": "jiaxin_01",
+        "canopy_bbox": [
+          63,
+          58,
+          960,
+          310
+        ],
+        "axis_x": 512,
+        "unchanged_character_pixels": 678902,
+        "changed_local_foreground_pixels": 117836,
+        "face_pixels_equal": true,
+        "normal_pixels_outside_additions_equal": true,
+        "composite_config": {
+          "auto": true,
+          "arm_top": 927,
+          "hand_top": 995,
+          "arm_left": 0,
+          "arm_dx": 1,
+          "arm_dy": 13,
+          "front_y": 955,
+          "shaft_bottom": 1160,
+          "detected": {
+            "shaft_x": 511,
+            "hand_top": 997,
+            "arm_dy": 13,
+            "canopy_box": [
+              0,
+              54,
+              1024,
+              628
+            ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              58.0,
+              56.0,
+              58.0
+            ],
+            "generated_material_rgb": [
+              58.0,
+              55.0,
+              55.0
+            ],
+            "rgb_scale": [
+              1.0,
+              1.018181818181818,
+              1.0545454545454545
+            ]
+          }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
+      },
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-54009ea2-bf5a-4f69-bd41-bbe924fa3304.png",
+      "final_sha256": "42f18ec84514dee10487ef3b42b72a393df109edefb7d59af459a4da1e6304e0"
     },
     {
       "id": "jiaxin_02",
@@ -607,7 +1977,70 @@
       "target": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiaxin_02_rain.png",
       "normal_sha256": "52dbfbd0236a1c52ba6b14bfb211f09284c0f38686cec9c669b9417db717436b",
       "old_rain_sha256": "2d659fba633a85f17b4ff2bcc72dc8fdace7c57045b8da141a3ceef2591efd0b",
-      "status": "pending"
+      "status": "complete",
+      "qa": {
+        "id": "jiaxin_02",
+        "canopy_bbox": [
+          66,
+          58,
+          959,
+          310
+        ],
+        "axis_x": 512,
+        "unchanged_character_pixels": 709768,
+        "changed_local_foreground_pixels": 106371,
+        "face_pixels_equal": true,
+        "normal_pixels_outside_additions_equal": true,
+        "composite_config": {
+          "auto": true,
+          "arm_top": 960,
+          "hand_top": 1028,
+          "arm_left": 0,
+          "arm_dx": 0,
+          "arm_dy": 0,
+          "front_y": 955,
+          "shaft_bottom": 1180,
+          "detected": {
+            "shaft_x": 512,
+            "hand_top": 1030,
+            "arm_dy": 0,
+            "canopy_box": [
+              0,
+              39,
+              1024,
+              574
+            ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              60.0,
+              57.0,
+              59.0
+            ],
+            "generated_material_rgb": [
+              69.0,
+              65.0,
+              66.0
+            ],
+            "rgb_scale": [
+              0.8695652173913043,
+              0.8769230769230769,
+              0.8939393939393939
+            ]
+          }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
+      },
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-3d61e202-e31c-4816-b4d4-258c5b37ccc2.png",
+      "final_sha256": "6dc6fc8e3287cd4a9ebcb308b79c68c5cc33615e53a6b8873c8eaeb67de29efc"
     },
     {
       "id": "jiaxin_03",
@@ -615,7 +2048,70 @@
       "target": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiaxin_03_rain.png",
       "normal_sha256": "67f14e2fabfde54df776bfae52a996abae49371dd11afbce26a382792dc7a278",
       "old_rain_sha256": "352e9825ac3945113563503a44629c9bbbfda7f4fd2bf46463a7944e4ec5654a",
-      "status": "pending"
+      "status": "complete",
+      "qa": {
+        "id": "jiaxin_03",
+        "canopy_bbox": [
+          67,
+          58,
+          957,
+          310
+        ],
+        "axis_x": 512,
+        "unchanged_character_pixels": 680973,
+        "changed_local_foreground_pixels": 117803,
+        "face_pixels_equal": true,
+        "normal_pixels_outside_additions_equal": true,
+        "composite_config": {
+          "auto": true,
+          "arm_top": 932,
+          "hand_top": 1000,
+          "arm_left": 0,
+          "arm_dx": 1,
+          "arm_dy": 8,
+          "front_y": 955,
+          "shaft_bottom": 1160,
+          "detected": {
+            "shaft_x": 511,
+            "hand_top": 1002,
+            "arm_dy": 8,
+            "canopy_box": [
+              0,
+              51,
+              1023,
+              536
+            ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              50.0,
+              47.0,
+              47.0
+            ],
+            "generated_material_rgb": [
+              56.0,
+              53.0,
+              53.0
+            ],
+            "rgb_scale": [
+              0.8928571428571429,
+              0.8867924528301887,
+              0.8867924528301887
+            ]
+          }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
+      },
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-02466f9e-0b9d-4d91-8d22-7cbd50c39c14.png",
+      "final_sha256": "e46dfb96ef39635a286305a7a92b9a7aa6076cc08a4540e76585c04ef5cda706"
     },
     {
       "id": "jiaxin_04",
@@ -623,13 +2119,92 @@
       "target": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiaxin_04_rain.png",
       "normal_sha256": "d7ae25adda70503d68b93e4fb36d166e97e1d0a475d849104c45bcb74c8b4868",
       "old_rain_sha256": "7e071e68d2373626ba26022d68d66d795ff82dd6b8b872dc17f6e6282e6f3e96",
-      "status": "pending"
+      "status": "complete",
+      "qa": {
+        "id": "jiaxin_04",
+        "canopy_bbox": [
+          68,
+          58,
+          957,
+          310
+        ],
+        "axis_x": 512,
+        "unchanged_character_pixels": 699434,
+        "changed_local_foreground_pixels": 123133,
+        "face_pixels_equal": true,
+        "normal_pixels_outside_additions_equal": true,
+        "composite_config": {
+          "auto": true,
+          "arm_top": 944,
+          "hand_top": 1012,
+          "arm_left": 0,
+          "arm_dx": 0,
+          "arm_dy": 0,
+          "front_y": 955,
+          "shaft_bottom": 1164,
+          "detected": {
+            "shaft_x": 512,
+            "hand_top": 1014,
+            "arm_dy": 0,
+            "canopy_box": [
+              9,
+              48,
+              1015,
+              570
+            ]
+          },
+          "canopy_color_match": {
+            "old_material_rgb": [
+              51.0,
+              48.0,
+              49.0
+            ],
+            "generated_material_rgb": [
+              65.0,
+              62.0,
+              62.0
+            ],
+            "rgb_scale": [
+              0.7846153846153846,
+              0.7741935483870968,
+              0.7903225806451613
+            ]
+          }
+        },
+        "normal_sha256_unchanged": true,
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "transparent_top_border_px": 47,
+        "visible_character_unchanged_outside_foreground": true,
+        "canopy_margin_check_passed": true
+      },
+      "layer_source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-7bf71a74-ec37-4061-811e-17d18340eed1.png",
+      "final_sha256": "8810665beb0a5e8f185b1aee0851ffa376ceea39e26a41abebdf427196c524bd"
     }
   ],
   "student_042": {
     "shift_down_px": 120,
-    "status": "complete"
+    "status": "complete",
+    "normal_head_top_px": 307,
+    "normal_headroom_percent": 19.986979166666668,
+    "both_images_exact_same_shift_verified": true
   },
   "method_confirmation": "图层合成，锁住原图像素；用户已明确授权",
-  "backup_directory": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/backup_umbrella_20261016"
+  "backup_directory": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/backup_umbrella_20261016",
+  "status": "complete",
+  "completed_umbrella_count": 30,
+  "pending": [],
+  "modified_png_count": 32,
+  "validation": {
+    "normal_source_files_unchanged": 30,
+    "rain_face_and_other_visible_character_pixels_preserved": 30,
+    "rain_size_and_rgba_verified": 30,
+    "canopy_margin_checks_passed": 30,
+    "student_042_same_translation_verified": true,
+    "visible_subject_alpha_threshold": 128,
+    "note": "人物实体像素在新增手臂/伞杆遮挡区域以外逐像素保留；半透明轮廓与后方伞图层按透明通道合成。"
+  }
 }
