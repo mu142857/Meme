@@ -802,7 +802,16 @@ func _place(tex: Texture2D) -> void:
 	var h := float(tex.get_height())
 	if visitor.has("people") and not visitor.get("squat_pose", false):   # 校园版：Codex 画的人都是同一种半身像，一律按高度放、站在正中
 		e = {"bottom": true, "top": false, "left": false, "right": false}   # （肩膀碰到画布两边的按宽度放，头会出画面）
-	if e.bottom:
+	var frame: Array = visitor.get("points", {}).get(tex.resource_path, {}).get("frame", [])
+	if frame.size() == 4 and visitor.has("people"):  # 校园版：加宽画布的下雨版（伞比正常版宽）：人按正常版的大小、位置放，伞伸到外面
+		var fw := w * float(frame[2])                # 正常版画布在这张图里有多宽、多高（像素）
+		var fh := h * float(frame[3])
+		_base = size.y * BUST_H / fh
+		var cx := (w * float(frame[0]) + fw * 0.5)   # 正常版画布中线在这张图里的 x
+		var by := (h * float(frame[1]) + fh)         # 正常版画布底边在这张图里的 y
+		_holder.position = Vector2(size.x * 0.5 + (w * 0.5 - cx) * _base, size.y + (h - by) * _base)
+		_shadow.visible = false
+	elif e.bottom:
 		_base = size.x / w if e.left and e.right else size.y * BUST_H / h
 		var half := w * _base * 0.5
 		var x := size.x * 0.5

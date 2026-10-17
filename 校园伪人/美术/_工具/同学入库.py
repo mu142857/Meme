@@ -32,12 +32,11 @@ def people():
 
 def source(pid, rain):
     stem = pid + ("_v2" if pid in V2 else "") + ("_rain" if rain else "")
-    fix = os.path.join(SRC, stem + "_fix.png")          # 伞柄对中.py 挪过伞面的优先
-    return fix if rain and os.path.exists(fix) else os.path.join(SRC, stem + ".png")
+    return os.path.join(SRC, stem + ".png")
 
 
 ## 自动找不准的，手标（512×768 图上的像素）：眼睛 [x, y]、嘴 [x, y, 宽, 高]（没写嘴的沿用自动找的）。
-## 口罩挡着的没有嘴。看 美术/五官检查.png 发现不对就加在这里。
+## 口罩挡着的没有嘴。看检查图（入库时打印的路径）发现不对就加在这里。
 MANUAL = {
     "jiahao_01": {"eyes": [[224, 294], [300, 279]]},
     "jiahao_02": {"eyes": [[214, 282], [294, 268]]},
@@ -88,38 +87,107 @@ def _manual(pid, auto):
 MASKED = ("jiahao_", "jiaxin_")
 
 
-## 下雨版里脸相对正常版挪了多少（像素）：拿正常版两眼一带的灰度图，在下雨版附近 ±40 像素里找最像的位置。
-## Codex 第二批画的下雨版没有和正常版逐像素对齐，照抄五官会偏。
+## 下雨版里人相对正常版怎么变了：缩放 s 和平移 (tx, ty)，正常版的点 (x, y) 在下雨版里是 (s·x + tx, s·y + ty)（像素）。
+## Codex 第二批下雨版整体高了一截；重画伞的那批（2026-10-17）还把人缩小、挪到伞柄旁边。
+## 先拿两张图的特征点配对（SIFT + RANSAC，只算缩放和平移），配不上再退回到只找平移（两眼一带的模板比对）。
 def _face_offset(normal, rain, p):
     import cv2
+    g = lambda im: cv2.cvtColor(np.asarray(_on_gray(im)), cv2.COLOR_RGB2GRAY)
+    a, b = g(normal), g(rain)
+    sift = cv2.SIFT_create()
+    ka, da = sift.detectAndCompute(a, None)
+    kb, db = sift.detectAndCompute(b, None)
+    if da is not None and db is not None and len(ka) > 20 and len(kb) > 20:
+        m = cv2.BFMatcher().knnMatch(da, db, k=2)
+        good = [x[0] for x in m if len(x) == 2 and x[0].distance < 0.7 * x[1].distance]
+        if len(good) >= 20:
+            pa = np.float32([ka[x.queryIdx].pt for x in good])
+            pb = np.float32([kb[x.trainIdx].pt for x in good])
+            M, inl = cv2.estimateAffinePartial2D(pa, pb, method=cv2.RANSAC, ransacReprojThreshold=3.0)
+            if M is not None and inl is not None and inl.sum() >= 15:
+                sc = float(np.hypot(M[0, 0], M[1, 0]))
+                if 0.3 < sc < 1.5:
+                    return (sc, float(M[0, 2]), float(M[1, 2]))
+    # 退回：只找平移
     e = p["eyes"]
     cx, cy = (e[0][0] + e[1][0]) / 2 * W, (e[0][1] + e[1][1]) / 2 * H
     sep = max((e[1][0] - e[0][0]) * W, 30)
     x0, x1 = int(cx - sep), int(cx + sep)
     y0, y1 = int(cy - sep * 0.5), int(cy + sep * 0.9)
-    g = lambda im: cv2.cvtColor(np.asarray(im.convert("RGB")), cv2.COLOR_RGB2GRAY).astype(np.float32)
-    tpl = g(normal)[y0:y1, x0:x1]
+    tpl = a.astype(np.float32)[y0:y1, x0:x1]
     R = 40
-    area = g(rain)[max(0, y0 - R):y1 + R, max(0, x0 - R):x1 + R]
+    area = b.astype(np.float32)[max(0, y0 - R):y1 + R, max(0, x0 - R):x1 + R]
     if tpl.size == 0 or area.shape[0] < tpl.shape[0] or area.shape[1] < tpl.shape[1]:
-        return (0, 0)
+        return (1.0, 0.0, 0.0)
     r = cv2.matchTemplate(area, tpl, cv2.TM_CCOEFF_NORMED)
     _, score, _, loc = cv2.minMaxLoc(r)
     if score < 0.5:
-        return (0, 0)
-    return (loc[0] - (x0 - max(0, x0 - R)), loc[1] - (y0 - max(0, y0 - R)))
+        return (1.0, 0.0, 0.0)
+    return (1.0, float(loc[0] - (x0 - max(0, x0 - R))), float(loc[1] - (y0 - max(0, y0 - R))))
+
+
+## 加宽画布的下雨版：人被 Codex 重画、缩放、挪到伞柄旁边。拿正常版两眼到嘴那一块，缩放 0.45～1.1 倍在下雨版里找，
+## 找到以后把正常版的五官按同样的缩放和平移换算过去，再除以这张图自己的宽高（贴图坐标 0～1）。
+def _wide_points(normal, rain, p):
+    import cv2
+    g = lambda im: cv2.cvtColor(np.asarray(_on_gray(im)), cv2.COLOR_RGB2GRAY).astype(np.float32)
+    a, b = g(normal), g(rain)
+    e = p["eyes"]
+    cx, cy = (e[0][0] + e[1][0]) / 2 * W, (e[0][1] + e[1][1]) / 2 * H
+    sep = max((e[1][0] - e[0][0]) * W, 30)
+    x0, x1 = int(cx - sep * 1.1), int(cx + sep * 1.1)
+    y0, y1 = int(cy - sep * 0.6), int(cy + sep * 1.3)
+    tpl0 = a[y0:y1, x0:x1]
+    best = None
+    for sc in np.arange(0.45, 1.12, 0.03):
+        tpl = cv2.resize(tpl0, (max(8, int(tpl0.shape[1] * sc)), max(8, int(tpl0.shape[0] * sc))))
+        if tpl.shape[0] >= b.shape[0] or tpl.shape[1] >= b.shape[1]:
+            continue
+        r = cv2.matchTemplate(b, tpl, cv2.TM_CCOEFF_NORMED)
+        _, score, _, loc = cv2.minMaxLoc(r)
+        if best is None or score > best[0]:
+            best = (score, sc, loc)
+    score, sc, loc = best
+    tx, ty = loc[0] - x0 * sc, loc[1] - y0 * sc
+    rw, rh = rain.size
+    eyes = []
+    lum = cv2.GaussianBlur(b, (0, 0), 2)
+    for q in e:                                 # 换算出的位置附近找最暗的一块（瞳孔），吸过去：重画的眼睛形状不完全一样
+        ex, ey, er = q[0] * W * sc + tx, q[1] * H * sc + ty, max(q[2] * W * sc, 4)
+        R = int(er * 0.9)                       # 只在眼睛本身范围里吸，不然会吸到眉毛、眼眶的黑线上
+        x0w, y0w = max(0, int(ex - R)), max(0, int(ey - R))
+        win = lum[y0w:int(ey + R) + 1, x0w:int(ex + R) + 1]
+        if win.size:
+            m = win < np.percentile(win, 15)    # 最暗的一小撮的中心（瞳孔），比单个最暗点稳
+            ys_, xs_ = np.nonzero(m)
+            ex, ey = x0w + xs_.mean(), y0w + ys_.mean()
+        eyes.append([round(ex / rw, 3), round(ey / rh, 3), round(q[2] * W * sc / rw, 3)])
+    out = {"eyes": eyes,
+           "_shift": [round(float(sc), 3), round(float(tx)), round(float(ty)), round(float(score), 2)],
+           # 游戏里换成这张图时，按正常版的大小和位置放（CctvFeed._place）：正常版画布在这张图里的左上角和缩放，都按这张图的比例记
+           "frame": [round(float(tx) / rw, 4), round(float(ty) / rh, 4), round(float(sc) * W / rw, 4), round(float(sc) * H / rh, 4)]}
+    if "mouth" in p:
+        m = p["mouth"]
+        out["mouth"] = [round((m[0] * W * sc + tx) / rw, 3), round((m[1] * H * sc + ty) / rh, 3), round(m[2] * W * sc / rw, 3), round(m[3] * H * sc / rh, 3)]
+    return out
+
+
+def _on_gray(im):
+    bg = Image.new("RGBA", im.size, (128, 128, 128, 255))
+    bg.alpha_composite(im)
+    return bg.convert("RGB")
 
 
 def _shifted(p, off):
-    dx, dy = off[0] / W, off[1] / H
+    sc, tx, ty = off
     out = dict(p)
-    out["eyes"] = [[round(e[0] + dx, 3), round(e[1] + dy, 3), e[2]] for e in p["eyes"]]
+    out["eyes"] = [[round((e[0] * W * sc + tx) / W, 3), round((e[1] * H * sc + ty) / H, 3), round(e[2] * sc, 3)] for e in p["eyes"]]
     if "mouth" in p:
         m = p["mouth"]
-        out["mouth"] = [round(m[0] + dx, 3), round(m[1] + dy, 3), m[2], m[3]]
-    if off != (0, 0):
-        out["_shift"] = list(off)
-    return out      # 戴黑口罩：脸只露口罩上面一截，没有嘴
+        out["mouth"] = [round((m[0] * W * sc + tx) / W, 3), round((m[1] * H * sc + ty) / H, 3), round(m[2] * sc, 3), round(m[3] * sc, 3)]
+    if abs(sc - 1) > 0.01 or abs(tx) > 1 or abs(ty) > 1:
+        out["_shift"] = [round(sc, 3), round(tx), round(ty)]
+    return out
 
 
 def face_points(img, masked=False):
@@ -368,7 +436,9 @@ def main():
             src = source(pid, rain)
             if not os.path.exists(src):
                 continue
-            img = Image.open(src).convert("RGBA").resize((W, H), Image.LANCZOS)
+            img = Image.open(src).convert("RGBA")
+            wide = img.size != (1024, 1536)            # Codex 重画伞时把画布加宽了：按原宽高比缩一半，不硬拉
+            img = img.resize((img.width // 2, img.height // 2) if wide else (W, H), Image.LANCZOS)
             if not rain:
                 normal_img = img
             name = pid + ("_rain" if rain else "")
@@ -388,7 +458,10 @@ def main():
                 if rain:                                # 下雨版是拿正常版改的：五官照抄正常版，按脸挪了多少平移过去
                     base = pts.get("res://Art/memes/people/%s.png" % pid, {})
                     if base.get("eyes"):
-                        pts[key] = _shifted(base, _face_offset(normal_img, img, base))
+                        if wide:                        # 画布不一样、人也缩放过：拿正常版的脸多尺度去找
+                            pts[key] = _wide_points(normal_img, img, base)
+                        else:
+                            pts[key] = _shifted(base, _face_offset(normal_img, img, base))
             if pid in students:                         # 换了校服颜色的图：五官一样
                 pts["res://Art/memes/people/%s_uni.png" % name] = dict(pts[key])
             shots.append((name, img, dict(pts[key], face=pts[key].get("_face"))))

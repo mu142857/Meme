@@ -1,0 +1,467 @@
+{
+  "completed_count": 30,
+  "checks": [
+    {
+      "id": "student_050",
+      "size": [
+        1456,
+        1360
+      ],
+      "center_error": 0.5,
+      "tip_axis_error": 0.5,
+      "tips_height_error": 0.0,
+      "margins": {
+        "left_px": 149,
+        "right_px": 149,
+        "top_px": 112
+      }
+    },
+    {
+      "id": "student_053",
+      "size": [
+        1456,
+        1360
+      ],
+      "center_error": 0.5,
+      "tip_axis_error": 0.0,
+      "tips_height_error": 1.0,
+      "margins": {
+        "left_px": 149,
+        "right_px": 149,
+        "top_px": 112
+      }
+    },
+    {
+      "id": "student_056",
+      "size": [
+        1456,
+        1360
+      ],
+      "center_error": 0.0,
+      "tip_axis_error": 0.0,
+      "tips_height_error": 0.5,
+      "margins": {
+        "left_px": 149,
+        "right_px": 148,
+        "top_px": 112
+      }
+    },
+    {
+      "id": "student_059",
+      "size": [
+        1456,
+        1360
+      ],
+      "center_error": 0.5,
+      "tip_axis_error": 0.5,
+      "tips_height_error": 0.5,
+      "margins": {
+        "left_px": 148,
+        "right_px": 148,
+        "top_px": 112
+      }
+    },
+    {
+      "id": "student_001_v2",
+      "size": [
+        1456,
+        1360
+      ],
+      "center_error": 1.0,
+      "tip_axis_error": 1.0,
+      "tips_height_error": 0.0,
+      "margins": {
+        "left_px": 149,
+        "right_px": 149,
+        "top_px": 112
+      }
+    },
+    {
+      "id": "student_004_v2",
+      "size": [
+        1440,
+        1360
+      ],
+      "center_error": 0.0,
+      "tip_axis_error": 0.5,
+      "tips_height_error": 0.0,
+      "margins": {
+        "left_px": 146,
+        "right_px": 146,
+        "top_px": 105
+      }
+    },
+    {
+      "id": "student_007",
+      "size": [
+        1456,
+        1360
+      ],
+      "center_error": 0.5,
+      "tip_axis_error": 0.0,
+      "tips_height_error": 0.5,
+      "margins": {
+        "left_px": 150,
+        "right_px": 149,
+        "top_px": 117
+      }
+    },
+    {
+      "id": "student_010",
+      "size": [
+        1456,
+        1360
+      ],
+      "center_error": 0.5,
+      "tip_axis_error": 0.5,
+      "tips_height_error": 0.0,
+      "margins": {
+        "left_px": 150,
+        "right_px": 149,
+        "top_px": 112
+      }
+    },
+    {
+      "id": "student_013",
+      "size": [
+        1456,
+        1360
+      ],
+      "center_error": 0.5,
+      "tip_axis_error": 0.0,
+      "tips_height_error": 0.0,
+      "margins": {
+        "left_px": 149,
+        "right_px": 149,
+        "top_px": 112
+      }
+    },
+    {
+      "id": "student_016",
+      "size": [
+        1456,
+        1360
+      ],
+      "center_error": 0.5,
+      "tip_axis_error": 0.0,
+      "tips_height_error": 0.0,
+      "margins": {
+        "left_px": 149,
+        "right_px": 149,
+        "top_px": 112
+      }
+    },
+    {
+      "id": "student_019",
+      "size": [
+        1440,
+        1360
+      ],
+      "center_error": 1.5,
+      "tip_axis_error": 1.0,
+      "tips_height_error": 0.0,
+      "margins": {
+        "left_px": 143,
+        "right_px": 144,
+        "top_px": 109
+      }
+    },
+    {
+      "id": "student_022",
+      "size": [
+        1440,
+        1376
+      ],
+      "center_error": 1.5,
+      "tip_axis_error": 1.0,
+      "tips_height_error": 0.5,
+      "margins": {
+        "left_px": 139,
+        "right_px": 146,
+        "top_px": 117
+      }
+    },
+    {
+      "id": "student_025",
+      "size": [
+        1456,
+        1360
+      ],
+      "center_error": 0.5,
+      "tip_axis_error": 0.5,
+      "tips_height_error": 0.0,
+      "margins": {
+        "left_px": 149,
+        "right_px": 149,
+        "top_px": 113
+      }
+    },
+    {
+      "id": "student_028",
+      "size": [
+        1456,
+        1360
+      ],
+      "center_error": 0.0,
+      "tip_axis_error": 0.5,
+      "tips_height_error": 1.0,
+      "margins": {
+        "left_px": 150,
+        "right_px": 149,
+        "top_px": 112
+      }
+    },
+    {
+      "id": "student_031",
+      "size": [
+        1424,
+        1392
+      ],
+      "center_error": 1.0,
+      "tip_axis_error": 0.5,
+      "tips_height_error": 0.0,
+      "margins": {
+        "left_px": 127,
+        "right_px": 129,
+        "top_px": 111
+      }
+    },
+    {
+      "id": "student_034",
+      "size": [
+        1408,
+        1392
+      ],
+      "center_error": 1.0,
+      "tip_axis_error": 1.0,
+      "tips_height_error": 0.0,
+      "margins": {
+        "left_px": 132,
+        "right_px": 130,
+        "top_px": 102
+      }
+    },
+    {
+      "id": "student_037",
+      "size": [
+        1456,
+        1360
+      ],
+      "center_error": 0.5,
+      "tip_axis_error": 0.0,
+      "tips_height_error": 1.0,
+      "margins": {
+        "left_px": 149,
+        "right_px": 149,
+        "top_px": 112
+      }
+    },
+    {
+      "id": "student_040",
+      "size": [
+        1504,
+        1296
+      ],
+      "center_error": 1.0,
+      "tip_axis_error": 1.0,
+      "tips_height_error": 0.0,
+      "margins": {
+        "left_px": 159,
+        "right_px": 159,
+        "top_px": 103
+      }
+    },
+    {
+      "id": "student_041",
+      "size": [
+        1520,
+        1296
+      ],
+      "center_error": 0.0,
+      "tip_axis_error": 0.5,
+      "tips_height_error": 0.5,
+      "margins": {
+        "left_px": 169,
+        "right_px": 169,
+        "top_px": 111
+      }
+    },
+    {
+      "id": "student_044",
+      "size": [
+        1456,
+        1360
+      ],
+      "center_error": 0.5,
+      "tip_axis_error": 0.5,
+      "tips_height_error": 0.0,
+      "margins": {
+        "left_px": 149,
+        "right_px": 148,
+        "top_px": 112
+      }
+    },
+    {
+      "id": "student_047",
+      "size": [
+        1456,
+        1360
+      ],
+      "center_error": 1.5,
+      "tip_axis_error": 1.0,
+      "tips_height_error": 0.5,
+      "margins": {
+        "left_px": 148,
+        "right_px": 149,
+        "top_px": 112
+      }
+    },
+    {
+      "id": "staff_001",
+      "size": [
+        1456,
+        1360
+      ],
+      "center_error": 0.0,
+      "tip_axis_error": 0.0,
+      "tips_height_error": 0.0,
+      "margins": {
+        "left_px": 150,
+        "right_px": 149,
+        "top_px": 113
+      }
+    },
+    {
+      "id": "staff_003",
+      "size": [
+        1456,
+        1360
+      ],
+      "center_error": 0.25,
+      "tip_axis_error": 0.25,
+      "tips_height_error": 0.0,
+      "margins": {
+        "left_px": 149,
+        "right_px": 149,
+        "top_px": 113
+      }
+    },
+    {
+      "id": "staff_006",
+      "size": [
+        1456,
+        1360
+      ],
+      "center_error": 0.0,
+      "tip_axis_error": 0.5,
+      "tips_height_error": 0.0,
+      "margins": {
+        "left_px": 150,
+        "right_px": 149,
+        "top_px": 113
+      }
+    },
+    {
+      "id": "staff_008",
+      "size": [
+        1456,
+        1360
+      ],
+      "center_error": 0.25,
+      "tip_axis_error": 0.25,
+      "tips_height_error": 0.5,
+      "margins": {
+        "left_px": 149,
+        "right_px": 148,
+        "top_px": 112
+      }
+    },
+    {
+      "id": "staff_010",
+      "size": [
+        1456,
+        1360
+      ],
+      "center_error": 0.25,
+      "tip_axis_error": 0.25,
+      "tips_height_error": 0.0,
+      "margins": {
+        "left_px": 150,
+        "right_px": 149,
+        "top_px": 113
+      }
+    },
+    {
+      "id": "jiaxin_01",
+      "size": [
+        1456,
+        1360
+      ],
+      "center_error": 4.5,
+      "tip_axis_error": 0.0,
+      "tips_height_error": 0.5,
+      "margins": {
+        "left_px": 155,
+        "right_px": 138,
+        "top_px": 111
+      }
+    },
+    {
+      "id": "jiaxin_02",
+      "size": [
+        1456,
+        1360
+      ],
+      "center_error": 0.5,
+      "tip_axis_error": 0.0,
+      "tips_height_error": 0.0,
+      "margins": {
+        "left_px": 149,
+        "right_px": 148,
+        "top_px": 112
+      }
+    },
+    {
+      "id": "jiaxin_03",
+      "size": [
+        1456,
+        1360
+      ],
+      "center_error": 0.0,
+      "tip_axis_error": 1.0,
+      "tips_height_error": 1.0,
+      "margins": {
+        "left_px": 150,
+        "right_px": 149,
+        "top_px": 113
+      }
+    },
+    {
+      "id": "jiaxin_04",
+      "size": [
+        1456,
+        1360
+      ],
+      "center_error": 0.5,
+      "tip_axis_error": 0.0,
+      "tips_height_error": 0.0,
+      "margins": {
+        "left_px": 149,
+        "right_px": 149,
+        "top_px": 112
+      }
+    }
+  ],
+  "student_042_pair": [
+    {
+      "path": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_042.png",
+      "shift_down_px": 120,
+      "same_translation_verified": true
+    },
+    {
+      "path": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/student_042_rain.png",
+      "shift_down_px": 120,
+      "same_translation_verified": true
+    }
+  ]
+}

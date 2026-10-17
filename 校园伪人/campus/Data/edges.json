@@ -255,8 +255,8 @@
   "bottom": true,
   "bottom2": true,
   "left": false,
-  "right": true,
-  "top": true
+  "right": false,
+  "top": false
  },
  "res://Art/memes/people/jiaxin_02.png": {
   "bottom": true,
@@ -269,8 +269,8 @@
   "bottom": true,
   "bottom2": true,
   "left": false,
-  "right": true,
-  "top": true
+  "right": false,
+  "top": false
  },
  "res://Art/memes/people/jiaxin_03.png": {
   "bottom": true,
@@ -284,7 +284,7 @@
   "bottom2": true,
   "left": false,
   "right": false,
-  "top": true
+  "top": false
  },
  "res://Art/memes/people/jiaxin_04.png": {
   "bottom": true,
@@ -297,13 +297,13 @@
   "bottom": true,
   "bottom2": true,
   "left": false,
-  "right": true,
-  "top": true
+  "right": false,
+  "top": false
  },
  "res://Art/memes/people/sisters_mumu_group_draft.png": {
   "bottom": true,
   "bottom2": true,
-  "left": true,
+  "left": false,
   "right": false,
   "top": false
  },
@@ -317,9 +317,9 @@
  "res://Art/memes/people/staff_001_rain.png": {
   "bottom": true,
   "bottom2": true,
-  "left": true,
-  "right": true,
-  "top": true
+  "left": false,
+  "right": false,
+  "top": false
  },
  "res://Art/memes/people/staff_002.png": {
   "bottom": true,
@@ -346,8 +346,8 @@
   "bottom": true,
   "bottom2": true,
   "left": false,
-  "right": true,
-  "top": true
+  "right": false,
+  "top": false
  },
  "res://Art/memes/people/staff_004.png": {
   "bottom": true,
@@ -417,7 +417,7 @@
   "bottom2": true,
   "left": false,
   "right": false,
-  "top": true
+  "top": false
  },
  "res://Art/memes/people/staff_009.png": {
   "bottom": true,
@@ -444,7 +444,7 @@
   "bottom": true,
   "bottom2": true,
   "left": false,
-  "right": true,
+  "right": false,
   "top": false
  },
  "res://Art/memes/people/staff_011.png": {
@@ -484,14 +484,14 @@
  },
  "res://Art/memes/people/student_001_rain.png": {
   "bottom": true,
-  "bottom2": true,
+  "bottom2": false,
   "left": false,
   "right": false,
   "top": false
  },
  "res://Art/memes/people/student_001_rain_uni.png": {
   "bottom": true,
-  "bottom2": true,
+  "bottom2": false,
   "left": false,
   "right": false,
   "top": false
@@ -654,14 +654,14 @@
   "bottom": true,
   "bottom2": true,
   "left": false,
-  "right": true,
+  "right": false,
   "top": false
  },
  "res://Art/memes/people/student_007_rain_uni.png": {
   "bottom": true,
   "bottom2": true,
   "left": false,
-  "right": true,
+  "right": false,
   "top": false
  },
  "res://Art/memes/people/student_007_uni.png": {
@@ -739,14 +739,14 @@
   "bottom2": true,
   "left": false,
   "right": false,
-  "top": true
+  "top": false
  },
  "res://Art/memes/people/student_010_rain_uni.png": {
   "bottom": true,
   "bottom2": true,
   "left": false,
   "right": false,
-  "top": true
+  "top": false
  },
  "res://Art/memes/people/student_010_uni.png": {
   "bottom": true,
@@ -822,15 +822,15 @@
   "bottom": true,
   "bottom2": true,
   "left": false,
-  "right": true,
-  "top": true
+  "right": false,
+  "top": false
  },
  "res://Art/memes/people/student_013_rain_uni.png": {
   "bottom": true,
   "bottom2": true,
   "left": false,
-  "right": true,
-  "top": true
+  "right": false,
+  "top": false
  },
  "res://Art/memes/people/student_013_uni.png": {
   "bottom": true,
@@ -906,15 +906,15 @@
   "bottom": true,
   "bottom2": true,
   "left": false,
-  "right": true,
-  "top": true
+  "right": false,
+  "top": false
  },
  "res://Art/memes/people/student_016_rain_uni.png": {
   "bottom": true,
   "bottom2": true,
   "left": false,
-  "right": true,
-  "top": true
+  "right": false,
+  "top": false
  },
  "res://Art/memes/people/student_016_uni.png": {
   "bottom": true,
@@ -1071,17 +1071,17 @@
   "top": false
  },
  "res://Art/memes/people/student_022_rain.png": {
-  "bottom": true,
-  "bottom2": true,
+  "bottom": false,
+  "bottom2": false,
   "left": false,
-  "right": true,
+  "right": false,
   "top": false
  },
  "res://Art/memes/people/student_022_rain_uni.png": {
-  "bottom": true,
-  "bottom2": true,
+  "bottom": false,
+  "bottom2": false,
   "left": false,
-  "right": true,
+  "right": false,
   "top": false
  },
  "res://Art/memes/people/student_022_uni.png": {
@@ -1158,15 +1158,15 @@
   "bottom": true,
   "bottom2": true,
   "left": false,
-  "right": true,
-  "top": true
+  "right": false,
+  "top": false
  },
  "res://Art/memes/people/student_025_rain_uni.png": {
   "bottom": true,
   "bottom2": true,
   "left": false,
-  "right": true,
-  "top": true
+  "right": false,
+  "top": false
  },
  "res://Art/memes/people/student_025_uni.png": {
   "bottom": true,
@@ -1407,15 +1407,15 @@
   "top": false
  },
  "res://Art/memes/people/student_034_rain.png": {
-  "bottom": true,
-  "bottom2": true,
+  "bottom": false,
+  "bottom2": false,
   "left": false,
   "right": false,
   "top": false
  },
  "res://Art/memes/people/student_034_rain_uni.png": {
-  "bottom": true,
-  "bottom2": true,
+  "bottom": false,
+  "bottom2": false,
   "left": false,
   "right": false,
   "top": false
@@ -1494,14 +1494,14 @@
   "bottom": true,
   "bottom2": true,
   "left": false,
-  "right": true,
+  "right": false,
   "top": false
  },
  "res://Art/memes/people/student_037_rain_uni.png": {
   "bottom": true,
   "bottom2": true,
   "left": false,
-  "right": true,
+  "right": false,
   "top": false
  },
  "res://Art/memes/people/student_037_uni.png": {
@@ -1579,14 +1579,14 @@
   "bottom2": true,
   "left": false,
   "right": false,
-  "top": true
+  "top": false
  },
  "res://Art/memes/people/student_040_rain_uni.png": {
   "bottom": true,
   "bottom2": true,
   "left": false,
   "right": false,
-  "top": true
+  "top": false
  },
  "res://Art/memes/people/student_040_uni.png": {
   "bottom": true,
@@ -1605,15 +1605,15 @@
  "res://Art/memes/people/student_041_rain.png": {
   "bottom": true,
   "bottom2": true,
-  "left": true,
-  "right": true,
+  "left": false,
+  "right": false,
   "top": false
  },
  "res://Art/memes/people/student_041_rain_uni.png": {
   "bottom": true,
   "bottom2": true,
-  "left": true,
-  "right": true,
+  "left": false,
+  "right": false,
   "top": false
  },
  "res://Art/memes/people/student_041_uni.png": {
@@ -1633,15 +1633,15 @@
  "res://Art/memes/people/student_042_rain.png": {
   "bottom": true,
   "bottom2": true,
-  "left": true,
-  "right": true,
+  "left": false,
+  "right": false,
   "top": false
  },
  "res://Art/memes/people/student_042_rain_uni.png": {
   "bottom": true,
   "bottom2": true,
-  "left": true,
-  "right": true,
+  "left": false,
+  "right": false,
   "top": false
  },
  "res://Art/memes/people/student_042_uni.png": {
@@ -1774,14 +1774,14 @@
   "bottom": true,
   "bottom2": true,
   "left": false,
-  "right": true,
+  "right": false,
   "top": false
  },
  "res://Art/memes/people/student_047_rain_uni.png": {
   "bottom": true,
   "bottom2": true,
   "left": false,
-  "right": true,
+  "right": false,
   "top": false
  },
  "res://Art/memes/people/student_047_uni.png": {
@@ -2023,15 +2023,15 @@
   "top": false
  },
  "res://Art/memes/people/student_056_rain.png": {
-  "bottom": true,
-  "bottom2": true,
+  "bottom": false,
+  "bottom2": false,
   "left": false,
   "right": false,
   "top": false
  },
  "res://Art/memes/people/student_056_rain_uni.png": {
-  "bottom": true,
-  "bottom2": true,
+  "bottom": false,
+  "bottom2": false,
   "left": false,
   "right": false,
   "top": false
