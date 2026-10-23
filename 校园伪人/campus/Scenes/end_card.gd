@@ -23,7 +23,7 @@ const INK := Color8(70, 60, 80)
 const INK_DIM := Color8(132, 124, 138)
 const RED := Color8(206, 70, 86)
 const GOAL_DONE := Color8(86, 150, 98)    # 进度条走满（明晚就解锁）
-const SHEET := Rect2(120, 10, 240, 204)      # 加高了一截：警告下面是「下一个目标」的进度条
+const SHEET := Rect2(120, 4, 240, 218)       # 加高了一截：警告下面是「下一个目标」的进度条，再下面是下一个特殊日
 ## 按键：键面、悬停、按下、键身（下沿）、字
 const KEY := [Color8(224, 220, 226), Color8(238, 234, 240), Color8(208, 204, 212), Color8(150, 144, 160), Color8(70, 60, 80)]
 const KEY_GO := [Color8(226, 118, 74), Color8(240, 136, 90), Color8(208, 100, 62), Color8(168, 80, 58), Color8(255, 246, 236)]
@@ -287,7 +287,7 @@ func _show_sheet(night_no: int, missed: int, wrong: int, warnings: int, max_warn
 		for x in range(10, int(w) - 10, 6):                                  # 抬头下面一道虚线
 			sheet.draw_rect(Rect2(x, 28, 3, 1), INK_DIM)
 		for x in range(10, int(w) - 10, 6):                                  # 落款上面一道虚线
-			sheet.draw_rect(Rect2(x, h - 34, 3, 1), INK_DIM))
+			sheet.draw_rect(Rect2(x, h - 30, 3, 1), INK_DIM))
 	_root.add_child(sheet)
 	_sheet_text(sheet, "值班交班单", Vector2(10, 4), INK)
 	_sheet_text(sheet, "第 %d 晚" % night_no, Vector2(10, 4), INK, SHEET.size.x - 20, true)
@@ -323,14 +323,17 @@ func _show_sheet(night_no: int, missed: int, wrong: int, warnings: int, max_warn
 		var icon_path := "res://Art/tools/tool_coin_jar.png" if goal.review else str(goal.icon)
 		_goal_icon(sheet, icon_path, soon)
 		_goal_bar(sheet, int(goal.cells), int(goal.filled))
-	_sheet_text(sheet, "交班 06:00", Vector2(14, SHEET.size.y - 26), INK_DIM)
+	var sd := SpecialDay.next_after(night_no)        # 特殊日预告（作者 2026-10-23：让玩家有期待）
+	_sheet_text(sheet, "下个特殊日", Vector2(14, GOAL_Y + 43), INK_DIM)
+	_sheet_text(sheet, "第 %d 天：%s" % sd, Vector2(14, GOAL_Y + 43), GOAL_DONE if sd[0] == night_no + 1 else INK, SHEET.size.x - 28, true)
+	_sheet_text(sheet, "交班 06:00", Vector2(14, SHEET.size.y - 23), INK_DIM)
 	# 章：判错了「记警告」，全判对「全对」，一位都没来「已交班」
 	var mark := "记警告" if missed + wrong > 0 else ("全对" if judged > 0 else "已交班")
 	var stamp := Control.new()
 	var sw := 14.0 * mark.length() + 16.0
 	stamp.size = Vector2(sw, 24)
 	stamp.pivot_offset = stamp.size * 0.5
-	stamp.position = Vector2(SHEET.size.x - sw - 12, SHEET.size.y - 32)
+	stamp.position = Vector2(SHEET.size.x - sw - 12, SHEET.size.y - 28)
 	stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stamp.draw.connect(func() -> void:
 		var c := Color(RED, 0.85)
@@ -424,7 +427,7 @@ func _goal_bar(sheet: Control, cells: int, filled: int) -> void:
 func _rank_block(sheet: Control, night_no: int) -> void:
 	var main := _sheet_text(sheet, "天数榜：正在查……", Vector2(14, GOAL_Y + 2), INK)
 	var sub := _sheet_text(sheet, "", Vector2(14, GOAL_Y + 22), INK_DIM)
-	_goal_icon(sheet, "res://Art/achieve/medal.png", true)
+	_goal_icon(sheet, "res://Art/achieve/flower.png", true)
 	var mine := maxi(Cloud.value(Cloud.BOARD_DAYS), night_no)
 	if not OS.has_feature("web"):
 		main.text = "最远撑过第 %d 天" % mine

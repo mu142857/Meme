@@ -1,80 +1,17 @@
 {
- "res://Art/memes/bigdog.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/bigdog_calm.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/dingdong.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/fake_niuer.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/kangaroo.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/langzi.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/maodie.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/maodie_calm.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": false,
-  "right": true,
-  "top": false
- },
- "res://Art/memes/maodie_close.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/maodie_hiss2.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
  "res://Art/memes/mumu.png": {
   "bottom": true,
   "bottom2": false,
   "left": true,
   "right": true,
   "top": true
+ },
+ "res://Art/memes/mumu_ai.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
  },
  "res://Art/memes/mumu_body.png": {
   "bottom": true,
@@ -83,51 +20,93 @@
   "right": false,
   "top": true
  },
- "res://Art/memes/nailong.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/nailong_calm.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/nailong_front.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/nailong_head.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/nailong_lean.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/niulai.png": {
-  "bottom": true,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/niulai_mom.png": {
+ "res://Art/memes/mumu_school.png": {
   "bottom": true,
   "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/chengjisiji.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": true,
+  "top": false
+ },
+ "res://Art/memes/people/chengjisiji_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": true,
+  "top": false
+ },
+ "res://Art/memes/people/daoli.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/daoli_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/gaoxiaoxing.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/gaoxiaoxing_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/gugu_admin.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/gugu_admin_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/gugu_tomori.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/gugu_tomori_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/gunmu.png": {
+  "bottom": false,
+  "bottom2": false,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/gunmu_rain.png": {
+  "bottom": false,
+  "bottom2": false,
   "left": false,
   "right": false,
   "top": false
@@ -300,10 +279,87 @@
   "right": false,
   "top": false
  },
- "res://Art/memes/people/sisters_mumu_group_draft.png": {
+ "res://Art/memes/people/kunkun.png": {
   "bottom": true,
   "bottom2": true,
   "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/kunkun_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/laoda.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/laoda_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/ousikai.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": true,
+  "right": true,
+  "top": false
+ },
+ "res://Art/memes/people/ousikai_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": true,
+  "right": true,
+  "top": false
+ },
+ "res://Art/memes/people/ousikai_rain_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": true,
+  "right": true,
+  "top": false
+ },
+ "res://Art/memes/people/ousikai_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": true,
+  "right": true,
+  "top": false
+ },
+ "res://Art/memes/people/oyeye.png": {
+  "bottom": false,
+  "bottom2": false,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/oyeye_rain.png": {
+  "bottom": false,
+  "bottom2": false,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/qianlong.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": true,
+  "top": false
+ },
+ "res://Art/memes/people/qianlong_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": true,
   "right": false,
   "top": false
  },
@@ -2155,683 +2211,606 @@
   "right": false,
   "top": false
  },
- "res://Art/memes/pipa.png": {
+ "res://Art/memes/people/student_061.png": {
   "bottom": true,
   "bottom2": true,
   "left": false,
   "right": false,
   "top": false
  },
- "res://Art/memes/pipa_b.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/shanshen.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/shanshen_loop/00.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/shanshen_loop/01.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/shanshen_loop/02.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/shanshen_loop/03.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/shanshen_loop/04.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/shanshen_loop/05.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/shanshen_loop/06.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/shanshen_loop/07.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/shanshen_loop/08.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/shanshen_loop/09.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/shanshen_loop/10.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/shisan.png": {
+ "res://Art/memes/people/student_061_rain.png": {
   "bottom": true,
   "bottom2": true,
-  "left": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_061_rain_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_061_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_062.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_062_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_062_rain_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_062_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_063.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_063_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_063_rain_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_063_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_064.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_064_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_064_rain_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_064_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_065.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_065_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_065_rain_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_065_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_066.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_066_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_066_rain_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_066_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_067.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_067_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_067_rain_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_067_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_068.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_068_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_068_rain_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_068_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_069.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_069_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_069_rain_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_069_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_070.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_070_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_070_rain_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_070_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_071.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_071_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_071_rain_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_071_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_072.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_072_rain.png": {
+  "bottom": false,
+  "bottom2": false,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_072_rain_uni.png": {
+  "bottom": false,
+  "bottom2": false,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_072_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_073.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_073_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_073_rain_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_073_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_074.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_074_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_074_rain_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_074_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_075.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_075_rain.png": {
+  "bottom": false,
+  "bottom2": false,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_075_rain_uni.png": {
+  "bottom": false,
+  "bottom2": false,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_075_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_076.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_076_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_076_rain_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_076_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_077.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_077_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_077_rain_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_077_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_078.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_078_rain.png": {
+  "bottom": false,
+  "bottom2": false,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_078_rain_uni.png": {
+  "bottom": false,
+  "bottom2": false,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_078_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_079.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_079_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_079_rain_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_079_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_080.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_080_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_080_rain_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_080_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/tianluo.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
   "right": true,
-  "top": true
- },
- "res://Art/memes/shisan_blush.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": true,
-  "right": true,
-  "top": true
- },
- "res://Art/memes/shisan_cry.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": true,
-  "right": true,
-  "top": true
- },
- "res://Art/memes/swap/bigdog_calm_extraleg.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
   "top": false
  },
- "res://Art/memes/swap/bigdog_calm_pinknose.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/bigdog_extraleg.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/bigdog_pinknose.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/dingdong_bellybeak.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/dingdong_blackbeak.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/dingdong_bluecomb.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/dingdong_nocomb.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/kangaroo_bluenose.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/kangaroo_notail.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/kangaroo_oneear.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/kangaroo_pouch.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/maodie_calm_blacknose.png": {
+ "res://Art/memes/people/tianluo_rain.png": {
   "bottom": true,
   "bottom2": true,
   "left": false,
   "right": true,
   "top": false
  },
- "res://Art/memes/swap/maodie_calm_orangepaw.png": {
+ "res://Art/memes/people/wangqing.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/wangqing_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/zhuangzhuang.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/zhuangzhuang_rain.png": {
   "bottom": true,
   "bottom2": true,
   "left": false,
   "right": true,
   "top": false
- },
- "res://Art/memes/swap/maodie_calm_slit.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": false,
-  "right": true,
-  "top": false
- },
- "res://Art/memes/swap/maodie_close_blacknose.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/maodie_close_slit.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/maodie_hiss2_blacknose.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/maodie_hiss2_slit.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/nailong_calm_nobelly.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/nailong_calm_nomouth.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/nailong_calm_redhands.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/nailong_front_nobelly.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/nailong_front_nomouth.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/nailong_front_redhands.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/nailong_head_nobelly.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/nailong_head_nomouth.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/nailong_head_redhands.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/nailong_lean_nobelly.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/nailong_lean_nomouth.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/nailong_lean_redhands.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/nailong_nobelly.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/nailong_nomouth.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/nailong_redhands.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/niulai_dad.png": {
-  "bottom": true,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/niulai_longears.png": {
-  "bottom": true,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/niulai_noears.png": {
-  "bottom": true,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/niulai_noseeyes.png": {
-  "bottom": true,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/pipa_blackteeth.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/pipa_blondhair.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/pipa_widegrin.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/shanshen_loop_noface/00.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/shanshen_loop_noface/01.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/shanshen_loop_noface/02.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/shanshen_loop_noface/03.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/shanshen_loop_noface/04.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/shanshen_loop_noface/05.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/shanshen_loop_noface/06.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/shanshen_loop_noface/07.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/shanshen_loop_noface/08.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/shanshen_loop_noface/09.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/shanshen_loop_noface/10.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/shanshen_loop_redshirt/00.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/shanshen_loop_redshirt/01.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/shanshen_loop_redshirt/02.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/shanshen_loop_redshirt/03.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/shanshen_loop_redshirt/04.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/shanshen_loop_redshirt/05.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/shanshen_loop_redshirt/06.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/shanshen_loop_redshirt/07.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/shanshen_loop_redshirt/08.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/shanshen_loop_redshirt/09.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/shanshen_loop_redshirt/10.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/swap/shisan_blush_eye.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": true,
-  "right": true,
-  "top": true
- },
- "res://Art/memes/swap/shisan_blush_grin.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": true,
-  "right": true,
-  "top": true
- },
- "res://Art/memes/swap/shisan_blush_hairpeek.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": true,
-  "right": true,
-  "top": true
- },
- "res://Art/memes/swap/shisan_blush_none.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": true,
-  "right": true,
-  "top": true
- },
- "res://Art/memes/swap/shisan_blush_skull.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": true,
-  "right": true,
-  "top": true
- },
- "res://Art/memes/swap/shisan_cry_eye.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": true,
-  "right": true,
-  "top": true
- },
- "res://Art/memes/swap/shisan_cry_grin.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": true,
-  "right": true,
-  "top": true
- },
- "res://Art/memes/swap/shisan_cry_hairpeek.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": true,
-  "right": true,
-  "top": true
- },
- "res://Art/memes/swap/shisan_cry_none.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": true,
-  "right": true,
-  "top": true
- },
- "res://Art/memes/swap/shisan_cry_skull.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": true,
-  "right": true,
-  "top": true
- },
- "res://Art/memes/swap/shisan_eye.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": true,
-  "right": true,
-  "top": true
- },
- "res://Art/memes/swap/shisan_grin.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": true,
-  "right": true,
-  "top": true
- },
- "res://Art/memes/swap/shisan_hairpeek.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": true,
-  "right": true,
-  "top": true
- },
- "res://Art/memes/swap/shisan_none.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": true,
-  "right": true,
-  "top": true
- },
- "res://Art/memes/swap/shisan_skull.png": {
-  "bottom": true,
-  "bottom2": true,
-  "left": true,
-  "right": true,
-  "top": true
- },
- "res://Art/memes/xiongxiong.png": {
-  "bottom": false,
-  "bottom2": false,
-  "left": false,
-  "right": false,
-  "top": false
- },
- "res://Art/memes/zpbrqols.png": {
-  "bottom": true,
-  "bottom2": false,
-  "left": true,
-  "right": true,
-  "top": true
  }
 }

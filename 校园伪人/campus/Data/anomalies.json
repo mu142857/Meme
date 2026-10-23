@@ -3332,19 +3332,6 @@
   "unit": "answer"
  },
  {
-  "id": "read_kind",
-  "name": "识别类型和学生卡对不上",
-  "cat": "读数",
-  "check": "对照学生卡类型",
-  "group": "read_kind",
-  "needs": [],
-  "night": 1,
-  "weight": 1.0,
-  "read": {
-   "kind": true
-  }
- },
- {
   "id": "read_flash",
   "name": "读数闪过一下「识别到人脸」",
   "cat": "读数",
@@ -3383,19 +3370,6 @@
    "garble": true
   },
   "obvious": true
- },
- {
-  "id": "read_double",
-  "name": "识别类型在两个之间来回跳",
-  "cat": "读数",
-  "check": "对照校规（软木板上）",
-  "group": "read_kind",
-  "needs": [],
-  "night": 2,
-  "weight": 1.0,
-  "read": {
-   "double": true
-  }
  },
  {
   "id": "form_name_typo",
@@ -3462,19 +3436,6 @@
   "weight": 1.0,
   "form": {
    "op": "fix_wrong"
-  }
- },
- {
-  "id": "form_kind",
-  "name": "请假条上类型不对",
-  "cat": "请假条",
-  "check": "对照学生卡类型",
-  "group": "form_kind",
-  "needs": [],
-  "night": 1,
-  "weight": 1.0,
-  "form": {
-   "op": "kind"
   }
  },
  {
@@ -5173,5 +5134,344 @@
   "night": 4,
   "weight": 1.1,
   "schedule": "lie"
+ },
+ {
+  "id": "school_desk_wrong",
+  "name": "同桌说成了别人",
+  "cat": "学校问话",
+  "check": "对照学生卡「档案」页的同桌",
+  "group": "school_desk",
+  "needs": [
+   "desk"
+  ],
+  "night": 1,
+  "weight": 1.2,
+  "school": "desk_wrong"
+ },
+ {
+  "id": "school_desk_dunno",
+  "name": "说不上同桌叫什么",
+  "cat": "学校问话",
+  "check": "对照学生卡「档案」页的同桌",
+  "group": "school_desk",
+  "needs": [
+   "desk"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "school": "desk_dunno"
+ },
+ {
+  "id": "school_desk_odd",
+  "name": "问同桌答非所问",
+  "cat": "学校问话",
+  "check": "问「你同桌叫什么」",
+  "group": "school_desk",
+  "needs": [
+   "school"
+  ],
+  "night": 2,
+  "weight": 0.7,
+  "school": "desk_odd",
+  "obvious": true
+ },
+ {
+  "id": "school_no_wrong",
+  "name": "学号错了一位",
+  "cat": "学校问话",
+  "check": "对照学生卡左上角的 No.",
+  "group": "school_no",
+  "needs": [
+   "school"
+  ],
+  "night": 2,
+  "weight": 1.2,
+  "school": "no_wrong"
+ },
+ {
+  "id": "school_no_dunno",
+  "name": "说不上自己的学号",
+  "cat": "学校问话",
+  "check": "对照学生卡左上角的 No.",
+  "group": "school_no",
+  "needs": [
+   "school"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "school": "no_dunno"
+ },
+ {
+  "id": "school_no_odd",
+  "name": "问学号答非所问",
+  "cat": "学校问话",
+  "check": "问「学号多少」",
+  "group": "school_no",
+  "needs": [
+   "school"
+  ],
+  "night": 2,
+  "weight": 0.7,
+  "school": "no_odd",
+  "obvious": true
+ },
+ {
+  "id": "school_lesson_wrong",
+  "name": "今天的课说错了",
+  "cat": "学校问话",
+  "check": "对照学生卡「备注」页的今天课表",
+  "group": "school_lesson",
+  "needs": [
+   "lesson"
+  ],
+  "night": 3,
+  "weight": 1.2,
+  "school": "lesson_wrong"
+ },
+ {
+  "id": "school_lesson_dunno",
+  "name": "说不上今天上了什么课",
+  "cat": "学校问话",
+  "check": "对照学生卡「备注」页的今天课表",
+  "group": "school_lesson",
+  "needs": [
+   "lesson"
+  ],
+  "night": 2,
+  "weight": 1.0,
+  "school": "lesson_dunno"
+ },
+ {
+  "id": "school_subj_odd",
+  "name": "问班主任教什么答非所问",
+  "cat": "学校问话",
+  "check": "问「班主任教什么科」",
+  "group": "school_subj",
+  "needs": [
+   "subj"
+  ],
+  "night": 2,
+  "weight": 0.6,
+  "school": "subj_odd",
+  "obvious": true
+ },
+ {
+  "id": "school_transfer_lie",
+  "name": "说自己今天刚转来，学生卡上早就入学了、也有同桌",
+  "cat": "学校问话",
+  "check": "对照学生卡的入学时间和同桌",
+  "group": "school_desk",
+  "needs": [
+   "desk"
+  ],
+  "night": 5,
+  "weight": 0.8,
+  "school": "transfer_lie"
+ },
+ {
+  "id": "teacher_subj_wrong",
+  "name": "班主任教什么科说错了",
+  "cat": "班主任",
+  "check": "打给班主任，他会先报自己教什么",
+  "group": "school_subj",
+  "needs": [
+   "subj"
+  ],
+  "night": 7,
+  "weight": 1.2,
+  "school": "subj_wrong"
+ },
+ {
+  "id": "teacher_leave_lie",
+  "name": "说自己今天请病假回来拿东西，班主任说没请假",
+  "cat": "班主任",
+  "check": "打给班主任问有没有请假",
+  "group": "why",
+  "needs": [
+   "subj",
+   "schedule"
+  ],
+  "night": 8,
+  "weight": 1.0,
+  "school": "leave_lie"
+ },
+ {
+  "id": "status_unaware",
+  "name": "班主任来电说他今天不在学校，它却照平常的理由进校",
+  "cat": "班主任",
+  "check": "对照班主任来电（夹子上的今晚快讯）",
+  "group": "event",
+  "needs": [
+   "event"
+  ],
+  "night": 1,
+  "weight": 1.0
+ },
+ {
+  "id": "pair_wrong",
+  "name": "说的同桌和学生卡上的不是一个人",
+  "cat": "学校问话",
+  "check": "对照学生卡「档案」页的同桌",
+  "group": "event",
+  "needs": [
+   "event"
+  ],
+  "night": 1,
+  "weight": 1.0
+ },
+ {
+  "id": "pair_alone",
+  "name": "说自己一个人来的，可前面那位说同桌在后面",
+  "cat": "学校问话",
+  "check": "对照前一位进门说的话",
+  "group": "event",
+  "needs": [
+   "event"
+  ],
+  "night": 1,
+  "weight": 1.0
+ },
+ {
+  "id": "sports_event_wrong",
+  "name": "报的项目和报名表对不上",
+  "cat": "运动会",
+  "check": "对照学生卡「备注」页的运动会报名",
+  "group": "sports_event",
+  "needs": [
+   "sports"
+  ],
+  "night": 1,
+  "weight": 1.2,
+  "special": "event_wrong"
+ },
+ {
+  "id": "sports_event_dunno",
+  "name": "说不上自己报了什么项目",
+  "cat": "运动会",
+  "check": "问「你报了什么项目」",
+  "group": "sports_event",
+  "needs": [
+   "sports"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "special": "event_dunno"
+ },
+ {
+  "id": "sports_bib_say",
+  "name": "说的号码和胸前、报名表都不一样",
+  "cat": "运动会",
+  "check": "对照胸前的号码布和报名表",
+  "group": "sports_bib",
+  "needs": [
+   "sports"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "special": "bib_say"
+ },
+ {
+  "id": "sports_bib_other",
+  "name": "胸前别的是别人的号码布",
+  "cat": "运动会",
+  "check": "对照学生卡「备注」页的号码布",
+  "group": "sports_bib",
+  "needs": [
+   "sports"
+  ],
+  "night": 1,
+  "weight": 1.2,
+  "special": "bib_other"
+ },
+ {
+  "id": "sports_bib_none",
+  "name": "报了名，胸前却没有号码布",
+  "cat": "运动会",
+  "check": "看胸前、对照报名表",
+  "group": "sports_bib",
+  "needs": [
+   "sports"
+  ],
+  "night": 1,
+  "weight": 0.7,
+  "special": "bib_none"
+ },
+ {
+  "id": "exam_photo",
+  "name": "准考证照片是别人",
+  "cat": "月考",
+  "check": "对照学生卡照片",
+  "group": "exam_card",
+  "needs": [
+   "exam"
+  ],
+  "night": 1,
+  "weight": 1.2,
+  "special": "exam_photo"
+ },
+ {
+  "id": "exam_no",
+  "name": "准考证考号和学生卡 No. 差一位",
+  "cat": "月考",
+  "check": "对照学生卡左上角的 No.",
+  "group": "exam_card",
+  "needs": [
+   "exam"
+  ],
+  "night": 1,
+  "weight": 1.2,
+  "special": "exam_no"
+ },
+ {
+  "id": "exam_seat",
+  "name": "准考证座位号和学生卡座号对不上",
+  "cat": "月考",
+  "check": "对照学生卡「档案」页的座号",
+  "group": "exam_card",
+  "needs": [
+   "exam"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "special": "exam_seat"
+ },
+ {
+  "id": "exam_room",
+  "name": "准考证考场是别的班",
+  "cat": "月考",
+  "check": "对照学生卡班级",
+  "group": "exam_card",
+  "needs": [
+   "exam"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "special": "exam_room"
+ },
+ {
+  "id": "exam_name",
+  "name": "准考证名字错了一个字",
+  "cat": "月考",
+  "check": "对照学生卡名字",
+  "group": "exam_card",
+  "needs": [
+   "exam"
+  ],
+  "night": 1,
+  "weight": 0.8,
+  "special": "exam_name"
+ },
+ {
+  "id": "exam_say",
+  "name": "说的考场座位和准考证对不上",
+  "cat": "月考",
+  "check": "问「考场在哪？座位几号」",
+  "group": "exam_say",
+  "needs": [
+   "exam"
+  ],
+  "night": 1,
+  "weight": 0.8,
+  "special": "exam_say"
  }
 ]

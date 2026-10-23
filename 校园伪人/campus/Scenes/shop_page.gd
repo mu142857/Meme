@@ -8,6 +8,7 @@ extends CanvasLayer
 ## 再一排收藏品（瓜、奶龙写真、白班调令，Game.SHOP 里 keep 的）。小标题刚好露在可见区的下沿，提示下面还有。
 ## 拖动超过几像素就算拖，松手时不触发卡片和按键（_dragged）。
 ## 买到了弹一行「下单成功」；买过的卡片右上角贴「×N」（收藏品数手里有几个，只有一份的买过就写「已拥有」）。
+## 角色特批（mumu_pass）一辈子只能买一次：买下弹特批函（Scenes/pass_letter.gd）；买过以后（哪一局都算）按键写「已特批」，点了再打开。
 ## 商品和规则在 Game.SHOP / Game.buy，这里只管样子。
 ## 底下「返回」（回字卡；详情页里是回列表）和「下一天」。run() 等玩家点完，返回 "返回" 或 "下一天"。
 ## 屏幕上盖一层显示器玻璃（Shared/screen_glass.gdshader）：细扫描线、滚动亮带、四角压暗、左上反光。
@@ -16,6 +17,7 @@ extends CanvasLayer
 const FONT: FontFile = preload("res://Shared/PixelFont.ttf")
 const ART := "res://Art/shop/"
 const GLASS: Shader = preload("res://Shared/screen_glass.gdshader")
+const PASS_LETTER: GDScript = preload("res://Scenes/pass_letter.gd")
 
 const ROOM := Color8(16, 12, 22)
 const BEZEL := [Color8(80, 76, 106), Color8(100, 96, 128), Color8(62, 58, 86)]   # 面、受光边、背光边
@@ -67,6 +69,8 @@ const INFO := {
 		"reviews": ["★☆☆☆☆ 糊成一片黄，23 块就这？", "★★★★★ 别听楼上的，点开看。"], "toast": "下单成功！已经挂到仪器页墙上了。"},
 	"dayshift": {"short": "转正通知", "tint": Color8(248, 232, 196), "sold": "1",
 		"reviews": ["★★★★★ 名字金闪闪的，值。", "★☆☆☆☆ 等了三个月，编制还没下来。"], "toast": "转正通知到手！排行榜上，你的名字镀金了。"},
+	"mumu_pass": {"short": "角色特批", "tint": Color8(244, 214, 206), "sold": "0",
+		"reviews": ["★★★★★ 木木：说到做到。别设计得太难画。", "☆☆☆☆☆ 还没人买到。第一个会是你吗？"], "toast": "特批下来了！截图私信木木。"},
 }
 
 var _root: Control
@@ -88,6 +92,7 @@ var _press_scroll := 0.0
 var _detail := ""                  # 正在看哪样的详情；空的是列表
 var _pick := ""
 var _toast_tw: Tween
+var _letter: CanvasLayer          # 开着的特批函（Scenes/pass_letter.gd）：开着的时候列表别跟着拖
 
 
 func run() -> String:
@@ -95,6 +100,9 @@ func run() -> String:
 	_build()
 	_show_grid()
 	for arg in OS.get_cmdline_user_args():          # 调试：--shop-item=lookscan 直接打开详情；--shop-buy 再买一次；--shop-scroll=N 往下拖 N
+		if arg.begins_with("--pass-stats="):          # 调试：特批函上「判了、判对」的数，例：--night=47 --pass-stats=560,512 --shop-item=mumu_pass --shop-buy
+			Game.judged = int(arg.get_slice("=", 1).get_slice(",", 0))
+			Game.correct = int(arg.get_slice("=", 1).get_slice(",", 1))
 		if arg.begins_with("--shop-scroll="):
 			_set_scroll(float(arg.get_slice("=", 1)))
 		if arg.begins_with("--shop-item="):
@@ -258,7 +266,7 @@ func _draw_bar() -> void:
 
 ## 列表的拖动和滚轮（在 GUI 之前收到，所以卡片、按键照样能悬停）。
 func _input(e: InputEvent) -> void:
-	if _detail != "" or _list == null or not is_instance_valid(_list):
+	if _detail != "" or _list == null or not is_instance_valid(_list) or is_instance_valid(_letter):
 		return
 	var m := _list.get_local_mouse_position()
 	var inside := Rect2(Vector2.ZERO, LIST.size).has_point(m)
@@ -345,6 +353,9 @@ func _price(n: int, at: Vector2, parent: Control, width: float, center := true, 
 
 
 func _buy_key(it: Dictionary, r: Rect2, text: String, parent: Control) -> void:
+	if it.id == "mumu_pass" and not Achievements.special_pass.is_empty():       # 批过了（哪一局都算）：点了再看一遍特批函
+		_key("查看特批函" if parent == _page else "已特批", r, KEY_PLAIN, KEY_PLAIN_HOVER, _open_letter, parent)
+		return
 	var why := _why_not(it)
 	if why != "":
 		_key(why, r, KEY_OFF, KEY_OFF, func() -> void: Sfx.play(self, &"buy_fail"), parent)
@@ -367,10 +378,13 @@ func _why_not(it: Dictionary) -> String:
 
 func _buy(it: Dictionary) -> void:
 	var raw: bool = it.id == "melon" and Game.owned.has("melon")     # 第二个起的瓜：生瓜蛋子，不返金子
-	if not Game.buy(str(it.id)):
+	var pass_item: bool = it.id == "mumu_pass"
+	if (pass_item and not Achievements.special_pass.is_empty()) or not Game.buy(str(it.id)):   # 特批一辈子一张
 		Sfx.play(self, &"buy_fail")
 		return
 	Sfx.play(self, &"buy")
+	if pass_item:
+		Achievements.grant_pass()                 # 先记下特批，下面成就解锁时的云存档就带上它
 	Achievements.note_bought("melon_raw" if raw else str(it.id))
 	var toast := "校长警告 -1，马上生效。" if it.id == "unwarn" else "下单成功！明晚上班前送到。"
 	if raw:
@@ -381,6 +395,15 @@ func _buy(it: Dictionary) -> void:
 		_show_detail(_detail)
 	else:
 		_show_grid()
+	if pass_item:
+		_open_letter()
+
+
+func _open_letter() -> void:
+	if is_instance_valid(_letter):
+		return
+	_letter = PASS_LETTER.new()
+	add_child(_letter)
 
 
 # ---------------------------------------------------------------------------

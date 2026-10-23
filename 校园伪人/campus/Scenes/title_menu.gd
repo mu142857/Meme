@@ -77,13 +77,13 @@ func _show_main() -> void:
 		_button(label, Rect2(20, 68, W - 40, 22), func() -> void: continue_game.emit(), "play")
 		_button("开始游戏", Rect2(20, 94, W - 40, 22), _show_split)
 		_button("排行榜", Rect2(20, 120, half, 22), _show_rank, "rank")
-		_button("成就", Rect2(26 + half, 120, half, 22), _show_achievements, "medal")
+		_button("成就", Rect2(26 + half, 120, half, 22), _show_achievements, "flower")
 		_button("开发人员", Rect2(20, 146, half, 22), func() -> void: show_credits.emit())
 		_button("更多游戏", Rect2(26 + half, 146, half, 22), Game.open_hub)   # 合集「像素游戏社」（Game.HUB_TOY）
 	else:
 		_button("开始游戏", Rect2(20, 80, W - 40, 26), _show_split, "play")
 		_button("排行榜", Rect2(20, 114, half, 24), _show_rank, "rank")
-		_button("成就", Rect2(26 + half, 114, half, 24), _show_achievements, "medal")
+		_button("成就", Rect2(26 + half, 114, half, 24), _show_achievements, "flower")
 		_button("开发人员", Rect2(20, 146, half, 22), func() -> void: show_credits.emit())
 		_button("更多游戏", Rect2(26 + half, 146, half, 22), Game.open_hub)
 	var v := Settings.version()
@@ -258,7 +258,7 @@ func _text(s: String, at: Vector2, color: Color, center := false, width := W) ->
 
 # 按钮做成凸起的键：上面是键面（左上一道受光的亮边，右下切一块暗一点的面），下面露出 3 像素厚的键身。
 # 悬停变深蓝白字（和档案列表选中一样）；按下去键面往下沉、键身只剩 1 像素，松手才算点了。
-# icon：键面上字左边的小图标，"play" 三角、"rank" 三根柱子、"medal" 奖章、"back" 往左的三角，"" 不画。
+# icon：键面上字左边的小图标，"play" 三角、"rank" 三根柱子、"flower" 小红花、"back" 往左的三角，"" 不画。
 const KEY_DEPTH := 3
 const ICON_W := 6.0
 const ICON_GAP := 5.0
@@ -323,11 +323,10 @@ func _button(s: String, r: Rect2, action: Callable, icon := "") -> Control:
 				for i in 3:
 					var bh: int = [4, 8, 6][i]
 					b.draw_rect(Rect2(x + i * 3, y + 4 - bh, 2, bh), c[4])
-			"medal":                                  # 一枚小奖章：两条绶带 + 圆
-				b.draw_rect(Rect2(x, y - 5, 2, 3), c[4])
-				b.draw_rect(Rect2(x + 4, y - 5, 2, 3), c[4])
-				b.draw_rect(Rect2(x + 1, y - 2, 4, 6), c[4])
-				b.draw_rect(Rect2(x, y - 1, 6, 4), c[4])
+			"flower":                                 # 一朵小红花（热梗伪人这里是奖章）：一圈花瓣、空心的花心、一截茎
+				for p: Rect2 in [Rect2(1, -5, 1, 1), Rect2(4, -5, 1, 1), Rect2(0, -4, 6, 1), Rect2(0, -3, 2, 2),
+						Rect2(4, -3, 2, 2), Rect2(0, -1, 6, 1), Rect2(1, 0, 1, 1), Rect2(4, 0, 1, 1), Rect2(2, 1, 2, 3)]:
+					b.draw_rect(Rect2(p.position + Vector2(x, y), p.size), c[4])
 	)   # lambda 以 match 结尾时，右括号要单独一行，不然 Godot 会把它当成下一个 match 分支
 	b.mouse_entered.connect(func() -> void:
 		st.hover = true

@@ -17,6 +17,7 @@ extends RefCounted
 ##   call   → visitor.call：打给档案亲友时那头怎么说（mode: home 本尊在家 / stranger 不认识 / answered 打不通的号码有人接 /
 ##            date 走红时间不对 / since 好久没见过它）。Scenes/phone_view.gd 读
 ## 数值写成 {"r": [最小, 最大]} 的，在这里随机取。
+##   school → 校园版的「学校问话」「班主任」两类：同桌、学号、第几节课、班主任教什么答不对（Shared/school.gd 的 apply）
 ##   swap   → 换细节：roster 里的 swaps 是换好的整套图（比如 14 酱的十字架项链换成骷髅头），idle、talk 按 map 换掉
 ## 改外貌的怪异所有梗都能用（作者 2026-10-12 定）；颜色类要原图有颜色（needs colorful，roster 标了 mono 的不出）。
 
@@ -115,8 +116,8 @@ static func fits(a: Dictionary, v: Dictionary, night_no: int) -> bool:
 			"form_sign":                         # 校园版：请假条上有班主任签名（学生）
 				if str(v.get("form", {}).get("sign", "")) == "":
 					return false
-			"friends":                           # 档案里有能打通的亲友（电话用）
-				if not v.get("contacts", []).any(func(c: Dictionary) -> bool: return not c.get("dead", false)):
+			"friends":                           # 档案里有能打通的亲友（电话用；班主任不算，他说的话不看 visitor.call）
+				if not v.get("contacts", []).any(func(c: Dictionary) -> bool: return not c.get("dead", false) and not c.get("teacher", false)):
 					return false
 			"dead_line":                         # 档案亲友里有一个本来就打不通的（（忙音）、（已注销））
 				if not v.get("contacts", []).any(func(c: Dictionary) -> bool: return c.get("dead", false)):
@@ -138,6 +139,26 @@ static func fits(a: Dictionary, v: Dictionary, night_no: int) -> bool:
 					return false
 			"asym":                              # 镜像这类：本身左右对称的角色看不出来，不出
 				if not v.get("asym", false):
+					return false
+			"school":                            # 校园版：有「问学校」那几个问题（Shared/school.gd）
+				if not v.has("school_qs"):
+					return false
+			"desk":                              # 学生卡上有同桌
+				if str(v.get("desk_id", "")) == "" or not v.get("answers", {}).has(School.Q_DESK):
+					return false
+			"lesson":                            # 有「今天第几节是什么课」
+				if not v.has("lesson_q"):
+					return false
+			"subj":                              # 有「班主任教什么科」，电话本里有班主任
+				if not v.get("answers", {}).has(School.Q_SUBJ) or not v.get("contacts", []).any(func(c: Dictionary) -> bool: return c.get("teacher", false)):
+					return false
+			"event":                             # 只由事件套上（同桌结伴、班主任来电），不随机抽
+				return false
+			"sports":                            # 特殊日：运动会（别着号码布、有报名）
+				if not v.get("sports", false):
+					return false
+			"exam":                              # 特殊日：月考（带着准考证）
+				if not v.get("exam", false):
 					return false
 			"looks":                             # roster 里写了外貌问答
 				if v.get("looks", {}).is_empty():
@@ -179,6 +200,10 @@ static func apply(a: Dictionary, v: Dictionary, gen: VisitorGen) -> void:
 		v["card_used"] = gen._swipe_time()
 	if a.has("schedule"):                               # 校园版：进校理由和今晚安排表对不上
 		gen.schedule_lie(v)
+	if a.has("school"):                                 # 校园版：问学校答错、答不上、答非所问（Shared/school.gd）
+		School.apply(str(a.school), v, gen)
+	if a.has("special"):                                # 特殊日：运动会、月考（Shared/special_day.gd）
+		SpecialDay.apply(str(a.special), v, gen)
 	if a.has("act"):
 		for k: String in a.act:
 			if k == "fake_pose":                      # 冒牌货的样子：fake_poses 里随机一张（没有就用 fake_pose）

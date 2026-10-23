@@ -8,7 +8,8 @@ extends Node
 ## - 摆放看图的边：图被切齐的那条边贴到画面的同一条边上（胸像贴底边，头像撑满宽度，全身像站在地上）。
 ## - 换姿势时画面花一下（滤镜的 burst），最花的时候换图。
 ## - 直接点监控画面（或按住说话键、空格）弹出问题列表，点一个问；画面上先出你的问题，再一个字一个字出回答。
-##   列表分两层：「问身份 →」「问外貌 →」，外貌问题是 visitor.look_qs（Shared/anomaly.gd 的「外貌问话」）。
+##   列表分两层：「问身份 →」「问学校 →」「问外貌 →」，外貌问题是 visitor.look_qs（Shared/anomaly.gd 的「外貌问话」），
+##   学校问题是 visitor.school_qs（Shared/school.gd）。
 ## - 走廊：来访者走进它要去的单元（Game.UNITS，按档案里的 kind；假货可能走错：unit_override），
 ##   背景换成那个单元的走廊（Art/feed/feed_corridor_A～F.png），左上角机位跟着变。
 ##   F 是禁区（Game.FORBIDDEN）：任何东西都不该出现在那里；那条走廊上会动的部分在 Shared/forbidden_zone.gd。
@@ -78,6 +79,7 @@ var choosing := false          # 它主动问你话、等你选回答的时候�
 var _menu_group := ""
 const GROUP_ID := "问身份"
 const GROUP_LOOK := "问外貌"
+const GROUP_SCHOOL := "问学校"   # 校园版：同桌、学号、课表、班主任（visitor.school_qs，Shared/school.gd）
 const MENU_BACK := "← 返回"
 
 var _page: Node2D
@@ -105,6 +107,22 @@ var _wet: ColorRect            # 下雨：校门口整片暗一点、偏冷
 var _rain: Array = []          # 两层雨丝（近的快、远的慢），往下滚
 var _rain_y := 0.0
 var _umbrella: Sprite2D
+var _dark: ColorRect           # 特殊日「停电晚自习」：整片黑，只有手电筒照着的一圈亮（set_blackout）
+var _blackout := false
+var _torch := Vector2(121, 110)
+var _bib: Bib                  # 特殊日「运动会」：胸前的号码布（_place_bib）
+const TORCH_SHADER := """
+shader_type canvas_item;
+render_mode unshaded;
+uniform vec2 center;
+uniform vec2 size;
+uniform float radius = 66.0;
+void fragment() {
+	float d = distance(UV * size, center);
+	float a = smoothstep(radius * 0.55, radius, d);
+	COLOR = vec4(0.0, 0.0, 0.02, mix(0.0, 0.93, a));
+}
+"""
 const RAIN_TEX := preload("res://Art/feed/rain.png")
 const UMBRELLA_TEX := preload("res://Art/feed/umbrella.png")
 const UMBRELLA_TOP := 34.0     # 伞面下沿最高放到画面这一行（再往上就看不见伞了）
@@ -184,6 +202,8 @@ func _process(delta: float) -> void:
 		_light.color = Color.WHITE
 	_rec.visible = fmod(_t, 1.2) < 0.7 or _act.get("rec_off", false)
 	_scroll_rain(delta)
+	if _blackout:
+		_move_torch(delta)
 	if not _act.get("time_freeze", false):
 		_clock += -delta if _act.get("time_back", false) else delta
 	var c := START_SECONDS + int(floorf(maxf(_clock, -START_SECONDS)))   # 倒着走也能一直往回退（不会卡在开机那一刻）
@@ -319,6 +339,7 @@ func clear_visitor() -> void:
 	_body.texture = null                       # 人走了，图也放掉（不然上一位的几张高清图一直占着显存）
 	_twin.visible = false
 	_twin.texture = null
+	_bib.visible = false
 	_shadow.visible = false
 	_caption.text = ""
 	_menu.visible = false
@@ -397,17 +418,17 @@ func show_boot(reboot := false) -> void:
 	_set_boot(0.0, "")
 
 
-## 跑开机进度条（约 2.8 秒，可以 await）：一段一段往前走，中间卡一下，每段换一行自检的字；
+## 跑开机进度条（约 1 秒，可以 await；作者 2026-10-23：没用的开机动画要快）：一段一段往前走，中间卡一下，每段换一行自检的字；
 ## 到 100% 停一下，画面花一下切到走廊。
 func run_boot(reboot := false) -> void:
-	for step: Array in [[0.12, 0.3, "检测内存……"], [0.31, 0.35, "检测硬盘……"], [0.38, 0.5, "连接 CAM-01 校门口……"],
-			[0.66, 0.3, "载入人脸识别模块……"], [0.9, 0.45, "载入学生卡……"], [1.0, 0.2, "重启完成" if reboot else "启动完成"]]:
+	for step: Array in [[0.12, 0.1, "检测内存……"], [0.31, 0.12, "检测硬盘……"], [0.38, 0.16, "连接 CAM-01 校门口……"],
+			[0.66, 0.1, "载入人脸识别模块……"], [0.9, 0.14, "载入学生卡……"], [1.0, 0.08, "重启完成" if reboot else "启动完成"]]:
 		_boot_status.text = step[2]
 		var tw := create_tween()
 		tw.tween_method(_set_boot.bind(step[2]), _boot_p, step[0], step[1])
 		await tw.finished
-		await get_tree().create_timer(randf_range(0.05, 0.2)).timeout
-	await get_tree().create_timer(0.35).timeout
+		await get_tree().create_timer(randf_range(0.02, 0.06)).timeout
+	await get_tree().create_timer(0.12).timeout
 	burst(func() -> void: _boot.visible = false, true)   # 开机不要声音
 	await get_tree().create_timer(BURST_TIME).timeout
 
@@ -667,6 +688,65 @@ func _scroll_rain(delta: float) -> void:
 		r.region_rect.position = Vector2(-_rain_y * 0.18 * (1.0 + i), _rain_y * (1.0 + i * 0.4))
 
 
+## 停电晚自习：手电筒那一圈（门卫拿着手电照校门口）。
+func set_blackout(on: bool) -> void:
+	_blackout = on
+	_dark.visible = on
+
+
+## 手电筒：有人的时候照着它的脸晃（手不稳），没人的时候在校门口扫来扫去。
+func _move_torch(delta: float) -> void:
+	var target := Vector2(_screen.size.x * (0.5 + 0.3 * sin(_t * 0.4)), _screen.size.y * (0.55 + 0.1 * sin(_t * 0.9)))
+	if _body.visible and _body.texture != null:
+		var pts: Dictionary = visitor.get("points", {}).get(_body.texture.resource_path, {})
+		var eyes: Array = pts.get("eyes", [])
+		var uv := Vector2(0.5, 0.45)
+		if eyes.size() >= 2:
+			uv = Vector2((eyes[0][0] + eyes[1][0]) * 0.5, (eyes[0][1] + eyes[1][1]) * 0.5)
+		var local := _body.offset + Vector2(_body.texture.get_width() * uv.x, _body.texture.get_height() * uv.y)
+		target = _holder.position + _body.position + local * _body.scale + Vector2(14.0 * sin(_t * 0.7), 14.0 + 10.0 * cos(_t * 0.9))
+	_torch = _torch.lerp(target, clampf(delta * 2.5, 0.0, 1.0))
+	(_dark.material as ShaderMaterial).set_shader_parameter("center", _torch)
+
+
+## 运动会：号码布别在胸口（嘴下面一截，没标嘴的按眼睛往下），跟着身子走（是 _body 的子节点）。
+func _place_bib(tex: Texture2D, pts: Dictionary) -> void:
+	var num := str(visitor.get("bib", ""))
+	_bib.visible = num != "" and visitor.get("sports", false)
+	if not _bib.visible:
+		return
+	var w := float(tex.get_width())
+	var h := float(tex.get_height())
+	var frame: Array = pts.get("frame", [])
+	var fw := float(frame[2]) if frame.size() == 4 else 1.0   # 加宽画布的下雨版：按正常版那一块的大小算
+	var fh := float(frame[3]) if frame.size() == 4 else 1.0
+	var m: Array = pts.get("mouth", [])
+	var eyes: Array = pts.get("eyes", [])
+	var uv := Vector2(0.5, 0.7)
+	if m.size() == 4:
+		uv = Vector2(m[0], m[1] + 0.17 * fh)
+	elif eyes.size() >= 2:
+		uv = Vector2((eyes[0][0] + eyes[1][0]) * 0.5, (eyes[0][1] + eyes[1][1]) * 0.5 + 0.24 * fh)
+	_bib.position = _body.offset + Vector2(w * uv.x, h * uv.y)
+	_bib.text = num
+	_bib.w = w * fw * 0.2
+	_bib.queue_redraw()
+
+
+## 号码布：白底红边、红字，直角。
+class Bib extends Node2D:
+	const NUM_FONT: FontFile = preload("res://Shared/PixelFont.ttf")
+	var text := ""
+	var w := 100.0
+
+	func _draw() -> void:
+		var h := w * 0.62
+		draw_rect(Rect2(-w * 0.5, -h * 0.5, w, h), Color8(232, 230, 220))
+		draw_rect(Rect2(-w * 0.5, -h * 0.5, w, h), Color8(176, 44, 44), false, maxf(2.0, w * 0.05))
+		var fs := int(w * 0.36)
+		draw_string(NUM_FONT, Vector2(-w * 0.5, fs * 0.36), text, HORIZONTAL_ALIGNMENT_CENTER, w, fs, Color8(176, 44, 44))
+
+
 ## 伞跟着头顶：身子的图顶边就是头顶（梗图、同学立绘都是贴着头顶裁的），伞面下沿压住头顶一点点。
 func _place_umbrella() -> void:
 	var on: bool = bool(visitor.get("umbrella", false)) and not visitor.get("umbrella_art", false) and _body.visible   # 立绘里已经画了伞的不叠
@@ -849,6 +929,7 @@ func _place(tex: Texture2D) -> void:
 	_shadow2.position = Vector2(-_body_w * 0.8, 2.0)
 	_shadow2.scale = _shadow_scale
 	_body.scale = Vector2(_base, _base)
+	_place_bib(tex, visitor.get("points", {}).get(tex.resource_path, {}))
 
 
 ## 结果按图的路径记（不按贴图本身记）：拿贴图当键会把每张出现过的梗图一直抓在内存里放不掉，
@@ -1101,6 +1182,9 @@ func _build_feed() -> void:
 	_umbrella.centered = false
 	_umbrella.visible = false
 	_holder.add_child(_umbrella)
+	_bib = Bib.new()
+	_bib.visible = false
+	_body.add_child(_bib)
 	_zone.setup(_body, _holder)
 	_set_unit(unit)
 	for i in 2:                                      # 雨丝：盖在来访者前面
@@ -1115,6 +1199,17 @@ func _build_feed() -> void:
 		_feed.add_child(r)
 		_rain.append(r)
 	_feed.add_child(_light)         # 在来访者上面、画面上的字下面
+	_dark = ColorRect.new()         # 停电晚自习的黑：盖在灯上面、字下面
+	_dark.size = _screen.size
+	_dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var torch := ShaderMaterial.new()
+	torch.shader = Shader.new()
+	torch.shader.code = TORCH_SHADER
+	torch.set_shader_parameter("size", _screen.size)
+	torch.set_shader_parameter("center", _torch)
+	_dark.material = torch
+	_dark.visible = false
+	_feed.add_child(_dark)
 
 	_cam = _label(Color8(230, 236, 220))
 	_outline(_cam)                  # 叠在亮色走廊（D 区卡通）上也看得清
@@ -1185,6 +1280,7 @@ func _build_feed() -> void:
 	mul.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	_light.use_parent_material = false
 	_light.material = mul
+	_dark.use_parent_material = false               # 停电的手电筒用自己的着色器（上面那一圈 use_parent_material 会把它盖掉，画成一整块白）
 
 	_alarm = ColorRect.new()                        # 封存时监控屏整块闪红（只是这块屏，不是整个画面）；放在滤镜上面，免得被褪色洗掉
 	_alarm.color = Color(0.9, 0.04, 0.04, 0.0)
@@ -1305,8 +1401,11 @@ func _click_toggle(e: InputEvent) -> void:
 ## 这位来访者的问题分组：{问身份: [...], 问外貌: [...]}。没有外貌问题的（测试来访者）只有一组。
 func _ask_groups() -> Dictionary:
 	var look: Array = visitor.get("look_qs", [])
-	var ident: Array = visitor.get("answers", {}).keys().filter(func(q: String) -> bool: return not q in look)
+	var school: Array = visitor.get("school_qs", [])
+	var ident: Array = visitor.get("answers", {}).keys().filter(func(q: String) -> bool: return not q in look and not q in school)
 	var g := {GROUP_ID: ident}
+	if not school.is_empty():
+		g[GROUP_SCHOOL] = school
 	if not look.is_empty():
 		g[GROUP_LOOK] = look
 	return g

@@ -1,170 +1,504 @@
 [
  {
-  "id": "nailong_real",
-  "label": "奶龙(真)",
-  "meme": "nailong",
-  "idle": "res://Art/memes/nailong_calm.png",
+  "meme": "student_001",
+  "label": "邹宇航",
+  "idle": "res://Art/memes/people/student_001.png",
   "talk": [
-   "res://Art/memes/nailong.png",
-   "res://Art/memes/nailong_lean.png",
-   "res://Art/memes/nailong_head.png"
-  ],
-  "voice": "res://Audio/nailong_laugh.mp3",
-  "answers": {
-   "叫什么名字？哪个班的？": "哈哈哈——大……大笑奶龙！哈哈哈哈",
-   "哪年哪月来这个学校的？": "两千零二十六……哈哈哈哈！",
-   "从哪来的？": "一段打军体拳的视频……哈哈哈",
-   "你要去哪？": "E……E 单元！哈哈哈哈哈",
-   "你认识原版奶龙吗？": "它说它才是奶龙……哈哈哈哈哈"
-  }
- },
- {
-  "id": "nailong_fake",
-  "label": "奶龙(假)",
-  "meme": "nailong",
-  "idle": "res://Art/memes/nailong_calm.png",
-  "talk": [
-   "res://Art/memes/nailong.png",
-   "res://Art/memes/nailong_lean.png",
-   "res://Art/memes/nailong_head.png"
-  ],
-  "voice": "res://Audio/fake_laugh.mp3",
-  "answers": {
-   "叫什么名字？哪个班的？": "哈哈哈——大……大笑奶龙！哈哈哈哈",
-   "哪年哪月来这个学校的？": "两千零二十六……哈哈哈哈！",
-   "从哪来的？": "一段打军体拳的视频……哈哈哈",
-   "你要去哪？": "E……E 单元！哈哈哈哈哈",
-   "你认识原版奶龙吗？": "它说它才是奶龙……哈哈哈哈哈"
-  }
- },
- {
-  "id": "kangaroo",
-  "label": "袋鼠",
-  "meme": "kangaroo",
-  "idle": "res://Art/memes/kangaroo.png",
-  "talk": [
-   "res://Art/memes/kangaroo.png"
-  ],
-  "voice": "res://Audio/kangaroo_quote.mp3",
-  "answers": {
-   "叫什么名字？哪个班的？": "团团啊。你的胆子真是肥嘟嘟的啊。",
-   "哪年哪月来这个学校的？": "2026 年 8 月啊。",
-   "从哪来的？": "一张外卖聊天截图啊。",
-   "你要去哪？": "D 单元，送完就走啊。",
-   "你认识那位商家吗？": "不打听打听我是谁？"
-  }
- },
- {
-  "id": "bigdog",
-  "label": "大狗",
-  "meme": "bigdog",
-  "idle": "res://Art/memes/bigdog_calm.png",
-  "talk": [
-   "res://Art/memes/bigdog.png"
-  ],
-  "voice": "res://Audio/bigdog_quote.mp3",
-  "answers": {
-   "叫什么名字？哪个班的？": "大狗大狗……叫叫叫！",
-   "哪年哪月来这个学校的？": "（憋……憋……）汪！",
-   "从哪来的？": "（盯着镜头，嘴张开又闭上）",
-   "你要去哪？": "大狗……（爪子划了个 C）",
-   "你认识叮咚鸡吗？": "（尾巴摇了一下）"
-  }
- },
- {
-  "id": "niulai",
-  "label": "牛来",
-  "meme": "niulai",
-  "idle": "res://Art/memes/niulai.png",
-  "talk": [
-   "res://Art/memes/niulai.png"
-  ],
-  "voice": "res://Audio/niulai_quote.mp3",
-  "answers": {
-   "叫什么名字？哪个班的？": "牛——来——，妈——妈——",
-   "哪年哪月来这个学校的？": "八——月——",
-   "从哪来的？": "电——影——院——",
-   "你要去哪？": "D——单——元——",
-   "你饿吗？": "饿——"
-  }
- },
- {
-  "id": "shisan",
-  "label": "14酱",
-  "meme": "shisan",
-  "idle": "res://Art/memes/shisan.png",
-  "talk": [
-   "res://Art/memes/shisan_cry.png",
-   "res://Art/memes/shisan_blush.png"
+   "res://Art/memes/people/student_001.png"
   ],
   "voice": "",
   "answers": {
-   "叫什么名字？哪个班的？": "……14。……我也要死吗？",
-   "哪年哪月来这个学校的？": "……一月。",
-   "从哪来的？": "……一张头像。",
-   "你要去哪？": "我也要去 B 单元吗？……好。",
-   "你害怕被封存吗？": "……对。"
-  }
+   "叫什么名字？哪个班的？": "高三(8)班的，邹宇航。",
+   "哪年哪月来这个学校的？": "2024 年 9 月入学的。",
+   "从哪来的？": "宿舍。",
+   "班主任是谁？": "胡老师。",
+   "这么晚来学校干什么？": "宿舍门禁前回来。"
+  },
+  "looks": {
+   "眼睛": "戴眼镜，近视四百多度。",
+   "头上": "黑色短碎发。",
+   "戴着": "眼镜、书包肩带。",
+   "身子": "蓝白校服，学校发的。"
+  },
+  "tic": "",
+  "form": {
+   "name": "邹宇航",
+   "date": "2024.09",
+   "kind": "人类",
+   "from": "住校",
+   "unit": "A",
+   "cls": "高三(8)班",
+   "sign": "胡老师",
+   "note": [
+    "进校事由：",
+    "宿舍门禁前回来。"
+   ]
+  },
+  "points": {
+   "res://Art/memes/people/student_001.png": {
+    "eyes": [
+     [
+      0.432,
+      0.468,
+      0.022
+     ],
+     [
+      0.582,
+      0.467,
+      0.022
+     ]
+    ],
+    "mouth": [
+     0.525,
+     0.527,
+     0.033,
+     0.012
+    ]
+   },
+   "res://Art/memes/people/student_001_rain.png": {
+    "eyes": [
+     [
+      0.61,
+      0.499,
+      0.012
+     ],
+     [
+      0.691,
+      0.498,
+      0.012
+     ]
+    ],
+    "frame": [
+     0.3802,
+     0.1118,
+     0.5275,
+     0.8471
+    ],
+    "mouth": [
+     0.657,
+     0.558,
+     0.017,
+     0.01
+    ]
+   },
+   "res://Art/memes/people/student_001_uni.png": {
+    "eyes": [
+     [
+      0.432,
+      0.468,
+      0.022
+     ],
+     [
+      0.582,
+      0.467,
+      0.022
+     ]
+    ],
+    "mouth": [
+     0.525,
+     0.527,
+     0.033,
+     0.012
+    ]
+   },
+   "res://Art/memes/people/student_001_rain_uni.png": {
+    "eyes": [
+     [
+      0.61,
+      0.499,
+      0.012
+     ],
+     [
+      0.691,
+      0.498,
+      0.012
+     ]
+    ],
+    "frame": [
+     0.3802,
+     0.1118,
+     0.5275,
+     0.8471
+    ],
+    "mouth": [
+     0.657,
+     0.558,
+     0.017,
+     0.01
+    ]
+   }
+  },
+  "voice_tells": false,
+  "stands": false,
+  "own_art": true,
+  "asym": true,
+  "rain_gear": "撑伞",
+  "people": "学生",
+  "rain_art": "res://Art/memes/people/student_001_rain.png",
+  "swaps": [
+   {
+    "id": "uniform",
+    "name": "穿了别的年级的校服（红白）",
+    "obvious": false,
+    "slot": "身子",
+    "map": {
+     "res://Art/memes/people/student_001.png": "res://Art/memes/people/student_001_uni.png",
+     "res://Art/memes/people/student_001_rain.png": "res://Art/memes/people/student_001_rain_uni.png"
+    }
+   }
+  ],
+  "id": "student_001",
+  "fake": false,
+  "tells": [],
+  "fx": {},
+  "act": {},
+  "pitch": 1.0
  },
  {
-  "id": "maodie",
-  "label": "耄耋",
-  "meme": "maodie",
-  "idle": "res://Art/memes/maodie_calm.png",
+  "meme": "student_002",
+  "label": "王语桐",
+  "idle": "res://Art/memes/people/student_002.png",
   "talk": [
-   "res://Art/memes/maodie_hiss2.png",
-   "res://Art/memes/maodie_close.png"
+   "res://Art/memes/people/student_002.png"
   ],
-  "voice": "res://Audio/maodie_hiss.mp3",
+  "voice": "",
   "answers": {
-   "叫什么名字？哪个班的？": "哈——！哈————！！",
-   "哪年哪月来这个学校的？": "（盯着你，耳朵往后压）",
-   "从哪来的？": "（凑近镜头，哈了一口）",
-   "你要去哪？": "哈——（冲 C 单元哈气）",
-   "你是哈基米吗？": "……哈。"
-  }
+   "叫什么名字？哪个班的？": "高二(7)班的，王语桐。",
+   "哪年哪月来这个学校的？": "2025 年 9 月入学的。",
+   "从哪来的？": "家里，我走读。",
+   "班主任是谁？": "孙老师。",
+   "这么晚来学校干什么？": "回来拿作业，明天要交。"
+  },
+  "looks": {
+   "眼睛": "黑的，就是有点没睡醒。",
+   "头上": "深棕色齐下巴短发。",
+   "戴着": "银色发卡。",
+   "身子": "红白校服，学校发的。"
+  },
+  "tic": "",
+  "form": {
+   "name": "王语桐",
+   "date": "2025.09",
+   "kind": "人类",
+   "from": "走读",
+   "unit": "A",
+   "cls": "高二(7)班",
+   "sign": "孙老师",
+   "note": [
+    "进校事由：",
+    "回来拿作业，明天要交。"
+   ]
+  },
+  "points": {
+   "res://Art/memes/people/student_002.png": {
+    "eyes": [
+     [
+      0.431,
+      0.485,
+      0.025
+     ],
+     [
+      0.599,
+      0.491,
+      0.025
+     ]
+    ],
+    "mouth": [
+     0.508,
+     0.569,
+     0.027,
+     0.008
+    ]
+   },
+   "res://Art/memes/people/student_002_rain.png": {
+    "eyes": [
+     [
+      0.431,
+      0.439,
+      0.025
+     ],
+     [
+      0.599,
+      0.445,
+      0.025
+     ]
+    ],
+    "mouth": [
+     0.508,
+     0.523,
+     0.027,
+     0.008
+    ]
+   },
+   "res://Art/memes/people/student_002_uni.png": {
+    "eyes": [
+     [
+      0.431,
+      0.485,
+      0.025
+     ],
+     [
+      0.599,
+      0.491,
+      0.025
+     ]
+    ],
+    "mouth": [
+     0.508,
+     0.569,
+     0.027,
+     0.008
+    ]
+   },
+   "res://Art/memes/people/student_002_rain_uni.png": {
+    "eyes": [
+     [
+      0.431,
+      0.439,
+      0.025
+     ],
+     [
+      0.599,
+      0.445,
+      0.025
+     ]
+    ],
+    "mouth": [
+     0.508,
+     0.523,
+     0.027,
+     0.008
+    ]
+   }
+  },
+  "voice_tells": false,
+  "stands": false,
+  "own_art": true,
+  "asym": true,
+  "rain_gear": "透明雨衣",
+  "people": "学生",
+  "rain_art": "res://Art/memes/people/student_002_rain.png",
+  "swaps": [
+   {
+    "id": "uniform",
+    "name": "穿了别的年级的校服（蓝白）",
+    "obvious": false,
+    "slot": "身子",
+    "map": {
+     "res://Art/memes/people/student_002.png": "res://Art/memes/people/student_002_uni.png",
+     "res://Art/memes/people/student_002_rain.png": "res://Art/memes/people/student_002_rain_uni.png"
+    }
+   }
+  ],
+  "id": "student_002",
+  "fake": false,
+  "tells": [],
+  "fx": {},
+  "act": {},
+  "pitch": 1.0
  },
  {
-  "id": "shanshen",
-  "label": "闪身步",
-  "meme": "shanshen",
-  "idle": "res://Art/memes/shanshen_loop/02.png",
-  "loop": [
-   "res://Art/memes/shanshen_loop/00.png",
-   "res://Art/memes/shanshen_loop/00.png",
-   "res://Art/memes/shanshen_loop/00.png",
-   "res://Art/memes/shanshen_loop/00.png",
-   "res://Art/memes/shanshen_loop/00.png",
-   "res://Art/memes/shanshen_loop/00.png",
-   "res://Art/memes/shanshen_loop/00.png",
-   "res://Art/memes/shanshen_loop/01.png",
-   "res://Art/memes/shanshen_loop/02.png",
-   "res://Art/memes/shanshen_loop/03.png",
-   "res://Art/memes/shanshen_loop/04.png",
-   "res://Art/memes/shanshen_loop/05.png",
-   "res://Art/memes/shanshen_loop/06.png",
-   "res://Art/memes/shanshen_loop/07.png",
-   "res://Art/memes/shanshen_loop/08.png",
-   "res://Art/memes/shanshen_loop/09.png",
-   "res://Art/memes/shanshen_loop/10.png",
-   "res://Art/memes/shanshen_loop/10.png",
-   "res://Art/memes/shanshen_loop/10.png",
-   "res://Art/memes/shanshen_loop/10.png",
-   "res://Art/memes/shanshen_loop/10.png",
-   "res://Art/memes/shanshen_loop/10.png",
-   "res://Art/memes/shanshen_loop/10.png"
-  ],
-  "loop_fps": 10,
+  "meme": "staff_001",
+  "label": "林天昊",
+  "idle": "res://Art/memes/people/staff_001.png",
   "talk": [
-   "res://Art/memes/shanshen_loop/02.png"
+   "res://Art/memes/people/staff_001.png"
   ],
-  "voice": "res://Audio/shanshen_name.mp3",
+  "voice": "",
   "answers": {
-   "叫什么名字？哪个班的？": "（闪了一下，又站好）",
-   "哪年哪月来这个学校的？": "（闪一下，比了个 9）",
-   "从哪来的？": "（一本正经地站着，等你跟着做）",
-   "你要去哪？": "（闪一下，指向 A 单元）",
-   "你膝盖疼吗？": "……（停了一拍）"
-  }
+   "叫什么名字？哪个班的？": "林天昊，学校的保安。",
+   "哪年哪月来这个学校的？": "2021 年 5 月来的，好多年了。",
+   "从哪来的？": "家里，就在附近。",
+   "这么晚来学校干什么？": "换班。"
+  },
+  "looks": {
+   "眼睛": "黑的，就是有点没睡醒。",
+   "戴着": "制服帽。",
+   "身子": "工作服，胸口挂着工作证。"
+  },
+  "tic": "",
+  "form": {
+   "name": "林天昊",
+   "date": "2021.05",
+   "kind": "人类",
+   "from": "教职工",
+   "unit": "A",
+   "cls": "保安",
+   "sign": "后勤处",
+   "note": [
+    "进校事由：",
+    "换班。"
+   ]
+  },
+  "points": {
+   "res://Art/memes/people/staff_001.png": {
+    "eyes": [
+     [
+      0.414,
+      0.36,
+      0.026
+     ],
+     [
+      0.59,
+      0.351,
+      0.026
+     ]
+    ],
+    "mouth": [
+     0.53,
+     0.436,
+     0.057,
+     0.012
+    ]
+   },
+   "res://Art/memes/people/staff_001_rain.png": {
+    "eyes": [
+     [
+      0.617,
+      0.488,
+      0.013
+     ],
+     [
+      0.695,
+      0.481,
+      0.013
+     ]
+    ],
+    "frame": [
+     0.401,
+     0.1971,
+     0.5064,
+     0.8132
+    ],
+    "mouth": [
+     0.669,
+     0.552,
+     0.029,
+     0.01
+    ]
+   }
+  },
+  "voice_tells": false,
+  "stands": false,
+  "own_art": true,
+  "asym": true,
+  "rain_gear": "撑伞",
+  "people": "工作人员",
+  "rain_art": "res://Art/memes/people/staff_001_rain.png",
+  "id": "staff_001",
+  "fake": false,
+  "tells": [],
+  "fx": {},
+  "act": {},
+  "pitch": 1.0
+ },
+ {
+  "meme": "jiahao_01",
+  "label": "卢嘉豪",
+  "idle": "res://Art/memes/people/jiahao_01.png",
+  "talk": [
+   "res://Art/memes/people/jiahao_01.png"
+  ],
+  "voice": "",
+  "answers": {
+   "叫什么名字？哪个班的？": "高一(3)班的，卢嘉豪。记住这个名字。",
+   "哪年哪月来这个学校的？": "2026 年 9 月。那天全校都看见我了。",
+   "从哪来的？": "外面。外面的世界你不懂。",
+   "班主任是谁？": "张老师。她管不了我。",
+   "这么晚来学校干什么？": "想来就来。"
+  },
+  "looks": {
+   "眼睛": "黑的，就是有点没睡醒。",
+   "头上": "帽子。不摘。",
+   "戴着": "口罩、耳机。酷吧。",
+   "身子": "黑的。黑色显瘦。"
+  },
+  "tic": "",
+  "form": {
+   "name": "卢嘉豪",
+   "date": "2026.09",
+   "kind": "人类",
+   "from": "走读",
+   "unit": "A",
+   "cls": "高一(3)班",
+   "sign": "张老师",
+   "note": [
+    "进校事由：",
+    "想来就来。"
+   ]
+  },
+  "points": {
+   "res://Art/memes/people/jiahao_01.png": {
+    "eyes": [
+     [
+      0.438,
+      0.383,
+      0.02
+     ],
+     [
+      0.586,
+      0.363,
+      0.02
+     ]
+    ]
+   },
+   "res://Art/memes/people/jiahao_01_rain.png": {
+    "eyes": [
+     [
+      0.438,
+      0.383,
+      0.02
+     ],
+     [
+      0.586,
+      0.363,
+      0.02
+     ]
+    ]
+   },
+   "res://Art/memes/people/jiahao_01_squat.png": {
+    "eyes": [
+     [
+      0.451,
+      0.36,
+      0.012
+     ],
+     [
+      0.562,
+      0.335,
+      0.012
+     ]
+    ]
+   },
+   "res://Art/memes/people/jiahao_01_squat_rain.png": {
+    "eyes": [
+     [
+      0.451,
+      0.359,
+      0.012
+     ],
+     [
+      0.562,
+      0.334,
+      0.012
+     ]
+    ]
+   }
+  },
+  "voice_tells": false,
+  "stands": false,
+  "own_art": true,
+  "asym": true,
+  "rain_gear": "淋湿",
+  "people": "嘉豪",
+  "rain_art": "res://Art/memes/people/jiahao_01_rain.png",
+  "squat": "res://Art/memes/people/jiahao_01_squat.png",
+  "squat_rain": "res://Art/memes/people/jiahao_01_squat_rain.png",
+  "id": "jiahao_01",
+  "fake": false,
+  "tells": [],
+  "fx": {},
+  "act": {},
+  "pitch": 1.0
  }
 ]

@@ -1,7 +1,7 @@
 class_name AchievementPage
 extends CanvasLayer
 
-## 开始菜单「成就」：全部成就三列排开，拿到的是金奖章、亮字，没拿到的是灰奖章、暗字。
+## 开始菜单「成就」：全部成就三列排开，拿到的是小红花、亮字，没拿到的是灰色的花、暗字。
 ## 鼠标停在一条上，底下写它怎么拿。顶上写已解锁几个、最远到过第几天、一共封存了几个假货。
 ## 数据在 Achievements（Shared/achievements.gd）。第 160 层。
 
@@ -72,7 +72,7 @@ func _cell(a: Dictionary, at: Vector2) -> void:
 	c.mouse_filter = Control.MOUSE_FILTER_STOP
 	_root.add_child(c)
 	var icon := TextureRect.new()
-	icon.texture = load("res://Art/achieve/medal.png" if got else "res://Art/achieve/medal_locked.png")
+	icon.texture = load("res://Art/achieve/flower.png" if got else "res://Art/achieve/flower_locked.png")
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	icon.position = Vector2(0, 2)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE

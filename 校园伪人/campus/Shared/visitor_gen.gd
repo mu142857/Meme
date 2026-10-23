@@ -51,7 +51,7 @@ func roll_timetable() -> Dictionary:
 	var t := {}
 	for g: String in GRADES:
 		var row := []
-		for i in 8:
+		for i in int(School.CLASSES[g]):            # 高三多一个 9 班
 			var w := ACT_WEIGHT.duplicate()
 			if g == "高三":
 				w["模考"] = 4                        # 高三三天两头模考
@@ -80,7 +80,7 @@ static func class_of(v: Dictionary) -> Array:
 
 ## 同学的进校理由：按今晚自己班的安排说（问话「这么晚来学校干什么？」和请假条事由一起改）。
 func _schedule_reason(v: Dictionary) -> void:
-	if str(v.get("people", "")) != "学生" or Game.timetable.is_empty():
+	if str(v.get("people", "")) != "学生" or Game.timetable.is_empty() or v.get("exam", false):   # 月考那天是来考试的（SpecialDay.dress）
 		return
 	var gc := class_of(v)
 	if gc.is_empty():
@@ -109,30 +109,126 @@ const Q_WHY := "这么晚来学校干什么？"
 const SQUAT_CHANCE := 0.5
 
 
+## 每天最后一位：固定的特殊人物（作者 2026-10-23）。值是 roster 里的 meme id；
+## "jiahao" / "jiaxin" 是从 4 个嘉豪 / 嘉欣里随便挑一个（他们之后进随机池），"mumu_event" 是木木和 AI 姐姐（Night._mumu）。
+## 前 14 天照 SCHEDULE。第 15 天以后（作者 2026-10-23：「只要是学生都可以进入循环……之前的伪人游戏被玩到 70 多天」）
+## 只轮学生身份的特殊角色（ROTATION 的顺序，再加上 roster 里别的学生特殊角色，按 id 排在后面）；
+## 木木那种一次性事件、工作人员和校外的不进。图还没到的（roster 里没有，比如 zhangwei）自动跳过，
+## 一圈里人都不一样，所以同一个人不会连着两天来（第 14 天说的道理不在圈里）。
+## 图还没画好的（roster 里没有）那天就没有特殊人物，多来一个随机同学（只会出在前 14 天）。
+const SCHEDULE := {
+	1: "jiahao", 2: "jiaxin", 3: "gaoxiaoxing", 4: "gugu_tomori", 5: "mumu_event", 6: "kunkun", 7: "zhuangzhuang",
+	8: "laoda", 9: "gugu_admin", 10: "chengjisiji", 11: "wangqing", 12: "qianlong", 13: "tianluo", 14: "daoli",
+}
+const ROTATION := ["jiahao", "gaoxiaoxing", "jiaxin", "kunkun", "ousikai", "gugu_tomori", "jiulingba", "oyeye", "zhangwei"]
+
+static var _rotation: Array = []
+
+
+## 第 15 天以后轮的人：ROTATION 里 roster 有的 + roster 里别的学生身份特殊角色（学生卡上写着「高X(N)班」）。
+static func rotation() -> Array:
+	if not _rotation.is_empty():
+		return _rotation
+	var roster: Array = JSON.parse_string(FileAccess.get_file_as_string("res://Data/roster.json"))
+	var cards := {}
+	for m: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://Data/memes.json")):
+		cards[str(m.id)] = m
+	var have := {}
+	for r: Dictionary in roster:
+		have[str(r.meme)] = true
+		have[str(r.get("people", ""))] = true            # 「嘉豪」「嘉欣」：有人就算有
+	for id: String in ROTATION:
+		if have.has(id) or (id == "jiahao" and have.has("嘉豪")) or (id == "jiaxin" and have.has("嘉欣")):
+			_rotation.append(id)
+	var extra := []
+	for r: Dictionary in roster:
+		var id := str(r.meme)
+		var f: Array = cards.get(id, {}).get("fields", [])
+		var c := str(f[3]) if f.size() > 3 else ""
+		if r.get("special", false) and not id in _rotation and c.contains("高") and c.contains("班"):   # 「转校生 · 高一(3)班」也算学生
+			extra.append(id)
+	extra.sort()
+	_rotation += extra
+	return _rotation
+
+
+static func special_of(night_no: int) -> String:
+	if SCHEDULE.has(night_no):
+		return str(SCHEDULE[night_no])
+	var rot := rotation()
+	if night_no <= Game.CYCLE or rot.is_empty():
+		return ""
+	return str(rot[(night_no - Game.CYCLE - 1) % rot.size()])
+
+
+## 今天最后一位的 roster 资料（mumu_event 返回 {"meme": "mumu_event"}）；没有就返回空。
+func special_base(night_no: int) -> Dictionary:
+	var id := special_of(night_no)
+	if id == "mumu_event":
+		return {"meme": "mumu_event"}
+	if id == "jiahao" or id == "jiaxin":
+		var t := "嘉豪" if id == "jiahao" else "嘉欣"
+		var pool := roster.filter(func(r: Dictionary) -> bool: return str(r.get("people", "")) == t)
+		return pool[rng.randi() % pool.size()] if not pool.is_empty() else {}
+	for r: Dictionary in roster:
+		if r.meme == id:
+			return r
+	return {}
+
+
 func night(count: int, night_no: int, must: Array = []) -> Array:
 	Game.timetable = roll_timetable()                # 先排好今晚的安排，同学照着说进校理由
-	# 校园版：来的主要是同学、工作人员；热梗伪人的梗角色（roster 里 meme_cameo）每天来一个当彩蛋
-	var people := roster.filter(func(r: Dictionary) -> bool: return not r.get("meme_cameo", false))
+	Game.lessons = School.roll_lessons(rng)          # 今天各班的课（「问学校」的第几节课对它）
+	SpecialDay.roll(self)                            # 特殊日：运动会的报名表
+	var sp := special_base(night_no)
+	# 随机的：普通同学、工作人员（特殊人物不进；嘉豪第 2 天起、嘉欣第 3 天起才进；热梗伪人的老梗角色不来了）
+	var people := roster.filter(func(r: Dictionary) -> bool:
+		if r.get("meme_cameo", false) or r.get("special", false):
+			return false
+		var t := str(r.get("people", ""))
+		return not (t == "嘉豪" and night_no < 2) and not (t == "嘉欣" and night_no < 3))
 	if Weather.raining():                          # 还没有下雨版立绘的人（Codex 没画完）下雨天不来，免得淋着雨又没理由
 		people = people.filter(func(r: Dictionary) -> bool: return not r.has("people") or r.has("rain_art"))
-	var cameos := roster.filter(func(r: Dictionary) -> bool: return r.get("meme_cameo", false))
+	if not sp.is_empty():
+		people = people.filter(func(r: Dictionary) -> bool: return r.meme != sp.meme)
 	people.shuffle()
-	cameos.shuffle()
-	var pool := people
-	if not cameos.is_empty() and count >= 2:
-		pool.insert(rng.randi() % mini(count, pool.size() + 1), cameos[0])
 	var musts := roster.filter(func(r: Dictionary) -> bool: return r.meme in must)
-	pool = musts + pool.filter(func(r: Dictionary) -> bool: return not r.meme in must)
+	var pool := musts + people.filter(func(r: Dictionary) -> bool: return not r.meme in must)
+	var n := count - (0 if sp.is_empty() else 1)
 	var out := []
 	var any_fake := false
-	for i in mini(count, pool.size()):
+	for i in mini(n, pool.size()):
 		var fake := rng.randf() < 0.5
-		if i == count - 1 and not any_fake:
+		if i == n - 1 and not any_fake:
 			fake = true
 		any_fake = any_fake or fake
 		out.append(make(pool[i], fake, night_no))
 	out.shuffle()
-	_roll_swipes(out)
+	School.plan_cases(out, night_no, self)          # 校园版：像假的真人、班主任来电（Shared/school.gd）
+	School.plan_pair(out, people, night_no, self)   # 校园版：同桌结伴，前后脚来
+	if not out.any(func(v: Dictionary) -> bool: return v.get("fake", false)):   # 结伴、来电换掉了唯一的假货：再挑一位普通的换成假的
+		var plain := []
+		for i in out.size():
+			if not out[i].has("case") and not out[i].has("pair"):
+				plain.append(i)
+		if not plain.is_empty():
+			var k: int = plain[rng.randi() % plain.size()]
+			out[k] = make(find_base(str(out[k].meme)), true, night_no)
+	School.place_calls(out, rng)
+	if not sp.is_empty():                           # 最后一位：今天的特殊人物
+		if sp.meme == "mumu_event":
+			out.append(sp)
+		elif sp.get("always_fake", false):          # 高小星：门口这个一定是假的，破绽只在学生卡上
+			var v := _fresh(sp)
+			v["fake"] = true
+			v["tells"] = []
+			v["rule_tells"] = v.get("rule_tells", []) + [str(sp.get("fake_tell", "学生卡对不上"))]
+			v["lies"] = true
+			v["call"] = {"mode": "since"}           # 打给同桌奥斯卡：「好几年没见过他了」（真的高小星从不来学校）
+			out.append(v)
+		else:
+			out.append(make(sp, rng.randf() < 0.5, night_no))
+	_roll_swipes(out.filter(func(v: Dictionary) -> bool: return v.has("idle")))
 	return out
 
 
@@ -174,9 +270,18 @@ func make(base: Dictionary, fake: bool, night_no := 1) -> Dictionary:
 		return not (a.has("temp") and v.has("temp")))
 	if v.get("small_face", false):               # 全身入镜的脸太小：眼睛、嘴的怪异在监控里看不出来，哪一处都不抽
 		options = options.filter(func(a: Dictionary) -> bool: return not a.cat in ["眼睛", "嘴"])
+	if Game.special_day == "blackout":          # 停电：黑里看不见的外貌破绽不抽
+		options = options.filter(func(a: Dictionary) -> bool: return not a.cat in SpecialDay.DARK_HIDDEN)
 	var picked := []
 	var groups := {}
-	if rng.randf() < obvious_chance(night_no):   # 前几晚：每个假货至少带一个一眼就能看出来的外貌怪异（往后机会越来越小）
+	var day_cat := str(SpecialDay.CAT.get(Game.special_day, ""))   # 运动会、月考：先带一处当天的破绽（月考的伪人都是来替考的）
+	var day_pool := options.filter(func(a: Dictionary) -> bool: return a.cat == day_cat)
+	if not day_pool.is_empty() and rng.randf() < float(SpecialDay.FIRST_CHANCE.get(Game.special_day, 0.0)):
+		var first := _weighted(day_pool, night_no)
+		_take(first, groups)
+		picked.append(first)
+		n = maxi(0, n - 1)
+	if rng.randf() < obvious_chance(night_no) and Game.special_day != "blackout":   # 前几晚：每个假货至少带一个一眼就能看出来的外貌怪异（往后机会越来越小）
 		var easy := options.filter(func(a: Dictionary) -> bool: return a.get("obvious_look", false))
 		if v.get("small_face", false):           # 全身入镜的（奶龙、闪身步、叮咚鸡）脸太小，眼睛嘴巴的怪异在监控里看不出来
 			easy = easy.filter(func(a: Dictionary) -> bool: return not a.cat in ["眼睛", "嘴"])
@@ -191,6 +296,10 @@ func make(base: Dictionary, fake: bool, night_no := 1) -> Dictionary:
 			n = maxi(0, n - 1)
 	for i in n:
 		var pool := options.filter(func(a: Dictionary) -> bool: return not _clash(a, groups))
+		if Game.special_day == "blackout" and picked.is_empty() and n == 1:   # 停电：只有一处破绽的话，多半落在问话上（看不清脸）
+			var talk := pool.filter(func(a: Dictionary) -> bool: return a.cat in ["问话", "学校问话", "班主任"])
+			if not talk.is_empty() and rng.randf() < 0.7:
+				pool = talk
 		if pool.is_empty():
 			break
 		var a := _pick_by_category(pool, night_no)
@@ -248,7 +357,7 @@ static func _on_face(a: Dictionary) -> bool:
 
 ## 记下这个假货「说话有没有在骗你」「样子有没有不对」：商店里的测谎服务、外貌检测仪看这两个。
 static func _mark(v: Dictionary, picked: Array) -> void:
-	v["lies"] = picked.any(func(a: Dictionary) -> bool: return a.cat == "问话" or a.cat == "安排表") \
+	v["lies"] = picked.any(func(a: Dictionary) -> bool: return a.cat in ["问话", "安排表", "学校问话", "班主任", "运动会"]) \
 			or v.get("rule_tells", []).any(func(t: String) -> bool: return "大声" in t or "老的" in t or "来过" in t or "还没发生" in t) \
 			or v.get("look_modes", {}).values().any(func(m: String) -> bool: return m != "admit")   # 外貌照原样说、装傻
 	# 读数也算（作者 2026-10-12：比如没经过「未识别到人脸」直接出类型，外貌检测仪要报异常）。
@@ -269,6 +378,14 @@ func make_with(base: Dictionary, ids: Array) -> Dictionary:
 	v["tells"] = used
 	_mark(v, used.map(func(id: String) -> Dictionary: return find(id)))
 	return v
+
+
+## roster 里这位的资料（没有返回空）。
+func find_base(id: String) -> Dictionary:
+	for r: Dictionary in roster:
+		if r.meme == id:
+			return r
+	return {}
 
 
 func find(id: String) -> Dictionary:
@@ -296,6 +413,8 @@ func _fresh(base: Dictionary) -> Dictionary:
 	v["contacts"] = contacts_of(m)                  # 电话本：档案里的亲友（Scenes/phone_view.gd）
 	v["emo_base"] = emotions_of(m)                  # 档案里的情绪（Scenes/scanner_view.gd）
 	Anomaly.add_looks(v)                            # 外貌问话：looks 加进 answers，排在身份问题后面
+	School.add_answers(v, self)                     # 校园版：问学校（同桌、学号、第几节课、班主任教什么）
+	SpecialDay.dress(v, self)                       # 特殊日：号码布、准考证
 	v.get("answers", {}).erase(Anomaly.Q_UNIT)      # 校园版没有单元，不问「你要去哪」
 	NightRules.apply_all(v, self)                   # 今夜快讯：嗓子哑、灯坏了……真身假货都先照规则来
 	if v.has("squat") and (rng.randf() < SQUAT_CHANCE or "--squat" in OS.get_cmdline_user_args()):   # 嘉豪经典蹲姿（调试 --squat 必蹲）：全身入镜蹲在地上，脸小（不出眼睛、嘴的怪异）
@@ -310,6 +429,8 @@ func _fresh(base: Dictionary) -> Dictionary:
 	Weather.dress(v, rng)                           # 下雨天：打伞，或者没打伞但说得出理由（Shared/weather.gd）
 	_schedule_reason(v)                             # 校园版：进校理由跟着今晚安排表
 	Story.assign(v, rng)                            # 来访剧情：第几次来、进门说什么（Data/story.json）
+	if v.has("greet_fixed"):                        # 特殊人物：进门固定先说这一句（高小星「爽啊！」）
+		v["greet"] = str(v.greet_fixed)
 	return v
 
 
@@ -326,6 +447,9 @@ func contacts_of(m: Dictionary) -> Array:
 			out.append({"id": f, "name": str(other.name), "rel": str(m.get("relations", {}).get(f, ""))})
 		else:
 			out.append({"name": f, "dead": f.begins_with("（")})
+	var t := School.teacher_of(m)                   # 校园版：同学的电话本里还有班主任（Shared/school.gd 的 teacher_line）
+	if t != "":
+		out.append({"name": t, "rel": "班主任", "teacher": true})
 	return out
 
 
@@ -353,7 +477,8 @@ func emotions_of(m: Dictionary) -> Array:
 
 ## 先按「类」抽（每类机会差不多，条目多的问话类不会把别的类挤掉），再在类里按权重抽。
 ## CATEGORY_WEIGHT 里没写的类按 1.0；再乘上这一天的曲线（_cat_weight）。
-const CATEGORY_WEIGHT := {"读数": 0.7, "单元": 0.6, "监控": 0.5, "冒牌": 1.5}
+## 校园版的「学校问话」「班主任」单独成类、分量大一点（作者 2026-10-23：问话要和热梗伪人不一样，新怪异别被老类稀释）。
+const CATEGORY_WEIGHT := {"读数": 0.7, "单元": 0.6, "监控": 0.5, "冒牌": 1.5, "学校问话": 2.0, "班主任": 1.4, "运动会": 2.0, "月考": 2.0}
 
 
 const CHECKLIST_CATS := ["问话", "测温", "情绪"]

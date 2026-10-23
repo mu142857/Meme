@@ -22,6 +22,8 @@ extends Node
 ## 所有唱片共用一条时间线（_frac：放到整首歌的几分之几）：它们都是同一首循环.wav 做的，只是快慢、空间不同，
 ## 所以换的时候新唱片接在同一首歌的同一个地方（E 是倒放的，从另一头数），交叉淡化的时候两版放的是同一段旋律，
 ## 像同一首歌换了个房间听，不会从头开始。在 D、F 区（没有唱片）时这条时间线照原版的速度照样往前走。
+## 人物主题曲（校园版，作者 2026-10-23）：某些人站在校门口时，唱片淡下去，换成他的歌（THEMES，按 visitor.people 找）；
+## 人走了歌淡出、唱片回来。嘉豪来就放《嘉豪の小曲》（Friendships / Plain Jane，Audio/music/jiahao_song.mp3）。
 ## play(fade)：淡入；stop(fade)：全部淡出（下一晚开机前：开机不要声音）。游戏暂停时照样放（但不出新的声呐、跳针、闷响）。
 ## 每次淡入淡出都按响度均匀地走（_curve）。长文件在网页上边解码边放（PLAYBACK_TYPE_STREAM）。
 
@@ -32,6 +34,10 @@ const REVERSED := "E"          # 倒着放的那张：共用时间线从另一�
 const TENSE := "D"
 const ZONE := "F"
 const BUS: StringName = &"Music"
+const THEMES := {"嘉豪": "jiahao_song.mp3"}   # visitor.people -> 主题曲
+const THEME_DB := -10.0
+const THEME_IN := 1.2
+const THEME_OUT := 1.5
 ## 每张唱片压低多少（文件都和原曲一样响，平均 -17 dB，压到来访者说话（-19 dB 上下）底下）
 const RECORD_DB := {"original": -12.0, "A": -12.0, "B": -14.0, "C": -10.0, "E": -12.0}
 ## 黑胶底噪：文件本身很轻（平均 -38 dB），抬一点
@@ -98,7 +104,9 @@ var _ticks: AudioStreamPlayer
 var _glass: SoundLoop
 ## 各层的量（0～1），由 _tween_to 慢慢推，_mix 每帧按它们算响度。
 ## 键：level（整体）、每张唱片、vinyl、D（底子）、ghost、F（禁区）、tick
-var _amt := {"level": 0.0, "vinyl": 1.0, "D": 0.0, "ghost": 0.0, "F": 0.0, "tick": 0.0}
+var _amt := {"level": 0.0, "vinyl": 1.0, "D": 0.0, "ghost": 0.0, "F": 0.0, "tick": 0.0, "duck": 1.0, "theme": 0.0}
+var _theme: AudioStreamPlayer
+var _theme_file := ""
 var _tweens := {}            # 量 -> 正在推它的 Tween
 var _t := 0.0
 var _swell_phase := Vector2.ZERO
@@ -122,6 +130,7 @@ func _ready() -> void:
 	_vinyl = _player("vinyl.mp3", true)
 	_drone = _player("tension_drone.mp3", true)
 	_ghost = _player("", true)
+	_theme = _player("", true)
 	_tension = _player("tension_loop.wav", false)    # wav 按文件里写好的循环点转
 	_ticks = _player("tiktak_loop.wav", false)
 	_glass = SoundLoop.new()
@@ -219,7 +228,32 @@ func set_unit(u: String) -> void:
 
 
 ## 走廊里换人了（v：来访者，空字典 = 没人）。D 区的幽灵和声呐跟着它。
+## 唱片的总音量：开关（level）乘上被主题曲压下去多少（duck）。
+func _lvl() -> float:
+	return _curve(_amt.level) * _curve(_amt.duck)
+
+
+## 有主题曲的人来了：唱片淡下去、他的歌从头放；走了：歌淡出、唱片回来。
+func _set_theme(file: String) -> void:
+	if file == _theme_file:
+		return
+	_theme_file = file
+	if file == "" or not ResourceLoader.exists(DIR + file):
+		_theme_file = ""
+		_tween_to("theme", 0.0, THEME_OUT).tween_callback(func() -> void:
+			if _amt.theme <= 0.0:
+				_theme.stop())
+		_tween_to("duck", 1.0, THEME_OUT)
+		return
+	_theme.stream = Sfx.looping(load(DIR + file))
+	_theme.play()
+	_amt.theme = 0.0
+	_tween_to("theme", 1.0, THEME_IN)
+	_tween_to("duck", 0.0, THEME_IN)
+
+
 func set_visitor(v: Dictionary) -> void:
+	_set_theme(str(THEMES.get(str(v.get("people", "")), "")))
 	var meme := "" if v.is_empty() or v.get("always_pass", false) else str(v.get("meme", ""))
 	if meme == _meme:
 		return
@@ -344,7 +378,8 @@ func _process(delta: float) -> void:
 
 
 func _mix() -> void:
-	var level := _curve(_amt.level)
+	var level := _lvl()
+	_theme.volume_db = _db(THEME_DB, _curve(_amt.level) * _curve(_amt.theme))
 	for r: String in RECORDS:
 		_records[r].volume_db = _db(RECORD_DB[r], level * _curve(_amt[r]))
 		_records[r].pitch_scale = _pitch[r]
@@ -379,7 +414,7 @@ func _db(db: float, amount: float) -> float:
 
 # D 区一下一下的声音（声呐、跳针……），Sfx 放，走 Music 总线。
 func _hit(id: StringName, db: float) -> AudioStreamPlayer:
-	var p := Sfx.play(self, id, db + _db(0.0, _curve(_amt.level)))
+	var p := Sfx.play(self, id, db + _db(0.0, _lvl()))
 	if p == null:
 		return null
 	_track(p)
@@ -395,7 +430,7 @@ func _zone_event(file: String, db: float) -> void:
 	p.stream = s
 	p.bus = BUS
 	p.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
-	p.volume_db = _db(db, _curve(_amt.level) * _curve(_amt.F))
+	p.volume_db = _db(db, _lvl() * _curve(_amt.F))
 	p.finished.connect(p.queue_free)
 	add_child(p)
 	p.play()

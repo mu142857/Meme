@@ -42,6 +42,7 @@ func _ready() -> void:
 	Achievements.unlocked.connect(func(_id: String) -> void:
 		_cloud_save()
 		submit_ranks())
+	Achievements.pass_changed.connect(_cloud_save)
 	_cloud_load()
 
 
@@ -168,7 +169,10 @@ func _cloud_data() -> Dictionary:
 
 
 func _cloud_ach() -> Dictionary:
-	return {"ach": Achievements.got.keys(), "st": Achievements.stats}
+	var d := {"ach": Achievements.got.keys(), "st": Achievements.stats}
+	if not Achievements.special_pass.is_empty() and not Achievements.special_pass.get("dev", false):
+		d["pass"] = Achievements.special_pass          # 角色特批（约 120 字节）：跨局的，跟成就放一起
+	return d
 
 
 func _cloud_save() -> void:
@@ -213,7 +217,7 @@ func _on_cloud_loaded(answer: Dictionary) -> void:
 	var changed_any := false
 	for src in [copy, ach]:                          # 旧版本的成就在 CLOUD_KEY 里，新版本在 ACH_KEY 里：都并进来
 		if src is Dictionary and (src.has("ach") or src.has("st")):
-			changed_any = Achievements.merge(src.get("ach", []), src.get("st", {})) or changed_any
+			changed_any = Achievements.merge(src.get("ach", []), src.get("st", {}), src.get("pass")) or changed_any
 	if copy is Dictionary:
 		var r = copy.get("run")
 		if not has_run() and not _discarded and r is Dictionary and int(r.get("night", 0)) > 1:
@@ -226,6 +230,35 @@ func _on_cloud_loaded(answer: Dictionary) -> void:
 		_cloud_save()
 	submit_ranks()
 	changed.emit()
+
+
+# ---------------------------------------------------------------------------
+# 玩家昵称（特批函上用）
+# ---------------------------------------------------------------------------
+
+## 问 Toy 要玩家自己的昵称，done 收到昵称（拿不到是 ""）。手册里还没有专门拿玩家资料的调用：
+## 先试 SDK 上有没有 getUserInfo 这类函数，没有就拿天数榜上自己那一行（getMyRank，买得起特批的人早就上榜了）。
+## 回来的东西有哪些字段打在浏览器控制台里，作者以后好确认。
+func ask_nickname(done: Callable) -> void:
+	toy_call("nickname", """var fns = ['getUserInfo', 'getUserProfile', 'getSelfProfile', 'getMyProfile'];
+		for (var i = 0; i < fns.length; i++) {
+			if (typeof toy[fns[i]] === 'function') { return toy[fns[i]](); }
+		}
+		return toy.getMyRank({ board: %d, period: 'all' });""" % BOARD_DAYS,
+		func(answer: Dictionary) -> void:
+			var nick := ""
+			var d = answer.get("data")
+			for i in 3:                                  # 有的版本外面包一两层 {status, data} / {user}
+				if not (d is Dictionary):
+					break
+				print("Cloud: 昵称那次调用回来的字段：", d.keys())
+				for k in ["nickname", "nickName", "uname", "name"]:
+					if str(d.get(k, "")) != "":
+						nick = str(d[k])
+				if nick != "":
+					break
+				d = d.get("data", d.get("user", d.get("userInfo")))
+			done.call(nick))
 
 
 # ---------------------------------------------------------------------------

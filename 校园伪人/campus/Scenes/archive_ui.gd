@@ -403,7 +403,7 @@ func _build_detail() -> void:
 	_photo_rect.position = PHOTO.position + Vector2(2, 2)
 	_photo_rect.size = PHOTO.size - Vector2(4, 4)   # 填满蓝底：半身照的切口贴着白边下沿，像证件照被框截住（留空的话切口悬在蓝底上，很扎眼）
 	_photo_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_photo_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_photo_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED   # 换照片时 _fit_photo 再定
 	_photo_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR   # 梗图保持高清，不像素化
 	_photo_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_detail.add_child(_photo_rect)
@@ -508,12 +508,15 @@ func show_detail(index: int) -> void:
 	_pass_tag.position.x = 19 + FONT.get_string_size(_no.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 8
 	var tex := _photo(m)
 	_photo_rect.texture = tex
+	_fit_photo(_photo_rect)
 	_photo_none.visible = tex == null and not m.get("hidden_photo", false)
 	_photo_q.visible = m.get("hidden_photo", false)
 	_photo_hit.visible = tex != null and not m.get("hidden_photo", false)
 	_close_zoom()
 	for i in _fields.size():
 		_fields[i].text = NightRules.archive_field(str(m.id), i, str(m.fields[i]))   # 今夜快讯「档案被人改过」
+	if School.card_override(str(m.id), "date") != "":     # 校园版：今天刚转来的同学
+		_fields[1].text = School.card_override(str(m.id), "date")
 	_fields[0].add_theme_color_override("font_color", MINT if always else WHITE)
 	_set_tab(0)
 	detail_opened.emit(str(m.id))
@@ -528,13 +531,26 @@ func _set_tab(t: int) -> void:
 	var lines: Array = [m.file, m.note, m.stats][t].duplicate()
 	if t == 2:
 		if m.has("people"):                          # 校园版：同学、工作人员没有声音样本，这一行是今晚的刷卡记录
-			lines.append("今晚刷卡：%s" % ((str(Game.swipes[m.id]) + " 已进校") if Game.swipes.has(m.id) else "还没刷过"))
+			if Game.special_day == "blackout":       # 特殊日：停电晚自习
+				lines.append("今晚刷卡：停电，刷卡机没电")
+			elif not NightRules.find("no_swipe").is_empty():
+				lines.append("今晚刷卡：刷卡机坏了，记录全乱")
+			elif School.card_override(str(m.id), "swipe") != "":   # 今天转来的新卡、转走的停用卡
+				lines.append("今晚刷卡：" + School.card_override(str(m.id), "swipe"))
+			else:
+				lines.append("今晚刷卡：%s" % ((str(Game.swipes[m.id]) + " 已进校") if Game.swipes.has(m.id) else "还没刷过"))
 		else:
 			lines.append("声音样本：[ 播放 ]" if str(m.sound) != "" else "声音样本：未录入")
 		lines.append(Story.archive_line(str(m.id)))   # 来访记录（Shared/story.gd）：对照它进门说的话
 	_sample.visible = t == 2 and str(m.sound) != ""
+	if t == 1 and not School.card_lines(m).is_empty():   # 校园版：备注页下面两行是今天的课表（「问学校」第几节课对它）
+		var keep := lines.filter(func(l: String) -> bool: return not l.begins_with("同桌："))   # 同桌在「档案」页已经有了
+		if keep.size() > 2:
+			keep = [keep[0], keep.back()]
+		var sp: Dictionary = Game.sports.get(str(m.id), {})
+		lines = keep + (["运动会报名：%s" % sp.event, "号码布：%s 号" % sp.bib] if not sp.is_empty() else School.card_lines(m))   # 运动会那天是报名表
 	if t == 0:
-		lines.append(_friend_label(m))
+		lines.append(_friend_label(m) + School.card_override(str(m.id), "desk"))
 	for i in _content.size():
 		_content[i].text = lines[i] if i < lines.size() else ""
 	_show_friends(m if t == 0 else {})
@@ -557,7 +573,7 @@ func _show_friends(m: Dictionary) -> void:
 	for c in _friends.get_children():
 		_friends.remove_child(c)
 		c.queue_free()
-	if m.is_empty():
+	if m.is_empty() or School.card_override(str(m.id), "desk") != "":   # 转学生还没排同桌
 		return
 	var y: float = CONTENT_ROWS[3]
 	var x := 6.0 + FONT.get_string_size(_friend_label(m), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
@@ -609,6 +625,15 @@ func _play_sample() -> void:
 
 
 # ---------------------------------------------------------------------------
+
+## 照片比相框宽（Codex 加宽了画布的半身像，比如 student_061～080 那批 1:1 的）：按高度撑满、两边各裁一点，
+## 下沿贴着相框底；不然按宽度缩进去，上下各空一截蓝底，人像悬在半空（作者 2026-10-23 看张婉清的卡发现的）。
+## 不比相框宽的（2:3 的半身像）照旧整张放进去，本来就贴着底。
+func _fit_photo(r: TextureRect) -> void:
+	var t := r.texture
+	var wide := t != null and t.get_width() * r.size.y > t.get_height() * r.size.x
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if wide else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+
 
 func _photo(m: Dictionary) -> Texture2D:
 	var p := str(m.get("photo", ""))
@@ -715,6 +740,7 @@ func _open_zoom() -> void:
 		_zoom.visible = false
 		add_child(_zoom)
 	_zoom_photo.texture = _photo_rect.texture
+	_fit_photo(_zoom_photo)
 	_zoom_name.text = _fields[0].text
 	move_child(_zoom, -1)
 	_zoom.visible = true

@@ -109,7 +109,8 @@ func _ready() -> void:
 			bulletin_clicked.emit())
 	add_child(bh)
 	_hover(bh, "今晚快讯", func() -> String:
-		return ("今晚 %d 条，只在今晚有效。点开看。" % Game.tonight.size()) if not Game.tonight.is_empty() else "今晚没有快讯。", [slip])
+		var n := Game.tonight.size() + (1 if Game.special_day != "" else 0)   # 特殊日也算一条
+		return ("今晚 %d 条，只在今晚有效。点开看。" % n) if n > 0 else "今晚没有快讯。", [slip])
 	# 只看不点的东西：仪器、电话（还没解锁的写哪晚解锁）
 	for spec in [["Phone", "电话", &"phone", "打给同桌、班主任、宿管，问问本人在哪。"],
 			["Pegboard/Thermometer", "测温枪", &"thermometer", "点开，对准它测体温，和卡上体温对照。"],

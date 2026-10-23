@@ -1,10 +1,10 @@
 [
  {
   "meme": "mumu",
-  "label": "小名是木木",
-  "idle": "res://Art/memes/mumu.png",
+  "label": "林木木",
+  "idle": "res://Art/memes/mumu_school.png",
   "talk": [
-   "res://Art/memes/mumu.png"
+   "res://Art/memes/mumu_school.png"
   ],
   "voice": "",
   "answers": {
@@ -13,7 +13,7 @@
    "从哪来的？": "网线那头。"
   },
   "form": {
-   "name": "木木",
+   "name": "林木木",
    "date": "2026.10",
    "kind": "人类",
    "from": "网线那头",
@@ -29,7 +29,6 @@
   "fx": {},
   "pitch": 1.0,
   "always_pass": true,
-  "backdrop": "res://Art/memes/mumu.png",
   "no_body": true,
   "read": {
    "stuck": true
@@ -37,7 +36,7 @@
  },
  {
   "meme": "mumu",
-  "label": "小名是木木",
+  "label": "林木木",
   "idle": "res://Art/memes/mumu_ai.png",
   "talk": [
    "res://Art/memes/mumu_ai.png"
@@ -51,7 +50,7 @@
    "这么晚来学校干什么？": "重新学点东西。"
   },
   "form": {
-   "name": "木木",
+   "name": "林木木",
    "date": "2026.10",
    "kind": "人类",
    "from": "网线那头",

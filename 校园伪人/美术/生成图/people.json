@@ -1099,5 +1099,379 @@
     "rain": "黑伞",
     "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiaxin_04.png",
     "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiaxin_04_rain.png"
+  },
+  {
+    "id": "gaoxiaoxing",
+    "type": "高小星",
+    "gender": "男",
+    "hair": "黑色短发，前部平顺、脑后睡翘",
+    "uniform": "蓝白",
+    "extras": [
+      "银框眼镜",
+      "棒棒糖",
+      "上唇胡子"
+    ],
+    "rain": "淋湿",
+    "build": "微胖，圆脸",
+    "skin": "稍深的小麦肤色"
+  },
+  {
+    "id": "ousikai",
+    "type": "学生",
+    "name": "奥斯卡",
+    "gender": "男",
+    "hair": "黑色及肩长直发，发型不合规",
+    "uniform": "蓝白",
+    "extras": [
+      "银框眼镜",
+      "书包肩带"
+    ],
+    "rain": "淋湿",
+    "skin": "较深的小麦棕色肤色"
+  },
+  {
+    "id": "gugu_tomori",
+    "type": "特殊",
+    "name": "高松灯",
+    "rain": "张开翅膀淋雨"
+  },
+  {
+    "id": "gugu_admin",
+    "type": "特殊",
+    "name": "咕嘎",
+    "rain": "兜帽抖水"
+  },
+  {
+    "id": "kunkun",
+    "type": "特殊",
+    "name": "蔡坤",
+    "rain": "篮球挡雨"
+  },
+  {
+    "id": "zhuangzhuang",
+    "type": "特殊",
+    "name": "教导主任壮壮",
+    "rain": "黑伞"
+  },
+  {
+    "id": "laoda",
+    "type": "特殊",
+    "name": "牢大",
+    "rain": "毛巾顶头"
+  },
+  {
+    "id": "chengjisiji",
+    "type": "特殊",
+    "name": "成吉思鸡",
+    "rain": "锅盖挡雨"
+  },
+  {
+    "id": "wangqing",
+    "type": "特殊",
+    "name": "王青",
+    "rain": "外卖雨衣"
+  },
+  {
+    "id": "qianlong",
+    "type": "特殊",
+    "name": "乾隆",
+    "rain": "折扇挡雨"
+  },
+  {
+    "id": "tianluo",
+    "type": "特殊",
+    "name": "田洛",
+    "rain": "竹斗笠"
+  },
+  {
+    "id": "oyeye",
+    "type": "特殊",
+    "name": "欧耶耶",
+    "rain": "粉色小伞"
+  },
+  {
+    "id": "gunmu",
+    "type": "特殊",
+    "name": "滚木",
+    "rain": "淋湿"
+  },
+  {
+    "id": "daoli",
+    "type": "特殊",
+    "name": "丁一",
+    "rain": "淋雨"
+  },
+  {
+    "id": "student_061",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色寸头",
+    "uniform": "蓝白",
+    "extras": [
+      "篮球"
+    ],
+    "rain": "透明雨衣"
+  },
+  {
+    "id": "student_062",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色齐耳短发",
+    "uniform": "红白",
+    "extras": [
+      "练习册"
+    ],
+    "rain": "拉起外套帽子"
+  },
+  {
+    "id": "student_063",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色板寸",
+    "uniform": "红白",
+    "extras": [],
+    "rain": "撑伞"
+  },
+  {
+    "id": "student_064",
+    "type": "学生",
+    "gender": "女",
+    "hair": "深棕色高马尾",
+    "uniform": "蓝白",
+    "extras": [
+      "羽毛球拍"
+    ],
+    "rain": "透明雨衣"
+  },
+  {
+    "id": "student_065",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色三七分短发",
+    "uniform": "蓝白",
+    "extras": [
+      "眼镜"
+    ],
+    "rain": "拉起外套帽子"
+  },
+  {
+    "id": "student_066",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色低马尾",
+    "uniform": "红白",
+    "extras": [
+      "保温杯"
+    ],
+    "rain": "撑伞"
+  },
+  {
+    "id": "student_067",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色蓬松短发",
+    "uniform": "红白",
+    "extras": [
+      "饭卡"
+    ],
+    "rain": "透明雨衣"
+  },
+  {
+    "id": "student_068",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色双麻花辫",
+    "uniform": "蓝白",
+    "extras": [],
+    "rain": "拉起外套帽子"
+  },
+  {
+    "id": "student_069",
+    "type": "学生",
+    "gender": "男",
+    "hair": "深棕色自然卷短发",
+    "uniform": "蓝白",
+    "extras": [
+      "创可贴"
+    ],
+    "rain": "撑伞"
+  },
+  {
+    "id": "student_070",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色丸子头",
+    "uniform": "红白",
+    "extras": [
+      "练习册"
+    ],
+    "rain": "透明雨衣"
+  },
+  {
+    "id": "student_071",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色短碎发",
+    "uniform": "红白",
+    "extras": [
+      "保温杯"
+    ],
+    "rain": "拉起外套帽子"
+  },
+  {
+    "id": "student_072",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色齐下巴短发",
+    "uniform": "蓝白",
+    "extras": [
+      "眼镜"
+    ],
+    "rain": "撑伞"
+  },
+  {
+    "id": "student_073",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色短碎发",
+    "uniform": "蓝白",
+    "extras": [],
+    "rain": "透明雨衣"
+  },
+  {
+    "id": "student_074",
+    "type": "学生",
+    "gender": "女",
+    "hair": "深棕色侧分低丸子头",
+    "uniform": "红白",
+    "extras": [
+      "饭卡"
+    ],
+    "rain": "拉起外套帽子"
+  },
+  {
+    "id": "student_075",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色中分短直发",
+    "uniform": "红白",
+    "extras": [
+      "练习册"
+    ],
+    "rain": "撑伞"
+  },
+  {
+    "id": "student_076",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色高马尾八字刘海",
+    "uniform": "蓝白",
+    "extras": [],
+    "rain": "透明雨衣"
+  },
+  {
+    "id": "student_077",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色斜刘海短发",
+    "uniform": "蓝白",
+    "extras": [
+      "牙套"
+    ],
+    "rain": "拉起外套帽子"
+  },
+  {
+    "id": "student_078",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色低双马尾",
+    "uniform": "红白",
+    "extras": [
+      "创可贴"
+    ],
+    "rain": "撑伞"
+  },
+  {
+    "id": "student_079",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色短碎发",
+    "uniform": "红白",
+    "extras": [
+      "眼镜"
+    ],
+    "rain": "透明雨衣"
+  },
+  {
+    "id": "student_080",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色短自然卷",
+    "uniform": "蓝白",
+    "extras": [
+      "保温杯"
+    ],
+    "rain": "拉起外套帽子"
+  },
+  {
+    "id": "jiulingba",
+    "type": "学生",
+    "name": "久玲芭",
+    "gender": "女",
+    "hair": "黑色长直发公主切",
+    "uniform": "蓝白",
+    "extras": [
+      "掌机",
+      "手柄挂件",
+      "像素爱心发卡"
+    ],
+    "rain": "撑伞",
+    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiulingba.png",
+    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/jiulingba_rain.png"
+  },
+  {
+    "id": "zhangwei",
+    "type": "学生",
+    "name": "张伟",
+    "gender": "男",
+    "hair": "黑色寸头",
+    "uniform": "蓝白",
+    "extras": [
+      "黑框眼镜",
+      "两撮小胡子"
+    ],
+    "rain": "撑伞",
+    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/zhangwei.png",
+    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/zhangwei_rain.png"
+  },
+  {
+    "id": "biantongtong",
+    "type": "学生",
+    "name": "卞彤彤",
+    "gender": "女",
+    "hair": "黑色蓬松短卷发",
+    "uniform": "红白",
+    "extras": [
+      "比耶",
+      "兔子发卡"
+    ],
+    "rain": "撑伞",
+    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/biantongtong.png",
+    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/biantongtong_rain.png"
+  },
+  {
+    "id": "luomate",
+    "type": "学生",
+    "name": "罗马特",
+    "gender": "男",
+    "hair": "黑色厚刘海短发",
+    "uniform": "红白",
+    "extras": [
+      "黑框方眼镜",
+      "比耶"
+    ],
+    "rain": "撑伞",
+    "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/luomate.png",
+    "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/luomate_rain.png"
   }
 ]

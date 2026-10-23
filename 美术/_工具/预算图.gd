@@ -53,11 +53,16 @@ func _init() -> void:
 			continue
 		var img := Image.load_from_file(ProjectSettings.globalize_path(p))
 		img.convert(Image.FORMAT_RGBA8)
-		img = img.get_region(img.get_used_rect())
+		var used := img.get_used_rect()
+		var cut := used.end.y >= img.get_height()        # 半身像：人在图的下边被截断，缩略图里也贴着底（校园版 2026-10-23）
+		img = img.get_region(used)
 		var k := float(THUMB) / maxf(img.get_width(), img.get_height())
 		img.resize(maxi(1, roundi(img.get_width() * k)), maxi(1, roundi(img.get_height() * k)), Image.INTERPOLATE_LANCZOS)
 		var out := Image.create(THUMB, THUMB, false, Image.FORMAT_RGBA8)
-		out.blit_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), (Vector2i(THUMB, THUMB) - img.get_size()) / 2)
+		var at := (Vector2i(THUMB, THUMB) - img.get_size()) / 2
+		if cut:
+			at.y = THUMB - img.get_height()
+		out.blit_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), at)
 		out.save_png(ProjectSettings.globalize_path("res://Art/archive/thumbs/%s.png" % m.id))
 		n += 1
 	print("预算图：%d 张梗图的边，%d 张缩略图，%d 张像素图的格子" % [edges.size(), n, grids.size()])

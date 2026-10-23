@@ -9,15 +9,12 @@ extends Node
 ## （只报数字）、馆长警告。错一个记一次警告（不是一晚一次），攒满 Game.MAX_WARNINGS 被辞退（游戏结束，重新开始）。
 ## 没被辞退：开灯、显示器重新开机（和开场一样闪着亮起来），下一晚（越往后破绽越少）。
 ## 成绩记在 Game：judged、correct。
-## 第二晚第一位固定是「小名是木木」（作者本人，Data/specials.json），校园版里是三位 AI 姐姐送他来上学（见 _mumu）。人设是一个互联网 bug（作者 2026-10-12 定的）：
-## 查无来历，人脸识别读不出来（读数卡在「识别中」），门禁见他就开，没人修过。他主动打招呼，然后把归档键和封存键锁上，
-## 档案电脑上弹关注卡；关注了才解锁。他永远通过：按绿键对，封存算错。
-## 第六晚第一位又是木木（_mumu_gift）：有馆长警告就帮你撤掉一次，一次警告都没有就给你 10 枚硬币。
-## 这一晚他算一位，后面再随机来 2 位。
+## 每天最后一位是固定的特殊人物（VisitorGen.SCHEDULE，VisitorGen.night 排在队尾）：第 1 天嘉豪、第 2 天嘉欣、第 3 天高小星……
+## 第 5 天最后一位是木木和三位 AI 姐姐（_mumu）：不用判，请你关注（不强制），帮你撤一次警告。
 
 signal night_over(correct: int, total: int)
 
-## 一晚几位看这是第几天：Game.visitors_for（5 → 6 → 7）。
+## 一晚几位看这是第几天：Game.visitors_for（6，第一轮以后慢慢多）。
 
 var main: Node
 var feed: CctvFeed
@@ -63,15 +60,17 @@ func start() -> void:
 	feed.can_ask = true
 	note.point(Rect2())
 	note.hide_note()                              # 正式夜班不贴便利贴：开班时把前面留下的收掉（挡监控左上角的时间）
-	var mumu := Game.night == 2 and not Game.mumu_done
-	var gift := Game.night == MUMU_GIFT_NIGHT and not Game.mumu_gift_done
 	Weather.today = Weather.roll(Game.night, gen.rng)  # 今天的天气（先定天气，来访者照着天气穿戴）
 	for arg in OS.get_cmdline_user_args():          # 调试：--weather=小雨 / 大雨 / 阴 / 晴
 		if arg.begins_with("--weather="):
 			Weather.today = arg.get_slice("=", 1)
 	feed.set_weather(Weather.today)
+	Game.special_day = SpecialDay.of(Game.night)    # 每 5 天一个特殊日（停电晚自习、运动会、月考轮着来）
+	feed.set_blackout(Game.special_day == "blackout")
 	Game.tonight = NightRules.roll(Game.night, gen)   # 今夜快讯：先抽规则，来访者照着规则生成
-	_queue = gen.night(Game.visitors_for(Game.night) - (1 if mumu or gift else 0), Game.night, NightRules.memes_needed())
+	_queue = gen.night(Game.visitors_for(Game.night), Game.night, NightRules.memes_needed())   # 最后一位是今天的特殊人物（VisitorGen.SCHEDULE）
+	if "--special-first" in OS.get_cmdline_user_args() and not _queue.is_empty():   # 调试：今天的特殊人物排到第一位
+		_queue.push_front(_queue.pop_back())
 	for arg in OS.get_cmdline_user_args():          # 调试：--force=emo_panic,call_home 第一位换成带这些怪异的假货；--meme=niulai 指定梗
 		if arg.begins_with("--force="):
 			var meme := str(_queue[0].meme)
@@ -83,32 +82,29 @@ func start() -> void:
 				_queue[0] = gen.make_with(base[0], Array(arg.get_slice("=", 1).split(",")))
 	Settings.can_return_to_title = false            # 快讯卡（第 150 层）开着时不能返回主菜单：菜单会被它盖住
 	await get_tree().create_timer(2.0, false).timeout
-	if not Game.tonight.is_empty():                 # 开班前先看快讯（之后夹在第二页的夹子上，随时能看）
+	if (not Game.tonight.is_empty() or Game.special_day != "") and not "--no-bulletin" in OS.get_cmdline_user_args():   # 开班前先看快讯（之后夹在第二页的夹子上，随时能看）；调试截图 --no-bulletin 跳过
 		var card := EndCard.new()
 		main.add_child(card)
-		var ls := ["第 %d 晚：今晚快讯" % Game.night, Weather.bulletin()]   # 校园版：第一行是天气
+		var ls := ["第 %d 晚：今晚快讯" % Game.night] + SpecialDay.bulletin() + [Weather.bulletin()]   # 校园版：特殊日打头，再是天气
 		for i in Game.tonight.size():
 			ls.append("%d. %s" % [i + 1, Game.tonight[i].text])
 		ls.append("只在今晚有效。贴在第二页的夹子上，随时能看。")
 		await card._show(ls, "开始值班", [], true)
 		card.queue_free()
 	Settings.can_return_to_title = true
-	if mumu:
-		await _mumu()
-	elif gift:
-		await _mumu_gift()
 	_next()
 
 
-## 第二晚开头：木木被三位 AI 姐姐（GPT、Claude、DeepSeek）送来上学（作者 2026-10-15 定的自嘲梗：
+## 第 5 天最后一位：木木被三位 AI 姐姐（GPT、Claude、DeepSeek）送来上学（作者 2026-10-15 定的自嘲梗：
 ## 立绘和大部分代码都是 AI 做的，木木没用了，干脆进校园重新上学）。图是 Data/specials.json 第二条（Art/memes/mumu_ai.png，
 ## 四个人站在校门口）；图还没放进来就用第一条（他的海上小岛头像）顶着，台词照样走。
-## 先查有没有关注作者（网页上问 Toy SDK；不在网页上看 Game.following）：
-## 关注了 → 他道谢，自己就过了（算判对）；没关注 → 把键锁上、弹关注卡，关注了再道谢、过。
+## 作者 2026-10-23：不强制关注，只请你关注（关注卡多了「下次吧」）；然后帮你撤掉一次警告（没警告就给硬币）。
+## 高小星（第 3 天）是他的反面：一来就喊「爽啊」，放进去就多一次警告。
 const C_MUMU := Color8(110, 222, 230)      # 木木：头像的海蓝、青绿
 const C_GPT := Color8(140, 226, 170)
 const C_CLAUDE := Color8(242, 160, 120)
 const C_DEEPSEEK := Color8(140, 160, 255)
+const MUMU_GIFT_COINS := 10
 
 
 func _mumu() -> void:
@@ -116,9 +112,10 @@ func _mumu() -> void:
 	var specials: Array = JSON.parse_string(FileAccess.get_file_as_string("res://Data/specials.json"))
 	var ai := specials.size() > 1 and ResourceLoader.exists(str(specials[1].idle))
 	current = specials[1 if ai else 0].duplicate(true)
+	await feed.preview_unit(current)
 	await feed.arrive(current)
 	feed.can_ask = false
-	note.say("第 1 位……一下来了四个？读数卡住了。")
+	note.say("最后一位……一下来了四个？读数卡住了。")
 	await feed.scanned
 	await get_tree().create_timer(0.6, false).timeout
 	await feed.say("GPT：你好呀，我们是送他来上学的。", 1.4, C_GPT)
@@ -129,6 +126,17 @@ func _mumu() -> void:
 	await feed.say("Claude：木木以后，真没什么用了。", 1.8, C_CLAUDE)
 	await feed.prompt("木木：……你好，我是木木，这个游戏的「开发者」。", ["你好", "节哀顺变", "那你还会什么？"], C_MUMU)
 	await feed.say("木木：所以我来上学了。重新学点东西。", 1.6, C_MUMU)
+	if Game.warnings > 0:
+		await feed.say("木木：听说前两天高小星来过？校长的记录，我帮你删一条。", 2.0, C_MUMU)
+		Game.warnings -= 1
+		Sfx.play(self, &"buy")
+		note.say("校长的警告记录少了一条（现在 %d/%d）。" % [Game.warnings, Game.MAX_WARNINGS])
+	else:
+		await feed.say("木木：一次警告都没有？给你刷几个硬币。", 1.6, C_MUMU)
+		Game.coins += MUMU_GIFT_COINS
+		Sfx.play(self, &"buy")
+		note.say("硬币罐里凭空多了 %d 枚硬币。" % MUMU_GIFT_COINS)
+	await get_tree().create_timer(1.6, false).timeout
 	var followed := Game.following
 	if OS.has_feature("web") and not followed:
 		var r := [null]
@@ -137,19 +145,16 @@ func _mumu() -> void:
 			await get_tree().process_frame
 		followed = r[0]
 	if not followed:
-		await feed.prompt("木木：不过有一件事，她们替不了我。", ["什么事？"], C_MUMU)
-		await feed.say("木木：求你关注一下作者。", 1.2, C_MUMU)
-		p1.set_cover(true)
-		note.say("他把两个键都锁上了。关注一下作者，锁才会打开。")
+		await feed.say("木木：要是觉得还行，能关注一下作者吗？不关注也没关系。", 2.0, C_MUMU)
 		var card := FollowCard.new()
 		card.position = p1.archive.position
 		p1.get_node("Archive").add_child(card)
-		var nag := func() -> void: note.nag("锁着呢。先在右边电脑上关注作者。")
-		p1.cover_clicked.connect(nag)
-		await card.followed
-		p1.cover_clicked.disconnect(nag)
-		p1.set_cover(false)
-		await feed.say("木木：谢谢关注！最爱你们了！", 1.6, C_MUMU)
+		var done := [""]
+		card.followed.connect(func() -> void: done[0] = "yes")
+		card.skipped.connect(func() -> void: done[0] = "no")
+		while done[0] == "":
+			await get_tree().process_frame
+		await feed.say("木木：谢谢关注！最爱你们了！" if done[0] == "yes" else "木木：好，下次一定。", 1.6, C_MUMU)
 	else:
 		await feed.say("木木：你早就关注了？最爱你们了！", 1.6, C_MUMU)
 	await feed.say("DeepSeek：走吧，要上课了。", 1.2, C_DEEPSEEK)
@@ -158,42 +163,28 @@ func _mumu() -> void:
 	await _mumu_pass("他们进去了。木木刷的是一张新生卡。")
 
 
-const MUMU_GIFT_NIGHT := 6
-const MUMU_GIFT_COINS := 10
-
-
-## 第六晚开头：木木又来了。馆长有警告 → 帮你撤掉一次；一次警告都没有 → 给你 MUMU_GIFT_COINS 枚硬币。不用关注，也不锁键。
-func _mumu_gift() -> void:
-	var specials: Array = JSON.parse_string(FileAccess.get_file_as_string("res://Data/specials.json"))
-	current = specials[0].duplicate(true)
-	await feed.arrive(current)
-	feed.can_ask = false
-	note.say("第 1 位……又卡住了。是木木。")
-	await feed.scanned
+## 校园版：班主任打电话到门卫室（作者 2026-10-23：夜里电话响，某班主任说我们班 XX 今天请假 / 住院 / 转走了）。
+## 铃响几下 → 一张字卡把话写出来 → 之后记在夹子上的今晚快讯里。XX 之后会来：真人有正当理由，假货不知道这回事。
+func _teacher_call(c: Dictionary) -> void:
+	c["rang"] = true
 	await get_tree().create_timer(0.6, false).timeout
-	await feed.prompt("又见面了。这几天干得怎么样？", ["还行", "……", "校长好凶"])
-	if Game.warnings > 0:
-		await feed.say("校长的记录，我帮你删一条。", 1.6)
-		Game.warnings -= 1
-		Sfx.play(self, &"buy")
-		note.say("校长的警告记录少了一条（现在 %d/%d）。" % [Game.warnings, Game.MAX_WARNINGS])
-	else:
-		await feed.say("一次警告都没有？给你刷几个硬币。", 1.6)
-		Game.coins += MUMU_GIFT_COINS
-		Sfx.play(self, &"buy")
-		note.say("硬币罐里凭空多了 %d 枚硬币。" % MUMU_GIFT_COINS)
-	await get_tree().create_timer(2.4, false).timeout
-	await feed.say("我先进去了，加油。", 1.4)
-	Game.mumu_gift_done = true
-	await _mumu_pass()
+	for i in 3:
+		Sfx.play(self, &"ring")
+		await get_tree().create_timer(0.7, false).timeout
+	Settings.can_return_to_title = false
+	var card := EndCard.new()
+	main.add_child(card)
+	await card._show(c.lines, "挂电话")
+	card.queue_free()
+	Settings.can_return_to_title = true
 
 
-## 木木自己进去了：算放行、判对，不用按绿键（第二晚、第六晚都一样）。
+## 木木自己进去了：算放行、判对，不用按绿键。
 func _mumu_pass(line := "它进去了。这个 bug 没人修。") -> void:
 	var p1: Node = main.get_node("PageMonitors")
 	Game.cycle_judged += 1
 	Game.cycle_correct += 1
-	_records.append({"label": "小名是木木", "sealed": false, "fake": false, "right": true, "tells": "", "always_pass": true, "v": current})
+	_records.append({"label": "林木木", "sealed": false, "fake": false, "right": true, "tells": "", "always_pass": true, "v": current})
 	Game.judged += 1
 	Game.correct += 1
 	_correct += 1
@@ -215,6 +206,13 @@ func _next() -> void:
 		_end()
 		return
 	current = _queue.pop_front()
+	if str(current.get("meme", "")) == "mumu_event":   # 第 5 天最后一位：木木和 AI 姐姐（不用判）
+		await _mumu()
+		_next()
+		return
+	for c: Dictionary in Game.calls:                  # 校园版：班主任来电，在这一位来之前响（Shared/school.gd）
+		if str(c.get("before", "")) == str(current.meme) and not c.get("rang", false):
+			await _teacher_call(c)
 	await feed.preview_unit(current)  # 前摇：镜头先切到它要去的单元，空走廊给你看一会儿
 	await feed.arrive(current)        # 再听到通道里的脚步声，人才进来
 	if str(current.get("greet", "")) != "":         # 来访剧情：它一进门先主动说一句（第几次来、上次怎么样）
@@ -223,6 +221,13 @@ func _next() -> void:
 		while feed.talking:                         # 进门那一下已经点开问了一句：等它答完
 			await get_tree().process_frame
 		await feed.say(str(current.greet), 2.0)
+		feed.can_ask = true
+	if str(current.get("pair_greet", "")) != "":    # 校园版：同桌结伴，前后脚来（前一个说同桌在后面，后一个说跟前面那个一起来的）
+		feed.can_ask = false
+		await get_tree().create_timer(0.5, false).timeout
+		while feed.talking:
+			await get_tree().process_frame
+		await feed.say(str(current.pair_greet), 2.2)
 		feed.can_ask = true
 	if current.get("slip_hint", false):              # 带附条的真身（前两周）：提醒一句去翻申请单
 		feed.can_ask = false
@@ -296,6 +301,8 @@ func _judge(sealed: bool) -> void:
 		main.get_node("PageMonitors").close_seal()   # 掀开盖子又改按了绿键：盖子合上，别留给下一位
 		feed.burst(feed.clear_visitor)
 		main.get_node("PageMonitors").set_readout("已放行")
+		if str(current.get("meme", "")) == "gaoxiaoxing":   # 高小星：放进去了，回头喊一声，警告记一笔（晚上结束时算）
+			note.say("他进去了，回头喊了一声：「爽啊！」……校长那边多了一条记录。")
 	var covered := ""                              # 判错了但被道具兜住：不算错
 	if not right:
 		if fake and not sealed and Game.use_buff("fake_id"):

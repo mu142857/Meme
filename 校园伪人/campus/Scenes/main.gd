@@ -5,7 +5,7 @@ extends Node
 ## 切页只能点箭头（没有键盘切页）。切页途中箭头不响应，齿轮也藏起来（加进 Settings.HIDE_GROUP），免得暂停在一半。
 ##   第一页（显示器）往下 → 第二页（仪器）；第二页往上 → 第一页。
 ## 第一页底边正中是监控屏的封存键，所以往下的箭头放在右边主机的下半截上。
-## 开场：全黑，监控屏闪几下、蓝屏进度条开机，然后档案电脑亮起来；右边档案电脑上出开始菜单（Scenes/title_menu.gd），
+## 开场：全黑，监控屏亮起来、黑板进度条开机，然后档案电脑亮起来；右边档案电脑上出开始菜单（Scenes/title_menu.gd），
 ## 这时进不了第二页。「开始教学」→ 教学关（Scenes/tutorial.gd），教完接正式夜班；「直接开始」→ 正式夜班（Scenes/night.gd）。
 ## 一局里从设置点「返回主菜单」：游戏停在原处（暂停），切回第一页，便利贴、近看、切页箭头先藏起来，开始菜单回到档案电脑上，
 ## 多一个「继续游戏」（从停下的地方接着玩）；这时选开始教学 / 直接开始就是重开一局（Game.pending_start + 重载场景）。
@@ -78,7 +78,11 @@ func _ready() -> void:
 		else:
 			closeup.show_photo("res://Art/feed/feed_corridor_%s.png" % it.unit, str(it.meme), it.caption))
 	$PageInstruments.bulletin_clicked.connect(func() -> void:  # 夹子条上的今夜快讯
-		closeup.show_paper("今晚快讯（第 %d 晚）" % Game.night, NightRules.lines() if not Game.tonight.is_empty() else [Weather.bulletin(), "今晚没有别的快讯，照校规来。"]))
+		var ls: Array = NightRules.lines() if not Game.tonight.is_empty() or not Game.calls.is_empty() or Game.special_day != "" else [Weather.bulletin(), "今晚没有别的快讯，照校规来。"]
+		for c: Dictionary in Game.calls:                         # 校园版：班主任打来过的电话也记在这张纸上
+			if c.get("rang", false):
+				ls.append(str(c.short))
+		closeup.show_paper("今晚快讯（第 %d 晚）" % Game.night, ls))
 	$PageInstruments.units_clicked.connect(func() -> void:     # 夹子条上的分区对照表
 		closeup.show_timetable(Game.timetable))       # 校园版：今晚安排表
 	$PageInstruments.pinup_clicked.connect(closeup.show_pinup)  # 墙上的奶龙写真（商店收藏品）
@@ -293,12 +297,12 @@ func _close_overlays() -> void:
 	if closeup.is_open:
 		closeup.close()
 
-## 下一晚开始：开灯，显示器像开场一样闪着亮起来。
+## 下一晚开始：开灯，显示器像开场一样亮起来。
 func begin_night() -> void:
 	Sfx.play(self, &"lights_on")
-	music.stop(1.0)                              # 开机不要声音
+	music.stop(0.5)                              # 开机不要声音
 	var tw := create_tween()
-	tw.tween_property($Night, "color", NIGHT_COLOR, 1.0)
+	tw.tween_property($Night, "color", NIGHT_COLOR, 0.5)
 	await tw.finished
 	await _boot()
 
@@ -319,6 +323,9 @@ func _open_tool(tool: StringName) -> void:
 		&"camera":                                      # 拍立得是坏的：点了只咔一声，老员工的便利贴说一句
 			Sfx.play(self, &"camera_jam")
 			note.nag("拍立得坏了，按不下去。")
+		&"phone" when not NightRules.find("no_phone").is_empty():   # 今晚电话被教导主任没收了
+			Sfx.play(self, &"click")
+			note.nag("电话被教导主任没收了，今晚打不了。")
 		&"scanner", &"phone", &"lens":                 # 情绪扫描仪、电话、原图透镜（Scenes/tool_page.gd 的子类）
 			var page: ToolPage = {&"scanner": ScannerView, &"phone": PhoneView, &"lens": LensView}[tool].new()
 			add_child(page)
@@ -333,8 +340,8 @@ func _start_night() -> void:
 	night.start()
 
 
-## 开机：房间暗着，两台显示器黑屏 → 只有监控屏那一小块忽亮忽灭闪几下（照墙的灯不跟着闪）→ 监控屏亮稳，
-## 光慢慢起来，屏上是蓝底开机画面，进度条一格一格走完，花一下切到走廊 → 读数「待机中」→ 档案电脑淡入，上面是开始菜单。
+## 开机：房间暗着，两台显示器黑屏 → 监控屏直接亮起来（不闪），
+## 屏上是蓝底开机画面，进度条一格一格走完，花一下切到走廊 → 读数「待机中」→ 档案电脑淡入，上面是开始菜单。
 ## 期间键点不动、齿轮藏着。
 ## reboot = true：开始菜单点了「继续」，同一套动画，字换成「重启」。音乐先断掉，开完机再起来；
 ## 读数窗用 hold_readout 写（一局里叫回来的时候读数窗被按住着，不能把识别结果冲掉），调用的人开完机自己放开。
@@ -350,16 +357,9 @@ func _boot(reboot := false) -> void:
 	if reboot:
 		music.stop(0.3)
 	feed.show_boot(reboot)
-	if reboot:                                  # 已经进过游戏、再从开始菜单进来（继续）：蓝屏直接亮起来，不闪（作者 2026-10-13）
-		p1.set_screen_power(0, true, 0.3)
-	else:
-		await get_tree().create_timer(1.0).timeout
-		var lit := false
-		for d in [0.05, 0.12, 0.08, 0.3, 0.05, 0.1, 0.12]:      # 亮、灭交替，每段多长
-			lit = not lit
-			p1.show_screen(0, lit)
-			await get_tree().create_timer(d).timeout
-		p1.set_screen_power(0, true, 0.6)
+	if not reboot:
+		await get_tree().create_timer(0.2).timeout
+	p1.set_screen_power(0, true, 0.3)           # 监控屏直接亮起来，不闪（作者 2026-10-23：开机闪屏去掉）
 	room_tone.set_power(true, 0.8)
 	if reboot:
 		p1.hold_readout(true, "正在重启……")
@@ -370,11 +370,11 @@ func _boot(reboot := false) -> void:
 		p1.hold_readout(true, "待机中")
 	else:
 		p1.set_readout("待机中")
-	await get_tree().create_timer(0.3).timeout
+	await get_tree().create_timer(0.15).timeout
 	p1.set_screen_power(1, true, 0.5)
 	music.set_unit(NightMusic.ORIGINAL if title != null else feed.unit)   # 开完机：开始菜单放原版，一局里按单元
 	music.play(4.0)
-	await get_tree().create_timer(0.4).timeout
+	await get_tree().create_timer(0.2).timeout
 	if title == null:          # 开始菜单还在的时候，箭头继续收着
 		_nav.enabled = true
 		_nav.set_exits(PAGES[page].exits, PAGES[page].at)
@@ -447,9 +447,9 @@ func _debug_shot() -> void:
 			var ph: Sprite2D = $PageInstruments/Phone
 			$PageInstruments._show_tip.call_deferred(Rect2(ph.position, ph.texture.get_size()), "电话", "第 5 晚解锁。")
 		elif arg == "--review":              # 调试：一晚结束的详情页
-			night._records = [{"label": "牛来", "sealed": false, "fake": true, "right": false, "tells": "问完要愣很久才答、请假条上的月份不存在"},
-				{"label": "大狗叫", "sealed": true, "fake": false, "right": false, "tells": ""},
-				{"label": "胆子真是肥嘟嘟的", "sealed": true, "fake": true, "right": true, "tells": "声音像隔着墙"}]
+			night._records = [{"label": "刘泽宇", "sealed": false, "fake": true, "right": false, "tells": "问完要愣很久才答、请假条上的月份不存在"},
+				{"label": "王嘉豪", "sealed": true, "fake": false, "right": false, "tells": ""},
+				{"label": "高小星", "sealed": true, "fake": true, "right": true, "tells": "学生卡写着从不说「爽」、从不来学校"}]
 			var card := EndCard.new()
 			add_child(card)
 			card._show.call_deferred(["第 1 晚：每一位"] + night._records.map(func(r: Dictionary) -> String: return EndCard._record_line(r)), "", ["返回", "继续"], true)
@@ -465,12 +465,15 @@ func _debug_shot() -> void:
 		elif arg.begins_with("--tool="):     # 调试：4 秒后打开一样仪器（scanner / phone / lens）；加 --tool-click 再替你点一下
 			var t := StringName(arg.get_slice("=", 1))
 			get_tree().create_timer(4.0).timeout.connect(func() -> void:
+				var last := "--tool-click=last" in OS.get_cmdline_user_args()   # 电话：等第一位能判了，拨电话本最后一个（同学的是班主任）
+				while last and not night._deciding:
+					await get_tree().process_frame
 				_open_tool(t)
-				if not "--tool-click" in OS.get_cmdline_user_args():
+				if not "--tool-click" in OS.get_cmdline_user_args() and not last:
 					return
 				await get_tree().create_timer(0.3).timeout
 				if _tool_view is PhoneView and not _tool_view.visitor().get("contacts", []).is_empty():
-					_tool_view._dial(_tool_view.visitor().contacts[0])
+					_tool_view._dial(_tool_view.visitor().contacts.back() if last else _tool_view.visitor().contacts[0])
 				elif _tool_view is LensView:
 					var b: Sprite2D = _tool_view._mirror.body
 					var c := b.get_global_transform() * (b.offset + b.texture.get_size() * 0.5)
@@ -517,6 +520,9 @@ func _debug_shot() -> void:
 		elif arg.begins_with("--buffs="):    # 调试：假装昨晚在商店买了这些（--buffs=lookscan,liedetector,fake_id）
 			for id in arg.get_slice("=", 1).split(","):
 				Game.bought[id] = int(Game.bought.get(id, 0)) + 1
+		elif arg.begins_with("--achieve="):  # 调试：解锁这几个成就（逗号分开），看顶上滑下来的提示条；放在 --achievements 前面，成就页里也亮着
+			for id in arg.get_slice("=", 1).split(","):
+				Achievements.unlock(id)
 		elif arg == "--achievements":        # 调试：成就页
 			(func() -> void:
 				var page := AchievementPage.new()
@@ -571,7 +577,7 @@ func _debug_shot() -> void:
 			feed._set_unit.call_deferred(arg.trim_prefix("--unit="))
 		elif arg == "--detail":
 			$PageMonitors.archive.show_detail(0)
-		elif arg.begins_with("--detail="):          # 调试：打开某个梗的详情页（梗的 id，比如 --detail=shisan）
+		elif arg.begins_with("--detail="):          # 调试：打开某个人的学生卡（id，比如 --detail=student_021）
 			var a: Control = $PageMonitors.archive
 			for i in a.memes.size():
 				if a.memes[i].id == arg.trim_prefix("--detail="):
@@ -583,6 +589,37 @@ func _debug_shot() -> void:
 			$PageMonitors.archive.show_detail(1)
 		elif arg == "--stats":
 			$PageMonitors.archive._set_tab(2)
+			get_tree().create_timer(3.0).timeout.connect(func() -> void:   # 开班抽完今夜快讯、刷卡记录以后再画一遍（配 --night）
+				$PageMonitors.archive._set_tab(2))
+		elif arg == "--form-current":          # 调试：第一位能判了以后，点开抽屉里它的请假条（月考看准考证）
+			(func() -> void:
+				while not night._deciding:
+					await get_tree().process_frame
+				night._on_drawer()).call_deferred()
+		elif arg.begins_with("--school-shot="):    # 调试：第一位能判了以后，电脑翻到它的学生卡第 tab 页；问「问学校」第 q 句，答完把那组问题列表打开
+			var qt := arg.trim_prefix("--school-shot=").split(",")
+			(func() -> void:
+				while not night._deciding:
+					await get_tree().process_frame
+				var v: Dictionary = feed.visitor
+				var a: Control = $PageMonitors.archive
+				var qs: Array = v.get("school_qs", [])
+				if int(qt[0]) >= 0 and int(qt[0]) < qs.size():
+					await feed.ask(qs[int(qt[0])])
+					while feed.talking:
+						await get_tree().process_frame
+					feed._caption.text = str(v.answers[qs[int(qt[0])]])   # 答完的字幕留着（截图要看得见）
+					feed._caption.add_theme_color_override("font_color", Color.WHITE)
+				if int(qt[0]) < 0 and str(v.get("pair_greet", "")) != "":   # 不问：字幕留着它进门说的那句（同桌结伴）
+					feed._caption.text = str(v.pair_greet)
+					feed._caption.add_theme_color_override("font_color", Color.WHITE)
+				for i in a.memes.size():
+					if a.memes[i].id == str(v.meme):
+						a.show_detail(i)
+				a._set_tab(int(qt[1]) if qt.size() > 1 else 0)
+				feed.toggle_menu()
+				feed._menu_group = CctvFeed.GROUP_SCHOOL
+				feed._fill_menu()).call_deferred()
 		elif arg == "--hover":
 			_nav._on_hover(_nav.DIRECTIONS[3 if page == 1 else 2], true)
 	if path.is_empty():

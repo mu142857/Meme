@@ -22,11 +22,15 @@ POINTS = os.path.join(HERE, "五官.json")
 SHEET = os.path.join(tempfile.gettempdir(), "五官检查.png")   # 看一眼就扔的检查图，不放进项目
 W, H = 512, 768
 V2 = {"student_%03d" % i for i in range(1, 7)}
+ISLANDS = {"ousikai"}  # 背景没抠干净（四角有半透明的黑块，和人不连着）：入库时把碰到画布边、又不是人身上的块去掉
+SKIP = {"jiulingba"}   # 久玲芭：生成图里还是被打回的全身小人，等 Codex 重画半身像再入库（作者 2026-10-23）
 
 
 def people():
+    known = {p["id"] for p in json.load(open(os.path.join(SRC, "people.json"), encoding="utf-8"))}   # 只要名单上的人（草稿图不进）
     ids = sorted(os.path.basename(f)[:-4] for f in glob.glob(os.path.join(SRC, "*.png"))
                  if "_rain" not in f and "_v2" not in f and "_squat" not in f)   # 嘉豪蹲姿另做
+    ids = [i for i in ids if i in known and i not in SKIP]
     return ids
 
 
@@ -38,6 +42,8 @@ def source(pid, rain):
 ## 自动找不准的，手标（512×768 图上的像素）：眼睛 [x, y]、嘴 [x, y, 宽, 高]（没写嘴的沿用自动找的）。
 ## 口罩挡着的没有嘴。看检查图（入库时打印的路径）发现不对就加在这里。
 MANUAL = {
+    "ousikai": {"eyes": [[215, 205], [300, 190]], "mouth": [272, 252, 70, 30]},           # 新形象（2026-10-23）：笑眯眼、眼镜
+    "gaoxiaoxing": {"eyes": [[257, 157], [335, 177]], "mouth": [280, 233, 70, 25]},       # 新形象（2026-10-23）：歪头、叼烟
     "jiahao_01": {"eyes": [[224, 294], [300, 279]]},
     "jiahao_02": {"eyes": [[214, 282], [294, 268]]},
     "jiahao_03": {"eyes": [[220, 283], [298, 274]]},
@@ -58,6 +64,11 @@ MANUAL = {
     "student_042": {"eyes": None, "mouth": [252, 338, 18, 7]},
     "student_047": {"eyes": [[221, 281], [295, 269]], "mouth": [265, 338, 24, 8]},
     "student_059": {"eyes": [[218, 292], [305, 290]], "mouth": [271, 350, 22, 7]},   # 黑框眼镜被当成了眼睛
+    "gugu_tomori": {"eyes": None, "mouth": [288, 340, 64, 42]},
+    "gugu_admin": {"eyes": None, "mouth": [302, 322, 22, 26]},
+    "zhuangzhuang": {"eyes": None, "mouth": [258, 330, 110, 60]},
+    "laoda": {"eyes": [[246, 135], [309, 130]], "mouth": [286, 210, 30, 14]},
+    "chengjisiji": {"eyes": [[221, 185], [291, 180]], "mouth": [256, 225, 40, 12]},
     "student_057": {"eyes": [[232, 314], [309, 297]], "mouth": [305, 379, 18, 7]},   # 自动找的落在眉毛上
 }
 EYE_R = 10              # 手标的眼睛半径（像素）
@@ -170,6 +181,20 @@ def _wide_points(normal, rain, p):
         m = p["mouth"]
         out["mouth"] = [round((m[0] * W * sc + tx) / rw, 3), round((m[1] * H * sc + ty) / rh, 3), round(m[2] * W * sc / rw, 3), round(m[3] * H * sc / rh, 3)]
     return out
+
+
+def _drop_islands(img):
+    """去掉碰到画布边、又不是人的那些不透明块（Codex 抠图剩下的背景）。人是最大的那块；雨滴不碰边，留着。"""
+    a = np.array(img)
+    lab, n = ndimage.label(a[..., 3] > 16)
+    if n <= 1:
+        return img
+    body = 1 + int(np.argmax(ndimage.sum(np.ones(lab.shape), lab, range(1, n + 1))))
+    edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0, body}
+    near = ndimage.binary_dilation(lab == body, iterations=3)
+    drop = (np.isin(lab, list(edge)) | (a[..., 3] <= 16)) & ~near      # 黑块本身 + 黑块边上那圈几乎透明的
+    a[..., 3][ndimage.binary_dilation(drop, iterations=2) & ~near] = 0
+    return Image.fromarray(a)
 
 
 def _on_gray(im):
@@ -437,6 +462,8 @@ def main():
             if not os.path.exists(src):
                 continue
             img = Image.open(src).convert("RGBA")
+            if pid in ISLANDS:
+                img = _drop_islands(img)
             wide = img.size != (1024, 1536)            # Codex 重画伞时把画布加宽了：按原宽高比缩一半，不硬拉
             img = img.resize((img.width // 2, img.height // 2) if wide else (W, H), Image.LANCZOS)
             if not rain:

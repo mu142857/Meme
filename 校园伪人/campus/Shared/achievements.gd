@@ -1,19 +1,20 @@
 extends Node
 
 ## 自动加载「Achievements」：成就（作者 2026-10-12：来一点成就，配合无尽夜班反复玩）。
-## - LIST：每个成就的 id、名字、怎么拿。图标统一一枚奖章（Art/achieve/，美术/_工具/成就图标.py）。
+## - LIST：每个成就的 id、名字、怎么拿。图标统一一朵小红花（Art/achieve/flower.png，校园伪人/美术/_工具/小红花图标.py；热梗伪人用的是金奖章）。
 ## - 拿到了 → unlock(id)：记进 user://achievements.cfg（跨局保留，被辞退也不清），屏幕顶上滑下来一条「成就解锁」。
 ## - stats：跨局的累计数（一共封存了几个假货、在小铺买了几样、最远到第几天、被辞退几次），也存在同一个文件里。
 ## - 什么时候拿，由各处调 note_*：Night（一晚结束、判一位）、商店（下单）、各个仪器页（测温、扫描、电话、透镜）。
 ## 查看：开始菜单「成就」→ Scenes/achievement_page.gd。以后接 Toy 云存档时把这个文件的内容一起存（见 Toy 手册第四节）。
 
 signal unlocked(id: String)
+signal pass_changed      # 角色特批变了（买下、拿到昵称）：Cloud 跟着存云端
 
 const PATH := "user://achievements.cfg"
 const LIST := [
 	{"id": "tutorial", "name": "入职培训", "desc": "跟着老员工学完教学。"},
 	{"id": "first_night", "name": "第一晚", "desc": "熬过第一个正式值班的晚上。"},
-	{"id": "mumu", "name": "木木的小请求", "desc": "关注木木，让他把键的锁打开。"},
+	{"id": "mumu", "name": "AI 时代的开发者", "desc": "第 5 天，木木被 AI 姐姐们送来上学，还帮你撤了一次警告。"},
 	{"id": "perfect", "name": "火眼金睛", "desc": "一晚全部判对。"},
 	{"id": "perfect3", "name": "一个都跑不了", "desc": "连续三晚全部判对。"},
 	{"id": "week", "name": "一周", "desc": "撑到第 7 天结束。"},
@@ -38,10 +39,8 @@ const LIST := [
 	{"id": "fired", "name": "卷铺盖", "desc": "被校长辞退。"},
 	{"id": "last_chance", "name": "续命", "desc": "警告攒满的那一晚，花钱撤销了一次。"},
 	{"id": "story_main", "name": "学校的秘密", "desc": "读完老员工留下的最后一张便利贴（第 56 天）。"},
-	{"id": "story_niulai", "name": "团聚", "desc": "陪牛来走完它的来访故事。"},
-	{"id": "story_shisan", "name": "站直了", "desc": "陪 14 酱走完她的来访故事。"},
-	{"id": "story_kangaroo", "name": "五星好评", "desc": "陪袋鼠团团送完最后一单。"},
 	{"id": "dayshift", "name": "镀金", "desc": "买下转正通知。最高的成就：两个排行榜上，你的名字是金色的。"},
+	{"id": "mumu_pass", "name": "钦定", "desc": "在小卖部买下「木木新作·角色特批」。下一部游戏里，有一个角色是你的。"},
 ]
 const GOLD := Color8(244, 206, 110)
 const INK := Color(0.9, 0.88, 0.85)
@@ -51,6 +50,10 @@ var got := {}            # id -> true
 ## 调试截图（--shot=）和自动测试（soak）不写存档，免得把测试里拿到的成就混进真存档。
 var persist := not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--shot="))
 var stats := {"sealed": 0, "bought": 0, "best_night": 0, "fired": 0}
+## 小卖部的角色特批（Game.SHOP 的 mumu_pass）：一辈子一张，跨局留着，被辞退也不清，和成就存在一起（本地 + 云端 ACH_KEY）。
+## 空 = 没买过；买过是 {day 第几天买的, date 买入日期, judged, correct 当时一共判了几位、判对几位, name 玩家昵称（拿不到是空）, code 核对编号}。
+## 开发者模式里买的多一个 dev: true：特批函上写「样张」、没有编号，也不存（开发者模式手机上连点版本号就能开）。
+var special_pass := {}
 var _layer: CanvasLayer
 var _queue: Array = []
 var _showing := false
@@ -64,6 +67,7 @@ func _ready() -> void:
 			got[id] = true
 		for k: String in stats.keys():
 			stats[k] = int(cfg.get_value("stats", k, stats[k]))
+		special_pass = _clean_pass(cfg.get_value("pass", "data", {}))
 	_layer = CanvasLayer.new()
 	_layer.layer = 210                    # 在设置菜单之上
 	add_child(_layer)
@@ -95,9 +99,13 @@ func unlock(id: String) -> void:
 		_show_next()
 
 
-## 云存档读回来的那份并进来：成就取并集、累计数取大的。有变化返回 true。
-func merge(ids: Array, st: Dictionary) -> bool:
+## 云存档读回来的那份并进来：成就取并集、累计数取大的；角色特批本地没有就用云端的。有变化返回 true。
+func merge(ids: Array, st: Dictionary, pass_data = null) -> bool:
 	var changed := false
+	var p := _clean_pass(pass_data)
+	if special_pass.is_empty() and not p.is_empty():
+		special_pass = p
+		changed = true
 	for id in ids:
 		if not got.has(str(id)) and not info(str(id)).is_empty():
 			got[str(id)] = true
@@ -118,7 +126,44 @@ func _save() -> void:
 	cfg.set_value("got", "ids", got.keys())
 	for k: String in stats.keys():
 		cfg.set_value("stats", k, stats[k])
+	if not special_pass.is_empty() and not special_pass.get("dev", false):
+		cfg.set_value("pass", "data", special_pass)
 	cfg.save(PATH)
+
+
+## 存档、云存档读回来的特批：类型理一遍（JSON 里数字是小数）；不像样的当没有。
+static func _clean_pass(p) -> Dictionary:
+	if not (p is Dictionary) or int(p.get("day", 0)) <= 0 or str(p.get("code", "")) == "":
+		return {}
+	return {"day": int(p.day), "date": str(p.get("date", "")), "judged": int(p.get("judged", 0)),
+		"correct": int(p.get("correct", 0)), "name": str(p.get("name", "")), "code": str(p.code)}
+
+
+## 特批函上的核对编号：「MC-」+ md5("mucheng|第几天|日期|判了几位|判对几位") 的前 8 位，大写、4 位一组。
+## 作者收到截图，拿函上写的这几样照算一遍（设计/改动清单.md「角色特批」有一行 Python），对得上就是游戏里买的。
+static func pass_code(day: int, date: String, judged: int, correct: int) -> String:
+	var h := ("mucheng|%d|%s|%d|%d" % [day, date, judged, correct]).md5_text().substr(0, 8).to_upper()
+	return "MC-%s-%s" % [h.substr(0, 4), h.substr(4, 4)]
+
+
+## 刚在小卖部买下角色特批：记下这一张（开发者模式里的是样张，不存）。
+func grant_pass() -> void:
+	var date := Time.get_date_string_from_system()
+	special_pass = {"day": Game.night, "date": date, "judged": Game.judged, "correct": Game.correct, "name": "",
+		"code": pass_code(Game.night, date, Game.judged, Game.correct)}
+	if Game.dev:
+		special_pass["dev"] = true
+	_save()
+	pass_changed.emit()
+
+
+## 特批函上的昵称拿到了（Cloud.ask_nickname）：记进去，下次打开还在。
+func set_pass_name(nick: String) -> void:
+	if special_pass.is_empty() or nick == "" or special_pass.get("name", "") == nick:
+		return
+	special_pass["name"] = nick
+	_save()
+	pass_changed.emit()
 
 
 # ---------------------------------------------------------------------------
@@ -208,7 +253,7 @@ func _show_next() -> void:
 	row.add_theme_constant_override("separation", 5)
 	box.add_child(row)
 	var icon := TextureRect.new()
-	icon.texture = load("res://Art/achieve/medal.png")
+	icon.texture = load("res://Art/achieve/flower.png")
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	row.add_child(icon)

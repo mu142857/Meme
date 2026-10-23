@@ -1,0 +1,28 @@
+# 特殊人物文件清单
+
+- [gugu_tomori.png](/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/gugu_tomori.png)
+- [gugu_tomori_rain.png](/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/gugu_tomori_rain.png)
+- [gugu_admin.png](/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/gugu_admin.png)
+- [gugu_admin_rain.png](/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/gugu_admin_rain.png)
+- [kunkun.png](/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/kunkun.png)
+- [kunkun_rain.png](/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/kunkun_rain.png)
+- [zhuangzhuang.png](/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/zhuangzhuang.png)
+- [zhuangzhuang_rain.png](/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/zhuangzhuang_rain.png)
+- [laoda.png](/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/laoda.png)
+- [laoda_rain.png](/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/laoda_rain.png)
+- [chengjisiji.png](/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/chengjisiji.png)
+- [chengjisiji_rain.png](/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/chengjisiji_rain.png)
+- [wangqing.png](/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/wangqing.png)
+- [wangqing_rain.png](/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/wangqing_rain.png)
+- [qianlong.png](/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/qianlong.png)
+- [qianlong_rain.png](/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/qianlong_rain.png)
+- [tianluo.png](/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/tianluo.png)
+- [tianluo_rain.png](/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/tianluo_rain.png)
+- [daoli.png](/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/daoli.png)
+- [daoli_rain.png](/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/daoli_rain.png)
+- [oyeye.png](/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/oyeye.png)
+- [oyeye_rain.png](/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/oyeye_rain.png)
+- [gunmu.png](/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/gunmu.png)
+- [gunmu_rain.png](/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/gunmu_rain.png)
+
+说明：PNG均已保存。五位真人梗已改为一笔鼻子漫画脸。雨版由正常版编辑，但未达到人物逐像素对齐；部分图头顶留白也尚未统一至20%。

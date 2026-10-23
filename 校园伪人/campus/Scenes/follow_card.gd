@@ -1,15 +1,16 @@
 class_name FollowCard
 extends Control
 
-## 关注卡：盖在档案电脑屏幕上（190×194），和开始菜单一个样子。第二晚木木把键锁上以后弹出来。
+## 关注卡：盖在档案电脑屏幕上（190×194），和开始菜单一个样子。
 ## 「去关注」打开作者主页；「我已关注」去查（Game.check_follow），查到了 → followed，卡片自己收起。
-## 没有「返回」「跳过」：不关注，锁就不开。
+## 校园版（作者 2026-10-23）：木木不强制关注，只是请你关注：多一个「下次吧」，点了 → skipped，卡片收起。
 ## 网页上每 2 秒自己查一次（像《不散》的关注卡），玩家去关注完回来，不用再点「我已关注」也会自动放行。
 ## 关注了却一直查不到（玩家反馈 2026-10-13：关注、三连了还是「还没查到关注哦」，Toy 那边可能有延迟）：
 ## 点过「去关注」、过了 ESCAPE_AFTER 秒、「我已关注」又查不到 ESCAPE_MISSES 次，才在最下面出一行淡字
 ## 「关注了还是打不开？点这里」，点了就信他、放行。没点过「去关注」的永远看不到这行（作者：不能变成能跳过关注）。
 
 signal followed
+signal skipped
 
 const FONT: FontFile = preload("res://Shared/PixelFont.ttf")
 const BG := Color8(34, 64, 50)
@@ -46,11 +47,12 @@ func _ready() -> void:
 	bar.size = Vector2(W, 15)
 	bar.use_parent_material = true
 	add_child(bar)
-	_text("木木把键锁上了", 36, WHITE)
+	_text("木木的小请求", 36, WHITE)
 	_text("关注一下作者，", 60, WHITE)
-	_text("锁才会打开。", 78, WHITE)
-	_button("去关注", Rect2(20, 116, (W - 46) * 0.5, 20), _go)
-	_button("我已关注", Rect2(26 + (W - 46) * 0.5, 116, (W - 46) * 0.5, 20), _check)
+	_text("他会很开心。", 78, WHITE)
+	_button("去关注", Rect2(20, 108, (W - 46) * 0.5, 20), _go)
+	_button("我已关注", Rect2(26 + (W - 46) * 0.5, 108, (W - 46) * 0.5, 20), _check)
+	_button("下次吧", Rect2(20, 132, W - 40, 16), _skip)
 	_hint = _text("", 150, DIM)
 	if OS.has_feature("web"):
 		_watch()
@@ -72,6 +74,13 @@ func _watch() -> void:
 		Game.check_follow(func(ok: bool) -> void:
 			if ok and is_inside_tree():
 				_done())
+
+
+func _skip() -> void:
+	skipped.emit()
+	var tw := create_tween()
+	tw.tween_property(self, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(queue_free)
 
 
 func _done() -> void:

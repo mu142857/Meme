@@ -6,6 +6,8 @@ extends ToolPage
 ## 右边：电话本 = 这位来访者档案里的亲友（VisitorGen.contacts_of：名字 + 关系；「（忙音）」「（已注销）」本来就打不通）。
 ## 点一个名字 → 拨号 → 嘟—— → 那头说话（一行一行打出来）→「挂断」。
 ## 真身：亲友说它出门了、去档案馆了；档案写着打不通的，真身打过去就是打不通。
+## 校园版：同学的电话本最后一个是班主任（Shared/school.gd 的 teacher_line）：先报自己教什么科，
+## 再说这个学生今晚该在干什么、是不是请假 / 转学 / 住院了。
 ## 假货看 visitor.call（Shared/anomaly.gd）：home 本尊就在亲友旁边 / stranger 亲友不认识它 /
 ##   answered 打不通的号码有人接了 / date 亲友说的走红时间和档案对不上 / since 亲友说好久没见过它了。
 ## 发现「本尊在家」拿成就 phone_home。
@@ -15,14 +17,7 @@ const OFFSET := Vector2(-80, 0)
 const LINE_W := 172.0
 
 ## 真身的亲友接电话说的话（"亲友 id>来访者 id"）；没写的用 _real_line 的通用说法。
-const REAL := {
-	"niulai_mom>niulai": ["牛来出门了，", "说要去一个能被记住的地方。"],
-	"dingdong>bigdog": ["大狗出门了，", "叫我在家等通知。等通知！"],
-	"bigdog>dingdong": ["（呜……汪。）", "（听起来像在说：叮咚鸡出门了。）"],
-	"nailong_og>nailong": ["我才是奶龙！", "……哦，那个笑的？它刚出门。"],
-	"xiongxiong>shanshen": ["闪身步？刚练完功，", "说去学校一趟。"],
-	"langzi>shanshen": ["它啊，踢完球就走了，", "说去学校。"],
-}
+const REAL := {}
 
 var _handset: TextureRect
 var _wheel: TextureRect
@@ -126,7 +121,7 @@ func _dial(c: Dictionary) -> void:
 		await get_tree().create_timer(0.35).timeout
 		if id != _call_id:
 			return
-	if str(visitor().get("call", {}).get("mode", "")) == "home" and not c.get("dead", false):
+	if str(visitor().get("call", {}).get("mode", "")) == "home" and not c.get("dead", false) and not c.get("teacher", false):
 		Achievements.unlock("phone_home")
 
 
@@ -134,6 +129,8 @@ func _dial(c: Dictionary) -> void:
 func _answer(c: Dictionary, v: Dictionary) -> Array:
 	var name := str(gen.meme_of(v).get("name", _who(v)))
 	var mode := str(v.get("call", {}).get("mode", ""))
+	if c.get("teacher", false):                             # 校园版：班主任（先报自己教什么，再说这个学生今晚该在哪，Shared/school.gd）
+		return School.teacher_line(v, gen)
 	if c.get("dead", false):
 		if mode == "answered":
 			return ["喂？", "……我就是%s本人啊。" % name, "你打这个号干嘛？"]
@@ -142,7 +139,7 @@ func _answer(c: Dictionary, v: Dictionary) -> Array:
 		return ["您拨打的号码已注销。"]
 	match mode:
 		"home":
-			var extra := "（那头有人喊：妈——妈——）" if v.meme == "niulai" else "（那头传来一声：我在这儿呢！）"
+			var extra := "（那头传来一声：我在这儿呢！）"
 			return ["%s？" % name, "它就在我旁边啊，", "刚还跟我说话呢。", extra]
 		"stranger":
 			return ["%s？谁啊？" % name, "不认识。你打错了吧。"]

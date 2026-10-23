@@ -39,6 +39,33 @@ static func _ignore() -> float:
 
 ## 抽今晚的规则。
 static func roll(n: int, gen: VisitorGen) -> Array:
+	var out := _roll(n, gen)
+	var sp := special_rule(VisitorGen.special_of(n))      # 今天的特殊人物改一条规则（校园版，作者 2026-10-23）
+	if not sp.is_empty():
+		out = out.filter(func(r: Dictionary) -> bool: return r.type != sp.type)
+		out.append(sp)
+	return out
+
+
+## 特殊人物来的那天，当晚的一条规则跟着变（快讯里写明）：
+##   kunkun        篮球赛刚散场，大家体温都偏高（temp）
+##   zhuangzhuang  教导主任把门卫室的电话也没收了（no_phone）
+##   laoda         牢大肘击了刷卡机，刷卡记录全乱（no_swipe）
+##   gugu_tomori   来了一只只会说「咕咕嘎嘎」的企鹅（只是预告，问它没用）
+static func special_rule(id: String) -> Dictionary:
+	match id:
+		"kunkun":
+			return {"type": "temp", "d": 1.0, "text": "篮球赛刚散场：今晚来的人体温都比学生卡上高 1.0℃。"}
+		"zhuangzhuang":
+			return {"type": "no_phone", "text": "教导主任查手机，把门卫室的电话也没收了：今晚打不了电话。"}
+		"laoda":
+			return {"type": "no_swipe", "text": "有人肘击了刷卡机：今晚的刷卡记录全乱了，别信。"}
+		"gugu_tomori":
+			return {"type": "notice", "text": "今晚会来一只企鹅。它只会说「咕咕嘎嘎」，问了也白问。"}
+	return {}
+
+
+static func _roll(n: int, gen: VisitorGen) -> Array:
 	var count := count_for(n)
 	if count <= 0:
 		return []
@@ -135,9 +162,9 @@ static func find(t: String, key := "", val = null) -> Dictionary:
 	return {}
 
 
-## 第一条永远是今天的天气（校园版）。
+## 第一条永远是今天的天气（校园版）；特殊日再排在天气前面（Shared/special_day.gd）。
 static func lines() -> Array:
-	return [Weather.bulletin()] + Game.tonight.map(func(r: Dictionary) -> String: return str(r.text))
+	return SpecialDay.bulletin() + [Weather.bulletin()] + Game.tonight.map(func(r: Dictionary) -> String: return str(r.text))
 
 
 ## 某一类今晚该去哪个单元（改道了就是新单元）。
@@ -179,6 +206,10 @@ static func memes_needed() -> Array:
 
 ## 这条怪异今晚算不算数（合法怪异：快讯说了正常的，就不拿它当破绽抽）。
 static func excluded(a: Dictionary, v: Dictionary, unit: String) -> bool:
+	if not find("no_phone").is_empty() and (a.cat in ["关系", "班主任"] or "friends" in a.get("needs", []) or "dead_line" in a.get("needs", [])):
+		return true                                     # 今晚电话被没收了：要打电话才查得出的破绽不出
+	if (not find("no_swipe").is_empty() or Game.special_day == "blackout") and a.has("card"):
+		return true                                     # 今晚刷卡记录乱了：冒用学生卡的破绽不出
 	if a.id == "read_flash" and not find("flash").is_empty():
 		return true
 	if a.id == "lights_flicker" and not find("lights", "unit", unit).is_empty():

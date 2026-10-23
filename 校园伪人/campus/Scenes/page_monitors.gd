@@ -1,6 +1,7 @@
 extends Node2D
 
-## 第一页：两台显示器。左边监控屏（下边框里是对讲机、人脸识别读数、两个旋钮、归档键、封存键），
+## 第一页：两台显示器。左边监控屏（下边框从左到右：对讲机、归档键、人脸识别读数、两个旋钮、封存键；
+## 校园版把归档键挪到了读数窗左边，和封存键分开，免得按错），
 ## 右边档案电脑和主机。图层由 美术/_工具/同步到工程.py 生成在 page_monitors.tscn 里。
 ##
 ## 深夜的光（Main 里的 CanvasModulate 把整个场景压暗）：
@@ -352,10 +353,15 @@ func hold_readout(on: bool, shown := "") -> void:
 	$CCTV/Readout.text = shown if on else _readout_latest
 
 
+## 键的点击范围比画出来的键大一圈（KEY_PAD），手机上好按。校园版两个键已经拉开（绿键在读数窗左边，
+## 美术/_工具/拉开判定键.py），放大一圈也碰不到对讲键和屏幕。
+const KEY_PAD := 3
+
+
 func _key_hit(r: Array, action: Callable) -> void:
 	var c := Control.new()
-	c.position = Vector2(r[0], r[1])
-	c.size = Vector2(r[2] - r[0] + 1, r[3] - r[1] + 1)
+	c.position = Vector2(r[0] - KEY_PAD, r[1] - KEY_PAD)
+	c.size = Vector2(r[2] - r[0] + 1 + KEY_PAD * 2, r[3] - r[1] + 1 + KEY_PAD * 2)
 	c.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	c.gui_input.connect(func(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and keys_enabled:

@@ -14,7 +14,7 @@ OUT="../导出/B站版/meme_bilibili_web"
 ZIP="../导出/B站版/meme_bilibili_web.zip"
 rm -rf "${OUT:?}"
 mkdir -p "$OUT"
-# 分包（Shared/packs.gd、bilibili/分包.py）：主包不带背景音乐、梗图最长边 512；音乐包、高清梗图包另外放在旁边，
+# 分包（Shared/packs.gd、bilibili/分包.py）：主包不带背景音乐、梗图最长边 512（同学立绘按流畅模式画面上的大小，约 416，见 压缩梗图.py）；音乐包、高清梗图包另外放在旁边，
 # 游戏里按需下载（音乐进游戏后在后台下，高清图选了「清晰」才下）。
 python3 bilibili/分包.py presets
 # 照片一类的图（梗图、写真）改成有损 WebP 导入：先导入一遍（新加的图生成 .import），改设置，再导入一遍

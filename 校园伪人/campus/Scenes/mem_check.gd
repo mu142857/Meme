@@ -51,7 +51,7 @@ func _ready() -> void:
 			Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT),
 			Performance.get_monitor(Performance.OBJECT_COUNT)])
 	var held := []                                       # 最后还留在内存里的梗图（有人抓着没放）
-	for dir in ["res://Art/memes/", "res://Art/memes/swap/", "res://Art/feed/", "res://Art/memes/shanshen_loop/"]:
+	for dir in ["res://Art/memes/", "res://Art/memes/people/", "res://Art/feed/"]:
 		for f in DirAccess.get_files_at(dir):
 			var path: String = dir + f.trim_suffix(".import")
 			if path.ends_with(".png") and ResourceLoader.has_cached(path) and not path.get_file() in held:

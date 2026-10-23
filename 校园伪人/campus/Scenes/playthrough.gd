@@ -114,13 +114,18 @@ func _process(_d: float) -> void:
 		await _do_tutorial(main)
 		_busy = false
 		return
-	var fc := _find(main, "FollowCard")            # 第二晚木木的关注卡：点「我已关注」（不在网页上直接算关注了）
+	var fc := _find(main, "FollowCard")            # 第 5 天木木的关注卡：一半点「我已关注」（不在网页上直接算关注了），一半点「下次吧」
 	if fc != null and fc.has_method("_check"):
 		phase = "关注卡"
 		_busy = true
 		await _wait(1.0)
 		if is_instance_valid(fc):
-			fc._check()
+			var skip := randf() < 0.5 or "--skip-follow" in OS.get_cmdline_user_args()
+			print("bot: 关注卡点了「%s」" % ("下次吧" if skip else "我已关注"))
+			if skip:
+				fc._skip()
+			else:
+				fc._check()
 		await _wait(2.0)
 		_busy = false
 		return

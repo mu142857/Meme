@@ -17,7 +17,7 @@ def files(pattern, exts):
 
 
 # 主包不带的：背景音乐（另外下载），还有只在电脑上用的测试工具（机器人试玩、各种检查、怪异总览、测试小人）。
-# Data/test_visitors.json 教学关要用，不能排除。
+# Data/test_visitors.json 只有调试场景 Scenes/test.tscn 用（校园版教学关不用了），留着也很小。
 EXCLUDE = ['Audio/music/*', 'Scenes/playthrough.*', 'Scenes/soak.*', 'Scenes/*_check.*', 'Scenes/anomaly_gallery.*',
 	'Scenes/test.*', 'Art/test/*', 'Data/test_dummy.json']
 

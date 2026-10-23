@@ -117,7 +117,52 @@ func show_form(f: Dictionary) -> void:
 		sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if f.has("slip"):
 		_slip(f.slip, at + Vector2(paper.size.x + 6, 22))
+	if f.has("exam"):                             # 特殊日「月考」：请假条左边夹着准考证
+		_exam_card(f.exam, at + Vector2(-4, 30))
 	_pop_in()
+
+
+## 月考准考证（Shared/special_day.gd）：浅黄卡片，上面一条「准考证」，左边照片，右边姓名、考号、考场、座位。右上角对齐 right_top。
+const EXAM_PAPER := Color8(236, 226, 186)
+const EXAM_BAND := Color8(178, 62, 56)
+
+
+func _exam_card(e: Dictionary, right_top: Vector2) -> void:
+	var card := Control.new()
+	card.size = Vector2(156, 96)
+	card.position = (right_top - Vector2(card.size.x, 0)).floor()
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.draw.connect(func() -> void:
+		card.draw_rect(Rect2(Vector2.ZERO, card.size), EXAM_PAPER)
+		card.draw_rect(Rect2(0, card.size.y - 3, card.size.x, 3), EXAM_PAPER.darkened(0.15))
+		card.draw_rect(Rect2(0, 0, card.size.x, 18), EXAM_BAND)
+		card.draw_rect(Rect2(5, 24, 40, 52), Color8(92, 150, 214)))      # 证件照蓝底
+	_form.add_child(card)
+	var head := _plain("木城一中 月考准考证")
+	head.add_theme_color_override("font_color", Color8(246, 238, 220))
+	head.position = Vector2(5, 0)
+	card.add_child(head)
+	if str(e.get("photo", "")) != "":
+		var ph := TextureRect.new()
+		ph.texture = load(str(e.photo))
+		ph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ph.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		ph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ph.position = Vector2(6, 25)
+		ph.size = Vector2(38, 50)
+		card.add_child(ph)
+	var rows := ["姓名 " + str(e.get("name", "")), "考号 " + str(e.get("no", "")), "考场 " + str(e.get("room", "")).get_slice(" ", 0), "座位 %s 号" % str(e.get("seat", ""))]
+	for i in rows.size():
+		var l := _plain(rows[i])
+		l.position = Vector2(50, 22 + i * 17)
+		card.add_child(l)
+	var clip := ColorRect.new()                      # 夹子：压在准考证右上角、伸到请假条上
+	clip.color = SLIP_COLORS[1]
+	clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clip.position = card.position + Vector2(card.size.x - 12, -2)
+	clip.size = Vector2(22, 5)
+	_form.add_child(clip)
 
 
 ## 申请单右边别着的附条（真身写明「看着不对」的理由；假货的附条可能作假）：浅蓝小纸条，上沿一条回形针色的夹子，一行一句。
@@ -459,7 +504,7 @@ func show_timetable(t: Dictionary) -> void:
 	box.add_child(grid)
 	for h: String in ["", "高一", "高二", "高三"]:
 		grid.add_child(_plain(h))
-	for i in 8:
+	for i in 9:                                         # 9 班只有高三有
 		grid.add_child(_plain("%d 班" % (i + 1)))
 		for g: String in ["高一", "高二", "高三"]:
 			var row: Array = t.get(g, [])

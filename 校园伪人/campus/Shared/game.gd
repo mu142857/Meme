@@ -50,12 +50,21 @@ const SHOP := [
 	{"id": "melon", "name": "保熟的瓜", "price": 15, "keep": true, "max": 0, "gold": 20, "desc": "瓜皮和瓜粒子是金子做的。"},
 	{"id": "nailong_photo", "name": "奶龙写真", "price": 23, "keep": true, "max": 1, "desc": "限定版。照片有点糊。挂在仪器页墙上，点开看。"},
 	{"id": "dayshift", "name": "转正通知", "price": 200, "keep": true, "max": 1, "desc": "门卫转事业编，校长签了字，生效日期那栏空着。买下来，两个排行榜上你的名字镀金。"},
+	# 角色特批（作者 2026-10-23）：买了就能在木木的下一部游戏里设计一个角色。真兑现，所以一辈子只能买一次（跨局，
+	# 记在 Achievements.special_pass，被辞退也不清），买下弹一张特批函（Scenes/pass_letter.gd），截图私信木木。
+	# 666：判对 9 成、不怎么花钱，大约第 45～50 天攒够；边攒边买道具的要到 55～60 天（设计/改动清单.md）。
+	{"id": "mumu_pass", "name": "木木新作·角色特批", "price": 666, "keep": true, "max": 1, "desc": "木木的下一部游戏里，有一个角色由你设计。买下发特批函，截图私信木木。一辈子只批一次。"},
 ]
 
 var night := 1
 var coins := 0
 var swipes := {}        # 校园版：今晚已经刷卡进过校的（学生卡 id -> "21:43"），学生卡「数值」页显示（VisitorGen.night 每晚生成）
-var timetable := {}     # 校园版：今晚各班的安排（"高一"/"高二"/"高三" -> 8 个班的安排），第二页夹子上的「今晚安排表」
+var timetable := {}     # 校园版：今晚各班的安排（"高一"/"高二"/"高三" -> 每个班的安排，高三 9 个班），第二页夹子上的「今晚安排表」
+var lessons := {}       # 校园版：今天各班的课（"高一" -> 每个班 8 个字「语数英物化生体史」），学生卡「备注」页（Shared/school.gd）
+var cases := {}         # 校园版：今晚班主任知道的事（学生卡 id -> {kind: transfer/sick/hospital/moved, item}），Shared/school.gd
+var special_day := ""    # 校园版：今天的特殊日（blackout / sports / exam，Shared/special_day.gd），Night.start 定
+var sports := {}         # 校园版：运动会那天各同学报的项目和号码布（学生卡 id -> {event, bib}）
+var calls: Array = []   # 校园版：今晚班主任打来的电话（{before, meme, lines, short}），Night 在 before 那位来之前响
 var buffs := {}          # 这一晚生效的道具：id -> 还剩几次（假证件、赦免令）/ true（测谎、外貌检测）
 var bought := {}         # 商店里买了、等下一晚生效的
 var owned := {}          # 买下的收藏品（瓜、奶龙写真、白班调令）：id -> 几个。一局里一直留着
@@ -96,9 +105,8 @@ func set_night(n: int) -> void:
 
 
 ## 一晚来几位：第 1～7 天 5 位，第 8～14 天 6 位，15～21 天 7 位，22～28 天 8 位，之后 9 位（梗一共就这么多）。
+## 校园版（作者 2026-10-23）：每天 6 位，前面随机、最后一位固定的特殊人物；第一轮以后慢慢多。
 static func visitors_for(n: int) -> int:
-	if n <= 7:
-		return 5
 	if n <= CYCLE:
 		return 6
 	return mini(9, 7 + (n - CYCLE - 1) / 7)

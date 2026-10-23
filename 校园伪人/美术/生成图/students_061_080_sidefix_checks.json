@@ -1,0 +1,806 @@
+{
+  "repaired": [
+    {
+      "id": "student_061",
+      "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-135f4776-70a4-4a6c-8942-9db23eae0e5d.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "bbox_alpha64": [
+        150,
+        307,
+        1361,
+        1536
+      ]
+    },
+    {
+      "id": "student_061_rain",
+      "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-9b3fd1f3-ef96-4e62-9d25-5ebca091be96.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "bbox_alpha64": [
+        155,
+        307,
+        1378,
+        1536
+      ]
+    },
+    {
+      "id": "student_063",
+      "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-0d0474be-669d-4d38-8fa9-c730ed0bcfe3.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "bbox_alpha64": [
+        260,
+        307,
+        1299,
+        1536
+      ]
+    },
+    {
+      "id": "student_065",
+      "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-1f4357f1-7513-4f4f-8656-2ae2b77061f2.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "bbox_alpha64": [
+        345,
+        307,
+        1215,
+        1536
+      ]
+    },
+    {
+      "id": "student_065_rain",
+      "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-9311baad-b6a8-45c4-bbb3-f06109e08722.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "bbox_alpha64": [
+        311,
+        307,
+        1247,
+        1536
+      ]
+    },
+    {
+      "id": "student_067",
+      "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-0415aca9-ed82-4001-8e6e-4a1c4ae58726.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "bbox_alpha64": [
+        335,
+        306,
+        1207,
+        1536
+      ]
+    },
+    {
+      "id": "student_067_rain",
+      "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-035433ec-6b99-4091-8a12-5bc6f8064b80.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "bbox_alpha64": [
+        272,
+        307,
+        1252,
+        1536
+      ]
+    },
+    {
+      "id": "student_069",
+      "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-5ca5cf81-c25b-4c9f-af98-629b7bddc319.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "bbox_alpha64": [
+        196,
+        308,
+        1338,
+        1536
+      ]
+    },
+    {
+      "id": "student_071",
+      "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-f31d160e-066a-45ab-8846-345fa98bc2ef.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "bbox_alpha64": [
+        168,
+        306,
+        1378,
+        1536
+      ]
+    },
+    {
+      "id": "student_071_rain",
+      "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-3af3bdc1-b9d7-4837-be00-37e26b279c3e.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "bbox_alpha64": [
+        231,
+        306,
+        1332,
+        1536
+      ]
+    },
+    {
+      "id": "student_073",
+      "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-c77feb57-0b26-4e13-b97a-0f760b060c03.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "bbox_alpha64": [
+        187,
+        307,
+        1371,
+        1536
+      ]
+    },
+    {
+      "id": "student_073_rain",
+      "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-d9e16b5b-73ff-46a4-acea-cba34195637e.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "bbox_alpha64": [
+        268,
+        307,
+        1272,
+        1536
+      ]
+    },
+    {
+      "id": "student_074",
+      "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-b72323d5-ee6f-4e30-8722-c986a4f4912d.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "bbox_alpha64": [
+        258,
+        307,
+        1354,
+        1536
+      ]
+    },
+    {
+      "id": "student_074_rain",
+      "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-e5e231a3-17c4-47b9-ab88-616004ba04c1.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "bbox_alpha64": [
+        272,
+        308,
+        1288,
+        1536
+      ]
+    },
+    {
+      "id": "student_076",
+      "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-673ac648-5efc-4632-9f66-3fd262e2926f.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "bbox_alpha64": [
+        299,
+        307,
+        1243,
+        1536
+      ]
+    },
+    {
+      "id": "student_076_rain",
+      "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-4adb2e6f-a9d2-4283-9cfb-5b9fca49a925.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "bbox_alpha64": [
+        322,
+        307,
+        1228,
+        1536
+      ]
+    },
+    {
+      "id": "student_077_rain",
+      "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-c07863dd-9fe2-44fd-bcd1-079ea3b37c03.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "bbox_alpha64": [
+        345,
+        307,
+        1236,
+        1536
+      ]
+    },
+    {
+      "id": "student_078",
+      "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-e3c96689-8c50-49ea-a655-79e8e6f6434b.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "bbox_alpha64": [
+        240,
+        307,
+        1318,
+        1536
+      ]
+    },
+    {
+      "id": "student_079",
+      "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-dba53c33-614d-4f29-8dc6-3570815295f7.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "bbox_alpha64": [
+        352,
+        307,
+        1206,
+        1536
+      ]
+    },
+    {
+      "id": "student_079_rain",
+      "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-77d70fc8-4f53-4580-982c-72233a599376.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "bbox_alpha64": [
+        319,
+        307,
+        1244,
+        1536
+      ]
+    },
+    {
+      "id": "student_080",
+      "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-74533b9a-bf7d-45ec-b364-df6ce71233bb.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "bbox_alpha64": [
+        200,
+        307,
+        1359,
+        1536
+      ]
+    },
+    {
+      "id": "student_080_rain",
+      "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-d147d962-433e-4cd9-979d-3784934cbfb1.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "bbox_alpha64": [
+        199,
+        307,
+        1338,
+        1536
+      ]
+    }
+  ],
+  "all_files": [
+    {
+      "id": "student_061",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_061_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_062",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_062_rain",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_063",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_063_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_064",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_064_rain",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_065",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_065_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_066",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_066_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_067",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_067_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_068",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_068_rain",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_069",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_069_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_070",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_070_rain",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_071",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_071_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_072",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_072_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_073",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_073_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_074",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_074_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_075",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_075_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_076",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_076_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_077",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_077_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_078",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_078_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_079",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_079_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_080",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_080_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "linmumu",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    }
+  ]
+}

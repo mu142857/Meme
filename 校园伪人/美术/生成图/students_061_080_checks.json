@@ -1,0 +1,497 @@
+{
+  "files": [
+    {
+      "id": "student_061",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_061_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_062",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_062_rain",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_063",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_063_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_064",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_064_rain",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_065",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_065_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_066",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_066_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_067",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_067_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_068",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_068_rain",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_069",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_069_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_070",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_070_rain",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_071",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_071_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_072",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_072_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_073",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_073_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_074",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_074_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_075",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_075_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_076",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_076_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_077",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_077_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_078",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_078_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_079",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_079_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_080",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "student_080_rain",
+      "size": [
+        1536,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "side_edge_pixels": 0
+    },
+    {
+      "id": "linmumu",
+      "size": [
+        1024,
+        1536
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "side_edge_pixels": 0
+    }
+  ],
+  "latest_revision": "side-silhouette repair"
+}

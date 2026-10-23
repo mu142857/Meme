@@ -1,0 +1,347 @@
+[
+  {
+    "id": "student_061",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色寸头",
+    "uniform": "蓝白",
+    "extras": [
+      "篮球"
+    ],
+    "rain": "透明雨衣",
+    "design": "高壮篮球体育生，晒黑的方脸，粗浓平眉、单眼皮，小眼睛睁开，憨厚闭嘴笑，宽肩厚脖子，篮球夹在腰侧",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-c57b95ab-4c74-4c03-8e73-e642be22b2f8.png"
+  },
+  {
+    "id": "student_062",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色齐耳短发",
+    "uniform": "红白",
+    "extras": [
+      "练习册"
+    ],
+    "rain": "拉起外套帽子",
+    "design": "很矮显小，圆脸，短齐耳发带小参差刘海，睁大圆眼认真皱眉，抱着练习册",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-a5e4431e-b726-4a47-8d96-819058714cc4.png"
+  },
+  {
+    "id": "student_063",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色板寸",
+    "uniform": "红白",
+    "extras": [
+      "书包"
+    ],
+    "rain": "撑伞",
+    "design": "胖胖圆脸、双下巴，板寸头很平，淡雀斑，小单眼皮，偷笑，厚嘴唇但简笔嘴",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-a99ef891-660c-473c-b135-9bede7a5c120.png"
+  },
+  {
+    "id": "student_064",
+    "type": "学生",
+    "gender": "女",
+    "hair": "深棕色高马尾",
+    "uniform": "蓝白",
+    "extras": [
+      "羽毛球拍"
+    ],
+    "rain": "透明雨衣",
+    "design": "高壮结实运动女生，方下颌，粗眉，晒黑肤色，高马尾，精神严肃，手持羽毛球拍在腰侧",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-44ca10f7-dab7-4231-a78f-325e96e64b11.png"
+  },
+  {
+    "id": "student_065",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色三七分短发",
+    "uniform": "蓝白",
+    "extras": [
+      "眼镜"
+    ],
+    "rain": "拉起外套帽子",
+    "design": "瘦高窄肩很长的脸，三七分贴顺短发，细矩形眼镜，困得快打哈欠却嘴仅微开，眼睛清楚可见",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-2799ba63-0e48-4237-84bc-3820dcf79706.png"
+  },
+  {
+    "id": "student_066",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色低马尾",
+    "uniform": "红白",
+    "extras": [
+      "保温杯"
+    ],
+    "rain": "撑伞",
+    "design": "胖圆脸女生，宽脸颊，小塌鼻仅一短笔，低马尾，稀薄八字刘海，温柔憨笑，双手捧保温杯",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-f92a3a48-336e-4080-8af9-d5d610c6495c.png"
+  },
+  {
+    "id": "student_067",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色锅盖头",
+    "uniform": "红白",
+    "extras": [
+      "饭卡"
+    ],
+    "rain": "透明雨衣",
+    "design": "矮小显稚嫩，锅盖头且额头露出眼睛，尖小下巴，大眼睛走神发呆，一张饭卡捏在腰边",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-1acb4c42-a572-40d7-8567-1200b4b70fb6.png"
+  },
+  {
+    "id": "student_068",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色双麻花辫",
+    "uniform": "蓝白",
+    "extras": [
+      "书包"
+    ],
+    "rain": "拉起外套帽子",
+    "design": "瘦高长脸，下颌尖，双麻花辫、分开的薄刘海，鼻梁上几粒雀斑，睁眼抿嘴偷笑",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-e24bc8c6-b588-4c8a-bcf3-b68159e2def4.png"
+  },
+  {
+    "id": "student_069",
+    "type": "学生",
+    "gender": "男",
+    "hair": "深棕色自然卷短发",
+    "uniform": "蓝白",
+    "extras": [
+      "创可贴"
+    ],
+    "rain": "撑伞",
+    "design": "很高很壮，宽方脸，自然小卷黑棕发，浓眉，额头小创可贴，严肃认真，粗大手放在身体下方",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-d0e92c69-8164-4e1b-a356-6caea7167471.png"
+  },
+  {
+    "id": "student_070",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色丸子头",
+    "uniform": "红白",
+    "extras": [
+      "练习册"
+    ],
+    "rain": "透明雨衣",
+    "design": "小个子窄肩，娇小瓜子脸，高丸子头加碎刘海，睫毛简单，眉间轻皱，抱一本合起的练习册",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-16471801-23bb-410d-9694-c9e4c362b283.png"
+  },
+  {
+    "id": "linmumu",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-8f60251c-356b-469d-b436-6b5409544b33.png"
+  },
+  {
+    "id": "student_071",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色短碎发",
+    "uniform": "红白",
+    "extras": [
+      "保温杯"
+    ],
+    "rain": "拉起外套帽子",
+    "design": "胖胖宽圆脸，短碎发且发际线高，脸上少量青春痘，目光友善，闭嘴但上唇凸一点显出大门牙，不露牙，单手拿保温杯",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-b1be818f-d49b-404e-ad4e-a46c1acaa09a.png"
+  },
+  {
+    "id": "student_072",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色齐刘海短波波头",
+    "uniform": "蓝白",
+    "extras": [
+      "眼镜"
+    ],
+    "rain": "撑伞",
+    "design": "瘦高很长鹅蛋脸，齐刘海在眉毛上方，齐下巴短波波头，圆框眼镜，眼睛疲倦但露全，困倦嘴微开",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-995ca7a8-9173-4935-a659-21b12898cf98.png"
+  },
+  {
+    "id": "student_073",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色短平头",
+    "uniform": "蓝白",
+    "extras": [
+      "书包"
+    ],
+    "rain": "透明雨衣",
+    "design": "第四位很短平头，普通身高偏敦实，方脸宽下巴，晒黑，眉毛粗而一高一低，咧嘴微笑不露牙，单眼皮",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-442934ed-551f-4f60-a265-4ef924a627c5.png"
+  },
+  {
+    "id": "student_074",
+    "type": "学生",
+    "gender": "女",
+    "hair": "深棕色侧分低丸子头",
+    "uniform": "红白",
+    "extras": [
+      "饭卡"
+    ],
+    "rain": "拉起外套帽子",
+    "design": "宽圆脸微胖女生，侧分低丸子，嘴角憋笑，厚眉圆眼，脸颊少量淡雀斑，举饭卡在胸前",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-57d6e5c3-9ec7-4a1c-9314-14033d024807.png"
+  },
+  {
+    "id": "student_075",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色中分短直发",
+    "uniform": "红白",
+    "extras": [
+      "练习册"
+    ],
+    "rain": "撑伞",
+    "design": "瘦高长脸非常窄的肩，中分短直发不遮眼，额头青春痘，认真抿嘴，双臂夹着练习册在腹前",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-aea511e9-1feb-4344-95d5-91795ad05d99.png"
+  },
+  {
+    "id": "student_076",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色高马尾八字刘海",
+    "uniform": "蓝白",
+    "extras": [
+      "书包"
+    ],
+    "rain": "透明雨衣",
+    "design": "高挑结实长方脸女生，浓密高马尾、短八字刘海，晒黑，目光坚定，嘴角一边微扬",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-808d50f0-4221-4de8-9ad8-3c24ad3730e4.png"
+  },
+  {
+    "id": "student_077",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色斜刘海短发",
+    "uniform": "蓝白",
+    "extras": [
+      "牙套"
+    ],
+    "rain": "拉起外套帽子",
+    "design": "小个子显小男生，圆脸大门牙与细牙套微微露出但不夸张，短斜刘海，圆睁眼睛，羞涩笑，鼻子只有一点",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-e859d70c-b5d6-428e-88b0-a54f63d99a9a.png"
+  },
+  {
+    "id": "student_078",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色低双马尾",
+    "uniform": "红白",
+    "extras": [
+      "创可贴"
+    ],
+    "rain": "撑伞",
+    "design": "普通身高丰满鹅蛋脸，低双马尾靠颈侧，短散刘海，左脸小创可贴，嘴微噘皱眉、睁眼看镜头",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-1dbd2c1b-42e6-4f9c-b9aa-be3dc1844540.png"
+  },
+  {
+    "id": "student_079",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色向前梳短发",
+    "uniform": "红白",
+    "extras": [
+      "眼镜",
+      "书包"
+    ],
+    "rain": "透明雨衣",
+    "design": "中等偏高，窄瓜子脸、尖下巴，短发前梳但眉眼全露，厚黑方框眼镜，脸颊稀疏雀斑，沉思发呆",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-bf3ae88e-ca2e-466e-9a0e-b8520e6ede19.png"
+  },
+  {
+    "id": "student_080",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色短自然卷",
+    "uniform": "蓝白",
+    "extras": [
+      "保温杯"
+    ],
+    "rain": "拉起外套帽子",
+    "design": "胖胖方圆脸，齐耳自然卷黑发、短稀刘海，厚眉单眼皮，开朗闭嘴憨笑，握住保温杯",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-ff436ca5-0a86-4329-af9d-69a34f732158.png"
+  },
+  {
+    "id": "student_061_rain",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-61e39610-8f02-404b-a9f8-3ea57fc1b15f.png"
+  },
+  {
+    "id": "student_062_rain",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-ee1ea747-46e9-47c4-a702-f515cc443e85.png"
+  },
+  {
+    "id": "student_063_rain",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-6cc9ef61-3837-4d62-bb94-f797dfeb49e8.png"
+  },
+  {
+    "id": "student_064_rain",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-9f08d393-32b4-4ff3-b284-6c16d820a3f4.png"
+  },
+  {
+    "id": "student_065_rain",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-a939d275-422e-42b4-9a72-fa9caa59e847.png"
+  },
+  {
+    "id": "student_066_rain",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-c9919abc-c414-4ecb-bb28-dcc00c3ca6d9.png"
+  },
+  {
+    "id": "student_067_rain",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-108a709e-9179-40c9-ab9e-216fea014511.png"
+  },
+  {
+    "id": "student_068_rain",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-7512a901-af9d-4298-864f-1f0389e1ba10.png"
+  },
+  {
+    "id": "student_069_rain",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-350c9f8e-dcff-4de6-97de-c414525ce4d4.png"
+  },
+  {
+    "id": "student_070_rain",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-414dc0e4-af12-4cb0-840b-2e878d96e6af.png"
+  },
+  {
+    "id": "student_071_rain",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-dc4d10c3-1fa1-44e6-81da-62f0d43fd017.png"
+  },
+  {
+    "id": "student_072_rain",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-f86644a3-e701-46de-b02b-4aa5415d7b62.png"
+  },
+  {
+    "id": "student_073_rain",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-6baa3fd0-f682-45de-b049-94d0fe991809.png"
+  },
+  {
+    "id": "student_074_rain",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-3d10b986-1f28-4abe-8d84-409c7a3ebde6.png"
+  },
+  {
+    "id": "student_075_rain",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-436f8d6b-982c-4ab2-84ac-ca9e33f9d4f7.png"
+  },
+  {
+    "id": "student_076_rain",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-ae8b8a45-03f2-4c94-95f6-c9361e3a7e8f.png"
+  },
+  {
+    "id": "student_077_rain",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-57c54737-b653-497a-b1aa-4d72e6cfe0bb.png"
+  },
+  {
+    "id": "student_078_rain",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-ec41b60b-1673-4878-95c2-7f3c6c932e3f.png"
+  },
+  {
+    "id": "student_079_rain",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-72eedc82-587c-455b-82dc-540baad69826.png"
+  },
+  {
+    "id": "student_080_rain",
+    "source": "/Users/jiamulin/.codex/generated_images/01a13cf9-d686-7222-abed-eb0ec6f0eb66/exec-f081199e-64a4-4977-a44f-b04feb20c9fb.png"
+  }
+]
