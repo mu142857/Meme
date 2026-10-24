@@ -283,7 +283,7 @@ func _do_shop(shop: Node) -> void:
 			dayshift = true
 		var before := Game.coins
 		shop._buy(it)
-		if Game.coins != before or it.id == "melon":
+		if Game.coins != before or it.id == "icetea":
 			bought[it.id] = int(bought.get(it.id, 0)) + 1
 		await _wait(0.3)
 	shop._pick = "下一天" if randf() < 0.7 else "返回"

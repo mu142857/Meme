@@ -579,7 +579,8 @@ func _text(s: String, glyph_top: Vector2, color: Color) -> Label:
 	return l
 
 
-## 第二页墙上的奶龙写真（商店收藏品）：一张白边相片，里面是高清的写真大图（Art/shop/nailong_photo.png，821×1000，作者给的图）。
+## 第二页墙上的嘉豪签名照（小卖部收藏品）：一张白边相片，里面是高清的签名照（Art/shop/jiahao_photo.png，
+## 校园伪人/美术/_工具/小卖部图标.py 用嘉豪的立绘拼的：教室后墙、人、金色签名）。
 const PINUP_SIZE := Vector2(188, 229)
 
 
@@ -593,7 +594,7 @@ func show_pinup() -> void:
 	frame.add_theme_stylebox_override("panel", fs)
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var pic := TextureRect.new()
-	pic.texture = load("res://Art/shop/nailong_photo.png")   # 用到才读（preload 会从开机起一直占着内存）
+	pic.texture = load("res://Art/shop/jiahao_photo.png")   # 用到才读（preload 会从开机起一直占着内存）
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_SCALE
 	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR

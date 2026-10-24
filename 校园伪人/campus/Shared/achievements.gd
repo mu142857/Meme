@@ -3,8 +3,8 @@ extends Node
 ## 自动加载「Achievements」：成就（作者 2026-10-12：来一点成就，配合无尽夜班反复玩）。
 ## - LIST：每个成就的 id、名字、怎么拿。图标统一一朵小红花（Art/achieve/flower.png，校园伪人/美术/_工具/小红花图标.py；热梗伪人用的是金奖章）。
 ## - 拿到了 → unlock(id)：记进 user://achievements.cfg（跨局保留，被辞退也不清），屏幕顶上滑下来一条「成就解锁」。
-## - stats：跨局的累计数（一共封存了几个假货、在小铺买了几样、最远到第几天、被辞退几次），也存在同一个文件里。
-## - 什么时候拿，由各处调 note_*：Night（一晚结束、判一位）、商店（下单）、各个仪器页（测温、扫描、电话、透镜）。
+## - stats：跨局的累计数（一共封存了几个假货、在小卖部买了几样、最远到第几天、被辞退几次），也存在同一个文件里。
+## - 什么时候拿，由各处调 note_*：Night（一晚结束、判一位）、小卖部（下单）、各个仪器页（测温、扫描、电话、透镜）。
 ## 查看：开始菜单「成就」→ Scenes/achievement_page.gd。以后接 Toy 云存档时把这个文件的内容一起存（见 Toy 手册第四节）。
 
 signal unlocked(id: String)
@@ -12,35 +12,48 @@ signal pass_changed      # 角色特批变了（买下、拿到昵称）：Cloud
 
 const PATH := "user://achievements.cfg"
 const LIST := [
-	{"id": "tutorial", "name": "入职培训", "desc": "跟着老员工学完教学。"},
-	{"id": "first_night", "name": "第一晚", "desc": "熬过第一个正式值班的晚上。"},
+	{"id": "tutorial", "name": "军训结束", "desc": "跟着老员工学完教学。"},
+	{"id": "first_night", "name": "第一节晚自习", "desc": "熬过第一个正式值班的晚上。"},
 	{"id": "mumu", "name": "AI 时代的开发者", "desc": "第 5 天，木木被 AI 姐姐们送来上学，还帮你撤了一次警告。"},
-	{"id": "perfect", "name": "火眼金睛", "desc": "一晚全部判对。"},
-	{"id": "perfect3", "name": "一个都跑不了", "desc": "连续三晚全部判对。"},
-	{"id": "week", "name": "一周", "desc": "撑到第 7 天结束。"},
-	{"id": "cycle1", "name": "两周考核", "desc": "撑过第一轮（14 天）。"},
-	{"id": "cycle2", "name": "值班老手", "desc": "撑过第二轮（28 天）。"},
-	{"id": "cycle4", "name": "门卫之神", "desc": "撑过第四轮（56 天）。"},
-	{"id": "seal10", "name": "拦下十个", "desc": "一共拦下 10 个假货。"},
-	{"id": "seal100", "name": "一百个伪人", "desc": "一共拦下 100 个假货。"},
-	{"id": "thermo", "name": "量一量", "desc": "用测温枪测过的假货，被你拦下了。"},
-	{"id": "scanner", "name": "读心", "desc": "用情绪扫描仪扫过的假货，被你拦下了。"},
-	{"id": "phone_home", "name": "本尊在家", "desc": "打电话发现本尊就在亲友身边。"},
-	{"id": "lens", "name": "原形毕露", "desc": "用原图透镜照出一个假货的真身。"},
-	{"id": "buy1", "name": "第一单", "desc": "在校门口小卖部下第一单。"},
-	{"id": "buy10", "name": "剁手", "desc": "在校门口小卖部一共买 10 样。"},
-	{"id": "melon", "name": "保熟吗", "desc": "买个瓜，发现瓜粒子真是金子做的。"},
-	{"id": "melon_raw", "name": "生瓜蛋子", "desc": "又买了一个瓜，这回是生的。"},
-	{"id": "nailong_photo", "name": "真香", "desc": "买下奶龙写真。"},
-	{"id": "rich", "name": "小金库", "desc": "手里攒到 40 枚硬币。"},
-	{"id": "close", "name": "悬崖边上", "desc": "校长警告只差一次的时候，又撑过一晚。"},
-	{"id": "wrong3", "name": "宁可错杀", "desc": "一晚拦错 3 个真人。"},
-	{"id": "miss3", "name": "睁一只眼", "desc": "一晚放走 3 个假货。"},
-	{"id": "fired", "name": "卷铺盖", "desc": "被校长辞退。"},
-	{"id": "last_chance", "name": "续命", "desc": "警告攒满的那一晚，花钱撤销了一次。"},
+	{"id": "perfect", "name": "一百分", "desc": "一晚全部判对。"},
+	{"id": "perfect3", "name": "学霸", "desc": "连续三晚全部判对。"},
+	{"id": "week", "name": "全勤一周", "desc": "撑到第 7 天结束。"},
+	{"id": "cycle1", "name": "期中考试", "desc": "撑过第一轮（14 天）。"},
+	{"id": "cycle2", "name": "期末考试", "desc": "撑过第二轮（28 天）。"},
+	{"id": "cycle4", "name": "校史留名", "desc": "撑过第四轮（56 天）。"},
+	{"id": "seal10", "name": "一个小组", "desc": "一共拦下 10 个假货，够凑一个学习小组。"},
+	{"id": "seal100", "name": "两个班的伪人", "desc": "一共拦下 100 个假货，够坐满两间教室。"},
+	{"id": "thermo", "name": "多喝热水", "desc": "用测温枪测过的假货，被你拦下了。"},
+	{"id": "scanner", "name": "心理委员", "desc": "用情绪扫描仪扫过的假货，被你拦下了。"},
+	{"id": "phone_home", "name": "人在家呢", "desc": "打电话一问，真的那位今晚根本没出门。"},
+	{"id": "lens", "name": "原图在此", "desc": "用原图透镜照出一个假货的真身。"},
+	{"id": "buy1", "name": "零花钱", "desc": "第一次在校门口小卖部买东西。"},
+	{"id": "buy10", "name": "小卖部常客", "desc": "在校门口小卖部一共买 10 样。"},
+	{"id": "icetea", "name": "再来一瓶", "desc": "买瓶冰红茶，瓶盖中奖了。"},
+	{"id": "icetea_blank", "name": "谢谢惠顾", "desc": "又买了一瓶冰红茶，瓶盖：谢谢惠顾。"},
+	{"id": "jiahao_photo", "name": "酷毙了", "desc": "买下嘉豪的签名照，挂在门卫室墙上。"},
+	{"id": "rich", "name": "压岁钱", "desc": "手里攒到 40 枚硬币。"},
+	{"id": "close", "name": "留校察看", "desc": "校长警告只差一次的时候，又撑过一晚。"},
+	{"id": "wrong3", "name": "冤枉好人", "desc": "一晚拦错 3 个真同学。"},
+	{"id": "miss3", "name": "放水", "desc": "一晚放走 3 个假货。"},
+	{"id": "fired", "name": "被劝退", "desc": "被校长辞退。"},
+	{"id": "last_chance", "name": "撤销处分", "desc": "警告攒满的那一晚，花钱撤销了一次。"},
 	{"id": "story_main", "name": "学校的秘密", "desc": "读完老员工留下的最后一张便利贴（第 56 天）。"},
-	{"id": "dayshift", "name": "镀金", "desc": "买下转正通知。最高的成就：两个排行榜上，你的名字是金色的。"},
+	{"id": "dayshift", "name": "铁饭碗", "desc": "评上三好门卫，上了校门口的光荣榜。最高的成就：两个排行榜上，你的名字是金色的。"},
 	{"id": "mumu_pass", "name": "钦定", "desc": "在小卖部买下「木木新作·角色特批」。下一部游戏里，有一个角色是你的。"},
+	# 校园版才有的（跟新玩法走，Achievements.note_judged / note_night）
+	{"id": "pair", "name": "同桌的你", "desc": "一对同桌一起来，一真一假，两个都判对了。"},
+	{"id": "twins_real", "name": "一模一样", "desc": "双胞胎同一晚都来了，两个都是真的，都放了进去。"},
+	{"id": "twins_fake", "name": "真假美猴王", "desc": "双胞胎里混进来一个假的，被你拦下了。"},
+	{"id": "transfer", "name": "欢迎新同学", "desc": "放行一位今天刚转来的同学。"},
+	{"id": "sick", "name": "带病回校", "desc": "请病假回来拿东西的同学是真的，放进去了。"},
+	{"id": "call_fake", "name": "老师说过", "desc": "班主任来电说某人今天不来，门口却来了一个。你拦下了它。"},
+	{"id": "blackout", "name": "摸黑满分", "desc": "停电晚自习那晚，全部判对。"},
+	{"id": "sports", "name": "破纪录", "desc": "运动会那天，全部判对。"},
+	{"id": "exam", "name": "抓替考", "desc": "月考那天，拦下一个来替考的。"},
+	{"id": "shuang", "name": "爽啊", "desc": "放高小星进去了。他回头喊了一声。"},
+	{"id": "zhangwei", "name": "就是那个张伟", "desc": "在校门口见到了张伟。"},
+	{"id": "jiulingba", "name": "全服第一", "desc": "在校门口见到了久玲芭（网名 1-908）。"},
 ]
 const GOLD := Color8(244, 206, 110)
 const INK := Color(0.9, 0.88, 0.85)
@@ -64,7 +77,8 @@ func _ready() -> void:
 	var cfg := ConfigFile.new()
 	if persist and cfg.load(PATH) == OK:
 		for id: String in cfg.get_value("got", "ids", []):
-			got[id] = true
+			if not info(id).is_empty():               # 改过名、删掉的老成就不算
+				got[id] = true
 		for k: String in stats.keys():
 			stats[k] = int(cfg.get_value("stats", k, stats[k]))
 		special_pass = _clean_pass(cfg.get_value("pass", "data", {}))
@@ -172,6 +186,7 @@ func set_pass_name(nick: String) -> void:
 
 ## 判完一位。tools：判之前对它用过哪些仪器（visitor.used）。
 func note_judged(v: Dictionary, sealed: bool) -> void:
+	_school(v, sealed)
 	if not (sealed and v.get("fake", false)):
 		return
 	stats.sealed += 1
@@ -187,13 +202,50 @@ func note_judged(v: Dictionary, sealed: bool) -> void:
 		unlock("scanner")
 
 
+## 今晚两人一组来的（同桌同框、双胞胎）各判对了几个：{"pair"/"twin": [判了几个, 判对几个, 有没有假的]}。一晚结束清掉。
+var _groups := {}
+
+
+## 校园版的成就：跟新玩法走（同桌、双胞胎、像假的真人、班主任来电、特殊日、几位特殊人物）。
+func _school(v: Dictionary, sealed: bool) -> void:
+	var fake: bool = v.get("fake", false)
+	var right := sealed == NightRules.should_seal(v)
+	var meme := str(v.get("meme", ""))
+	if meme in ["zhangwei", "jiulingba"]:
+		unlock(meme)
+	if meme == "gaoxiaoxing" and not sealed:
+		unlock("shuang")
+	if not fake and not sealed and str(v.get("case", "")) in ["transfer", "sick"]:
+		unlock(str(v.case))
+	if fake and sealed and "status_unaware" in v.get("tells", []):
+		unlock("call_fake")
+	if fake and sealed and Game.special_day == "exam":
+		unlock("exam")
+	for k: String in ["pair", "twin"]:
+		if not v.has("pair" if k == "pair" else "twin_event"):
+			continue
+		var g: Array = _groups.get(k, [0, 0, false])
+		g = [g[0] + 1, g[1] + (1 if right else 0), g[2] or fake]
+		_groups[k] = g
+		if k == "twin" and fake and sealed:
+			unlock("twins_fake")
+		if g[0] == 2 and g[1] == 2:
+			if k == "pair" and g[2]:
+				unlock("pair")
+			elif k == "twin" and not g[2]:
+				unlock("twins_real")
+
+
 ## 一晚结束（没被辞退）。night_no：刚结束的是第几天。
 func note_night(night_no: int, missed: int, wrong: int, judged: int) -> void:
 	stats.best_night = maxi(int(stats.best_night), night_no)
 	_save()
+	_groups = {}
 	unlock("first_night")
 	if missed == 0 and wrong == 0 and judged > 0:
 		unlock("perfect")
+		if Game.special_day in ["blackout", "sports"]:
+			unlock(Game.special_day)
 		if Game.perfect_streak >= 3:
 			unlock("perfect3")
 	if wrong >= 3:
@@ -215,12 +267,13 @@ func note_night(night_no: int, missed: int, wrong: int, judged: int) -> void:
 
 
 func note_fired() -> void:
+	_groups = {}
 	stats.fired += 1
 	_save()
 	unlock("fired")
 
 
-## 在小铺下了一单。id：买的哪样（瓜、奶龙写真、白班调令各有一个成就）。
+## 在小卖部买了一样。id：买的哪样（冰红茶、嘉豪签名照、三好门卫、角色特批各有一个成就）。
 func note_bought(id: String) -> void:
 	stats.bought += 1
 	_save()

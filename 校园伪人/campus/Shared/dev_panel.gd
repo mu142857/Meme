@@ -228,7 +228,7 @@ func _refresh() -> void:
 		var last: Dictionary = records.back()
 		var shown_v: Dictionary = last.get("v", {})
 		if shown_v != v:                         # 还在画面里的（封存动画里）上面已经写过了
-			var head := "刚判完%s%s" % [_mark(last), "封存" if last.sealed else "放行"]
+			var head := "刚判完%s%s" % [_mark(last), "拦下" if last.sealed else "放行"]
 			if shown_v.is_empty():
 				lines.append(head + "：" + EndCard._record_line(last))
 			else:
@@ -263,7 +263,7 @@ func _explain(head: String, v: Dictionary) -> Array:
 			for d: String in diffs:
 				out.append("  " + d)
 		return out
-	out.append("%s：%s [color=#ff6b6b]伪人→封存[/color]" % [head, label])
+	out.append("%s：%s [color=#ff6b6b]伪人→拦下[/color]" % [head, label])
 	var tells: Array = v.get("tells", [])
 	if tells.is_empty():
 		out.append("·（教学关手写的假货，看下面）")

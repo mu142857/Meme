@@ -169,6 +169,10 @@ func special_base(night_no: int) -> Dictionary:
 	if id == "jiahao" or id == "jiaxin":
 		var t := "嘉豪" if id == "jiahao" else "嘉欣"
 		var pool := roster.filter(func(r: Dictionary) -> bool: return str(r.get("people", "")) == t)
+		if id == "jiaxin" and night_no == 2:          # 第 2 天来的就是教学关里被冒充的那位嘉欣（Tutorial.TUT_ID），前后对得上
+			var same := pool.filter(func(r: Dictionary) -> bool: return r.meme == Tutorial.TUT_ID)
+			if not same.is_empty():
+				return same[0]
 		return pool[rng.randi() % pool.size()] if not pool.is_empty() else {}
 	for r: Dictionary in roster:
 		if r.meme == id:
@@ -228,7 +232,10 @@ func night(count: int, night_no: int, must: Array = []) -> Array:
 			v["call"] = {"mode": "since"}           # 打给同桌奥斯卡：「好几年没见过他了」（真的高小星从不来学校）
 			out.append(v)
 		else:
-			out.append(make(sp, rng.randf() < 0.5, night_no))
+			var v := make(sp, rng.randf() < 0.5, night_no)
+			if night_no == 2 and sp.meme == Tutorial.TUT_ID and Game.tutorial_done:   # 真假都一样开口：教学关昨晚拦下的就是冒充她的
+				v["greet"] = "……听说昨晚有人冒充我？口罩都没摘，它学得像吗。"
+			out.append(v)
 	_roll_swipes(out.filter(func(v: Dictionary) -> bool: return v.has("idle")))
 	return out
 

@@ -420,7 +420,7 @@ func _last_chance(card: EndCard) -> bool:
 		return false
 	var lines: Array = Array(chapters().get("fired", {}).get("last_chance", [])) + ["你手里有 %d 枚硬币。" % Game.coins]
 	var pick := await card.show_letter("校长", lines, ["交消处分申请（%d 枚）" % price, "卷铺盖走人"])
-	if not pick.begins_with("撤销") or not Game.buy("unwarn"):
+	if not pick.begins_with("交消处分") or not Game.buy("unwarn"):
 		return false
 	Sfx.play(card, &"buy")
 	Achievements.unlock("last_chance")
@@ -463,13 +463,13 @@ func _fired_story(card: EndCard) -> void:
 	await card.show_fired(Game.night)
 
 
-## 买下白班调令那天交班以后（作者 2026-10-13：玩到这里很不容易，要谢谢玩家，再放开发者列表，但还能接着玩）：
+## 评上三好门卫（Game.SHOP 的 dayshift，前作的白班调令）那天交班以后（作者 2026-10-13：玩到这里很不容易，要谢谢玩家，再放开发者列表，但还能接着玩）：
 ## 黑底两张字卡（调令送到、作者的感谢）→ 屋里还黑着，只有监控屏亮起来，一页一页翻开发者列表（点屏幕翻页，
 ## 和开始菜单「开发人员」是同一套，Scenes/credits_view.gd）→ 最后一张字卡接回调令的梗：生效日期没填，今晚照常上班。
 func _dayshift_thanks() -> void:
 	var card := EndCard.new()
 	main.add_child(card)
-	await card._show(["第 %d 晚 · 交班以后" % Game.night, "校长在你桌上放了一张盖好章的纸。", "「转正通知」", "名字一栏，写的是你。"], "继续")
+	await card._show(["第 %d 晚 · 交班以后" % Game.night, "光荣榜贴出来了。", "「三好门卫」", "名字一栏，写的是你。"], "继续")
 	await card._show(["能值到这一晚，真的很不容易。",
 		"这么多个晚上，你盯着一位又一位来访者，",
 		"认出了它们没藏好的地方。",
@@ -487,7 +487,7 @@ func _dayshift_thanks() -> void:
 	await get_tree().create_timer(0.6, false).timeout
 	var last := EndCard.new()
 	main.add_child(last)
-	await last._show(["调令最下面一行：即日起调往白班。", "生效日期那一栏，还空着。", "今晚，照常上班。"], "接着值班")
+	await last._show(["光荣榜上，三好门卫那一栏是你的名字。", "照片那一格，还空着。", "今晚，照常上班。"], "接着值班")
 	last.queue_free()
 
 

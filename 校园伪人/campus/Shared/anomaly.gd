@@ -465,7 +465,7 @@ static func _talk(t: Dictionary, v: Dictionary, gen: VisitorGen) -> void:
 				ans[q] = _bare(str(ans[q])) + "……吧？"
 		"disclaimer":
 			for q: String in ans:
-				ans[q] = "作为一个梗，" + str(ans[q])
+				ans[q] = "作为一个人类，" + str(ans[q])
 		"bracket":
 			for q: String in ans:
 				ans[q] = "【" + str(ans[q]) + "】"

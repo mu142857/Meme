@@ -1,7 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scenes/page_instruments.gd" id="1"]
-[ext_resource type="Texture2D" path="res://Art/wall/wall_page2.png" id="2"]
+[ext_resource type="Texture2D" path="res://Art/room/wall_page2.png" id="2"]
+[ext_resource type="Texture2D" path="res://Art/room/slip_timetable.png" id="room1"]
+[ext_resource type="Texture2D" path="res://Art/room/slip_duty.png" id="room2"]
+[ext_resource type="Script" path="res://Scenes/room_decor.gd" id="room3"]
 [ext_resource type="Texture2D" path="res://Art/overlay/page2_cables_back.png" id="3"]
 [ext_resource type="Texture2D" path="res://Art/boards/wall_junction_box.png" id="4"]
 [ext_resource type="Texture2D" path="res://Art/boards/board_cork_big_shadow.png" id="5"]
@@ -47,6 +50,10 @@ script = ExtResource("1")
 position = Vector2(0, 0)
 texture = ExtResource("2")
 centered = false
+
+[node name="RoomDecor" type="Node2D" parent="."]
+script = ExtResource("room3")
+page = 2
 
 [node name="CablesBack" type="Sprite2D" parent="."]
 position = Vector2(0, 0)
@@ -111,6 +118,7 @@ texture = ExtResource("8")
 centered = false
 
 [node name="RedStrings" type="Sprite2D" parent="Cork"]
+visible = false
 position = Vector2(0, 0)
 texture = ExtResource("12")
 centered = false
@@ -179,7 +187,7 @@ centered = false
 
 [node name="Slip2" type="Sprite2D" parent="Rail"]
 position = Vector2(303, 26)
-texture = ExtResource("19")
+texture = ExtResource("room1")
 centered = false
 
 [node name="Clip2" type="Sprite2D" parent="Rail"]
@@ -189,7 +197,7 @@ centered = false
 
 [node name="Slip3" type="Sprite2D" parent="Rail"]
 position = Vector2(361, 26)
-texture = ExtResource("19")
+texture = ExtResource("room2")
 centered = false
 
 [node name="Clip3" type="Sprite2D" parent="Rail"]

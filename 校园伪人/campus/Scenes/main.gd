@@ -85,7 +85,7 @@ func _ready() -> void:
 		closeup.show_paper("今晚快讯（第 %d 晚）" % Game.night, ls))
 	$PageInstruments.units_clicked.connect(func() -> void:     # 夹子条上的分区对照表
 		closeup.show_timetable(Game.timetable))       # 校园版：今晚安排表
-	$PageInstruments.pinup_clicked.connect(closeup.show_pinup)  # 墙上的奶龙写真（商店收藏品）
+	$PageInstruments.pinup_clicked.connect(closeup.show_pinup)  # 墙上的嘉豪签名照（小卖部收藏品）
 	_show(page)
 	Settings.to_title.connect(_back_to_title)
 	Settings.can_return_to_title = false
@@ -568,8 +568,8 @@ func _debug_shot() -> void:
 			$PageInstruments.cork_clicked.emit.call_deferred(arg.trim_prefix("--cork="))
 		elif arg == "--units":
 			$PageInstruments.units_clicked.emit.call_deferred()
-		elif arg == "--pinup":               # 调试：墙上贴着奶龙写真（加 --pinup-open 再点开看）
-			Game.owned["nailong_photo"] = 1
+		elif arg == "--pinup":               # 调试：墙上贴着嘉豪签名照（加 --pinup-open 再点开看）
+			Game.owned["jiahao_photo"] = 1
 			Game.owned_changed.emit()
 			if "--pinup-open" in OS.get_cmdline_user_args():
 				$PageInstruments.pinup_clicked.emit.call_deferred()

@@ -248,10 +248,10 @@ static func ignore_some(v: Dictionary, gen: VisitorGen) -> int:
 	var tp := find("tamper", "meme", v.meme)
 	if not tp.is_empty() and rng.randf() < ignore:
 		v.form["date"] = str(tp.wrong)
-		tells.append("没看快讯：请假条照抄了被改错的档案时间")
+		tells.append("没看快讯：请假条照抄了被改错的学生卡时间")
 	if not find("temp").is_empty() and not v.has("temp") and rng.randf() < ignore * 0.6:
 		v["temp"] = {"mode": "noshift"}
-		tells.append("没看快讯：体温还是档案里的数，没按快讯偏")
+		tells.append("没看快讯：体温还是学生卡上的数，没按快讯偏")
 	v["rule_tells"] = tells
 	return tells.size()
 

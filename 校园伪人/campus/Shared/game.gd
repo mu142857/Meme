@@ -7,7 +7,7 @@ extends Node
 
 signal night_changed
 signal dev_changed
-signal owned_changed     # 买了收藏品（第二页墙上的奶龙写真看它）
+signal owned_changed     # 买了收藏品（第二页墙上的嘉豪签名照看它）
 signal buffs_changed     # 今晚生效的道具变了（开班、用掉一张）：监控画面左上角那行「已激活」跟着改
 
 ## 档案馆按类型分五个单元（设计草案 5.7）。来访者走进自己类型的单元，监控切到那个单元的机位。
@@ -37,7 +37,7 @@ const COIN_PER_RIGHT := 2
 
 ## 商店（一晚结束后去）。买的东西管下一晚（撤销警告当场生效）。价格单位：硬币（判对一位得 COIN_PER_RIGHT 枚）。
 ## 2026-10-13 判对一位改发 2 枚以后，管一晚的道具涨价（作者定的价）：假证件、赦免令 5，外貌检测仪 7，测谎服务 11，
-## 撤销警告 12、每买一次贵 3 枚（UNWARN_STEP）。收藏品（瓜、写真、白班调令）不动，攒钱买它们快了一倍。
+## 撤销警告 12、每买一次贵 3 枚（UNWARN_STEP）。收藏品（冰红茶、签名照、三好门卫评选）不动，攒钱买它们快了一倍。
 const SHOP := [
 	{"id": "fake_id", "name": "检讨书", "price": 5, "desc": "下一晚放走的第一个假货，交一份检讨书，校长不追究。"},
 	{"id": "pardon", "name": "道歉信", "price": 5, "desc": "下一晚拦错的第一个真人，写封道歉信，放回来，不记过。"},
@@ -45,15 +45,19 @@ const SHOP := [
 	{"id": "liedetector", "name": "心理老师热线", "price": 11, "desc": "下一晚问话时，心理老师在电话那头听着，字幕后面直接标【说谎】或【真话】。越往后越值。"},
 	{"id": "unwarn", "name": "消处分申请", "price": 12, "desc": "校长的警告减一。马上生效。每交一次贵 3 枚。"},
 	# 商店第二页：收藏品（keep），买了一直留在手里（记在 owned），不管下一晚。max：最多买几个（0 = 不限）。
-	# 瓜：一局里买的第一个，瓜粒子真是金子做的，马上返 gold 枚硬币（15 买、拿回 20）；
-	# 以后再买都是生瓜蛋子，一枚不返（不然能无限刷钱）。
-	{"id": "melon", "name": "保熟的瓜", "price": 15, "keep": true, "max": 0, "gold": 20, "desc": "瓜皮和瓜粒子是金子做的。"},
-	{"id": "nailong_photo", "name": "奶龙写真", "price": 23, "keep": true, "max": 1, "desc": "限定版。照片有点糊。挂在仪器页墙上，点开看。"},
-	{"id": "dayshift", "name": "转正通知", "price": 200, "keep": true, "max": 1, "desc": "门卫转事业编，校长签了字，生效日期那栏空着。买下来，两个排行榜上你的名字镀金。"},
+	# 冰红茶：一局里买的第一瓶，瓶盖中奖，马上返 gold 枚硬币（15 买、拿回 20）；
+	# 以后再买都是「谢谢惠顾」，一枚不返（不然能无限刷钱）。
+	{"id": "icetea", "name": "冰红茶", "price": 15, "keep": true, "max": 0, "gold": 20, "desc": "冰柜最底下那箱，冰得扎手。拧开瓶盖看看，这一箱有中奖的。"},
+	{"id": "jiahao_photo", "name": "嘉豪签名照", "price": 23, "keep": true, "max": 1, "desc": "只有一张，他自己拿来寄卖的。口罩没摘。挂在仪器页墙上，点开看。"},
+	# 三好门卫评选（id 还叫 dayshift：前作的白班调令，存档和排行榜的「金色名字」都认这个 id）。
+	# 作者 2026-10-23：「原来的金色名字别删掉，换一个方式出售」。不摆在货架上：小卖部隔壁公告栏的光荣榜，值满 min_night 天才能交申请表。
+	# 300：判对 95%、一枚不花大约第 23 天攒够（第 14 天约 175 枚，之后每天 15 枚上下）；和角色特批 233 一起买要到第 37 天左右。
+	{"id": "dayshift", "name": "三好门卫评选", "price": 300, "keep": true, "max": 1, "min_night": 14, "board": true,
+		"desc": "值满 14 天能申请。交评选费、填申请表，名字贴上光荣榜，排行榜上变金色。"},
 	# 角色特批（作者 2026-10-23）：买了就能在木木的下一部游戏里设计一个角色。真兑现，所以一辈子只能买一次（跨局，
 	# 记在 Achievements.special_pass，被辞退也不清），买下弹一张特批函（Scenes/pass_letter.gd），截图私信木木。
-	# 666：判对 9 成、不怎么花钱，大约第 45～50 天攒够；边攒边买道具的要到 55～60 天（设计/改动清单.md）。
-	{"id": "mumu_pass", "name": "木木新作·角色特批", "price": 666, "keep": true, "max": 1, "desc": "木木的下一部游戏里，有一个角色由你设计。买下发特批函，截图私信木木。一辈子只批一次。"},
+	# 233（作者 2026-10-23：666 太多）：判对 95%、不怎么花钱，大约第 19～20 天攒够；边攒边买道具的要到 25 天左右（设计/改动清单.md）。
+	{"id": "mumu_pass", "name": "木木新作·角色特批", "price": 233, "keep": true, "max": 1, "desc": "木木的下一部游戏里，有一个角色由你设计。买下发特批函，截图私信木木。一辈子只批一次。"},
 ]
 
 var night := 1
@@ -67,7 +71,7 @@ var sports := {}         # 校园版：运动会那天各同学报的项目和�
 var calls: Array = []   # 校园版：今晚班主任打来的电话（{before, meme, lines, short}），Night 在 before 那位来之前响
 var buffs := {}          # 这一晚生效的道具：id -> 还剩几次（假证件、赦免令）/ true（测谎、外貌检测）
 var bought := {}         # 商店里买了、等下一晚生效的
-var owned := {}          # 买下的收藏品（瓜、奶龙写真、白班调令）：id -> 几个。一局里一直留着
+var owned := {}          # 买下的收藏品（冰红茶、嘉豪签名照、三好门卫评选）：id -> 几个。一局里一直留着
 var warnings := 0
 var unwarn_count := 0    # 这一局买过几次「撤销一次警告」：每买一次贵 UNWARN_STEP 枚（不然每晚买一次就能无限续命）
 const UNWARN_STEP := 3
@@ -75,7 +79,8 @@ var judged := 0       # 一共判了几位
 var correct := 0      # 判对几位
 var following := false   # 玩家关注了作者（开始页面「直接开始」和第二晚木木的锁都看它）
 var mumu_done := false   # 第二晚木木那一段走完了
-var dayshift_thanked := false   # 买下白班调令那天结束的感谢和开发者列表放过了（一局一次）
+var tutorial_done := false   # 这一局第 1 天走了教学关（被冒充的嘉欣，第 2 天真嘉欣进门会提一句）
+var dayshift_thanked := false   # 评上三好门卫那天结束的感谢和开发者列表放过了（一局一次）
 var mumu_gift_done := false   # 第六晚木木（撤一次警告 / 给 10 枚硬币）那一段走完了
 var lens_used := false   # 原图透镜今晚用过了（每晚一次，Night.start 清掉）
 var visits := {}         # 来访记录：{梗: {"n": 真身来过几次, "last": "pass"/"seal"}}（Shared/story.gd，跟着存档走）
@@ -245,6 +250,7 @@ func reset_run() -> void:
 	bought = {}
 	owned = {}
 	mumu_done = false
+	tutorial_done = false
 	mumu_gift_done = false
 	dayshift_thanked = false
 	lens_used = false
@@ -266,6 +272,8 @@ func buy(id: String) -> bool:
 		if it.id == id and coins >= price_of(it):
 			if id == "unwarn" and warnings <= 0:
 				return false
+			if night < int(it.get("min_night", 0)):     # 三好门卫：值满这么多天才能申请
+				return false
 			if sold_out(it) or ordered(id):
 				return false
 			coins -= price_of(it)
@@ -273,7 +281,7 @@ func buy(id: String) -> bool:
 				warnings -= 1
 				unwarn_count += 1
 			elif it.get("keep", false):
-				if not owned.has(id):                # 第一个才返金子（瓜），后面的是生瓜蛋子
+				if not owned.has(id):                # 第一瓶才中奖（冰红茶），后面的都是谢谢惠顾
 					coins += int(it.get("gold", 0))
 				owned[id] = int(owned.get(id, 0)) + 1
 				owned_changed.emit()
@@ -283,7 +291,7 @@ func buy(id: String) -> bool:
 	return false
 
 
-## 收藏品买到上限了（奶龙写真、白班调令只有一份）。
+## 收藏品买到上限了（嘉豪签名照、三好门卫评选只有一份）。
 ## 外貌检测仪、测谎服务管一整晚，买两份也是一样：下一晚的已经下单了就不能再买。
 const ONE_PER_NIGHT := ["lookscan", "liedetector"]
 

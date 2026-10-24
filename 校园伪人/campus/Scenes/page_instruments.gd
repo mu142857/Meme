@@ -8,7 +8,7 @@ extends Node2D
 ##   5 张便利贴是分好类的馆规，3 张拍立得是老员工拍的真梗照片。板子本身只悬停、不点。
 ## 夹子条最右边那张分区对照表：点一下 → units_clicked（Main 打开大图，Data/units.json）。
 ## 夹子条第一张纸是今夜快讯：点一下 → bulletin_clicked（Main 打开，Shared/night_rules.gd）。
-## 奶龙写真（商店第二页的收藏品）：买了以后一张拍立得贴在接线盒下面的墙上，点一下 → pinup_clicked（Main 打开大图）。
+## 嘉豪签名照（小卖部的收藏品）：买了以后一张拍立得贴在接线盒下面的墙上，点一下 → pinup_clicked（Main 打开大图）。
 ## 解锁了的仪器点一下 → tool_clicked(tool)（Main 打开它的检测页：测温枪 → temp_view.gd，情绪扫描仪 → scanner_view.gd，
 ## 电话 → phone_view.gd，原图透镜 → lens_view.gd）。硬币罐不开页面：点一下罐子上冒出「N 枚」（_count_coins）。
 ## 悬停预览：鼠标停在软木板、分区对照表、抽屉、电话、各样仪器上时，那样东西亮一点，旁边浮出一张小卡片：
@@ -23,7 +23,7 @@ signal drawer_clicked
 signal cork_clicked(item: String)   # 点了软木板上的一样东西（Note1…Note8）
 signal units_clicked     # 点了分区对照表
 signal bulletin_clicked  # 点了夹子条上的今夜快讯
-signal pinup_clicked     # 点了墙上的奶龙写真
+signal pinup_clicked     # 点了墙上的嘉豪签名照
 signal tool_clicked(tool: StringName)   # 点了一样已经解锁的仪器（测温枪……）
 
 const SOFT: Texture2D = preload("res://Art/light/light_soft.png")
@@ -264,11 +264,11 @@ func _light(n: String, at: Vector2, span: Vector2, color: Color, energy: float, 
 	add_child(l)
 
 
-## 墙上的奶龙写真：一张拍立得（美术/_工具/奶龙写真.py），买了才贴出来（Game.owned）。
+## 墙上的嘉豪签名照：一张拍立得（校园伪人/美术/_工具/小卖部图标.py），买了才贴出来（Game.owned）。
 func _build_pinup() -> void:
 	var pin := Sprite2D.new()
 	pin.name = "Pinup"
-	pin.texture = preload("res://Art/shop/prop_nailong_polaroid.png")
+	pin.texture = preload("res://Art/shop/prop_jiahao_polaroid.png")
 	pin.centered = false
 	pin.position = Vector2(250, 212)
 	pin.light_mask = LIT_MASK
@@ -282,7 +282,7 @@ func _build_pinup() -> void:
 			area.accept_event()
 			pinup_clicked.emit())
 	add_child(area)
-	_hover(area, "奶龙写真", func() -> String: return "在校门口小卖部买的。点开看。", [pin])
+	_hover(area, "嘉豪签名照", func() -> String: return "在校门口小卖部买的。点开看。", [pin])
 	_pinup = [pin, area]
 	Game.owned_changed.connect(_refresh_pinup)     # 连方法不连 lambda：被辞退重载场景后，旧页面的连接跟着自动断开
 	Game.night_changed.connect(_refresh_pinup)
@@ -293,7 +293,7 @@ var _pinup: Array = []
 
 
 func _refresh_pinup() -> void:
-	var have := Game.owned.has("nailong_photo")
+	var have := Game.owned.has("jiahao_photo")
 	for n: CanvasItem in _pinup:
 		n.visible = have
 
@@ -309,7 +309,7 @@ func _apply_unlocks() -> void:
 
 # ---------------------------------------------------------------------------
 # 流畅模式的灯（Settings.smooth）：两盏灯藏起来，亮度按位置烘焙到每样东西上（Shared/light_bake.gd）。
-# 灯是死的（不闪），烘一遍就行；解锁变了（照不照补光）、加了新东西（奶龙写真……）再烘一遍。
+# 灯是死的（不闪），烘一遍就行；解锁变了（照不照补光）、加了新东西（嘉豪签名照……）再烘一遍。
 # ---------------------------------------------------------------------------
 
 var _bake := LightBake.new()

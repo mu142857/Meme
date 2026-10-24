@@ -5,11 +5,12 @@
 - 标题白字配校服藏青阴影，旁边小字「2026」（和前作同一个位置，但用浅蓝），「寻找伪人」是白字压在一块印章红上（前作是黄字）；
 - 识别框、读数窗用校服的浅蓝和藏青，感叹号、印章、横幅用红；
 - 前作的黄黑警戒带换成：上面一条红横幅「热烈欢迎同学们返校」，下面一截校门的伸缩门。
-吉祥物是游戏里 Codex 画的嘉豪（jiahao_03：帽子戴上、黑口罩、眯眼，最有「自以为很帅」的劲）。
-用法：python3 封面.py            出默认文案「未识别到人脸！」
-      输出里另有 _备选_xxx 的几张，换了底部读数文案。"""
+吉祥物是嘉豪：默认用原梗照片（作者：这是梗，允许二创，随便放），抠图在 宣传素材/素材/；
+另出一版 _备选_游戏画版，用游戏里 Codex 画的 jiahao_03，照片版万一过不了审就换这张。
+底部读数：作者定了两张都用「未识别到人脸！」。
+用法：python3 封面.py"""
 import os, random
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CAMPUS = os.path.normpath(os.path.join(HERE, '../../campus'))
@@ -20,8 +21,11 @@ FONT = CAMPUS + '/Shared/PixelFont.ttf'
 WHITE = (244, 244, 238); NAVY = (24, 34, 78); BLUE = (52, 92, 176); PALE = (186, 216, 255)
 RED = (200, 40, 46); LCD_TXT = (206, 226, 255); ALERT = (240, 84, 84)
 
-# 嘉豪 jiahao_03 原图（1024×1536）里脸的位置：眼睛到口罩底
-FACE = (360, 470, 700, 790); FACE_C = (530, 630); CHEST = (560, 960)
+# 两张嘉豪：图、脸的位置（原图坐标：额头/眼睛到口罩底）、脸中心、胸口（盖印章的地方）
+PERSONS = {
+	'photo': dict(path=OUT + '/素材/嘉豪_梗照片_抠图.png', face=(215, 165, 410, 350), face_c=(312, 258), chest=(335, 450), contrast=1.2),
+	'art': dict(path=ART + '/jiahao_03.png', face=(360, 470, 700, 790), face_c=(530, 630), chest=(560, 960)),
+}
 
 
 def font(px): return ImageFont.truetype(FONT, px)
@@ -79,8 +83,10 @@ def scanlines(im, every, alpha=34):
 	return Image.alpha_composite(im, ov)
 
 
-def jiahao(scale):
-	im = Image.open(ART + '/jiahao_03.png').convert('RGBA')
+def jiahao(P, scale):
+	im = Image.open(P['path']).convert('RGBA')
+	if P.get('contrast'):                                     # 照片原来灰蒙蒙的，提一点对比
+		a = im.getchannel('A'); im = ImageEnhance.Contrast(im.convert('RGB')).enhance(P['contrast']).convert('RGBA'); im.putalpha(a)
 	return im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
 
 
@@ -112,9 +118,9 @@ def face_box(d, box, k):
 	d.rectangle((mx - 3 * k, my, mx + 3 * k, my), fill=PALE + (200,)); d.rectangle((mx, my - 3 * k, mx, my + 3 * k), fill=PALE + (200,))
 
 
-def scan_band(W, H, y, x0, x1, scale):
+def scan_band(W, H, y, x0, x1, scale, tail=None):
 	ov = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
-	tail = int(60 * scale)
+	tail = tail or int(60 * scale)
 	for i in range(tail):
 		d.line([(x0, y - i), (x1, y - i)], fill=(150, 200, 255, int(80 * (1 - i / tail) ** 2)))
 	d.rectangle((x0, y - scale, x1, y + scale), fill=(220, 236, 255, 235))
@@ -195,16 +201,21 @@ def readout(d, w, h, L, words):
 		d.rectangle((wx0 + 4 + i * 10, ly, wx0 + 10 + i * 10, ly + 1), fill=c + (255,))
 
 
-def make(W, H, k, L, words):
+def make(W, H, k, L, words, who='photo'):
 	w, h = W // k, H // k
 	im = cctv((W, H), L['bg_x'])
 	# 嘉豪（高清）
-	s = L['jh_s']; jh = jiahao(s)
+	P = PERSONS[who]; L = dict(L, **L.get(who, {})); FACE, FACE_C, CHEST = P['face'], P['face_c'], P['chest']
+	s = L['jh_s']; jh = jiahao(P, s)
 	jx = int(W * L['face'][0] - FACE_C[0] * s); jy = int(H * L['face'][1] - FACE_C[1] * s)
 	im = Image.alpha_composite(im, rim(jh, W, H, (jx, jy), k))
 	im.alpha_composite(jh, (jx, jy))
 	box = tuple(int(v) for v in (jx + FACE[0] * s, jy + FACE[1] * s, jx + FACE[2] * s, jy + FACE[3] * s))
-	im = Image.alpha_composite(im, scan_band(W, H, box[1] + int((box[3] - box[1]) * 0.62), box[0], box[2], k))
+	if who == 'photo':                                        # 照片的眼睛是梗的一半：光带扫在口罩下沿，拖尾不盖到眼睛
+		bh_ = box[3] - box[1]
+		im = Image.alpha_composite(im, scan_band(W, H, box[1] + int(bh_ * 0.96), box[0], box[2], k, int(bh_ * 0.4)))
+	else:
+		im = Image.alpha_composite(im, scan_band(W, H, box[1] + int((box[3] - box[1]) * 0.62), box[0], box[2], k))
 	im = scanlines(im, k)
 	im = vignette(im, 0.45)
 	# 像素层
@@ -254,18 +265,19 @@ def make(W, H, k, L, words):
 
 ## 4:3 封面在 B 站动态里会被裁成 16:9（小画布 y 37～263 以外切掉），标题、识别框、读数窗都挤在中间这一条；
 ## 横幅和伸缩门放在会被切掉的上下两条里。
-L43 = dict(bg_x=0.5, jh_s=0.78, face=(0.755, 0.37), title=(16, 40), t_small=28, t_big=56, tag_inline=True,
-	lines=['校园', '档案馆'], sub_px=42, sub_gap=7, sub_pad=4, stamp_px=42, stamp_dx=0.04, stamp_dy=-0.045,
+L43 = dict(bg_x=0.5, art=dict(jh_s=0.78, face=(0.755, 0.37), stamp_dx=0.04, stamp_dy=-0.045),
+	photo=dict(jh_s=1.40, face=(0.75, 0.40), stamp_dx=0.04, stamp_dy=-0.04), title=(16, 40), t_small=28, t_big=56, tag_inline=True,
+	lines=['校园', '档案馆'], sub_px=42, sub_gap=7, sub_pad=4, stamp_px=42,
 	bar_h=88, bar_pad=6, lcd_h=40, lcd_px=42, gate=24, banner=(16, 22, -1.2), cam=(282, 42))
-L11 = dict(bg_x=0.3, jh_s=0.50, face=(0.76, 0.36), title=(8, 14), t_small=14, t_big=42,
-	lines=['校园', '档案馆'], sub_px=28, sub_gap=6, sub_pad=3, stamp_px=28, stamp_dx=0.02, stamp_dy=-0.02,
+L11 = dict(bg_x=0.3, art=dict(jh_s=0.50, face=(0.76, 0.36), stamp_dx=0.02, stamp_dy=-0.02),
+	photo=dict(jh_s=0.85, face=(0.74, 0.42), stamp_dx=0.02, stamp_dy=-0.03), title=(8, 14), t_small=14, t_big=42,
+	lines=['校园', '档案馆'], sub_px=28, sub_gap=6, sub_pad=3, stamp_px=28,
 	bar_h=50, bar_pad=6, lcd_h=32, lcd_px=28)
 
-WORDS = ['未识别到人脸！', '请摘下口罩！', '学生卡不匹配！', '迟到10分钟！', '只识别到口罩！']
+WORDS = '未识别到人脸！'
 
 if __name__ == '__main__':
-	for i, words in enumerate(WORDS):
-		tag = '' if i == 0 else '_备选_' + words.rstrip('！')
-		make(1200, 900, 3, L43, words).save(OUT + f'/封面_4比3_1200x900{tag}.png')
-		make(500, 500, 2, L11, words).save(OUT + f'/图标_1比1_500x500{tag}.png')
+	for who, tag in (('photo', ''), ('art', '_备选_游戏画版')):
+		make(1200, 900, 3, L43, WORDS, who).save(OUT + f'/封面_4比3_1200x900{tag}.png')
+		make(500, 500, 2, L11, WORDS, who).save(OUT + f'/图标_1比1_500x500{tag}.png')
 	print('ok', OUT)

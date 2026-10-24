@@ -23,7 +23,9 @@ extends Node
 ## 所以换的时候新唱片接在同一首歌的同一个地方（E 是倒放的，从另一头数），交叉淡化的时候两版放的是同一段旋律，
 ## 像同一首歌换了个房间听，不会从头开始。在 D、F 区（没有唱片）时这条时间线照原版的速度照样往前走。
 ## 人物主题曲（校园版，作者 2026-10-23）：某些人站在校门口时，唱片淡下去，换成他的歌（THEMES，按 visitor.people 找）；
-## 人走了歌淡出、唱片回来。嘉豪来就放《嘉豪の小曲》（Friendships / Plain Jane，Audio/music/jiahao_song.mp3）。
+## 人走了歌淡出、唱片回来。嘉豪来就放《嘉豪の小曲》（Friendships / Plain Jane，Audio/music/jiahao_song.mp3）；
+## 嘉欣（四个都算，教学关冒充她的那个也是 people = 嘉欣）放同一首（作者：「很明显嘉欣也要嘉豪的音乐」）。
+## 只有一个主题曲播放器：两人前后脚来不会叠成两首；同一首歌接着同一首（文件一样）就不重放、接着唱。
 ## play(fade)：淡入；stop(fade)：全部淡出（下一晚开机前：开机不要声音）。游戏暂停时照样放（但不出新的声呐、跳针、闷响）。
 ## 每次淡入淡出都按响度均匀地走（_curve）。长文件在网页上边解码边放（PLAYBACK_TYPE_STREAM）。
 
@@ -34,7 +36,7 @@ const REVERSED := "E"          # 倒着放的那张：共用时间线从另一�
 const TENSE := "D"
 const ZONE := "F"
 const BUS: StringName = &"Music"
-const THEMES := {"嘉豪": "jiahao_song.mp3"}   # visitor.people -> 主题曲
+const THEMES := {"嘉豪": "jiahao_song.mp3", "嘉欣": "jiahao_song.mp3"}   # visitor.people -> 主题曲
 const THEME_DB := -10.0
 const THEME_IN := 1.2
 const THEME_OUT := 1.5

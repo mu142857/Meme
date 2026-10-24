@@ -35,7 +35,7 @@ for r in json.load(open(os.path.join(ROOT,'Data','roster.json'),encoding='utf-8'
 	for p,pts in r.get('points',{}).items():
 		if len(pts.get('frame',[]))==4:
 			FRAMES[p]=pts['frame']
-PATTERNS=[('Art/memes/**/*.png.import',MEME_LIMIT), ('Art/shop/nailong_photo.png.import','1024')]
+PATTERNS=[('Art/memes/**/*.png.import',MEME_LIMIT), ('Art/shop/jiahao_photo.png.import','1024')]
 n=0
 for pat,limit in PATTERNS:
 	for f in glob.glob(os.path.join(ROOT,pat),recursive=True):

@@ -3885,7 +3885,7 @@
  },
  {
   "id": "talk_disclaimer",
-  "name": "开口先说「作为一个梗，」",
+  "name": "开口先说「作为一个人类，」",
   "cat": "问话",
   "check": "对照校规（软木板上）、学生卡口头禅",
   "group": "talk_style",

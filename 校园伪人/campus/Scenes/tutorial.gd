@@ -1,13 +1,15 @@
 class_name Tutorial
 extends Node
 
-## 教学关（第一晚第一位）：冒充同学 TUT_ID 的伪人（名字、班级、班主任从 Data/memes.json 读，生成名单.py 重跑会变）。校园版（2026-10-15）。
+## 教学关（第一晚第一位）：冒充嘉欣（TUT_ID，四个嘉欣里的郭嘉欣）的伪人（名字、班级、班主任从 Data/memes.json 读）。
+## 作者 2026-10-23：「教学关是嘉欣如何？」嘉欣是女版嘉豪：一身黑、口罩不摘、觉得自己很酷，台词照她的样子说。
+## 第 2 天真嘉欣照常来（VisitorGen.special_base 第 2 天固定挑 TUT_ID 这一位），进门说「昨晚有人冒充我？」。
 ## 老员工的便利贴一步一步带你把开局的东西用一遍，样样都对；最后它自己说漏嘴，说的班主任和学生卡对不上，拦下。
 ##   1 有人来了，看监控          → 等识别读数出来（识别类型：人类）
 ##   2 去电脑搜它的名字          → 等打开它的学生卡
 ##   3 点监控画面问它两句        → 等它答完两个问题
 ##   4 往下翻页，点抽屉          → 等看完请假条（到件灯亮着）
-##   5 回监控屏                 → 它主动问「我没有任何问题吧？」，你选一个回答（选什么都一样）
+##   5 回监控屏                 → 它主动问「看什么看？我没问题吧？」，你选一个回答（选什么都一样）
 ##   6 它自己说是别的老师班上的   → 去学生卡「档案」页看班主任
 ##   7 掀盖，按拦下              → 等按下红键
 ##   8 抓走了。干得好。
@@ -25,7 +27,7 @@ const CARD_TAB := Rect2(283, 109, 61, 15)       # 学生卡「档案」页签
 const SAMPLE_ROW := Rect2(284, 157, 180, 16)
 const DRAWER := Rect2(16, 186, 196, 84)
 const ARROW := {1: Rect2(343, 244, 64, 26), 2: Rect2(208, 0, 64, 26)}   # 第 1 页往下、第 2 页往上
-const TUT_ID := "student_021"     # 被冒充的同学（Data/memes.json 里的学生卡；名字、班主任从那里读）
+const TUT_ID := "jiaxin_02"       # 被冒充的嘉欣（Data/memes.json 里的学生卡；名字、班主任从那里读）
 
 var main: Node
 var feed: CctvFeed
@@ -80,7 +82,7 @@ func run(start := 1) -> void:
 		feed.set_visitor(v)
 
 	step = 2
-	note.say("读数：人类。他说他叫%s。去右边电脑搜「%s」，对一对学生卡。" % [_name, _name])
+	note.say("读数：人类。她说她叫%s。去右边电脑搜「%s」，对一对学生卡。" % [_name, _name])
 	_focus_fn = func() -> Array:
 		var row: Rect2 = p1.archive.row_rect_of(TUT_ID)
 		return [1, [SEARCH, row] if row.size != Vector2.ZERO else [SEARCH]]
@@ -89,7 +91,7 @@ func run(start := 1) -> void:
 
 	step = 3
 	_focus_fn = Callable()
-	note.say("照片、班级、入学时间都对得上。再问他两句：点监控画面。")
+	note.say("照片、班级、入学时间都对得上。口罩她一直不摘。再问她两句：点监控画面。")
 	_point(1, SCREEN)
 	feed.can_ask = true
 	if start <= 3:
@@ -97,7 +99,7 @@ func run(start := 1) -> void:
 		await feed.answered
 
 	step = 4
-	note.say("回答也没毛病。请假条在抽屉里：往下翻页，点抽屉。")
+	note.say("回答也没毛病，就是有点冲。请假条在抽屉里：往下翻页，点抽屉。")
 	_delivered = true
 	p2.set_delivery(true)
 	_point(2, DRAWER)
@@ -107,12 +109,12 @@ func run(start := 1) -> void:
 	p2.set_delivery(false)
 
 	step = 5
-	note.say("请假条也对，班主任签了字。回监控屏，他好像有话要说。")
+	note.say("请假条也对，班主任签了字。回监控屏，她好像有话要说。")
 	_focus_fn = func() -> Array: return [1, [feed.menu_rect()]]   # 它问话时左下角那几个回答（还没出来时哪里都不能点）
 	if start <= 5:
 		await _until(func() -> bool: return main.page == 1 and not main.travelling)
 		await get_tree().create_timer(0.6, false).timeout
-		await feed.prompt("我没有任何问题吧？", ["……", "确实", "啊对对对", "你没有问题"])
+		await feed.prompt("看什么看？我没问题吧？", ["……", "确实", "啊对对对", "你很酷"])
 	# 揭穿：它自己说漏嘴，说的班主任和学生卡上的不一样
 	step = 6
 	_focus_fn = Callable()
@@ -120,8 +122,8 @@ func run(start := 1) -> void:
 	_point(1, Rect2())          # 它在说话：哪里都不能点，看着就好
 	feed.can_ask = false
 	if start <= 6:
-		await feed.say("对了，是%s让我回来拿作业的。我是%s班上的。" % [_lie, _lie], 2.6)
-	note.say("……等等。他班主任是谁来着？去电脑翻他的学生卡「档案」页。")
+		await feed.say("%s让我回来拿东西的。我是%s班上的。酷吧。" % [_lie, _lie], 2.6)
+	note.say("……等等。她班主任是谁来着？去电脑翻她的学生卡「档案」页。")
 	_focus_fn = func() -> Array:
 		var a: Control = p1.archive
 		if a.current >= 0 and a.memes[a.current].id == TUT_ID:
@@ -134,7 +136,7 @@ func run(start := 1) -> void:
 
 	step = 7
 	_focus_fn = Callable()
-	note.say("学生卡上写的是%s，不是%s。他是假的。掀开红键的盖子，按下去。" % [_teacher, _lie])
+	note.say("学生卡上写的是%s，不是%s。这个嘉欣是假的。掀开红键的盖子，按下去。" % [_teacher, _lie])
 	var sk: Array = JSON.parse_string(FileAccess.get_file_as_string("res://Art/page1.json")).cctv.seal
 	_point(1, Rect2(sk[0], sk[1], sk[2] - sk[0] + 1, sk[3] - sk[1] + 1))
 	if start <= 7:
@@ -147,8 +149,9 @@ func run(start := 1) -> void:
 	mask.off()
 	main._nav.enabled = true
 	feed.can_ask = true
-	note.say("干得好。记住：他说的每一句，都要和学生卡对得上。")
+	note.say("干得好。真嘉欣明晚可能会来。记住：每个人说的每一句，都要和学生卡对得上。")
 	active = false
+	Game.tutorial_done = true
 	Achievements.unlock("tutorial")
 	finished.emit()
 
@@ -230,7 +233,7 @@ func on_sample(id: String) -> void:
 	pass                         # 校园版教学关不听声音样本了（第 6 步看的是学生卡上的班主任）
 
 
-## 冒充 TUT_ID 的伪人：外表、学生卡、请假条、回答都和真身一样，只有最后说漏嘴的那位老师不对。
+## 冒充 TUT_ID 的伪人：外表、学生卡、请假条、回答都和真身一样（嘉欣的口气），只有最后说漏嘴的那位老师不对。
 func _visitor() -> Dictionary:
 	for m: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://Data/memes.json")):
 		if m.id == TUT_ID:
