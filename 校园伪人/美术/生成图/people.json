@@ -1559,5 +1559,6 @@
     "uniform": "蓝白",
     "extras": [],
     "rain": "撑伞"
-  }
+  },
+  {"id": "leigu", "type": "学生", "name": "雷谷雨", "gender": "女", "hair": "黑色齐肩短发", "uniform": "红白", "extras": ["骨头发夹"], "rain": "撑伞", "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/leigu.png", "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/leigu_rain.png"}
 ]

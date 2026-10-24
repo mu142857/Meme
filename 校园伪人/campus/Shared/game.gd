@@ -60,6 +60,23 @@ const SHOP := [
 	{"id": "mumu_pass", "name": "木木新作·角色特批", "price": 233, "keep": true, "max": 1, "desc": "木木的下一部游戏里，有一个角色由你设计。买下发特批函，截图私信木木。一辈子只批一次。"},
 ]
 
+## 重开一局 / 回到开机（返回主菜单开新局、被辞退、保存并退出）：先把旧的主场景立刻释放，再换上新的。
+## 不能用 reload_current_scene（iPhone 卡死，2026-10-24）：它先把旧场景移出场景树、到帧末才释放，
+## 中间旧场景里还在 `while ...: await get_tree().process_frame` 的协程醒过来，get_tree() 已经是空的；
+## 网页正式版里 await 空值会立刻返回，循环就在一帧里转不停，主线程卡死（教学关中途返回主菜单再点「直接开始」必现）。
+## 立刻 free 以后，属于旧场景的协程醒来时发现对象没了，自己就作废了。
+func restart_scene() -> void:
+	_restart_scene.call_deferred()
+
+
+func _restart_scene() -> void:
+	var tree := get_tree()
+	var old := tree.current_scene
+	if old != null:
+		tree.root.remove_child(old)
+		old.free()
+	tree.change_scene_to_file("res://Scenes/main.tscn")
+
 var night := 1
 var coins := 0
 var swipes := {}        # 校园版：今晚已经刷卡进过校的（学生卡 id -> "21:43"），学生卡「数值」页显示（VisitorGen.night 每晚生成）
@@ -80,6 +97,7 @@ var correct := 0      # 判对几位
 var following := false   # 玩家关注了作者（开始页面「直接开始」和第二晚木木的锁都看它）
 var mumu_done := false   # 第二晚木木那一段走完了
 var tutorial_done := false   # 这一局第 1 天走了教学关（被冒充的嘉欣，第 2 天真嘉欣进门会提一句）
+var deck := ""               # 抽牌：这一轮已经来过的人（"<人数>:<十六进制位图>"，VisitorGen 读写；人数对不上就当新的一轮）
 var dayshift_thanked := false   # 评上三好门卫那天结束的感谢和开发者列表放过了（一局一次）
 var mumu_gift_done := false   # 第六晚木木（撤一次警告 / 给 10 枚硬币）那一段走完了
 var lens_used := false   # 原图透镜今晚用过了（每晚一次，Night.start 清掉）
@@ -251,6 +269,7 @@ func reset_run() -> void:
 	owned = {}
 	mumu_done = false
 	tutorial_done = false
+	deck = ""
 	mumu_gift_done = false
 	dayshift_thanked = false
 	lens_used = false

@@ -182,7 +182,15 @@ JIU = "jiulingba"   # 久玲芭：原型是作者朋友 908（女生，久玲芭
 # 按顺序给 student_081～110。名字照旧随机，图到了自动用上。
 RESERVED_SURNAME = {"student_%03d" % (81 + i): sn for i, sn in enumerate(
     "罗宋许肖田苏任姚钟姜崔谭陆范汪廖石金韦夏付方白邹熊孟秦邱" "樊葛")}
-FIXED_NAMES = {"student_048": "上官若汐", JIU: "久玲芭", **{k: v["name"] for k, v in FRIENDS.items()}}   # 复姓上官，不占随机名额（作者 2026-10-23）     # 全校公认的女神（作者让挑最好看、最甜的女生）
+# 网友进游戏（1.1，作者 2026-10-24）：普通同学，名字固定、不占姓的名额；年级照校服颜色、同桌照常随机配。
+# 图到了（生成图/<id>.png + people.json 一条）重跑流水线就进来，没到就跳过。字段同 FRIENDS。
+NETIZENS = {
+    "leigu": dict(name="雷谷雨", carry="学生卡、骨头饼干",           # 网友「蕾骨」
+                  note=["外号蕾骨，", "头上别着小骨头发夹。"],
+                  answer="%s的，雷谷雨。外号蕾骨，骨头的骨。"),
+}
+CARD_EXTRA = {**FRIENDS, **NETIZENS}            # 学生卡上的随身、备注、问名字的回答
+FIXED_NAMES = {"student_048": "上官若汐", JIU: "久玲芭", **{k: v["name"] for k, v in CARD_EXTRA.items()}}   # 复姓上官，不占随机名额（作者 2026-10-23）     # 全校公认的女神（作者让挑最好看、最甜的女生）
 
 
 POLY_SURNAME = {"曾": "zeng", "单": "shan", "解": "xie", "仇": "qiu", "查": "zha", "区": "ou", "朴": "piao", "乐": "yue",
@@ -457,7 +465,7 @@ def main():
         else:
             cls_text = "%s(%d)班" % (d["grade"], d["cls"])
             board = "住校" if d["board"] else "走读"
-            carry = {"嘉豪": "手机、耳机", "嘉欣": "手机、镜子"}.get(t, "学生卡、掌机" if pid == JIU else FRIENDS.get(pid, {}).get("carry", x["carry"]))
+            carry = {"嘉豪": "手机、耳机", "嘉欣": "手机、镜子"}.get(t, "学生卡、掌机" if pid == JIU else CARD_EXTRA.get(pid, {}).get("carry", x["carry"]))
             file_ = ["班主任：%s" % d["teacher"], "%s · %d 号" % (board, d["seat"]), "随身：%s" % carry]
             if t == "嘉豪":
                 note = ["隔壁班的。", "帽子、口罩从来不摘，", "自己觉得很帅。"]
@@ -471,8 +479,8 @@ def main():
                     note.append("全校公认的女神。")
                 if pid == JIU:                         # 作者 2026-10-23：网名 1-908，游戏全服第一
                     note += ["网名「1-908」，", "游戏全服第一。"]
-                if pid in FRIENDS:
-                    note += FRIENDS[pid]["note"]
+                if pid in CARD_EXTRA:
+                    note += CARD_EXTRA[pid]["note"]
             if t == "嘉豪":
                 answers = {Q_NAME: "%s的，%s。记住这个名字。" % (cls_text, d["name"]),
                            Q_DATE: "%s 年 %d 月。那天全校都看见我了。" % (d["date"][:4], int(d["date"][5:])),
@@ -493,8 +501,8 @@ def main():
                            Q_WHY: x["why"]}
                 if pid == JIU:
                     answers[Q_NAME] = "%s的，%s。网上都叫我 1-908，全服第一那个。" % (cls_text, d["name"])
-                if pid in FRIENDS:
-                    answers[Q_NAME] = FRIENDS[pid]["answer"] % cls_text
+                if pid in CARD_EXTRA:
+                    answers[Q_NAME] = CARD_EXTRA[pid]["answer"] % cls_text
             form_from = board
             friends = [desk[pid]] if pid in desk else []
             rel = {desk[pid]: "同桌"} if pid in desk else {}

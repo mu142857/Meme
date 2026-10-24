@@ -29,6 +29,18 @@ const CAT := {"sports": "运动会", "exam": "月考"}
 const FIRST_CHANCE := {"sports": 0.6, "exam": 1.0}
 ## 停电：这些类的外貌破绽在黑里看不出来，不抽（眼睛发光、动作照样有）
 const DARK_HIDDEN := ["颜色", "表面", "形状", "冒牌", "监控", "嘴"]
+## 特殊日全对奖励（作者 2026-10-24：「每 5 天特殊日全对额外给硬币，让正常花钱的玩家大约第 25～30 天也能买到特批和光荣榜，价格不变」）：
+## 第 k 个特殊日（第 5k 天）当晚一个都没判错（检讨书、道歉信兜住的不算错），交班多发 4k² 枚，封顶 150：
+## 4、16、36、64、100、144、150、150……前面少后面多，高手不会太早攒够（模拟见 设计/改动清单.md）。
+const BONUS_K := 4
+const BONUS_CAP := 150
+
+
+static func bonus(night_no: int) -> int:
+	if of(night_no) == "":
+		return 0
+	var k := maxi(1, night_no / EVERY)
+	return mini(BONUS_CAP, BONUS_K * k * k)
 
 
 static func of(night_no: int) -> String:
@@ -51,7 +63,9 @@ static func today() -> String:
 
 
 static func bulletin() -> Array:
-	return [str(BULLETIN[Game.special_day])] if BULLETIN.has(Game.special_day) else []
+	if not BULLETIN.has(Game.special_day):
+		return []
+	return [str(BULLETIN[Game.special_day]) + "今晚全部判对，交班多发 %d 枚硬币。" % bonus(Game.night)]
 
 
 ## 开班：今天各同学的运动会报名（项目、号码布），学生卡和来访者都照这个。

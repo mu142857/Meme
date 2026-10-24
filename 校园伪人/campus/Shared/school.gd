@@ -416,6 +416,9 @@ static func plan_twins(out: Array, people: Array, night_no: int, gen: VisitorGen
 			slots.append(i)
 	if pairs.is_empty() or slots.size() < 2:
 		return
+	pairs = pairs.filter(func(p: Array) -> bool: return not gen.drawn(str(p[0].meme)) and not gen.drawn(str(p[1].meme)))
+	if pairs.is_empty():                          # 抽牌（1.1）：这一轮双胞胎来过了就不再来
+		return
 	var pick: Array = pairs[gen.rng.randi() % pairs.size()]
 	if gen.rng.randf() < 0.5:
 		pick.reverse()
@@ -458,6 +461,9 @@ static func plan_pair(out: Array, people: Array, night_no: int, gen: VisitorGen)
 		if not out[i].has("case"):
 			slots.append(i)
 	if pairs.is_empty() or slots.size() < 2:
+		return
+	pairs = pairs.filter(func(p: Array) -> bool: return not gen.drawn(str(p[0].meme)) and not gen.drawn(str(p[1].meme)))
+	if pairs.is_empty():                          # 抽牌（1.1）：两个人都要这一轮还没来过；牌里没有合适的一对就不结伴，不硬塞
 		return
 	var pick: Array = pairs[gen.rng.randi() % pairs.size()]
 	if gen.rng.randf() < 0.5:

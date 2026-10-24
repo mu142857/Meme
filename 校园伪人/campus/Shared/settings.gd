@@ -69,6 +69,8 @@ signal to_title
 signal smooth_changed   # 画质切了：两页的灯换成烘焙的 / 换回真灯（Shared/light_bake.gd）
 
 var is_open := false
+## 安全启动（shell.html：连着两次没进到开始菜单）：这次画质用极简、不装分包（Shared/packs.gd），坏数据不会把人永远卡死。
+var safe := false
 var can_return_to_title := false    # 一局开始以后 Main 设成 true，在开始菜单上时是 false
 var _was_paused := false
 var volume := {"music": DEFAULT_VOLUME, "sound": DEFAULT_VOLUME}
@@ -144,6 +146,7 @@ func _ready() -> void:
 		ProjectSettings.get_setting("display/window/size/viewport_width", 480),
 		ProjectSettings.get_setting("display/window/size/viewport_height", 270))
 	Engine.max_fps = MAX_FPS
+	safe = OS.has_feature("web") and str(JavaScriptBridge.eval("window.memeSafe ? 'y' : 'n'", true)) == "y"
 	_load()
 	for key in BUSES:
 		_apply_volume(key)
@@ -543,6 +546,8 @@ func _load() -> void:
 	var q := str(cfg.get_value("settings", "quality", ""))
 	if not q in ["lite", "smooth", "hd"]:      # 2.7 以前只存了 smooth：选过清晰的留着，其余的用新的默认
 		q = "hd" if not bool(cfg.get_value("settings", "smooth", true)) else ("lite" if _phone() else "smooth")
+	if safe:                                   # 安全启动：这次用极简（不存，下次正常启动还是玩家选的）
+		q = "lite"
 	_set_quality(q)
 
 

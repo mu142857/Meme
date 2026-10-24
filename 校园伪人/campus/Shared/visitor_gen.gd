@@ -195,9 +195,21 @@ func night(count: int, night_no: int, must: Array = []) -> Array:
 		people = people.filter(func(r: Dictionary) -> bool: return not r.has("people") or r.has("rain_art"))
 	if not sp.is_empty():
 		people = people.filter(func(r: Dictionary) -> bool: return r.meme != sp.meme)
-	people.shuffle()
+	# 抽牌（1.1，测试玩家：「前期遇到的就那几个」）：这一轮还没来过的先来，都来过一遍再洗牌；嘉豪、嘉欣各自 4 个算 1 张牌。
+	# 下雨天没有下雨版的人这晚不来，牌留着下次抽。
+	_drawn = deck_load()
+	var by_card := {}
+	for r: Dictionary in people:
+		var c := card_of(r)
+		if not by_card.has(c):
+			by_card[c] = []
+		by_card[c].append(r)
+	var cards := by_card.keys()
+	cards.shuffle()
+	var order := cards.filter(func(c: String) -> bool: return not _drawn.has(c)) + cards.filter(func(c: String) -> bool: return _drawn.has(c))
+	var picks: Array = order.map(func(c: String) -> Dictionary: return by_card[c][rng.randi() % by_card[c].size()])
 	var musts := roster.filter(func(r: Dictionary) -> bool: return r.meme in must)
-	var pool := musts + people.filter(func(r: Dictionary) -> bool: return not r.meme in must)
+	var pool := musts + picks.filter(func(r: Dictionary) -> bool: return not r.meme in must)
 	var n := count - (0 if sp.is_empty() else 1)
 	var out := []
 	var any_fake := false
@@ -219,6 +231,7 @@ func night(count: int, night_no: int, must: Array = []) -> Array:
 		if not plain.is_empty():
 			var k: int = plain[rng.randi() % plain.size()]
 			out[k] = make(find_base(str(out[k].meme)), true, night_no)
+	_deck_mark(out)
 	School.place_calls(out, rng)
 	if not sp.is_empty():                           # 最后一位：今天的特殊人物
 		if sp.meme == "mumu_event":
@@ -240,6 +253,97 @@ func night(count: int, night_no: int, must: Array = []) -> Array:
 		Weather.write_note(v)
 	_roll_swipes(out.filter(func(v: Dictionary) -> bool: return v.has("idle")))
 	return out
+
+
+# ---------------------------------------------------------------------------
+# 抽牌（1.1）：随机来访的普通同学、工作人员是一副牌，一轮里每张抽一次，抽完重洗。
+# 状态存在 Game.deck（字符串「牌数:十六进制位图」，按 deck_cards() 的顺序，这一轮来过的那位置 1），跟着当局进度存档；
+# 被辞退、重开一局清空。牌数和现在的名单对不上（加了新人）就当新的一轮。Game 上还没有 deck 时先记在内存里（_deck_mem）。
+# ---------------------------------------------------------------------------
+
+static var _deck_cards: Array = []
+static var _deck_mem := ""
+var _drawn := {}                 # 这一晚开班时，这一轮已经来过的牌（事件挑人时优先挑没来过的，见 School.plan_pair / plan_twins）
+
+
+## 一张牌：嘉豪、嘉欣的 4 个变体各算一张（牌名就是「嘉豪」「嘉欣」），别人是自己的 id。
+static func card_of(r: Dictionary) -> String:
+	var t := str(r.get("people", ""))
+	return t if t in ["嘉豪", "嘉欣"] else str(r.get("meme", ""))
+
+
+## 整副牌（排好序）：名单里有 people 的、不是特殊角色的人。
+func deck_cards() -> Array:
+	if _deck_cards.is_empty():
+		var d := {}
+		for r: Dictionary in roster:
+			if r.has("people") and not r.get("special", false) and not r.get("meme_cameo", false):
+				d[card_of(r)] = true
+		_deck_cards = d.keys()
+		_deck_cards.sort()
+	return _deck_cards
+
+
+## 这一轮已经来过的牌。
+func deck_load() -> Dictionary:
+	var s := str(Game.get("deck")) if Game.get("deck") != null else _deck_mem
+	var cards := deck_cards()
+	var out := {}
+	if Game.night <= 1 and Game.judged == 0:           # 新开一局（被辞退、重新开始）：牌全部收回重洗
+		return out
+	if s.get_slice(":", 0) != str(cards.size()):
+		return out
+	var hex := s.get_slice(":", 1)
+	for i in cards.size():
+		var ch := i / 4
+		if ch < hex.length() and ("0x" + hex[ch]).hex_to_int() & (1 << (i % 4)):
+			out[cards[i]] = true
+	return out
+
+
+func deck_save(drawn: Dictionary) -> void:
+	var cards := deck_cards()
+	var hex := ""
+	for ch in ceili(cards.size() / 4.0):
+		var v := 0
+		for b in 4:
+			var i: int = ch * 4 + b
+			if i < cards.size() and drawn.has(cards[i]):
+				v |= 1 << b
+		hex += "%x" % v
+	var s := "%d:%s" % [cards.size(), hex]
+	if Game.get("deck") != null:
+		Game.set("deck", s)
+	else:
+		_deck_mem = s
+
+
+## 重开一局：牌全部收回重洗。
+static func reset_deck() -> void:
+	_deck_mem = ""
+	if Game.get("deck") != null:
+		Game.set("deck", "")
+
+
+## 这一晚定下来的人记成来过；这一轮的牌都抽完了，就从今晚新一轮抽到的开始记。
+func _deck_mark(out: Array) -> void:
+	var fresh_round := {}
+	for v: Dictionary in out:
+		if v.get("special", false) or not v.has("people"):
+			continue
+		var c := card_of(v)
+		if _drawn.has(c):
+			fresh_round[c] = true
+		else:
+			_drawn[c] = true
+	if deck_cards().all(func(c: String) -> bool: return _drawn.has(c)):
+		_drawn = fresh_round
+	deck_save(_drawn)
+
+
+## 这张牌这一轮来过没有（事件挑人用）。
+func drawn(meme_id: String) -> bool:
+	return _drawn.has(card_of(find_base(meme_id)))
 
 
 ## 今晚的刷卡记录：几位不来门口的同学早就刷卡进校了（凑数，让记录不是空的）；
@@ -725,8 +829,15 @@ func heat_range(meme_id: String) -> Vector2:
 
 
 ## 随便另一个梗（「名字是别的梗」「来历是别的梗」用）。
+## 同学、工作人员只从同一类人（不含特殊角色）里挑：1.0 测试时同框的第二个同学被问名字答「我是滚木」，玩家以为人变成了滚木（2026-10-24）。
 func other_entry(v: Dictionary) -> Dictionary:
 	var others := roster.filter(func(r: Dictionary) -> bool: return r.meme != v.meme)
+	var t := str(v.get("people", ""))
+	if t != "" and t != "特殊":
+		var same := others.filter(func(r: Dictionary) -> bool:
+			return not r.get("special", false) and (str(r.get("people", "")) == t or (t != "工作人员" and str(r.get("people", "")) in ["学生", "嘉豪", "嘉欣"])))
+		if not same.is_empty():
+			others = same
 	return others[rng.randi() % others.size()] if not others.is_empty() else {}
 
 

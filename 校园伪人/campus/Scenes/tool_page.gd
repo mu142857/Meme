@@ -107,6 +107,7 @@ func _mirror_view(rect: Rect2) -> Control:
 	m.shader = TV
 	tv.material = m
 	view.add_child(tv)
+	CheapTV.cover(tv)                                   # 极简画质换成不读屏幕的便宜滤镜（Shared/cheap_tv.gd）
 	var frame := Panel.new()                          # 画面外一圈细框
 	var fs := StyleBoxFlat.new()
 	fs.draw_center = false

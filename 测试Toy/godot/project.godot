@@ -1,0 +1,20 @@
+; 测试 Toy 的 Godot 空工程：只有一个场景，用来量精简引擎在手机上的编译、启动时间和内存。
+config_version=5
+
+[application]
+
+config/name="测试 Toy"
+run/main_scene="res://main.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="probe_toy"
+
+[display]
+
+window/size/viewport_width=320
+window/size/viewport_height=180
+window/stretch/mode="canvas_items"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

@@ -33,6 +33,10 @@ func _ready() -> void:
 	if FileAccess.file_exists(MANIFEST):
 		var d = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
 		manifest = d if d is Dictionary else {}
+	if Settings.safe:                               # 安全启动（连着两次没进到开始菜单）：分包一个都不装、不下
+		print("Packs: 安全启动，跳过分包")
+		music_loaded = not _split("music")
+		return
 	music_loaded = not _split("music") or (not Settings.lite and _mount("music", false))
 	if _split("hd") and not Settings.smooth:
 		hd_loaded = _mount("hd", true)
@@ -134,6 +138,11 @@ func _mount(key: String, replace: bool) -> bool:
 	cfg.load(STATE)
 	if str(cfg.get_value("md5", key, "")) != str(manifest[key].get("md5", "")):
 		print("Packs: %s 是旧的，重新下载" % key)
+		return false
+	var f := FileAccess.open(path, FileAccess.READ)       # 校验码只是记下来的：再对一下文件本身的大小，下了一半、被别的游戏改过的不装
+	var size := f.get_length() if f != null else -1
+	if size != int(manifest[key].get("bytes", -2)):
+		print("Packs: %s 大小不对（%d），重新下载" % [key, size])
 		return false
 	var ok := ProjectSettings.load_resource_pack(path, replace)
 	print("Packs: 装上 %s：%s" % [key, ok])

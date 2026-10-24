@@ -69,6 +69,23 @@ if old not in s:
 open(p, "w").write(s.replace(old, new))
 print("index.js：下载器出错重试的补丁已打上")
 PY
+# 启动时读存档（IndexedDB → 内存）没有超时（iPhone 卡死，2026-10-24）：Godot 等 FS.syncfs(true) 回话才往下走，
+# iOS 的 App 内网页里 IndexedDB 偶尔一直不回话（猜：卡死的旧页面还活在 App 里占着它），引擎就永远停在「正在启动」。
+# 8 秒没回话就当这次没有存档、照常进游戏（window.memeIdbStuck = true，游戏里提示这次的进度存不下来）。
+python3 - "$OUT/index.js" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+old = "return new Promise(function(resolve,reject){FS.syncfs(true,function(err){"
+new = ("return new Promise(function(resolve,reject){var memeDone=false;var memeT=setTimeout(function(){if(memeDone)return;memeDone=true;"
+       "GodotFS._mount_points=[];GodotFS._idbfs=false;GodotRuntime.print('IndexedDB 8 秒没回话：这次不读存档');"
+       "try{window.memeIdbStuck=true}catch(e){}resolve(new Error('IndexedDB timeout'))},8000);"
+       "FS.syncfs(true,function(err){if(memeDone)return;memeDone=true;clearTimeout(memeT);")
+if s.count(old) != 1:
+    sys.exit("index.js 里找不到读存档那段代码（Godot 版本变了？），超时补丁没打上")
+open(p, "w").write(s.replace(old, new))
+print("index.js：读存档 8 秒超时的补丁已打上")
+PY
 # 工程里的梗图导入设置改回 1024：编辑器里、桌面上看的还是清楚的（512 只给网页主包用）
 python3 bilibili/压缩梗图.py 1024
 "$GODOT" --headless --import >/dev/null 2>&1 || true

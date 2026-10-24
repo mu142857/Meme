@@ -363,6 +363,34 @@
   "right": false,
   "top": false
  },
+ "res://Art/memes/people/leigu.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": true,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/leigu_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": true,
+  "right": true,
+  "top": false
+ },
+ "res://Art/memes/people/leigu_rain_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": true,
+  "right": true,
+  "top": false
+ },
+ "res://Art/memes/people/leigu_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": true,
+  "right": false,
+  "top": false
+ },
  "res://Art/memes/people/luomate.png": {
   "bottom": true,
   "bottom2": true,

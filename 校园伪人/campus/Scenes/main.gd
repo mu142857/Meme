@@ -93,6 +93,7 @@ func _ready() -> void:
 		music.play(1.5)
 		var mode := Game.pending_start
 		Game.pending_start = ""
+		_booted()
 		if mode == "tutorial":
 			_start_tutorial(1)
 		else:
@@ -124,10 +125,21 @@ func _ready() -> void:
 		await _boot()
 	else:
 		music.play(1.5)
+	_booted()
 	if direct:
 		_start_night()
 	elif run_tutorial and start > 1:
 		_start_tutorial(start)
+
+
+## 进到开始菜单了（或者直接开局了）：告诉网页壳这次启动成功（bilibili/shell.html 的安全启动计数清零）。
+## 启动时存档读不出来（index.js 读 IndexedDB 8 秒超时，export_web.sh 的补丁）：提示这次的进度存不下来、怎么救。
+func _booted() -> void:
+	if not OS.has_feature("web"):
+		return
+	JavaScriptBridge.eval("window.memeBooted && window.memeBooted()", true)
+	if str(JavaScriptBridge.eval("window.memeIdbStuck ? 'y' : 'n'", true)) == "y":
+		note.nag("手机浏览器的存储卡住了：这次能玩，但进度存不下来。彻底关掉 App（从后台划掉）再打开就好。", 9.0)
 
 
 ## 开始菜单：盖在档案电脑屏幕上，切页箭头先收起来。resume = true 是一局里叫回来的（多一个「继续游戏」）；
@@ -207,7 +219,7 @@ func _leave_title(mode: String) -> void:
 		Game.reset_run()
 		Game.pending_start = mode
 		get_tree().paused = false
-		get_tree().reload_current_scene()
+		Game.restart_scene()                # 不用 reload_current_scene：旧教学关的协程会空转卡死（见 Game.restart_scene）
 		return
 	var tw := title.create_tween()
 	tw.tween_property(title, "modulate:a", 0.0, 0.3)
@@ -605,6 +617,9 @@ func _debug_shot() -> void:
 			$PageMonitors.archive._set_tab(2)
 			get_tree().create_timer(3.0).timeout.connect(func() -> void:   # 开班抽完今夜快讯、刷卡记录以后再画一遍（配 --night）
 				$PageMonitors.archive._set_tab(2))
+		elif arg.begins_with("--quality="):        # 调试：画质 lite / smooth / hd（网页上测极简、流畅、清晰）
+			Settings._set_quality(arg.get_slice("=", 1))
+			Settings._apply_smooth()
 		elif arg == "--form-current":          # 调试：第一位能判了以后，点开抽屉里它的请假条（月考看准考证）
 			(func() -> void:
 				while not night._deciding:

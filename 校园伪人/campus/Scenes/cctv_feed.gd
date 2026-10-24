@@ -100,6 +100,7 @@ const MENU_INSET := 6.0       # 问话列表离监控画面左边、下边的距
 var _cam: Label
 var _rec: Label
 var _tv: ShaderMaterial
+var _cheap: CheapTV          # 极简画质的便宜滤镜（Shared/cheap_tv.gd）
 var _menu: PanelContainer
 var _menu_list: VBoxContainer
 var _voice: AudioStreamPlayer
@@ -1237,6 +1238,8 @@ func _set_audio_fx(which: String) -> void:
 
 func _set_burst(v: float) -> void:
 	_tv.set_shader_parameter("burst", v)
+	if _cheap != null:
+		_cheap.burst(v)
 
 
 # ---------------------------------------------------------------------------
@@ -1426,6 +1429,7 @@ func _build_feed() -> void:
 	_light.use_parent_material = false
 	_light.material = mul
 	_dark.use_parent_material = false               # 停电的手电筒用自己的着色器（上面那一圈 use_parent_material 会把它盖掉，画成一整块白）
+	_cheap = CheapTV.cover(tv)                      # 极简画质换成不读屏幕的便宜滤镜（Shared/cheap_tv.gd），花屏也转给它
 
 	_alarm = ColorRect.new()                        # 封存时监控屏整块闪红（只是这块屏，不是整个画面）；放在滤镜上面，免得被褪色洗掉
 	_alarm.color = Color(0.9, 0.04, 0.04, 0.0)
@@ -1631,6 +1635,8 @@ func _fill_menu(choices: Array = []) -> void:
 func _place_menu() -> void:
 	_menu.reset_size()
 	_menu.position = _screen.position + Vector2(MENU_INSET, _screen.size.y - MENU_INSET - _menu.size.y)
+	if _pair_side < 0:                           # 两人同框、问的是左边那位：列表开在右下，别把正在问的人挡住（手机屏小，1.0 测试玩家说看不见）
+		_menu.position.x = _screen.position.x + _screen.size.x - MENU_INSET - _menu.size.x
 	_place_caption()
 
 

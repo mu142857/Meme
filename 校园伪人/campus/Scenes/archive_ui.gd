@@ -132,6 +132,7 @@ func _build_list() -> void:
 	# 每次它重画完，按窗口坐标重新报一次（光标处、框的下沿）。
 	_search.draw.connect(_place_ime)
 	_list.add_child(_search)
+	WebTextInput.attach(_search)      # 手机网页上点它弹键盘（Godot 自带的网页虚拟键盘 iPhone 不弹）
 	var go := _hit(_list, Rect2(155, 17, 32, 15), func() -> void: _fill_list())
 	_text(go, "检索", Vector2(2, 1), NAVY)
 

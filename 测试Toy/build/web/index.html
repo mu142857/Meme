@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>测试 Toy</title>
+<style>
+	body { margin: 0; background: #16171c; color: #e8e6df; font: 14px/1.45 -apple-system, "PingFang SC", sans-serif; }
+	main { max-width: 640px; margin: 0 auto; padding: 12px 16px 40px; }
+	h1 { font-size: 17px; margin: 4px 0 2px; }
+	.ver { color: #8b8a85; font-size: 12px; margin-bottom: 10px; }
+	button { display: block; width: 100%; margin: 6px 0; padding: 11px 12px; font: inherit; text-align: left;
+		background: #2a2c35; color: #e8e6df; border: 1px solid #444755; border-radius: 6px; }
+	button:active { background: #3a3d4a; }
+	button.danger { border-color: #9a4a4a; color: #ffb4a8; }
+	button.armed { background: #7a2a2a; color: #fff; }
+	button.copy { background: #2d4a3a; border-color: #4a7a5a; }
+	.row { display: flex; gap: 6px; }
+	.row button { flex: 1; }
+	#log { white-space: pre-wrap; word-break: break-all; font: 12px/1.4 ui-monospace, Menlo, monospace;
+		background: #0e0f12; border: 1px solid #333; border-radius: 6px; padding: 8px; margin-top: 10px; min-height: 120px; }
+	#log .err { color: #ff8f80; }
+	#log .ok { color: #9be39b; }
+	#log .head { color: #ffd479; }
+	canvas { display: block; width: 100%; max-width: 320px; aspect-ratio: 16 / 9; background: #000; margin-top: 8px; }
+	.hint { color: #8b8a85; font-size: 12px; margin: 2px 0 6px; }
+</style>
+</head>
+<body>
+<main>
+	<h1>测试 Toy：校园伪人卡死排查</h1>
+	<div class="ver" id="ver"></div>
+	<div class="hint">从上往下点，每点完一步截一张图。结果都写在最下面，也可以点「复制结果」。</div>
+
+	<button id="b1">1. 本地数据：列出 IndexedDB、localStorage（最重要）</button>
+	<div class="hint">清数据的按钮要连点两下才会真删。</div>
+	<button class="danger" id="c1">只清校园伪人会读的 6 个文件：run.cfg、settings.cfg、achievements.cfg、packs.cfg、music.pck、hd.pck（寻找伪人也用这几个同名文件，它的本地进度、设置也会一起没；云存档还在）</button>
+	<button class="danger" id="c2">清掉整个 meme_bilibili 目录：校园伪人和寻找伪人的本地进度、设置、成就、下载的包、着色器缓存全清（云存档还在）</button>
+	<button class="danger" id="c3">最后才用：删掉整个 /userfs 库（这个域名下所有 Godot Toy 的本地数据，包括别的游戏）</button>
+
+	<button id="b2">2. 只加载 Toy SDK：用户信息、关注</button>
+	<div class="row">
+		<button id="b3a">3a. 引擎空场景（不读 /userfs）</button>
+		<button id="b3b">3b. 引擎空场景（读 /userfs，和校园伪人一样）</button>
+	</div>
+	<div class="hint">3a、3b 一次只能跑一个：跑过一个再点另一个，页面会刷新一下再跑，上面的结果还在。</div>
+	<button id="b4">4. 再加载大图（4096²）和 3 分钟音乐，看内存</button>
+	<button id="b5">5. IndexedDB 写 1MB、10MB 再读回来</button>
+	<canvas id="canvas" width="320" height="180"></canvas>
+
+	<div class="row">
+		<button class="copy" id="copy">复制结果</button>
+		<button id="clearlog">清空结果</button>
+	</div>
+	<div id="log"></div>
+</main>
+
+<script>
+// 每次上传前加一（Toy 手册：一次上传只升一次号）
+const PROBE_VERSION = '测试 v1';
+document.getElementById('ver').textContent = PROBE_VERSION + ' · ' + location.host + location.pathname;
+
+const T0 = performance.now();
+const logEl = document.getElementById('log');
+const LOG_KEY = 'probeToyLog';
+let lines = [];
+try {
+	lines = JSON.parse(sessionStorage.getItem(LOG_KEY) || '[]');
+} catch (e) { lines = []; }
+function render() {
+	logEl.innerHTML = '';
+	lines.forEach(function (l) {
+		const d = document.createElement('div');
+		d.className = l.c || '';
+		d.textContent = l.t;
+		logEl.appendChild(d);
+	});
+}
+function log(text, cls) {
+	const s = ((performance.now() - T0) / 1000).toFixed(2);
+	lines.push({ t: '[' + s + 's] ' + text, c: cls || '' });
+	try { sessionStorage.setItem(LOG_KEY, JSON.stringify(lines)); } catch (e) { /* 存不了就算了 */ }
+	render();
+}
+function head(text) { log('==== ' + text + ' ====', 'head'); }
+function err(text) { log('❌ ' + text, 'err'); }
+function ok(text) { log('✅ ' + text, 'ok'); }
+function errText(e) {
+	if (!e) return String(e);
+	return (e.name ? e.name + ': ' : '') + (e.message || String(e));
+}
+function mb(n) { return (n / 1048576).toFixed(2) + 'MB'; }
+function ms(t) { return Math.round(performance.now() - t) + 'ms'; }
+// Promise 加时限：iOS 上 IndexedDB 偶尔永远不回调，这正是要查的
+function within(p, msLimit, what) {
+	let timer = 0;
+	return Promise.race([p, new Promise(function (_, rej) {
+		timer = setTimeout(function () { rej(new Error(what + ' 超过 ' + msLimit / 1000 + ' 秒没回应')); }, msLimit);
+	})]).then(function (v) { clearTimeout(timer); return v; }, function (e) { clearTimeout(timer); throw e; });
+}
+window.addEventListener('error', function (e) { err('页面报错: ' + (e.message || e.type) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '')); });
+window.addEventListener('unhandledrejection', function (e) { err('未处理的 Promise 报错: ' + errText(e.reason)); });
+render();
+if (lines.length) {
+	log('（页面刷新了，上面是刷新前的结果）');
+}
+head('环境');
+log('网址: ' + location.href);
+log('UA: ' + navigator.userAgent);
+log('屏幕: ' + screen.width + '×' + screen.height + ' dpr=' + window.devicePixelRatio + ' 窗口=' + innerWidth + '×' + innerHeight
+	+ ' deviceMemory=' + (navigator.deviceMemory || '拿不到') + ' 核数=' + (navigator.hardwareConcurrency || '?'));
+log('支持: DecompressionStream=' + (typeof DecompressionStream === 'function') + ' WebAssembly=' + (typeof WebAssembly === 'object')
+	+ ' indexedDB=' + (typeof indexedDB === 'object') + ' databases()=' + (typeof indexedDB === 'object' && typeof indexedDB.databases === 'function')
+	+ ' 在 iframe 里=' + (window.top !== window) + ' BiliApp=' + /BiliApp/i.test(navigator.userAgent));
+
+// ---------- 1. 本地数据 ----------
+function req(r) {
+	return new Promise(function (res, rej) {
+		r.onsuccess = function () { res(r.result); };
+		r.onerror = function () { rej(r.error); };
+	});
+}
+// 打开一个已有的库；库不存在时不要顺手建一个空的（onupgradeneeded 里中止）
+function openExisting(name) {
+	return new Promise(function (res, rej) {
+		let r;
+		try { r = indexedDB.open(name); } catch (e) { rej(e); return; }
+		let missing = false;
+		r.onupgradeneeded = function () { missing = true; r.transaction.abort(); };
+		r.onsuccess = function () { res(r.result); };
+		r.onerror = function () { if (missing) { res(null); } else { rej(r.error); } };
+		r.onblocked = function () { err('打开「' + name + '」被挡住（onblocked）：有别的页面占着这个库'); };
+	});
+}
+const TEXT_EXT = /\.(cfg|json|txt|ini|tres|log)$/i;
+function decode(bytes) {
+	try { return new TextDecoder('utf-8', { fatal: false }).decode(bytes); } catch (e) { return '（解不出文字）'; }
+}
+let lastUserfs = null;   // 第 1 步读到的 /userfs 的键，清数据时用
+async function listUserfs() {
+	const t = performance.now();
+	const db = await within(openExisting('/userfs'), 10000, '打开 IndexedDB「/userfs」');
+	if (!db) {
+		log('/userfs 库不存在（这个域名下没有任何 Godot 游戏存过东西）');
+		return;
+	}
+	log('打开 /userfs 用了 ' + ms(t) + '，版本 ' + db.version + '，表: ' + Array.from(db.objectStoreNames).join(', '));
+	if (!db.objectStoreNames.contains('FILE_DATA')) {
+		err('/userfs 里没有 FILE_DATA 表：Godot 会建，但说明这个库状态不对');
+		db.close();
+		return;
+	}
+	const t2 = performance.now();
+	const rows = await within(new Promise(function (res, rej) {
+		const out = [];
+		const tx = db.transaction(['FILE_DATA'], 'readonly');
+		tx.onerror = function () { rej(tx.error); };
+		const cur = tx.objectStore('FILE_DATA').openCursor();
+		cur.onerror = function () { rej(cur.error); };
+		cur.onsuccess = function () {
+			const c = cur.result;
+			if (!c) { res(out); return; }
+			const v = c.value || {};
+			const contents = v.contents;
+			const size = contents ? (contents.byteLength != null ? contents.byteLength : contents.length) : -1;
+			let text = '';
+			if (contents && TEXT_EXT.test(String(c.key)) && size < 200000) {
+				text = decode(contents instanceof ArrayBuffer ? new Uint8Array(contents) : new Uint8Array(contents.buffer, contents.byteOffset, contents.byteLength));
+			}
+			out.push({ key: String(c.key), size: size, ts: v.timestamp, mode: v.mode, text: text });
+			c.continue();
+		};
+	}), 30000, '读 /userfs 全部内容（Godot 启动时也要做这一步）');
+	db.close();
+	log('读完 /userfs 全部 ' + rows.length + ' 条用了 ' + ms(t2) + '（Godot 每次启动都要先读完这些，才进第一个场景）');
+	lastUserfs = rows.map(function (r) { return r.key; });
+	const dirs = {};
+	let total = 0;
+	rows.forEach(function (r) {
+		const top = r.key.split('/').slice(0, 3).join('/');
+		dirs[top] = (dirs[top] || 0) + Math.max(r.size, 0);
+		total += Math.max(r.size, 0);
+	});
+	log('/userfs 合计 ' + mb(total) + '。按游戏目录：');
+	Object.keys(dirs).sort().forEach(function (k) { log('  ' + k + '  ' + mb(dirs[k])); });
+	// 目录（shader_cache 下面一大堆）只数个数，文件逐个列
+	const isDir = function (r) { return r.size < 0 || (r.mode != null && (r.mode & 0o170000) === 0o040000); };
+	log('目录 ' + rows.filter(isDir).length + ' 个（不逐个列），文件：');
+	// meme_bilibili（校园伪人、寻找伪人共用）排最前
+	const memeFirst = function (r) { return r.key.indexOf('/userfs/meme_bilibili/') === 0 ? 0 : 1; };
+	rows.sort(function (a, b) { return memeFirst(a) - memeFirst(b) || (a.key < b.key ? -1 : 1); });
+	rows.forEach(function (r) {
+		if (isDir(r)) return;
+		const when = r.ts instanceof Date ? r.ts.toLocaleString('zh-CN', { hour12: false }) : String(r.ts);
+		log(r.key + '  ' + r.size + ' 字节  ' + when);
+		if (r.text) {
+			const cap = /\/(run|settings)\.cfg$/.test(r.key) ? 4000 : 1500;   // 存档、设置全显示，看得出是哪个游戏写的
+			log('    内容: ' + r.text.slice(0, cap) + (r.text.length > cap ? ' …（后面还有 ' + (r.text.length - cap) + ' 字）' : ''));
+		}
+	});
+	const meme = rows.filter(function (r) { return r.key.indexOf('/userfs/meme_bilibili') === 0; });
+	if (meme.length) {
+		ok('能看到校园伪人 / 寻找伪人的数据（/userfs/meme_bilibili，' + meme.length + ' 条）：两个游戏同一个域名、同一个目录，下面的清除按钮能用');
+	} else {
+		log('这里看不到 /userfs/meme_bilibili：要么手机上没存过，要么测试 Toy 和校园伪人不在同一个域名下（看上面「网址」）');
+	}
+}
+async function step1() {
+	head('1. 本地数据');
+	try {
+		if (navigator.storage && navigator.storage.estimate) {
+			const e = await within(navigator.storage.estimate(), 5000, 'storage.estimate');
+			log('这个域名已用 ' + mb(e.usage || 0) + ' / 配额 ' + mb(e.quota || 0));
+		}
+		if (navigator.storage && navigator.storage.persisted) {
+			log('持久存储: ' + await within(navigator.storage.persisted(), 5000, 'storage.persisted'));
+		}
+	} catch (e) { err(errText(e)); }
+	try {
+		if (indexedDB.databases) {
+			const t = performance.now();
+			const list = await within(indexedDB.databases(), 10000, 'indexedDB.databases()');
+			log('IndexedDB 库（' + ms(t) + '）: ' + (list.length ? list.map(function (d) { return d.name + ' v' + d.version; }).join('，') : '没有'));
+		}
+	} catch (e) { err(errText(e)); }
+	try {
+		await listUserfs();
+	} catch (e) { err('读 /userfs 失败: ' + errText(e)); }
+	try {
+		log('localStorage ' + localStorage.length + ' 项:');
+		for (let i = 0; i < localStorage.length; i++) {
+			const k = localStorage.key(i);
+			const v = localStorage.getItem(k) || '';
+			log('  ' + k + ' = ' + v.slice(0, 300) + (v.length > 300 ? '…（共 ' + v.length + ' 字）' : ''));
+		}
+		log('sessionStorage ' + sessionStorage.length + ' 项: ' + Array.from({ length: sessionStorage.length }, function (_, i) { return sessionStorage.key(i); }).join(', '));
+	} catch (e) { err('localStorage: ' + errText(e)); }
+	try {
+		if (window.caches) {
+			const keys = await within(caches.keys(), 5000, 'caches.keys');
+			log('Cache Storage: ' + (keys.length ? keys.join(', ') : '没有'));
+		}
+		if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+			const regs = await within(navigator.serviceWorker.getRegistrations(), 5000, 'serviceWorker');
+			log('Service Worker: ' + (regs.length ? regs.map(function (r) { return r.scope; }).join(', ') : '没有'));
+		}
+	} catch (e) { err(errText(e)); }
+	log('第 1 步完');
+}
+
+// 清数据：按前缀删 /userfs 里的条目
+async function deleteKeys(filter, what) {
+	head('清数据：' + what);
+	try {
+		const t = performance.now();
+		const db = await within(openExisting('/userfs'), 10000, '打开 /userfs');
+		if (!db || !db.objectStoreNames.contains('FILE_DATA')) {
+			log('/userfs 不存在，没东西可清');
+			return;
+		}
+		const keys = (await within(req(db.transaction(['FILE_DATA'], 'readonly').objectStore('FILE_DATA').getAllKeys()), 15000, '列出 /userfs')).map(String).filter(filter);
+		if (!keys.length) {
+			log('没有符合的条目');
+			db.close();
+			return;
+		}
+		await within(new Promise(function (res, rej) {
+			const tx = db.transaction(['FILE_DATA'], 'readwrite');
+			tx.oncomplete = res;
+			tx.onerror = function () { rej(tx.error); };
+			tx.onabort = function () { rej(tx.error || new Error('事务中止')); };
+			const st = tx.objectStore('FILE_DATA');
+			keys.forEach(function (k) { st.delete(k); });
+		}), 20000, '删除');
+		db.close();
+		ok('删了 ' + keys.length + ' 条（' + ms(t) + '）: ' + keys.join(', '));
+		log('现在可以退出，重新打开校园伪人试试');
+	} catch (e) { err('清除失败: ' + errText(e)); }
+}
+async function dropUserfs() {
+	head('清数据：删掉整个 /userfs 库');
+	try {
+		const t = performance.now();
+		await within(new Promise(function (res, rej) {
+			const r = indexedDB.deleteDatabase('/userfs');
+			r.onsuccess = res;
+			r.onerror = function () { rej(r.error); };
+			r.onblocked = function () { err('删除被挡住（onblocked）：先关掉其他打开着的 Toy'); };
+		}), 15000, '删除 /userfs 库');
+		ok('/userfs 库已删（' + ms(t) + '）。现在可以退出，重新打开校园伪人试试');
+	} catch (e) { err('删除失败: ' + errText(e)); }
+}
+// 危险按钮：点一下变红，3 秒内再点一下才执行
+function armed(id, run) {
+	const b = document.getElementById(id);
+	const label = b.textContent;
+	let timer = 0;
+	b.addEventListener('click', function () {
+		if (!b.classList.contains('armed')) {
+			b.classList.add('armed');
+			b.textContent = '再点一下确认：' + label;
+			timer = setTimeout(function () { b.classList.remove('armed'); b.textContent = label; }, 3000);
+			return;
+		}
+		clearTimeout(timer);
+		b.classList.remove('armed');
+		b.textContent = label;
+		run();
+	});
+}
+const CAMPUS_FILES = ['run.cfg', 'settings.cfg', 'achievements.cfg', 'packs.cfg', 'music.pck', 'hd.pck'].map(function (f) { return '/userfs/meme_bilibili/' + f; });
+armed('c1', function () {
+	deleteKeys(function (k) { return CAMPUS_FILES.indexOf(k) >= 0; }, '校园伪人会读的 6 个文件');
+});
+armed('c2', function () {
+	deleteKeys(function (k) { return k === '/userfs/meme_bilibili' || k.indexOf('/userfs/meme_bilibili/') === 0; }, 'meme_bilibili 整个目录');
+});
+armed('c3', dropUserfs);
+
+// ---------- 2. Toy SDK ----------
+let sdkPromise = null;
+function loadSdk() {
+	if (sdkPromise) return sdkPromise;
+	sdkPromise = new Promise(function (res, rej) {
+		if (window.toy) { res(window.toy); return; }
+		const s = document.createElement('script');
+		s.src = 'https://s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js';
+		s.async = true;
+		s.onload = function () {
+			if (!window.toy) { rej(new Error('脚本加载了但没有 window.toy')); return; }
+			try {
+				if (typeof window.toy.setContainerMode === 'function') {
+					window.toy.setContainerMode({ orientation: 'auto', immersive: false }).catch(function () {});
+				}
+			} catch (e) { /* 不在 App 里 */ }
+			res(window.toy);
+		};
+		s.onerror = function () { rej(new Error('toy-sdk.js 下载失败')); };
+		document.head.appendChild(s);
+	});
+	return sdkPromise;
+}
+function brief(v) {
+	let s;
+	try { s = JSON.stringify(v); } catch (e) { s = String(v); }
+	return s && s.length > 600 ? s.slice(0, 600) + '…' : s;
+}
+async function sdkCall(toy, name, args) {
+	if (typeof toy[name] !== 'function') {
+		log(name + ': SDK 里没有这个方法');
+		return;
+	}
+	const t = performance.now();
+	try {
+		const r = await within(Promise.resolve(toy[name].apply(toy, args || [])), 8000, name);
+		ok(name + '（' + ms(t) + '）: ' + brief(r));
+	} catch (e) { err(name + '（' + ms(t) + '）: ' + errText(e)); }
+}
+async function step2() {
+	head('2. Toy SDK');
+	const t = performance.now();
+	let toy;
+	try {
+		toy = await within(loadSdk(), 10000, '加载 toy-sdk.js');
+	} catch (e) { err(errText(e)); return; }
+	ok('SDK 加载好了（' + ms(t) + '）');
+	// 方法多半在原型上（class 写的，for-in 列不出来），沿原型链收集
+	const methods = [];
+	for (let o = toy; o && o !== Object.prototype; o = Object.getPrototypeOf(o)) {
+		Object.getOwnPropertyNames(o).forEach(function (k) {
+			let f = null;
+			try { f = toy[k]; } catch (e) { /* getter 报错 */ }
+			if (k !== 'constructor' && typeof f === 'function' && methods.indexOf(k) < 0) methods.push(k);
+		});
+	}
+	log('SDK 方法: ' + methods.join(', '));
+	const userish = methods.filter(function (m) { return /user|login|account|profile/i.test(m) && /^get/i.test(m) && !/Actions|Author/.test(m); });
+	for (const m of userish) {
+		await sdkCall(toy, m);
+	}
+	await sdkCall(toy, 'getAuthorRelation');
+	await sdkCall(toy, 'getCloudStorage', [['meme_save', 'meme_ach']]);
+	log('第 2 步完（getCloudStorage 读的是测试 Toy 自己的云存档，看云存档是不是按 Toy 分开的）');
+}
+
+// ---------- 3、4. Godot 引擎 ----------
+// 只发引擎的 gz 版（Toy 的 CDN 不压缩 .wasm），在这里边下边解压，Godot 的下载器照常按原大小算进度
+const GZ = { 'index.wasm': 'index.wasm.gz.bin' };
+const realFetch = window.fetch.bind(window);
+window.fetch = function (input, init) {
+	const url = typeof input === 'string' ? input : (input && input.url) || '';
+	const name = url.split('?')[0].split('/').pop();
+	if (!GZ[name]) return realFetch(input, init);
+	const t = performance.now();
+	return realFetch(url.replace(name, GZ[name]), init).then(function (res) {
+		log('引擎 gz 开始下载（首包 ' + ms(t) + '，HTTP ' + res.status + '）');
+		if (!res.ok) throw new Error('下载 ' + GZ[name] + ' 失败: HTTP ' + res.status);
+		if (typeof DecompressionStream !== 'function') throw new Error('这个浏览器没有 DecompressionStream，解不了 gz');
+		const reader = res.body.getReader();
+		let n = 0;
+		const counted = new ReadableStream({
+			pull: function (c) {
+				return reader.read().then(function (r) {
+					if (r.done) {
+						log('引擎 gz 下完 ' + mb(n) + '（' + ms(t) + '）');
+						c.close();
+					} else {
+						n += r.value.length;
+						c.enqueue(r.value);
+					}
+				}, function (e) { c.error(e); });
+			},
+		});
+		return new Response(counted.pipeThrough(new DecompressionStream('gzip')), { headers: { 'content-type': 'application/wasm' } });
+	});
+};
+// 量 wasm 编译用时
+(function () {
+	const realStreaming = WebAssembly.instantiateStreaming;
+	const realInst = WebAssembly.instantiate;
+	if (typeof realStreaming === 'function') {
+		WebAssembly.instantiateStreaming = function (src, imports) {
+			const t = performance.now();
+			log('wasm 开始边下边编译');
+			return realStreaming.call(WebAssembly, src, imports).then(function (r) {
+				ok('wasm 编译 + 实例化完成（' + ms(t) + '，含下载）');
+				return r;
+			}, function (e) { err('wasm 编译失败: ' + errText(e)); throw e; });
+		};
+	}
+	WebAssembly.instantiate = function (src, imports) {
+		const t = performance.now();
+		const p = realInst.call(WebAssembly, src, imports);
+		if (src instanceof WebAssembly.Module) return p;
+		return p.then(function (r) { ok('wasm 整块编译完成（' + ms(t) + '）'); return r; }, function (e) { err('wasm 编译失败: ' + errText(e)); throw e; });
+	};
+}());
+
+let engine = null;
+let engineMode = '';
+let tStart = 0;
+let heavyWait = null;
+function engineMem(d) {
+	return d && d.static_mem > 0 ? '引擎内部内存 ' + mb(d.static_mem) + (d.static_peak ? '（峰值 ' + mb(d.static_peak) + '）' : '') + '，' : '';
+}
+function heapInfo() {
+	let s = '';
+	try {
+		const rt = engine && engine.rtenv;
+		if (rt && rt.HEAPU8) s += 'wasm 堆 ' + mb(rt.HEAPU8.length);
+	} catch (e) { /* 拿不到 */ }
+	if (performance.memory) {
+		s += (s ? '，' : '') + 'JS 堆 已用 ' + mb(performance.memory.usedJSHeapSize) + ' / 上限 ' + mb(performance.memory.jsHeapSizeLimit);
+	} else {
+		s += (s ? '，' : '') + 'performance.memory 拿不到（iOS 没有）';
+	}
+	return s;
+}
+// Godot 场景里调这个报信（main.gd 的 _tell）
+window.probeFromGodot = function (what, json) {
+	let d = {};
+	try { d = JSON.parse(json); } catch (e) { /* 空 */ }
+	if (what === 'ready') {
+		ok('Godot 第一个场景 _ready（从点按钮起 ' + ms(tStart) + '），' + engineMem(d) + heapInfo());
+	} else if (what === 'first_frame') {
+		ok('Godot 第一帧（从点按钮起 ' + ms(tStart) + '）');
+		log('第 3 步完（' + engineMode + '）');
+	} else if (what === 'heavy') {
+		ok('大图 ' + mb(d.image_bytes) + ' 生成 ' + d.image_ms + 'ms，音乐 ' + mb(d.audio_bytes) + ' 生成 ' + d.audio_ms + 'ms');
+		log(engineMem(d) + heapInfo());
+		if (heavyWait) heavyWait();
+	} else if (what === 'heavy_frame') {
+		ok('加载完以后 Godot 还在正常出帧（' + heapInfo() + '）');
+	}
+};
+function startEngine(mode) {
+	if (engine) {
+		if (engineMode === mode) {
+			log('引擎已经在跑（' + engineMode + '）');
+			return;
+		}
+		log('引擎一页只能起一次：刷新页面再跑 ' + mode);
+		location.replace(location.pathname + '?run=' + mode);
+		return;
+	}
+	engineMode = mode;
+	head('3' + mode + '. 引擎空场景' + (mode === 'b' ? '（读 /userfs）' : '（不读 /userfs）'));
+	tStart = performance.now();
+	const s = document.createElement('script');
+	s.src = 'godot/index.js';
+	s.onerror = function () { err('godot/index.js 下载失败'); };
+	s.onload = async function () {
+		log('index.js 加载好了（' + ms(tStart) + '）');
+		try {
+			engine = new Engine({
+				args: [],
+				canvas: document.getElementById('canvas'),
+				canvasResizePolicy: 0,
+				ensureCrossOriginIsolationHeaders: false,
+				executable: 'godot/index',
+				mainPack: 'godot/index.pck',
+				experimentalVK: false,
+				focusCanvas: false,
+				gdextensionLibs: [],
+				fileSizes: window.PROBE_FILE_SIZES,
+				persistentPaths: mode === 'b' ? ['/userfs'] : [],
+				onPrint: function () { log('Godot: ' + Array.from(arguments).join(' ')); },
+				onPrintError: function () { err('Godot: ' + Array.from(arguments).join(' ')); },
+				onExit: function (code) { log('Godot 退出 ' + code); },
+			});
+			// init 包括：下载、编译 wasm、把 /userfs 读进内存（3b）
+			let initDone = false;
+			setTimeout(function () {
+				if (!initDone) err('15 秒了引擎还没 init 完（下载 + 编译 + ' + (mode === 'b' ? '读 /userfs' : '不读存档') + '），还在等……');
+			}, 15000);
+			await engine.init('godot/index');
+			initDone = true;
+			ok('引擎 init 完成（从点按钮起 ' + ms(tStart) + '）' + (mode === 'b' ? '，/userfs 已读进内存' : ''));
+			const t = performance.now();
+			await engine.startGame();
+			ok('startGame 返回（callMain 用了 ' + ms(t) + '）');
+		} catch (e) { err('引擎启动失败: ' + errText(e)); }
+	};
+	document.body.appendChild(s);
+}
+async function step4() {
+	if (!engine || !window.probeHeavy) {
+		log('先跑第 3 步（3a 或 3b），等「Godot 第一帧」出来再点第 4 步');
+		return;
+	}
+	head('4. 大图 + 长音乐');
+	log('之前: ' + heapInfo());
+	const t = performance.now();
+	const done = new Promise(function (res) { heavyWait = res; });
+	window.probeHeavy();
+	try {
+		await within(done, 30000, '加载大图和音乐');
+		log('第 4 步完（' + ms(t) + '）。如果页面闪退刷新了，说明内存超了');
+	} catch (e) { err(errText(e)); }
+}
+
+// ---------- 5. IndexedDB 读写 ----------
+async function step5() {
+	head('5. IndexedDB 读写');
+	const NAME = 'probe_toy_idbtest';
+	let db;
+	try {
+		const t = performance.now();
+		db = await within(new Promise(function (res, rej) {
+			const r = indexedDB.open(NAME, 1);
+			r.onupgradeneeded = function () { r.result.createObjectStore('s'); };
+			r.onsuccess = function () { res(r.result); };
+			r.onerror = function () { rej(r.error); };
+			r.onblocked = function () { err('打开测试库被挡住（onblocked）'); };
+		}), 10000, '新建测试库');
+		ok('新建测试库 ' + ms(t));
+	} catch (e) { err(errText(e)); return; }
+	for (const size of [1, 10]) {
+		const bytes = new Uint8Array(size * 1048576);
+		for (let i = 0; i < bytes.length; i += 4096) bytes[i] = (i / 4096) & 255;
+		try {
+			let t = performance.now();
+			await within(new Promise(function (res, rej) {
+				const tx = db.transaction(['s'], 'readwrite');
+				tx.oncomplete = res;
+				tx.onerror = function () { rej(tx.error); };
+				tx.onabort = function () { rej(tx.error || new Error('事务中止')); };
+				tx.objectStore('s').put({ timestamp: new Date(), mode: 33206, contents: bytes }, 'blob' + size);
+			}), 20000, '写 ' + size + 'MB');
+			ok('写 ' + size + 'MB 用了 ' + ms(t));
+			t = performance.now();
+			const back = await within(req(db.transaction(['s'], 'readonly').objectStore('s').get('blob' + size)), 20000, '读 ' + size + 'MB');
+			const c = back && back.contents;
+			let same = !!c && c.length === bytes.length;
+			for (let i = 0; same && i < bytes.length; i += 4096) same = c[i] === bytes[i];
+			(same ? ok : err)('读 ' + size + 'MB 用了 ' + ms(t) + '，内容' + (same ? '一致' : '不一致！') + '，读回来的类型 ' + (c && c.constructor && c.constructor.name));
+		} catch (e) { err(errText(e)); }
+	}
+	db.close();
+	try {
+		await within(new Promise(function (res, rej) {
+			const r = indexedDB.deleteDatabase(NAME);
+			r.onsuccess = res;
+			r.onerror = function () { rej(r.error); };
+		}), 10000, '删测试库');
+		log('测试库已删');
+	} catch (e) { err(errText(e)); }
+	log('第 5 步完');
+}
+
+// ---------- 按钮 ----------
+function busy(id, fn) {
+	const b = document.getElementById(id);
+	b.addEventListener('click', function () {
+		Promise.resolve().then(fn).catch(function (e) { err(errText(e)); });
+	});
+}
+busy('b1', step1);
+busy('b2', step2);
+busy('b3a', function () { startEngine('a'); });
+busy('b3b', function () { startEngine('b'); });
+busy('b4', step4);
+busy('b5', step5);
+document.getElementById('clearlog').addEventListener('click', function () {
+	lines = [];
+	try { sessionStorage.removeItem(LOG_KEY); } catch (e) { /* 空 */ }
+	render();
+});
+document.getElementById('copy').addEventListener('click', function () {
+	const text = PROBE_VERSION + '\n' + lines.map(function (l) { return l.t; }).join('\n');
+	function fallback() {
+		const ta = document.createElement('textarea');
+		ta.value = text;
+		ta.style.position = 'fixed';
+		ta.style.top = '0';
+		document.body.appendChild(ta);
+		ta.focus();
+		ta.select();
+		ta.setSelectionRange(0, text.length);
+		let done = false;
+		try { done = document.execCommand('copy'); } catch (e) { done = false; }
+		document.body.removeChild(ta);
+		log(done ? '已复制（' + text.length + ' 字）' : '复制不了：请长按上面的结果手动全选复制，或者截图');
+	}
+	if (navigator.clipboard && navigator.clipboard.writeText) {
+		navigator.clipboard.writeText(text).then(function () { log('已复制（' + text.length + ' 字）'); }, fallback);
+	} else {
+		fallback();
+	}
+});
+// 3a ↔ 3b 换着跑时刷新过来，自动接着跑
+(function () {
+	const m = /[?&]run=([ab])/.exec(location.search);
+	if (m) startEngine(m[1]);
+}());
+</script>
+<script>window.PROBE_FILE_SIZES = {"godot/index.wasm":28080428,"godot/index.pck":4792};</script>
+</body>
+</html>

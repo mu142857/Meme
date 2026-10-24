@@ -18,13 +18,17 @@ extends Node
 signal changed           # 存档变了（读到云端那份、合并完）：开始菜单刷新「继续游戏」
 
 const RUN_PATH := "user://run.cfg"
-const CLOUD_KEY := "meme_save"
+## 云存档的键、本地目录（project.godot 的 custom_user_dir_name = campus_bilibili）都和寻找伪人分开（2026-10-24 iPhone 卡死排查）：
+## B 站所有 Toy 都在 www.bilibilitoy.com 同一个源下，1.0 时两个游戏都叫 meme_bilibili / meme_save，存档、设置、分包互相读写。
+const CLOUD_KEY := "campus_save"
+## 存档里记上是哪个游戏的：读到别的游戏写的（或者旧版没记的）一律当没有，不会拿前作的进度开局。
+const GAME_ID := "campus"
 const BOARD_DAYS := 1
 const BOARD_ACH := 2
 const RANK_ROWS := 100
 ## 一局里要存的（Game 上的变量名）
 const RUN_KEYS := ["night", "coins", "warnings", "judged", "correct", "bought", "owned", "mumu_done", "mumu_gift_done",
-	"perfect_streak", "cycle_judged", "cycle_correct", "visits", "unwarn_count", "dayshift_thanked", "tutorial_done"]
+	"perfect_streak", "cycle_judged", "cycle_correct", "visits", "unwarn_count", "dayshift_thanked", "tutorial_done", "deck"]
 
 var run := {}                # 存着的一局；空 = 没有
 var _cloud := "waiting"      # "waiting" 等云端那份；"ready" 可以写；"off" 没有 SDK、没登录或不在网页上
@@ -38,7 +42,7 @@ func _ready() -> void:
 	var cfg := ConfigFile.new()
 	if Achievements.persist and cfg.load(RUN_PATH) == OK:
 		var data = JSON.parse_string(str(cfg.get_value("run", "data", "{}")))
-		run = data if data is Dictionary else {}
+		run = data if _ours(data) else {}
 	Achievements.unlocked.connect(func(_id: String) -> void:
 		_cloud_save()
 		submit_ranks())
@@ -82,6 +86,11 @@ func _poll_toy() -> void:
 # 一局的存档
 # ---------------------------------------------------------------------------
 
+## 是本游戏存的一局（记着 game = campus，夜数是个正常的数）。
+func _ours(data) -> bool:
+	return data is Dictionary and str(data.get("game", "")) == GAME_ID and int(data.get("night", 0)) >= 1
+
+
 func has_run() -> bool:
 	return int(run.get("night", 0)) > 1
 
@@ -100,6 +109,7 @@ func save_run(next_night := 0) -> void:
 		run[k] = val.duplicate() if val is Dictionary else val
 	if next_night > 0:
 		run["night"] = next_night
+	run["game"] = GAME_ID
 	if Game.dev and DevPanel._coins_before >= 0:      # 开发者模式里的 9999 枚硬币别存进去
 		run["coins"] = DevPanel._coins_before
 	_write_local()
@@ -125,10 +135,14 @@ func load_run() -> void:
 			Game.set(k, d)
 		elif val is bool:
 			Game.set(k, val)
+		elif val is String:                          # 抽牌的 deck 是字符串，别被下面 int() 转坏
+			Game.set(k, val)
 		else:
 			Game.set(k, int(val))
 	if not run.has("visits"):                        # 旧版本的存档没有的键：用默认值，别留着内存里上一局的
 		Game.visits = {}
+	if not run.has("deck"):
+		Game.deck = ""
 	if not run.has("unwarn_count"):
 		Game.unwarn_count = 0
 	if not run.has("dayshift_thanked"):              # 2.1 以前买过白班调令的，别再补放一遍感谢
@@ -161,7 +175,7 @@ func _write_local() -> void:
 
 ## 云存档分两个键（Toy 一个值最多 1024 字节；一局 + 全部成就 + 来访记录放一起，后期会超，超了就悄悄存不上）：
 ##   CLOUD_KEY 一局的进度；ACH_KEY 成就和累计数。旧版本只有 CLOUD_KEY（里面也带着 ach、st），读的时候两边都认。
-const ACH_KEY := "meme_ach"
+const ACH_KEY := "campus_ach"
 
 
 func _cloud_data() -> Dictionary:
@@ -220,7 +234,7 @@ func _on_cloud_loaded(answer: Dictionary) -> void:
 			changed_any = Achievements.merge(src.get("ach", []), src.get("st", {}), src.get("pass")) or changed_any
 	if copy is Dictionary:
 		var r = copy.get("run")
-		if not has_run() and not _discarded and r is Dictionary and int(r.get("night", 0)) > 1:
+		if not has_run() and not _discarded and _ours(r) and int(r.get("night", 0)) > 1:
 			run = r
 			_write_local()
 			changed_any = true

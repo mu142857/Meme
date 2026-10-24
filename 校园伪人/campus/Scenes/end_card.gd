@@ -29,6 +29,7 @@ const KEY := [Color8(224, 220, 226), Color8(238, 234, 240), Color8(208, 204, 212
 const KEY_GO := [Color8(226, 118, 74), Color8(240, 136, 90), Color8(208, 100, 62), Color8(168, 80, 58), Color8(255, 246, 236)]
 
 var _root: Control
+var day_bonus := 0        # 今晚特殊日全对的奖励硬币（Night._end 填）：成绩单右下那一块换成它
 
 
 ## 返回 "下一天" 或 "保存并退出"（Night 存档后回开始菜单）。
@@ -306,7 +307,7 @@ func _show_sheet(night_no: int, missed: int, wrong: int, warnings: int, max_warn
 		["放走假货", "%d 个" % missed, RED if missed > 0 else INK],
 		["拦错真人", "%d 个" % wrong, RED if wrong > 0 else INK],
 		["校长警告", dots, RED if warnings > 0 else INK],
-		["硬币", "+%d（共 %d）" % [correct * Game.COIN_PER_RIGHT, Game.coins], INK],
+		["硬币", "+%d（共 %d）" % [correct * Game.COIN_PER_RIGHT + day_bonus, Game.coins], GOAL_DONE if day_bonus > 0 else INK],
 	]
 	for i in rows.size():
 		var y := TABLE.position.y + i * ROW_H + 1
@@ -328,7 +329,14 @@ func _show_sheet(night_no: int, missed: int, wrong: int, warnings: int, max_warn
 		sheet.add_child(flower)
 	# 下一个目标（Game.next_goal）：两行字、一格一晚的进度条，右边那样东西的图标。
 	# 所有装备都解锁了（撑过第 10 天）以后，这一块换成天数榜的排名（_rank_block）。
-	if Game.all_unlocked(night_no):
+	if day_bonus > 0:                                                       # 特殊日全对：这一块换成奖励（醒目）
+		_sheet_text(sheet, "%s全对！奖励" % sd_today, Vector2(GOAL_X, GOAL_Y), RED)
+		var big := _sheet_text(sheet, "+%d 枚" % day_bonus, Vector2(GOAL_X, GOAL_Y + 16), GOAL_DONE)
+		big.scale = Vector2(2, 2)
+		_goal_icon(sheet, "res://Art/tools/tool_coin_jar.png", true)
+		if first:
+			Sfx.play(self, &"buy")
+	elif Game.all_unlocked(night_no):
 		_rank_block(sheet, night_no)
 	else:
 		var goal := Game.next_goal(night_no)
@@ -352,7 +360,7 @@ func _show_sheet(night_no: int, missed: int, wrong: int, warnings: int, max_warn
 	c.size.x = COMMENT_W
 	# 下次活动（特殊日预告，作者 2026-10-23：让玩家有期待）
 	var sd := SpecialDay.next_after(night_no)
-	_sheet_text(sheet, "下次活动：第 %d 天（%s）" % sd, Vector2(10, h - 22), GOAL_DONE if sd[0] == night_no + 1 else INK_DIM)
+	_sheet_text(sheet, "下次：第 %d 天%s（全对 +%d 枚）" % [sd[0], sd[1], SpecialDay.bonus(sd[0])], Vector2(10, h - 22), GOAL_DONE if sd[0] == night_no + 1 else INK_DIM)
 	_sheet_text(sheet, "木城一中保卫处", Vector2(10, h - 22), INK, w - 26, true)
 	var stamp := _guard_seal(sheet, Vector2(w - 56, h - 34))
 	var picked := [""]

@@ -120,20 +120,21 @@ body {
 #pc-tip { top: calc(128px * var(--k, 2)); left: calc(288px * var(--k, 2)); width: calc(106px * var(--k, 2)); color: rgb(140, 144, 166);
 	white-space: normal !important; text-align: left; transition: opacity 0.4s; }
 
-/* 代言人：站在档案电脑主机前面笑（校园版是高小星；换人改 bilibili/加载界面.py 的 MASCOT），笑得一抖一抖 */
+/* 代言人：站在档案电脑主机前面（校园版是郭嘉欣 jiaxin_02，教学关、第 2 天来的也是她；换人改 bilibili/加载界面.py 的 MASCOT）。
+   她戴着口罩、很酷，不笑：只是慢慢地呼吸起伏 */
 #mascot {
 	position: absolute;
-	left: calc(398px * var(--k, 2));
+	left: calc(392px * var(--k, 2));
 	bottom: 0;
 	height: calc(132px * var(--k, 2));
 	transform-origin: 50% 100%;
-	animation: laugh 0.5s ease-in-out infinite alternate;
+	animation: breathe 2.6s ease-in-out infinite alternate;
 	pointer-events: none;
 }
 
-@keyframes laugh {
+@keyframes breathe {
 	from { transform: scale(1, 1); }
-	to { transform: scale(1.02, 0.975) translateY(calc(-1px * var(--k, 2))); }
+	to { transform: scale(1.006, 1.012); }
 }
 
 #status-version {
@@ -173,22 +174,42 @@ body {
 	color: rgb(176, 200, 178);
 }
 
+/* 「清除本地数据重来」：加载太久、报错、上次没启动成功时和道歉一起出来（安全启动，2026-10-24 iPhone 卡死） */
+#pc-reset {
+	display: none;
+	color: rgb(232, 236, 222);
+	background: rgb(58, 104, 76);
+	padding: calc(3px * var(--k, 2)) 0;
+	cursor: pointer;
+}
+
+/* 竖屏提示（2026-10-24 改）：不再盖住整个画面，只是游戏上方黑边里的一行字，横过来自动消失，竖回来再出来；点一下这一次先收起。
+   位置、高度由 fit() 算（--rotate-h：游戏上方黑边的高度）。 */
 #rotate {
 	display: none;
+	inset: 0 0 auto 0;
+	height: var(--rotate-h, 64px);
 	z-index: 10;
-	background-color: rgba(0, 0, 0, 0.82);
+	background-color: transparent;
+	justify-content: flex-end;
+	padding-bottom: 14px;
+	box-sizing: border-box;
 	cursor: pointer;
 }
 
 #rotate-tap {
-	margin-top: 1.2em;
-	color: #a8a29c;
-	font-family: sans-serif;
+	color: #b8c8b8;
+	font-family: "MemePixel", sans-serif;
 	font-size: 14px;
+	line-height: 1.5;
+	text-align: center;
+	padding: 0 16px;
 }
 
-#rotate img {
-	width: calc(98px * var(--s, 2));
+#rotate-tap small {
+	display: block;
+	color: #7f8f80;
+	font-size: 12px;
 }
 		</style>
 		$GODOT_HEAD_INCLUDE
@@ -216,6 +237,7 @@ body {
 				<img id="mascot" src="__LOADING_MASCOT__" alt="">
 				<div id="pc-msg">
 					<div id="status-notice"></div>
+					<div id="pc-reset">清除本地数据重来（成就保留）</div>
 					<div id="pc-sorry">加载太久？部分手机和浏览器跟游戏引擎不太兼容，UP 主也没法彻底解决，非常抱歉。可以试试退出重进，或者换个浏览器、用电脑打开。</div>
 				</div>
 				<div id="status-version">__MEME_VERSION__</div>
@@ -223,8 +245,7 @@ body {
 		</div>
 
 		<div id="rotate">
-			<img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGIAAAALCAYAAACEXlicAAABUklEQVR4nMVXSQ7CMAykiFf0xI3/P4cbp3wDFNRIVjT2jJ0i5tImtR3vTrfLgfZ6vvtzvz+2sRftZ2kUtEOOBZJZPW/ms+v+nj0rowejdZ2OnDIQBcvj83gYHQI7z5Nxhn3Kvv3GMHhvjCBzmF3bLFOc1UTFI309GUhPSx9VBJNl9yw/ko/eBz1tN8jgSBFkHDIymzEdLItZ+VcrwkO2bUf++FbErFQnUipiBZVZtDu9feX8TMUrwUZ8dm9+DlmnzoiIlwWyiQH3nMOcFDmV6VkZ8ln73BkxK8YG1mrGDGSCWK2IqIWq/J6uCJbOCxwNhOK0rEOqV8FWPC/iQ63iTKgz4soE2XnhfWNG9O+/MlRBpOewrfpPspoAYUXYyP3TgWpL8Cos07vZ1XfOZLX1IrrZt30NA4F6fXQTYMowtGKw2d+wgtk+KxO1S+USoyTATPMBr/4YB5XkU8MAAAAASUVORK5CYII=" alt="请把手机横过来">
-			<div id="rotate-tap">建议横屏游玩 · 点一下继续</div>
+			<div id="rotate-tap">横过来玩更清楚<small>转不过来？先关掉手机的方向锁定（竖屏锁定）</small></div>
 		</div>
 
 		<script>
@@ -292,6 +313,22 @@ window.memeToy = (function () {
 // default the game starts with.
 window.memeVersion = document.getElementById('status-version').textContent;
 
+// 安全启动（2026-10-24 作者 iPhone 卡死以后一直进不去）：每次启动先在 localStorage 记一次，游戏进到开始菜单时调
+// window.memeBooted() 清零（Scenes/main.gd 的 _booted）。连着两次没清零（上两次都没进到开始菜单），这次就是安全启动：
+// window.memeSafe = true，游戏不装分包、画质用极简（Shared/settings.gd、Shared/packs.gd）。坏数据不会把人永远卡死。
+(function () {
+	let tries = 0;
+	try {
+		tries = Number(localStorage.getItem('campusBootTries') || '0') || 0;   // 键名带游戏名：B 站所有 Toy 共用一个 localStorage
+		localStorage.setItem('campusBootTries', String(tries + 1));
+	} catch (e) { /* 存不了就当第一次 */ }
+	window.memeBootTries = tries;
+	window.memeSafe = tries >= 2;
+	window.memeBooted = function () {
+		try { localStorage.removeItem('campusBootTries'); } catch (e) { /* 无所谓 */ }
+	};
+})();
+
 (function () {
 	const real = window.devicePixelRatio || 1;
 	window.memeSmooth = true;   // 流畅模式默认开（游戏读完设置会再设一次）
@@ -336,6 +373,178 @@ window.memeVersion = document.getElementById('status-version').textContent;
 	};
 }());
 
+// 手机上点输入框弹键盘（作者 2026-10-24：点学生卡查询的搜索框，键盘不弹）。
+// Godot 自带的网页虚拟键盘（导出预设 html/experimental_virtual_keyboard，默认关）是等下一帧处理到点击时才去 focus 一个隐藏输入框，
+// 已经不在手指抬起的那次事件里了：iPhone（Safari、B 站 App）只认在触摸事件里同步 focus 才弹键盘，安卓也不保证。
+// 这里自己放一个隐藏的真输入框，盖在 LineEdit 上面但不拦手指（pointer-events: none），点击照常传给 Godot；
+// 手指抬起时如果点在登记过的框里，就在这次事件里同步 focus 它，键盘由浏览器自己弹。
+// 游戏那边（Shared/web_text_input.gd）每帧：报框的位置（place）、收输入的字（take）、
+// 这一下 Godot 其实没让 LineEdit 拿到焦点（被别的界面盖着）就马上 blur 收键盘、LineEdit 失焦也 blur。
+// 中文输入法组字时不回传，组完（compositionend）再传；回车、收键盘都算结束。只在触屏上开，电脑用 Godot 自己的 LineEdit。
+window.memeTextBox = (function () {
+	const touch = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
+	const boxes = {};      // id -> { el, rect（画布像素）, shown, composing, ev: [[事件, 值]...] }
+	let touching = false;  // 手指按着：Godot 在 touchstart 把焦点抢回画布，这时的 blur 先不报，抬起时没 focus 回来再报
+	function make() {
+		const el = document.createElement('input');
+		el.type = 'text';
+		el.autocomplete = 'off';
+		el.spellcheck = false;
+		el.setAttribute('autocorrect', 'off');
+		el.setAttribute('autocapitalize', 'off');
+		el.setAttribute('enterkeyhint', 'search');
+		Object.assign(el.style, {
+			position: 'fixed', display: 'none', zIndex: '1', margin: '0', padding: '0', border: '0', outline: 'none',
+			background: 'transparent', color: 'transparent', caretColor: 'transparent', opacity: '0',
+			fontSize: '16px',                     // 小于 16px 时 iPhone 会自动放大整页
+			pointerEvents: 'none',                // 手指照常点到画布上，Godot 自己判断点到了什么
+			webkitUserSelect: 'text', userSelect: 'text',   // body 是 user-select: none，iPhone 上输入框会打不了字
+		});
+		const b = { el: el, rect: null, shown: false, composing: false, ev: [] };
+		el.addEventListener('compositionstart', function () { b.composing = true; });
+		el.addEventListener('compositionend', function () {
+			b.composing = false;
+			b.ev.push(['text', el.value]);
+		});
+		el.addEventListener('input', function (e) {
+			if (!b.composing && !e.isComposing) {
+				b.ev.push(['text', el.value]);
+			}
+		});
+		el.addEventListener('keydown', function (e) {
+			if (e.key === 'Enter' && !e.isComposing && !b.composing) {
+				b.ev.push(['enter', el.value]);
+				el.blur();
+			}
+		});
+		el.addEventListener('blur', function () {
+			if (touching) {
+				b.lostInTouch = true;
+			} else {
+				b.ev.push(['blur', el.value]);
+			}
+		});
+		document.body.appendChild(el);
+		return b;
+	}
+	function css(b) {      // 画布像素 → 页面上的位置
+		const c = document.getElementById('canvas');
+		const r = c.getBoundingClientRect();
+		const sx = r.width / (c.width || 1);
+		const sy = r.height / (c.height || 1);
+		return { x: r.left + b.rect[0] * sx, y: r.top + b.rect[1] * sy, w: b.rect[2] * sx, h: b.rect[3] * sy };
+	}
+	// Godot 自己的输入法层：LineEdit 编辑时它每 100ms 去 focus 一个 contentEditable 的 div（class "ime"）。
+	// 手机上这种定时 focus 不算用户手势，键盘不弹，还会把我们的输入框挤掉（实测：点了框，下一帧焦点就被抢走）。
+	// 触屏上把它的 focus 换成空的；电脑上不动，中文输入法照旧走 Godot 那套。
+	let imeTamed = false;
+	function tameIme() {
+		const ime = imeTamed ? null : document.querySelector('div.ime');
+		if (ime) {
+			ime.focus = function () {};
+			imeTamed = true;
+		}
+	}
+	function put(b) {
+		const p = css(b);
+		Object.assign(b.el.style, { left: p.x + 'px', top: p.y + 'px', width: Math.max(1, p.w) + 'px', height: Math.max(1, p.h) + 'px' });
+	}
+	function place(id, x, y, w, h, shown) {
+		if (!touch) {
+			return;
+		}
+		tameIme();
+		const b = boxes[id] || (boxes[id] = make());
+		b.rect = [x, y, w, h];
+		b.shown = shown;
+		put(b);
+		b.el.style.display = shown ? 'block' : 'none';
+		if (!shown && document.activeElement === b.el) {
+			b.el.blur();
+		}
+	}
+	function tapped(e) {
+		touching = e.touches && e.touches.length > 0;
+		if (e.type === 'touchend') {
+			check(e);
+		}
+		if (touching) {
+			return;
+		}
+		for (const id in boxes) {          // 按下时被 Godot 抢走焦点、抬起也没 focus 回来：这才算真的失焦
+			const b = boxes[id];
+			if (b.lostInTouch && document.activeElement !== b.el) {
+				b.ev.push(['blur', b.el.value]);
+			}
+			b.lostInTouch = false;
+		}
+	}
+	function check(e) {
+		const t = e.changedTouches && e.changedTouches[0];
+		const x = t ? t.clientX : e.clientX;
+		const y = t ? t.clientY : e.clientY;
+		for (const id in boxes) {
+			const b = boxes[id];
+			if (!b.shown || !b.rect) {
+				continue;
+			}
+			const p = css(b);
+			if (x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h) {
+				if (document.activeElement !== b.el) {
+					b.el.focus({ preventScroll: true });
+					b.ev.push(['focus', b.el.value]);
+				}
+				return;
+			}
+		}
+	}
+	if (touch) {
+		window.addEventListener('touchstart', function () { touching = true; }, true);
+		window.addEventListener('touchend', tapped, true);
+		window.addEventListener('touchcancel', tapped, true);
+		// 键盘弹起、横竖屏切换时画布会变：按记下的位置马上重摆一遍（游戏下一帧还会再报一次准的）
+		const again = function () {
+			for (const id in boxes) {
+				if (boxes[id].rect) {
+					put(boxes[id]);
+				}
+			}
+		};
+		window.addEventListener('resize', again);
+		if (window.visualViewport) {
+			window.visualViewport.addEventListener('resize', again);
+		}
+	}
+	return {
+		touch: touch,
+		place: place,
+		setText: function (id, text) {
+			const b = boxes[id];
+			if (b && !b.composing && b.el.value !== text) {
+				b.el.value = text;
+			}
+		},
+		blur: function (id) {
+			const b = boxes[id];
+			if (b && document.activeElement === b.el) {
+				b.el.blur();
+			}
+		},
+		focused: function (id) {
+			return !!boxes[id] && document.activeElement === boxes[id].el;
+		},
+		take: function (id) {      // 攒下的事件，JSON；没有就是空字符串
+			const b = boxes[id];
+			if (!b || b.ev.length === 0) {
+				return '';
+			}
+			const out = JSON.stringify(b.ev);
+			b.ev = [];
+			return out;
+		},
+	};
+}());
+
 // 画面尺寸对不上的保险：页面从后台切回来（手机切 App、标签页切回来）、或者一次缩放刚结束时，
 // Godot 偶尔没跟上最新的大小（实测：画面只画在左上角一块，再缩放一下就好了）。这时补发一次 resize，让它重新对一遍。
 (function () {
@@ -359,6 +568,15 @@ window.memeVersion = document.getElementById('status-version').textContent;
 			setTimeout(nudge, 600);
 		}
 	});
+	// 转屏：有的安卓浏览器先发 orientationchange、过一会儿才真的改窗口大小，转完再补两次
+	const turned = function () {
+		setTimeout(nudge, 300);
+		setTimeout(nudge, 900);
+	};
+	window.addEventListener('orientationchange', turned);
+	if (window.screen && window.screen.orientation && window.screen.orientation.addEventListener) {
+		window.screen.orientation.addEventListener('change', turned);
+	}
 }());
 
 // 页面切到后台（手机切出 B 站 App、换标签页）：把游戏的声音停住，切回来再接着放。
@@ -391,10 +609,13 @@ window.memeVersion = document.getElementById('status-version').textContent;
 }());
 
 // The loading screen's pixel scale (a whole number of device pixels per game pixel, the
-// same way the game fits 480x270), and the turn-your-phone note on an upright phone: only a
-// suggestion, shown until the first tap, then never again.
+// same way the game fits 480x270), and the turn-your-phone note on an upright phone.
+// 竖屏提示（测试玩家 2026-10-24「手机版的横不过来」：安卓浏览器里游戏缩成竖屏中间一小条）：外面 B 站那层和我们的画布都会跟着转
+// （无界面 Chrome 模拟转屏实测），转不过来多半是手机开了方向锁。所以竖屏时在游戏上方的黑边里写一行，横过来就消失；
+// 点一下这一次先收起，下次竖回来再出来。只是建议，不锁横屏（Toy 手册第一条）。
 (function () {
 	const coarse = window.matchMedia ? window.matchMedia('(pointer: coarse)') : null;
+	const touch = (coarse !== null && coarse.matches) || ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
 	const note = document.getElementById('rotate');
 	let dismissed = false;
 	note.addEventListener('click', function () {
@@ -409,11 +630,19 @@ window.memeVersion = document.getElementById('status-version').textContent;
 		document.documentElement.style.setProperty('--s', String(s));
 		// 加载界面和游戏一样：整块 480×270 等比铺满窗口（游戏开起来时是同样的大小和位置）
 		document.documentElement.style.setProperty('--k', String(Math.min(w / 480, h / 270)));
-		const upright = h > w && coarse !== null && coarse.matches;
+		const upright = h > w && touch;
+		if (!upright) {
+			dismissed = false;                    // 横过来过一次，下次竖回来再提示
+		}
+		// 游戏上方黑边的高度：竖屏时游戏按宽度铺满、上下居中
+		document.documentElement.style.setProperty('--rotate-h', Math.max(56, (h - w * 270 / 480) / 2) + 'px');
 		note.style.display = upright && !dismissed ? 'flex' : 'none';
 	}
 	window.addEventListener('resize', fit);
 	window.addEventListener('orientationchange', fit);
+	if (window.screen && window.screen.orientation && window.screen.orientation.addEventListener) {
+		window.screen.orientation.addEventListener('change', fit);
+	}
 	fit();
 }());
 
@@ -570,7 +799,57 @@ const engine = new Engine(GODOT_CONFIG);
 		document.getElementById('pc-calm').style.display = 'none';
 		document.getElementById('mascot').style.display = 'none';
 		tip.style.display = 'none';
+		if (el === sorry) {
+			reset.style.display = 'block';      // 道歉出来时（加载太久、报错）一起给「清除本地数据重来」
+		}
 	}
+	// 「清除本地数据重来」：把 Godot 存在 IndexedDB（/userfs）里本游戏目录（project.godot 的 custom_user_dir_name）下的文件删掉，
+	// 只留成就（achievements.cfg），再刷新。/userfs 是同一个源下所有 Godot Toy 共用的，别的游戏的目录一个字节都不能动。
+	// IndexedDB 本身卡住（iOS 的 App 内网页偶尔会）时删不掉：3 秒没反应就告诉玩家彻底关掉 App 再开。
+	const reset = document.getElementById('pc-reset');
+	reset.addEventListener('click', function () {
+		reset.textContent = '正在清除……';
+		let finished = false;
+		function done(text) {
+			if (finished) {
+				return;
+			}
+			finished = true;
+			reset.textContent = text;
+			try { localStorage.removeItem('campusBootTries'); } catch (e) { /* 无所谓 */ }
+			if (text === '清好了，正在重新打开……') {
+				setTimeout(function () { location.reload(); }, 600);
+			}
+		}
+		setTimeout(function () { done('清不掉：从后台彻底划掉这个 App，再重新打开。'); }, 3000);
+		try {
+			const req = indexedDB.open('/userfs');
+			req.onerror = function () { done('清不掉：从后台彻底划掉这个 App，再重新打开。'); };
+			req.onsuccess = function () {
+				const db = req.result;
+				if (!db.objectStoreNames.contains('FILE_DATA')) {
+					db.close();
+					done('清好了，正在重新打开……');
+					return;
+				}
+				const tx = db.transaction('FILE_DATA', 'readwrite');
+				const store = tx.objectStore('FILE_DATA');
+				const keys = store.getAllKeys();
+				keys.onsuccess = function () {
+					for (const k of keys.result) {
+						const key = String(k);
+						if (key.indexOf('/userfs/campus_bilibili/') === 0 && key.indexOf('achievements.cfg') < 0) {
+							store.delete(k);
+						}
+					}
+				};
+				tx.oncomplete = function () { db.close(); done('清好了，正在重新打开……'); };
+				tx.onerror = function () { db.close(); done('清不掉：从后台彻底划掉这个 App，再重新打开。'); };
+			};
+		} catch (e) {
+			done('清不掉：从后台彻底划掉这个 App，再重新打开。');
+		}
+	});
 	// 作者 2026-10-24：加载很久的时候说一声是引擎兼容问题、UP 主没法彻底解决。一开始就写像提前认输，
 	// 所以等到加载超过 SORRY_AFTER（下载、启动哪一段都算），或者报错了才出来；不点名 Toy 平台。
 	const SORRY_AFTER = 25000;

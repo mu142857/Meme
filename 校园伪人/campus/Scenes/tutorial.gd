@@ -260,12 +260,12 @@ func _refresh_ring() -> void:
 
 
 func _wait(seconds: float, start: int) -> void:
-	if start <= step:
+	if start <= step and is_inside_tree():   # 返回主菜单开新局以后旧教学关不在树里了：别再等（Game.restart_scene）
 		await get_tree().create_timer(seconds, false).timeout
 
 
 func _until(cond: Callable) -> void:
-	while not cond.call():
+	while is_inside_tree() and not cond.call():   # 不在树里时 get_tree() 是空的，网页上 await 空值立刻返回，会空转卡死
 		await get_tree().process_frame
 
 
@@ -273,6 +273,8 @@ func _until(cond: Callable) -> void:
 func _first_of(sig: Signal, seconds: float) -> void:
 	var done := [false]
 	var fire := func(_a = null) -> void: done[0] = true
+	if not is_inside_tree():
+		return
 	sig.connect(fire, CONNECT_ONE_SHOT)
 	get_tree().create_timer(seconds, false).timeout.connect(fire)
 	await _until(func() -> bool: return done[0])

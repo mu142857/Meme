@@ -259,6 +259,7 @@ func _next() -> void:
 			if Game.night == School.PAIR_FROM:        # 第一次同框（作者 2026-10-23：第 1 天就有，和前作一眼不一样）：老员工提醒一句
 				_pair_hint = true
 				note.say("两个人一起来：分开问、分开判。可能都是真的，也可能有一个是假的。点画面另一边或「换问另一位」切换。")
+				get_tree().create_timer(PAIR_HINT_SECONDS, false).timeout.connect(_drop_pair_hint)   # 手机上便利贴挡住左边那位的头：看一会儿就撕
 		feed.can_ask = true
 	if current.get("slip_hint", false):              # 带附条的真身（前两周）：提醒一句去翻申请单
 		feed.can_ask = false
@@ -372,6 +373,16 @@ func _judge(sealed: bool) -> void:
 		_next()
 
 
+## 第一次同框的便利贴：贴 PAIR_HINT_SECONDS 秒，或者一换人就撕（手机小屏上它盖住左边那位的头，1.0 测试玩家说看不见）。
+const PAIR_HINT_SECONDS := 8.0
+
+
+func _drop_pair_hint() -> void:
+	if _pair_hint:
+		_pair_hint = false
+		note.hide_note()
+
+
 ## 两人同框：换问另一位（点画面另一边，或者问话列表里「换问另一位」）。识别、问话、请假条、判定都跟着换到它身上。
 func _on_mate_clicked() -> void:
 	if not _deciding or _partner.is_empty() or feed.talking or not feed.can_ask:
@@ -380,6 +391,7 @@ func _on_mate_clicked() -> void:
 	_partner = current
 	current = other
 	feed.set_pair(_partner, int(current.get("pair_side", 0)))
+	_drop_pair_hint()
 	feed.set_visitor(current)                    # 换过去要重新识别一遍（读数跟着人）
 	note.nag("现在问的是%s。" % str(current.label), 1.6)
 
@@ -506,14 +518,19 @@ func _end() -> void:
 		Game.perfect_streak = 0
 	else:
 		Game.perfect_streak += 1
+	var day_bonus := 0                            # 特殊日全对奖励（SpecialDay.bonus）：成绩单上单独写一块
+	if Game.special_day != "" and _missed + _wrong == 0 and not _records.is_empty():
+		day_bonus = SpecialDay.bonus(Game.night)
+		Game.coins += day_bonus
 	var card := EndCard.new()
+	card.day_bonus = day_bonus
 	main.add_child(card)
 	if Game.warnings >= Game.MAX_WARNINGS and not await _last_chance(card):
 		Cloud.clear_run()                        # 先把存档作废：辞退剧情里关掉游戏也回不来
 		Achievements.note_fired()
 		await _fired_story(card)
 		Game.reset_run()
-		get_tree().reload_current_scene()
+		Game.restart_scene()
 		return
 	Achievements.note_night(Game.night, _missed, _wrong, _records.size())
 	var cycle_lines := EndCard.settle_cycle(Game.night) if Game.cycle_end(Game.night) else []   # 一轮的最后一天：考评奖金先发
@@ -531,7 +548,7 @@ func _end() -> void:
 		Cloud.submit_ranks()
 		Game.pending_start = ""
 		Game.buffs = {}                            # 今晚的道具用完了，别挂在开始菜单那块监控的时间下面（继续时 load_run 也会清）
-		get_tree().reload_current_scene()          # 重新开机，开始菜单上是「继续：第 N 天」
+		Game.restart_scene()          # 重新开机，开始菜单上是「继续：第 N 天」
 		return
 	Game.set_night(Game.night + 1)
 	Cloud.save_run()                             # 每过完一天存一次档：退出以后从这一天开头接着玩

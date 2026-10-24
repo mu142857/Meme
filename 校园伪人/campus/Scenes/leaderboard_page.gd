@@ -5,8 +5,13 @@ extends CanvasLayer
 ##   天数榜：最远撑过第几天（Cloud.BOARD_DAYS）；成就榜：拿了几个成就（Cloud.BOARD_ACH）。
 ## 打开一个榜：先把自己的成绩传上去，再拉前 100 名和自己的名次（Cloud.ask_rank）。
 ## 拿到白班调令（最高的成就）的人名字镀金（分数里编着，Cloud.decode）。
-## 名字三种颜色：白色普通；金色买下白班调令（GOLD，榜单上别的字不用金色）；蓝色是作者在 Data/honors.json 里点名的
-## 找出重大 bug 的、内测玩家（BLUE）。金色、蓝色同一级，都带描边，两样都有时按蓝色。顶上「说明」把这些写给玩家看。
+## 名字四种颜色（作者 2026-10-24 加了红色，让大家有动力冲排名）：
+##   红色  这个榜的前 TOP_N 名（RED，在红和浅红之间慢慢闪）；
+##   金色  评上三好门卫（买下白班调令，GOLD，榜单上别的字不用金色）；
+##   蓝色  作者在 Data/honors.json 里点名的找出重大 bug 的、内测玩家（BLUE）；
+##   白色  普通。
+## 几种都占时只取一种：前几名 > 金色 > 蓝色（_name_color）。有颜色的名字都带描边。
+## 顶上右边一行小字写三种颜色各是什么，「说明」里写怎么拿到。
 ## 不在网页上（编辑器里）没有榜单，只写自己的成绩。昵称里像素字体没有的字换成「?」，太长的截断。
 ## 照 Toy 手册：榜单放在 ScrollContainer 里；点空白处不关（玩家可能在拖），只有「返回」能关。
 ## 第 170 层（设置菜单 160 之上），游戏暂停时也能用。
@@ -18,6 +23,10 @@ const INK := Color(0.9, 0.88, 0.85)
 const DIM := Color(0.55, 0.53, 0.57)
 const GOLD := Color8(244, 206, 110)        # 只给金色名字用（买下白班调令）；排行榜上别的字都不用金色，免得混
 const BLUE := Color8(110, 200, 255)        # 蓝色名字：找出重大 bug 的、内测玩家（Data/honors.json）
+const RED := Color8(255, 98, 88)           # 红色名字：这个榜的前 TOP_N 名（校园红），在 RED 和 RED_HI 之间闪
+const RED_HI := Color8(255, 188, 156)
+const RED_EDGE := Color8(112, 22, 26)
+const TOP_N := 3
 const MINE := Color8(196, 210, 228)        # 「我的成绩」那一行
 const GILT := Color8(255, 222, 120)       # 镀金的名字（拿到白班调令）
 const GILT_EDGE := Color8(122, 78, 18)
@@ -31,6 +40,8 @@ var _mine: Label
 var _list: VBoxContainer
 var _status: Label
 var _ask_id := 0
+var _shine := []               # 红色名字：每帧换一下颜色（_process）
+var _t := 0.0
 
 
 func open() -> void:
@@ -45,6 +56,7 @@ func open() -> void:
 	_tabs[Cloud.BOARD_DAYS] = _flat("天数榜", Vector2(90, 14), func() -> void: _show(Cloud.BOARD_DAYS))
 	_tabs[Cloud.BOARD_ACH] = _flat("成就榜", Vector2(150, 14), func() -> void: _show(Cloud.BOARD_ACH))
 	_flat("说明", Vector2(210, 14), _show_help)
+	_legend()
 	_mine = _label("", Vector2(18, 38), MINE, _root)
 	var line := ColorRect.new()
 	line.color = Color(INK, 0.15)
@@ -90,6 +102,30 @@ func close() -> void:
 	closed.emit()
 
 
+func _process(delta: float) -> void:
+	if _shine.is_empty():
+		return
+	_t += delta
+	var c := RED.lerp(RED_HI, 0.5 + 0.5 * sin(_t * 3.0))
+	for l in _shine:
+		if is_instance_valid(l):
+			l.add_theme_color_override("font_color", c)
+
+
+## 右上角一行小字：三种颜色的名字各是什么（字就用那个颜色写）。
+func _legend() -> void:
+	var parts := [["前三名", RED], ["三好门卫", GOLD], ["内测", BLUE]]
+	var gap := 10.0
+	var total := -gap
+	for p: Array in parts:
+		total += FONT.get_string_size(p[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + gap
+	var x := LIST.end.x - total
+	for p: Array in parts:
+		var l := _label(p[0], Vector2(x, 14), p[1], _root)
+		_paint(l, p[1])
+		x += FONT.get_string_size(p[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + gap
+
+
 func _show(board: int) -> void:
 	_board = board
 	_ask_id += 1
@@ -98,6 +134,7 @@ func _show(board: int) -> void:
 		(_tabs[b] as Button).add_theme_color_override("font_color", INK if b == board else DIM)
 	for c in _list.get_children():
 		c.queue_free()
+	_shine = _shine.filter(func(l) -> bool: return is_instance_valid(l) and not _list.is_ancestor_of(l))
 	var n := Cloud.value(board)
 	if board == Cloud.BOARD_DAYS:
 		_mine.text = ("我的成绩：最远撑过第 %d 天" % n) if n > 0 else "我的成绩：还没撑过一天"
@@ -142,10 +179,9 @@ func _fill(result: Dictionary) -> void:
 		var top := i < 3
 		_cell(row, "%d" % (i + 1), 34, INK if top else DIM)
 		var name_cell := _cell(row, _clean(e.name), 200, INK if top else Color(INK, 0.85))
-		if e.honor != null:                            # 蓝色名字（找到重大 bug 的、内测玩家）：和金色同级，两样都有时按蓝色
-			_tint(name_cell, e.honor, e.honor.darkened(0.62))
-		elif e.gold:                                   # 拿到白班调令的：名字镀金
-			_gild(name_cell)
+		var c = _name_color(i, e)
+		if c != null:
+			_paint(name_cell, c)
 		var sc: int = e.v
 		_cell(row, ("第 %d 天" % sc) if _board == Cloud.BOARD_DAYS else ("%d 个成就" % sc), 120, INK if top else DIM)
 	if rows.is_empty():
@@ -161,6 +197,28 @@ func _fill(result: Dictionary) -> void:
 		_status.text = ("我的名次：第 %d 名" % rank) if rank > 0 else "还没上榜。"
 
 
+## 名字用什么颜色（null 是白色）。几种都占时：前几名 > 金色 > 蓝色。
+func _name_color(rank: int, e: Dictionary) -> Variant:
+	if rank < TOP_N:
+		return RED
+	if e.gold:
+		return GOLD
+	if e.honor != null:
+		return e.honor
+	return null
+
+
+## 给名字上色：红色会闪，金色镀金，其余（蓝色、honors.json 里指定的颜色）加深一档的描边。
+func _paint(l: Label, c: Color) -> void:
+	if c == RED:
+		_tint(l, RED, RED_EDGE)
+		_shine.append(l)
+	elif c == GOLD:
+		_gild(l)
+	else:
+		_tint(l, c, c.darkened(0.62))
+
+
 ## 昵称：像素字体里没有的字换成「?」，太长的截断。
 func _clean(s: String) -> String:
 	var out := ""
@@ -174,12 +232,14 @@ func _show_help() -> void:
 	var box := CampusBg.make(CampusBg.BOARD)
 	box.mouse_filter = Control.MOUSE_FILTER_STOP
 	_root.add_child(box)
-	var y := 14.0
+	var y := 12.0
 	for spec: Array in [
 			["名字的颜色", INK],
-			["白色  普通玩家", INK],
+			["红色  这个榜的前三名，冲进去名字就会闪", RED],
 			["金色  评上「三好门卫」，上了校门口光荣榜", GOLD],
 			["蓝色  找出游戏重大 bug 的玩家、内测玩家", BLUE],
+			["白色  普通玩家", INK],
+			["几种都占时：前三名 > 金色 > 蓝色。", DIM],
 			["", INK],
 			["天数榜：最远撑过第几天。", DIM],
 			["成就榜：拿到几个成就。", DIM],
@@ -187,11 +247,9 @@ func _show_help() -> void:
 			["发现 bug 欢迎到视频评论区告诉作者。", DIM]]:
 		if spec[0] != "":
 			var l := _label(spec[0], Vector2(18, y), spec[1], box)
-			if spec[1] == GOLD:
-				_gild(l)
-			elif spec[1] == BLUE:
-				_tint(l, BLUE, BLUE.darkened(0.62))
-		y += 22.0
+			if spec[1] != INK and spec[1] != DIM:
+				_paint(l, spec[1])
+		y += 19.0
 	var back := Button.new()
 	back.text = "返回"
 	back.flat = true

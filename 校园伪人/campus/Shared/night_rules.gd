@@ -89,8 +89,11 @@ static func _roll(n: int, gen: VisitorGen) -> Array:
 
 static func _make(t: String, gen: VisitorGen, used: Dictionary) -> Dictionary:
 	var rng := gen.rng
+	var drawn := gen.deck_load()                    # 抽牌（1.1）：快讯点名也只点这一轮还没来过的普通同学、工作人员（点了名的今晚一定来）
 	var pick_meme := func(ok: Callable) -> Dictionary:
-		var pool := gen.roster.filter(func(r: Dictionary) -> bool: return not used.has(r.meme) and ok.call(r))
+		var pool := gen.roster.filter(func(r: Dictionary) -> bool:
+			return not used.has(r.meme) and ok.call(r) and r.has("people") and not r.get("special", false) \
+					and not drawn.has(VisitorGen.card_of(r)) and not str(r.get("people", "")) in ["嘉豪", "嘉欣"])
 		if pool.is_empty():
 			return {}
 		var r: Dictionary = pool[rng.randi() % pool.size()]

@@ -24,6 +24,18 @@
         "/Users/jiamulin/Desktop/程序programs/小游戏/合集/web"
       ],
       "port": 8766
+    },
+    {
+      "name": "测试Toy",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8771",
+        "--directory",
+        "/Users/jiamulin/Desktop/程序programs/小游戏/meme/测试Toy/build/site"
+      ],
+      "port": 8771
     }
   ]
 }

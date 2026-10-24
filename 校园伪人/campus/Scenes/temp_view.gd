@@ -181,6 +181,7 @@ func _build() -> void:
 	m.shader = TV
 	tv.material = m
 	_view.add_child(tv)
+	CheapTV.cover(tv)                                   # 极简画质换成不读屏幕的便宜滤镜（Shared/cheap_tv.gd）
 	_cross = Control.new()                              # 准星
 	_cross.size = VIEW.size
 	_cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
