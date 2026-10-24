@@ -636,6 +636,8 @@ func _debug_shot() -> void:
 					if a.memes[i].id == str(v.meme):
 						a.show_detail(i)
 				a._set_tab(int(qt[1]) if qt.size() > 1 else 0)
+				if qt.size() > 2 and qt[2] == "nomenu":         # 第三项 nomenu：不开列表（看胸口的号码布）
+					return
 				feed.toggle_menu()
 				feed._menu_group = "" if qt.size() > 2 else CctvFeed.GROUP_SCHOOL   # 第三项（随便写）：列表停在第一层
 				feed._fill_menu()).call_deferred()

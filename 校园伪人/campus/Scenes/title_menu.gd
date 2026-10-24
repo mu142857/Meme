@@ -4,13 +4,11 @@ extends Control
 ## 开始页面：开机以后，右边档案电脑的屏幕上出一个菜单（这时还进不了第二页）。
 ##   继续游戏  一局里从设置「返回主菜单」叫回来时有（can_continue）：从停下的地方接着玩；
 ##             有存档时（每过完一天存一次，Shared/cloud.gd）写「继续：第 N 天」（saved_night），从那一天开头接着玩
-##   开始游戏  点开分成左右两半：右半「开始教学」，左半「直接开始」（暗的，要先关注作者）
+##   开始游戏  点开分成左右两半：右半「开始教学」，左半「直接开始」（谁都能点；下面一行小字「关注一下作者」，点了去作者主页，不挡路）
 ##   排行榜    天数榜、成就榜（Scenes/leaderboard_page.gd，整页盖上来）
 ##   成就      Scenes/achievement_page.gd
 ##   开发人员  监控屏变绿、一页页打出制作和感谢（Scenes/credits_view.gd，内容 Data/credits.json）
-## 「直接开始」没关注时弹关注卡：去关注 / 我已关注（网页上会去查；不在网页上直接放行，方便测试）。
 ## 版本号连点 DEV_TAPS 下（两下之间不超过 DEV_TAP_GAP 毫秒）开关开发者模式（Shared/dev_panel.gd）：手机上没有 F8。
-## 开了就算关注了，正停在「直接开始」或关注卡这一页的话，回到刷新过的开始游戏页。
 ## 盖在档案界面上面（190×194，画面上从 (280, 10) 开始），配色跟档案电脑一样：深蓝底、浅灰条、14 号像素字。
 
 signal start_tutorial
@@ -39,8 +37,6 @@ var saved_night := 0        # 存档里的一局下一天是第几天（> 1 时�
 var _at_main := false       # 正停在首页（云存档读回来以后要刷新「继续」）
 var locked := false         # 已经选了开局 / 继续，淡出途中再点都不算（Main 设）
 var _ready_at := 0
-var _follow_hint: Label     # 「我已关注」下面的查询结果
-var _on_split := false      # 正停在开始游戏（分两半）或关注卡这一页
 var _taps := 0
 var _last_tap := 0
 
@@ -52,7 +48,6 @@ func _ready() -> void:
 	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = m
 	_show_main()
-	Game.dev_changed.connect(_on_dev)
 	Cloud.changed.connect(_on_save_changed)
 
 
@@ -92,11 +87,6 @@ func _show_main() -> void:
 	ver.gui_input.connect(_tap_version)
 
 
-func _on_dev() -> void:
-	if _on_split and Game.following:
-		_show_split()
-
-
 func _tap_version(e: InputEvent) -> void:
 	if not (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT):
 		return
@@ -108,67 +98,28 @@ func _tap_version(e: InputEvent) -> void:
 		Game.set_dev(not Game.dev)
 
 
+## 作者 2026-10-24：「我不需要太强制的关注了，我已经破万粉丝了」。「直接开始」谁都能点，关注只留一行小字。
+## 第 5 天木木那张关注卡（Scenes/follow_card.gd）照旧，那张本来就有「下次吧」。
 func _show_split() -> void:
 	_clear()
-	_on_split = true
 	_text("开始游戏", Vector2(0, 40), WHITE, true)
 	if can_continue:
 		_text("会从头开始，这一局不保留", Vector2(0, 62), DIM, true)
 	var half := (W - 30) * 0.5
-	var direct := _button("直接开始", Rect2(12, 92, half, 34), _direct, "play")
-	if not Game.following:
-		direct.modulate = Color(1, 1, 1, 0.45)
+	_button("直接开始", Rect2(12, 92, half, 34), func() -> void: start_game.emit(), "play")
 	_button("开始教学", Rect2(18 + half, 92, half, 34), func() -> void: start_tutorial.emit(), "play")
+	_link("关注一下作者", Vector2(12, 130), half, _open_author)
 	_text("推荐先教学", Vector2(18 + half, 130), DIM, true, half)
 	_button("返回", Rect2(20, 158, 64, 22), _show_main, "back")
 
 
-func _direct() -> void:
-	if Game.following:
-		start_game.emit()
-		return
-	_clear()
-	_on_split = true
-	_text("关注一下作者，", Vector2(0, 46), WHITE, true)
-	_text("就能直接开始！", Vector2(0, 64), WHITE, true)
-	_button("去关注", Rect2(20, 102, (W - 46) * 0.5, 24), _open_author)
-	_button("我已关注", Rect2(26 + (W - 46) * 0.5, 102, (W - 46) * 0.5, 24), _check_follow)
-	_follow_hint = _text("", Vector2(0, 134), DIM, true)
-	_button("返回", Rect2(20, 158, 64, 22), _show_split, "back")
-
-
-## 关注了却一直查不到：和第二晚的关注卡（Scenes/follow_card.gd）一样，点过「去关注」、过了 FollowCard.ESCAPE_AFTER 秒、
-## 「我已关注」又查不到 FollowCard.ESCAPE_MISSES 次，查询结果那一行换成「关注了还是打不开？点这里」，点了就信他。
-var _went_at := -1.0
-var _misses := 0
-
-
 func _open_author() -> void:
 	Game.open_author_page()          # 要在这次点击里直接调（toy.navigate 必须由点击触发）
-	if _went_at < 0.0:
-		_went_at = Time.get_ticks_msec() / 1000.0
 
 
-func _check_follow() -> void:
-	var hint := _follow_hint
-	hint.text = "查询中……"
-	Game.check_follow(func(ok: bool) -> void:
-		if ok:
-			_show_split()
-			return
-		if not is_instance_valid(hint):
-			return
-		_misses += 1
-		if _went_at < 0.0:
-			hint.text = "还没查到关注，稍后再试"
-		elif _misses >= FollowCard.ESCAPE_MISSES and Time.get_ticks_msec() / 1000.0 - _went_at >= FollowCard.ESCAPE_AFTER:
-			_escape(hint)
-		else:
-			hint.text = "刚关注要等一会儿才查得到")
-
-
-func _escape(l: Label) -> void:
-	l.text = "关注了还是打不开？点这里"
+## 一行能点的小字：平时是暗的，鼠标移上去变白。
+func _link(s: String, at: Vector2, width: float, action: Callable) -> Label:
+	var l := _text(s, at, DIM, true, width)
 	l.mouse_filter = Control.MOUSE_FILTER_STOP
 	l.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	l.mouse_entered.connect(func() -> void: l.add_theme_color_override("font_color", WHITE))
@@ -176,9 +127,11 @@ func _escape(l: Label) -> void:
 	l.gui_input.connect(func(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			l.accept_event()
+			if locked or Time.get_ticks_msec() < _ready_at:
+				return
 			Sfx.play(self, &"click")
-			Game.following = true
-			_show_split())
+			action.call())
+	return l
 
 
 ## 「开发人员」演示时这块屏的样子：只写在放什么、第几页，只有「下一页」「返回」两个键（别的键都收起来，不能半路走掉）。
@@ -219,7 +172,6 @@ func _show_rank() -> void:
 
 func _clear() -> void:
 	_ready_at = Time.get_ticks_msec() + GRACE_MS
-	_on_split = false
 	_at_main = false
 	if _page != null:
 		_page.queue_free()

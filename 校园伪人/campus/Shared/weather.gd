@@ -22,17 +22,29 @@ const NO_UMBRELLA := 0.25        # 下雨天正常的人没打伞（有理由）
 const Q_RAIN := "怎么没打伞？"
 const Q_SUN := "大晴天怎么打着伞？"
 
-## 正常的人没打伞的理由
+## 正常的人没打伞的理由（问起来说的）；NOTES 是同一条写在申请单上的（一一对应，最多 10 个字，再长出纸边）。
+## 没打伞的真身画面上是干的（没换下雨版），所以不能说「有帽子，拉起来就行」，跟画面对不上。
+## 作者 2026-10-24：「档案要写为什么不打伞，要不然天气系统就没意义了」——真身纸上写了、问起来对得上；
+## 假货（no_reason）纸上没写，问起来也答不上。
 const REASONS := [
 	"伞借给同桌了，他住得远。",
 	"出门的时候还没下，走到半路才下的。",
 	"我家就在马路对面，跑两步就到了。",
 	"伞落在教室了，所以才回来拿啊。",
 	"早上我妈塞我书包里了……啊，书包也忘带了。",
-	"有帽子，拉起来就行。",
 	"雨不大，懒得打。",
 	"伞被风吹翻了，扔了。",
 ]
+const NOTES := [
+	"没打伞：伞借给同桌了",
+	"没打伞：出门时还没下",
+	"没打伞：家就在对面",
+	"没打伞：伞落在教室了",
+	"没打伞：书包忘带了",
+	"没打伞：雨不大",
+	"没打伞：伞被吹坏了",
+]
+const COOL_NOTE := "没打伞：打伞不酷"          # 嘉豪
 
 ## 假货没打伞时的回答：答不上来、答非所问
 const FAKE_REASONS := [
@@ -76,7 +88,7 @@ static func raining() -> bool:
 ## 快讯第一条。
 static func bulletin() -> String:
 	if raining():
-		return "今日天气：%s。下雨天进校门的人都会打伞；没打伞的，问问为什么。" % today
+		return "今日天气：%s。下雨天进校门的人都会打伞；没打伞的，申请单上要写明理由，问问对不对得上。" % today
 	return "今日天气：%s。" % today
 
 
@@ -96,6 +108,7 @@ static func fits(kind: String) -> bool:
 static func dress(v: Dictionary, rng: RandomNumberGenerator) -> void:
 	v["umbrella"] = false
 	v["umbrella_art"] = false
+	v.erase("rain_note")
 	v.get("answers", {}).erase(Q_RAIN)
 	v.get("answers", {}).erase(Q_SUN)
 	if not v.has("dry_idle"):
@@ -109,20 +122,40 @@ static func dress(v: Dictionary, rng: RandomNumberGenerator) -> void:
 		return
 	if not v.has("rain_art"):                       # 梗角色没有下雨版：不打伞（叠一把通用的伞像飘在头上，一看就是假的）
 		if v.has("people"):                         # 同学、工作人员还没有下雨版（Codex 没画完，快讯点名硬来的）：没打伞，说得出正常理由
-			v.answers[Q_RAIN] = REASONS[rng.randi() % REASONS.size()]
+			_no_umbrella(v, rng)
 			return
 		v.answers[Q_RAIN] = ["……梗是淋不湿的。", "雨落在梗身上，会自己滑走。", "我在网上，网上不下雨。"][rng.randi() % 3]
 		return
 	if str(v.get("rain_gear", "")) == "淋湿":
 		_wear_rain_art(v)
 		v.answers[Q_RAIN] = ["打伞？不酷。", "淋点雨怎么了，帅就行。", "伞会挡住我的发型。"][rng.randi() % 3]
+		v["rain_note"] = COOL_NOTE
 		return
 	if rng.randf() < NO_UMBRELLA:
-		v.answers[Q_RAIN] = REASONS[rng.randi() % REASONS.size()]
+		_no_umbrella(v, rng)
 	else:
 		v["umbrella"] = true
 		if v.has("rain_art"):
 			_wear_rain_art(v)
+
+
+## 真身没打伞：问起来的理由和申请单上写的是同一条。
+static func _no_umbrella(v: Dictionary, rng: RandomNumberGenerator) -> void:
+	var i := rng.randi() % REASONS.size()
+	v.answers[Q_RAIN] = REASONS[i]
+	v["rain_note"] = NOTES[i]
+
+
+## 申请单第三行写上没打伞的理由（VisitorGen.night 最后调：进校事由、怪异都改完了再写）。第三行已经有字的（怪异「求求你放我进去」）不动。
+static func write_note(v: Dictionary) -> void:
+	if not v.has("rain_note") or not v.has("form") or v.get("umbrella", false):
+		return
+	var note: Array = v.form.get("note", [])
+	while note.size() < 3:
+		note.append("")
+	if str(note[2]) == "":
+		note[2] = str(v.rain_note)
+	v.form["note"] = note
 
 
 static func _wear_rain_art(v: Dictionary) -> void:
@@ -146,6 +179,7 @@ static func apply(kind: String, v: Dictionary, rng: RandomNumberGenerator) -> vo
 	match kind:
 		"no_reason":
 			v["umbrella"] = false
+			v.erase("rain_note")                    # 纸上没写为什么没打伞（真身没打伞都写了），问起来也答不上
 			_dry(v)
 			v.answers[Q_RAIN] = FAKE_REASONS[rng.randi() % FAKE_REASONS.size()]
 		"sunny_umbrella":

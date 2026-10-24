@@ -236,6 +236,8 @@ func night(count: int, night_no: int, must: Array = []) -> Array:
 			if night_no == 2 and sp.meme == Tutorial.TUT_ID and Game.tutorial_done:   # 真假都一样开口：教学关昨晚拦下的就是冒充她的
 				v["greet"] = "……听说昨晚有人冒充我？口罩都没摘，它学得像吗。"
 			out.append(v)
+	for v: Dictionary in out:                       # 下雨天没打伞的：理由写在申请单第三行（等进校事由、怪异都改完了再写，免得被盖掉）
+		Weather.write_note(v)
 	_roll_swipes(out.filter(func(v: Dictionary) -> bool: return v.has("idle")))
 	return out
 

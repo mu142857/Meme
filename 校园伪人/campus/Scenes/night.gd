@@ -71,8 +71,10 @@ func start() -> void:
 	for arg in OS.get_cmdline_user_args():          # 调试：--weather=小雨 / 大雨 / 阴 / 晴
 		if arg.begins_with("--weather="):
 			Weather.today = arg.get_slice("=", 1)
-	feed.set_weather(Weather.today)
 	Game.special_day = SpecialDay.of(Game.night)    # 每 5 天一个特殊日（停电晚自习、运动会、月考轮着来）
+	if Game.special_day == "sports" and Weather.raining() and not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--weather=")):
+		Weather.today = Weather.CLOUDY              # 作者 2026-10-24：下雨运动会就延期了，运动会那天只有晴、阴
+	feed.set_weather(Weather.today)
 	feed.set_blackout(Game.special_day == "blackout")
 	Game.tonight = NightRules.roll(Game.night, gen)   # 今夜快讯：先抽规则，来访者照着规则生成
 	_queue = gen.night(Game.visitors_for(Game.night), Game.night, NightRules.memes_needed())   # 最后一位是今天的特殊人物（VisitorGen.SCHEDULE）

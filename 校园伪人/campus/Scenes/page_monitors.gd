@@ -31,7 +31,6 @@ const FLICKER := 0.04
 signal archive_pressed
 signal seal_opened
 signal seal_pressed
-signal cover_clicked     # 点了扣在键上的关注罩
 
 var archive: Control
 var keys_enabled := true
@@ -122,7 +121,7 @@ func _process(delta: float) -> void:
 
 
 ## 流畅模式（Settings.smooth）：灯藏起来，按灯的位置把亮度烘焙到每样东西上；标准模式：还原，真灯照。
-## 页面重新露出来、加了新东西（关注罩、盖板……）时再烘一遍，免得新东西不亮。
+## 页面重新露出来、加了新东西（盖板……）时再烘一遍，免得新东西不亮。
 func _relight() -> void:
 	_relight_queued = false
 	_baked = Settings.smooth and not _lights.is_empty()
@@ -217,63 +216,6 @@ func _glass_on_top() -> void:
 		$Archive.move_child(n, -1)
 	if _covers.size() > 1:
 		$Archive.move_child(_covers[1], -1)
-
-
-## 关注罩（第二晚木木扣上来的）：透明亚克力罩住归档键和封存键，扣着的时候两个键都按不了，点罩子 → cover_clicked。
-## 扣上、掀开都有一小段动画（从上面落下 / 往上抬走）。
-var _cover: Node2D
-
-
-func set_cover(on: bool) -> void:
-	if _cover == null:
-		_cover = Node2D.new()
-		var spr := Sprite2D.new()
-		spr.texture = load("res://Art/cctv/monitor_follow_cover.png")
-		spr.centered = false
-		_cover.add_child(spr)
-		var plate := Label.new()
-		plate.text = "关注"
-		plate.position = Vector2(22, 26)
-		plate.size = Vector2(18, 8)
-		plate.add_theme_font_override("font", preload("res://Shared/PixelFont.ttf"))
-		plate.add_theme_font_size_override("font_size", 14)
-		plate.add_theme_color_override("font_color", Color8(92, 70, 64))
-		plate.scale = Vector2(0.5, 0.5)       # 铭牌很小：半号字只当装饰
-		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_cover.add_child(plate)
-		var hit := Control.new()
-		hit.size = spr.texture.get_size()
-		hit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		hit.gui_input.connect(func(e: InputEvent) -> void:
-			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-				hit.accept_event()
-				Sfx.play(self, &"cover_tap")
-				cover_clicked.emit())
-		_cover.add_child(hit)
-		_cover.visible = false
-		add_child(_cover)
-	move_child(_cover, -1)
-	var down := Vector2(201, 228)
-	var up := down - Vector2(0, 40)
-	var tw := create_tween()
-	if on:
-		keys_enabled = false
-		close_seal()
-		_cover.position = up
-		_cover.modulate.a = 0.0
-		_cover.visible = true
-		Sfx.play(self, &"cover_drop")
-		tw.set_parallel()
-		tw.tween_property(_cover, "position", down, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-		tw.tween_property(_cover, "modulate:a", 1.0, 0.15)
-	else:
-		Sfx.play(self, &"cover_lift")
-		tw.set_parallel()
-		tw.tween_property(_cover, "position", up, 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-		tw.tween_property(_cover, "modulate:a", 0.0, 0.3)
-		tw.chain().tween_callback(func() -> void:
-			_cover.visible = false
-			keys_enabled = true)
 
 
 ## 老电视关机（约 0.9 秒，可以 await）：两块屏幕的画面上下往中间压成一条亮线，亮线再往中间缩成一个点，

@@ -10,7 +10,7 @@
 名字、班级用固定种子随机，重跑结果一样；抽过的人记在 名单锁.json，以后加新同学老同学也不变。
 用法：python3 生成名单.py（先跑 同学入库.py）
 """
-import os, json, random, subprocess
+import os, json, random, hashlib, subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CAMPUS = os.path.normpath(os.path.join(HERE, "../../campus"))
@@ -49,9 +49,20 @@ SURNAME_FREQ = {
 BOY = ["浩宇", "天昊", "浩然", "子豪", "宇轩", "梓轩", "俊杰", "博文", "一鸣", "皓轩", "浩轩", "子轩", "宇航", "子墨",
        "梓豪", "宇豪", "俊熙", "天佑", "思远", "文轩", "泽宇", "雨泽", "浩辰", "子健", "俊宇", "明轩", "晨阳", "奕辰",
        "昊天", "鑫", "磊", "杰", "涛", "鹏", "超", "强", "伟", "宇", "昊", "浩", "睿", "凯", "旭", "帅", "一帆", "子航"]
-GIRL = ["欣怡", "梓涵", "诗涵", "子涵", "雨涵", "可馨", "思琪", "佳怡", "雨桐", "梦瑶", "一诺", "紫涵", "语桐", "若汐",
+GIRL = ["欣怡", "梓涵", "诗涵", "子涵", "雨涵", "可馨", "思琪", "雨桐", "梦瑶", "一诺", "紫涵", "语桐", "若汐",
         "欣妍", "佳琪", "欣然", "晓雨", "心怡", "雨欣", "思雨", "梦琪", "子萱", "雨萱", "梓萱", "诗琪", "欣悦", "婉清",
         "晓彤", "静怡", "婷", "静", "丹", "敏", "雪", "颖", "琳", "悦", "璐", "倩", "安琪", "雨婷", "梦洁", "诗雨"]
+# 大人（工作人员）的名字：60～80 年代出生的人常见的（作者 2026-10-24：「老一点的是不是要有老一点的名字，比如李芳」）
+ADULT_BOY = ["建国", "建军", "志强", "卫东", "国强", "建华", "志刚", "红军", "国庆", "德明", "海涛", "永刚", "立新", "建平",
+             "春生", "勇", "斌", "军", "伟", "刚"]
+ADULT_GIRL = ["芳", "秀英", "桂兰", "丽华", "秀兰", "桂英", "玉兰", "丽娟", "红梅", "淑芬", "凤英", "秀珍", "春燕", "玉梅",
+              "美华", "丽", "霞", "萍", "敏", "红"]
+# 全游戏都不能出现的名字（作者的私事）：只存 sha1，源码里不写出来
+BANNED_SHA1 = {"4cccb8cb608ebf0b8012ca0791d7e980ba841647"}
+
+
+def banned(n):
+    return hashlib.sha1(n.encode("utf-8")).hexdigest() in BANNED_SHA1
 TEACHERS = ["王老师", "李老师", "张老师", "刘老师", "陈老师", "周老师", "孙老师", "胡老师", "郑老师"]   # 1～8 班的班主任（每个年级一样）；9 班只有高三(9)班，久玲芭那个班
 GRADES = {"高一": "2026.09", "高二": "2025.09", "高三": "2024.09"}
 
@@ -309,11 +320,12 @@ def main():
         surnames = [k for k in SURNAME_FREQ for _ in range(seats[k])]
     rng.shuffle(surnames)
 
-    def name_for(gender, r, sn=None):           # sn：预留的姓（RESERVED_SURNAME），不从名额里拿
+    def name_for(gender, r, sn=None, adult=False):   # sn：预留的姓（RESERVED_SURNAME），不从名额里拿；adult：工作人员用老一点的名字
         sn = sn or surnames.pop()
         while True:
-            n = sn + r.choice(BOY if gender == "男" else GIRL)
-            if n not in used_names:
+            pool = (ADULT_BOY if gender == "男" else ADULT_GIRL) if adult else (BOY if gender == "男" else GIRL)
+            n = sn + r.choice(pool)
+            if n not in used_names and not banned(n):
                 used_names.add(n)
                 return n
 
@@ -334,7 +346,7 @@ def main():
         elif lock and pid in FIXED_NAMES:
             d = {"name": FIXED_NAMES[pid]}
         else:
-            d = {"name": name_for(p.get("gender", "男"), r, RESERVED_SURNAME.get(pid))}
+            d = {"name": name_for(p.get("gender", "男"), r, RESERVED_SURNAME.get(pid), p["type"] == "工作人员")}
         if pid in FIXED_NAMES and not lock:        # 固定名字（女神上官若汐）：照样抽一次（别人的名字不跟着变），然后换掉
             lost.append(d["name"][0])
             d["name"] = FIXED_NAMES[pid]
@@ -589,6 +601,7 @@ def main():
             m["note"] = ["本游戏开发者。", "立绘和大部分代码", "都让 AI 做了，", "回来重新上学。"]
 
     add_twins(memes, roster)
+    assert not any(banned(m["name"]) for m in memes), "名单里出现了不能用的名字"
     json.dump({p["id"]: dict(info[p["id"]], desk=desk.get(p["id"], "")) for p in people},
               open(LOCK, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     _pinyin_key(*[m["name"] for m in memes + old_memes])                   # 先一次转完，免得一个名字调一次 osascript

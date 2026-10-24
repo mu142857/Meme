@@ -733,7 +733,11 @@ func _move_torch(delta: float) -> void:
 	(_dark.material as ShaderMaterial).set_shader_parameter("center", _torch)
 
 
-## 运动会：号码布别在胸口（嘴下面一截，没标嘴的按眼睛往下），跟着身子走（是 _body 的子节点）。
+## 运动会：号码布别在胸口，跟着身子走（是 _body 的子节点）。位置、大小、倾角、白有多亮按 Data/bibs.json
+## （美术/_工具/号码布位置.py 逐张图找的：下巴往下、躲开手和拿着的东西）；没有的图退回按嘴往下的老算法。
+static var _bibs = null
+
+
 func _place_bib(tex: Texture2D, pts: Dictionary, bib: Bib = null, v: Dictionary = {}, body: Sprite2D = null) -> void:
 	if bib == null:                                  # 默认是选中的那位
 		bib = _bib
@@ -743,22 +747,73 @@ func _place_bib(tex: Texture2D, pts: Dictionary, bib: Bib = null, v: Dictionary 
 	bib.visible = num != "" and v.get("sports", false)
 	if not bib.visible:
 		return
+	if _bibs == null:
+		_bibs = JSON.parse_string(FileAccess.get_file_as_string("res://Data/bibs.json")) if FileAccess.file_exists("res://Data/bibs.json") else {}
 	var w := float(tex.get_width())
 	var h := float(tex.get_height())
-	var frame: Array = pts.get("frame", [])
-	var fw := float(frame[2]) if frame.size() == 4 else 1.0   # 加宽画布的下雨版：按正常版那一块的大小算
-	var fh := float(frame[3]) if frame.size() == 4 else 1.0
-	var m: Array = pts.get("mouth", [])
-	var eyes: Array = pts.get("eyes", [])
-	var uv := Vector2(0.5, 0.7)
-	if m.size() == 4:
-		uv = Vector2(m[0], m[1] + 0.17 * fh)
-	elif eyes.size() >= 2:
-		uv = Vector2((eyes[0][0] + eyes[1][0]) * 0.5, (eyes[0][1] + eyes[1][1]) * 0.5 + 0.24 * fh)
-	bib.position = body.offset + Vector2(w * uv.x, h * uv.y)
+	var spot: Array = _bibs.get(tex.resource_path, [])
+	if spot.size() >= 5:
+		bib.position = body.offset + Vector2(w * float(spot[0]), h * float(spot[1]))
+		bib.w = w * float(spot[2])
+		bib.rotation_degrees = float(spot[3])
+		bib.white = float(spot[4])
+	else:
+		var frame: Array = pts.get("frame", [])
+		var fw := float(frame[2]) if frame.size() == 4 else 1.0   # 加宽画布的下雨版：按正常版那一块的大小算
+		var fh := float(frame[3]) if frame.size() == 4 else 1.0
+		var m: Array = pts.get("mouth", [])
+		var eyes: Array = pts.get("eyes", [])
+		var uv := Vector2(0.5, 0.7)
+		if m.size() == 4:
+			uv = Vector2(m[0], m[1] + 0.17 * fh)
+		elif eyes.size() >= 2:
+			uv = Vector2((eyes[0][0] + eyes[1][0]) * 0.5, (eyes[0][1] + eyes[1][1]) * 0.5 + 0.24 * fh)
+		bib.position = body.offset + Vector2(w * uv.x, h * uv.y)
+		bib.w = w * fw * 0.2
+		bib.rotation_degrees = 0.0
+		bib.white = 0.92
+	var dark := float(v.get("fx", {}).get("dark", 0.0))   # 「整个人发黑」的假货：号码布跟着暗
+	if body == _mate_body and not v.get("fx", {}).has("dark"):
+		dark = MATE_DARK
+	bib.modulate = Color(Color.WHITE * (1.0 - dark * 0.75), 1.0)
 	bib.text = num
-	bib.w = w * fw * 0.2
 	bib.queue_redraw()
+
+
+## 号码布：米白的布（下沿暗一点、细细的织纹、顶上一条红边），红字，四角别针，底下一点投影。
+## 颜色按这张图里白衣服的亮度（white）压暗，和人一样受走廊的灯、停电、监控滤镜影响（这些都盖在人上面）。
+class Bib extends Node2D:
+	const NUM_FONT: FontFile = preload("res://Shared/PixelFont.ttf")
+	var text := ""
+	var w := 100.0
+	var white := 0.92
+
+	func _draw() -> void:
+		var h := w * 0.62
+		var r := Rect2(-w * 0.5, -h * 0.5, w, h)
+		var k := clampf(white, 0.4, 1.0)
+		var cloth := Color(0.93 * k, 0.92 * k, 0.87 * k)
+		draw_rect(Rect2(r.position + Vector2(w * 0.02, w * 0.03), r.size), Color(0, 0, 0, 0.22))   # 投影
+		var strips := 8
+		for i in strips:                                 # 布：往下一点点变暗
+			var t := float(i) / strips
+			draw_rect(Rect2(r.position.x, r.position.y + h * t, w, h / strips + 1.0), cloth.darkened(0.12 * t))
+		var weave := Color(0, 0, 0, 0.05)
+		var y := r.position.y + w * 0.05
+		while y < r.end.y:                               # 织纹
+			draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), weave, maxf(1.0, w * 0.006))
+			y += w * 0.05
+		draw_rect(Rect2(r.position, Vector2(w, h * 0.13)), Color(0.72, 0.16, 0.16) * Color(k, k, k))   # 顶上一条红边
+		draw_rect(r, cloth.darkened(0.3), false, maxf(1.0, w * 0.012))
+		var fs := int(w * 0.36)
+		draw_string(NUM_FONT, Vector2(r.position.x, h * 0.22 + fs * 0.18), text, HORIZONTAL_ALIGNMENT_CENTER, w, fs, Color(0.62, 0.1, 0.1) * Color(k, k, k))
+		var pin := Color(0.78, 0.8, 0.84) * Color(k, k, k)
+		var inset := w * 0.07
+		for c: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:   # 四角别针
+			var p := Vector2(c.x * (w * 0.5 - inset), c.y * (h * 0.5 - inset))
+			var d := Vector2(-c.x, 0.35) * w * 0.07
+			draw_line(p, p + d, pin, maxf(1.0, w * 0.014))
+			draw_circle(p + d, maxf(1.0, w * 0.012), pin)
 
 
 ## 两人同框：mate 是旁边那位（空 = 一个人），my_side 是选中这位站哪边（-1 左、1 右）。
@@ -814,20 +869,6 @@ func _place_mate() -> void:
 	if not fx.has("dark"):                            # 没选中的暗一点（着色器不看 modulate，用它自己的 dark）
 		_mate_fx.set_shader_parameter("dark", MATE_DARK)
 	_place_bib(tex, pts, _mate_bib, _mate, _mate_body)
-
-
-## 号码布：白底红边、红字，直角。
-class Bib extends Node2D:
-	const NUM_FONT: FontFile = preload("res://Shared/PixelFont.ttf")
-	var text := ""
-	var w := 100.0
-
-	func _draw() -> void:
-		var h := w * 0.62
-		draw_rect(Rect2(-w * 0.5, -h * 0.5, w, h), Color8(232, 230, 220))
-		draw_rect(Rect2(-w * 0.5, -h * 0.5, w, h), Color8(176, 44, 44), false, maxf(2.0, w * 0.05))
-		var fs := int(w * 0.36)
-		draw_string(NUM_FONT, Vector2(-w * 0.5, fs * 0.36), text, HORIZONTAL_ALIGNMENT_CENTER, w, fs, Color8(176, 44, 44))
 
 
 ## 伞跟着头顶：身子的图顶边就是头顶（梗图、同学立绘都是贴着头顶裁的），伞面下沿压住头顶一点点。

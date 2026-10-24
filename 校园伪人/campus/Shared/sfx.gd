@@ -80,7 +80,7 @@ const SOUNDS := {
 	&"camera_jam": {"file": "click", "from": 0.04, "db": -6.0, "pitch": 0.5, "sound": true},   # 拍立得坏了：快门按下去，闷闷的一声
 	&"lens": {"file": "lamp", "from": 0.8, "to": 1.6, "pitch": 1.4, "db": -8.0},   # 原图透镜照上去
 	&"buy_fail": {"file": "click", "from": 0.04, "db": -8.0, "pitch": 0.6, "gap": 0.1, "sound": true},   # 商店：钱不够 / 没有警告，点了灰键
-	# D 区的紧张声（NightMusic：底子和梗的幽灵是它自己放的循环，这些是一下一下的；Audio/music/make_music.py 做的）
+	# 前作 D 区的紧张声（一下一下的；校园版没有 D 区，不会放到；前作 Audio/music/make_music.py 做的）
 	&"scan_ping": {"file": "scan_ping"},          # 人脸识别的声呐：低低地「咚」一声，长长的暗尾巴（越来越密）
 	&"record_skip": {"file": "record_skip"},      # 停住的唱片自己跳了几下针
 	&"reverse_swell": {"file": "reverse_swell"},  # 倒放的一小段唱片，涨到最响突然断掉

@@ -1,0 +1,2662 @@
+{
+"res://Art/memes/people/student_001.png": [
+0.5088,
+0.7603,
+0.225,
+-0.3,
+0.95
+],
+"res://Art/memes/people/student_001_rain.png": [
+0.6573,
+0.7635,
+0.1215,
+-0.4,
+0.948
+],
+"res://Art/memes/people/student_001_uni.png": [
+0.4061,
+0.7603,
+0.225,
+-0.3,
+0.95
+],
+"res://Art/memes/people/student_001_rain_uni.png": [
+0.61,
+0.7707,
+0.0875,
+-0.4,
+0.948
+],
+"res://Art/memes/people/student_002.png": [
+0.4184,
+0.7869,
+0.1726,
+1.8,
+0.932
+],
+"res://Art/memes/people/student_002_rain.png": [
+0.4192,
+0.7611,
+0.1817,
+1.8,
+0.979
+],
+"res://Art/memes/people/student_002_uni.png": [
+0.4184,
+0.7869,
+0.1726,
+1.8,
+0.932
+],
+"res://Art/memes/people/student_002_rain_uni.png": [
+0.4192,
+0.7782,
+0.1817,
+1.8,
+0.979
+],
+"res://Art/memes/people/student_003.png": [
+0.3927,
+0.7169,
+0.2385,
+-3.9,
+0.917
+],
+"res://Art/memes/people/student_003_rain.png": [
+0.4085,
+0.7169,
+0.2385,
+-3.9,
+0.923
+],
+"res://Art/memes/people/student_003_uni.png": [
+0.3927,
+0.7169,
+0.2385,
+-3.9,
+0.917
+],
+"res://Art/memes/people/student_003_rain_uni.png": [
+0.4085,
+0.7169,
+0.2385,
+-3.9,
+0.923
+],
+"res://Art/memes/people/student_004.png": [
+0.5422,
+0.7436,
+0.2137,
+-2.6,
+0.916
+],
+"res://Art/memes/people/student_004_rain.png": [
+0.718,
+0.7616,
+0.0827,
+-4.3,
+0.921
+],
+"res://Art/memes/people/student_004_uni.png": [
+0.5422,
+0.7436,
+0.2137,
+-2.6,
+0.916
+],
+"res://Art/memes/people/student_004_rain_uni.png": [
+0.718,
+0.7616,
+0.0827,
+-4.3,
+0.921
+],
+"res://Art/memes/people/student_005.png": [
+0.3928,
+0.6863,
+0.2285,
+-2.4,
+0.947
+],
+"res://Art/memes/people/student_005_rain.png": [
+0.3746,
+0.7338,
+0.1646,
+-2.4,
+0.988
+],
+"res://Art/memes/people/student_005_uni.png": [
+0.407,
+0.7053,
+0.1943,
+-2.4,
+0.947
+],
+"res://Art/memes/people/student_005_rain_uni.png": [
+0.3746,
+0.7338,
+0.1646,
+-2.4,
+0.988
+],
+"res://Art/memes/people/student_006.png": [
+0.3971,
+0.8195,
+0.1795,
+1.9,
+0.939
+],
+"res://Art/memes/people/student_006_rain.png": [
+0.3971,
+0.8195,
+0.1795,
+1.9,
+0.942
+],
+"res://Art/memes/people/student_006_uni.png": [
+0.3971,
+0.8195,
+0.1795,
+1.9,
+0.939
+],
+"res://Art/memes/people/student_006_rain_uni.png": [
+0.3971,
+0.8195,
+0.1795,
+1.9,
+0.942
+],
+"res://Art/memes/people/student_007.png": [
+0.3944,
+0.7576,
+0.1636,
+-2.9,
+0.937
+],
+"res://Art/memes/people/student_007_rain.png": [
+0.7329,
+0.8032,
+0.0899,
+-5.0,
+0.93
+],
+"res://Art/memes/people/student_007_uni.png": [
+0.4096,
+0.697,
+0.2272,
+-2.9,
+0.937
+],
+"res://Art/memes/people/student_007_rain_uni.png": [
+0.7329,
+0.8032,
+0.0899,
+-5.0,
+0.93
+],
+"res://Art/memes/people/student_008.png": [
+0.3893,
+0.7728,
+0.2061,
+4.9,
+0.928
+],
+"res://Art/memes/people/student_008_rain.png": [
+0.3873,
+0.7726,
+0.2046,
+4.9,
+0.986
+],
+"res://Art/memes/people/student_008_uni.png": [
+0.3893,
+0.7728,
+0.2061,
+4.9,
+0.928
+],
+"res://Art/memes/people/student_008_rain_uni.png": [
+0.3873,
+0.7726,
+0.2046,
+4.9,
+0.986
+],
+"res://Art/memes/people/student_009.png": [
+0.3824,
+0.793,
+0.2345,
+-2.3,
+0.949
+],
+"res://Art/memes/people/student_009_rain.png": [
+0.3824,
+0.802,
+0.2345,
+-2.3,
+0.948
+],
+"res://Art/memes/people/student_009_uni.png": [
+0.3824,
+0.793,
+0.2345,
+-2.3,
+0.949
+],
+"res://Art/memes/people/student_009_rain_uni.png": [
+0.3824,
+0.802,
+0.2345,
+-2.3,
+0.948
+],
+"res://Art/memes/people/student_010.png": [
+0.4113,
+0.7894,
+0.1752,
+4.9,
+0.918
+],
+"res://Art/memes/people/student_010_rain.png": [
+0.5945,
+0.7908,
+0.0876,
+-2.0,
+0.911
+],
+"res://Art/memes/people/student_010_uni.png": [
+0.4113,
+0.7894,
+0.1752,
+4.9,
+0.918
+],
+"res://Art/memes/people/student_010_rain_uni.png": [
+0.5945,
+0.7908,
+0.0876,
+-2.0,
+0.911
+],
+"res://Art/memes/people/student_011.png": [
+0.4019,
+0.7551,
+0.2371,
+-5.6,
+0.923
+],
+"res://Art/memes/people/student_011_rain.png": [
+0.3932,
+0.7551,
+0.2015,
+-5.6,
+0.978
+],
+"res://Art/memes/people/student_011_uni.png": [
+0.4019,
+0.7551,
+0.2371,
+-5.6,
+0.923
+],
+"res://Art/memes/people/student_011_rain_uni.png": [
+0.3932,
+0.7551,
+0.2015,
+-5.6,
+0.978
+],
+"res://Art/memes/people/student_012.png": [
+0.4269,
+0.7748,
+0.1644,
+-1.7,
+0.924
+],
+"res://Art/memes/people/student_012_rain.png": [
+0.4404,
+0.7568,
+0.1644,
+-1.7,
+0.922
+],
+"res://Art/memes/people/student_012_uni.png": [
+0.4269,
+0.7838,
+0.1644,
+-1.7,
+0.924
+],
+"res://Art/memes/people/student_012_rain_uni.png": [
+0.4404,
+0.7568,
+0.1644,
+-1.7,
+0.922
+],
+"res://Art/memes/people/student_013.png": [
+0.3948,
+0.7246,
+0.251,
+-4.3,
+0.946
+],
+"res://Art/memes/people/student_013_rain.png": [
+0.598,
+0.7562,
+0.1199,
+-5.2,
+0.94
+],
+"res://Art/memes/people/student_013_uni.png": [
+0.3948,
+0.7246,
+0.251,
+-4.3,
+0.946
+],
+"res://Art/memes/people/student_013_rain_uni.png": [
+0.598,
+0.7477,
+0.1199,
+-5.2,
+0.94
+],
+"res://Art/memes/people/student_014.png": [
+0.3993,
+0.7584,
+0.1889,
+3.5,
+0.926
+],
+"res://Art/memes/people/student_014_rain.png": [
+0.4172,
+0.7584,
+0.1889,
+3.5,
+0.943
+],
+"res://Art/memes/people/student_014_uni.png": [
+0.3993,
+0.7584,
+0.1889,
+3.5,
+0.926
+],
+"res://Art/memes/people/student_014_rain_uni.png": [
+0.4047,
+0.7584,
+0.1889,
+3.5,
+0.943
+],
+"res://Art/memes/people/student_015.png": [
+0.5088,
+0.7445,
+0.2239,
+-2.1,
+0.944
+],
+"res://Art/memes/people/student_015_rain.png": [
+0.4961,
+0.7628,
+0.2239,
+-2.1,
+0.947
+],
+"res://Art/memes/people/student_015_uni.png": [
+0.5088,
+0.7536,
+0.2239,
+-2.1,
+0.944
+],
+"res://Art/memes/people/student_015_rain_uni.png": [
+0.414,
+0.7536,
+0.2239,
+-2.1,
+0.947
+],
+"res://Art/memes/people/student_016.png": [
+0.3893,
+0.7844,
+0.2515,
+3.1,
+0.933
+],
+"res://Art/memes/people/student_016_rain.png": [
+0.61,
+0.7851,
+0.095,
+-0.7,
+0.926
+],
+"res://Art/memes/people/student_016_uni.png": [
+0.4141,
+0.7844,
+0.2138,
+3.1,
+0.933
+],
+"res://Art/memes/people/student_016_rain_uni.png": [
+0.61,
+0.7851,
+0.095,
+-0.7,
+0.926
+],
+"res://Art/memes/people/student_017.png": [
+0.422,
+0.727,
+0.1865,
+-4.2,
+0.939
+],
+"res://Art/memes/people/student_017_rain.png": [
+0.4172,
+0.727,
+0.2194,
+-4.2,
+0.984
+],
+"res://Art/memes/people/student_017_uni.png": [
+0.422,
+0.727,
+0.1865,
+-4.2,
+0.939
+],
+"res://Art/memes/people/student_017_rain_uni.png": [
+0.4172,
+0.727,
+0.2194,
+-4.2,
+0.984
+],
+"res://Art/memes/people/student_018.png": [
+0.4,
+0.7393,
+0.1929,
+2.9,
+0.953
+],
+"res://Art/memes/people/student_018_rain.png": [
+0.4009,
+0.7393,
+0.1929,
+2.9,
+0.964
+],
+"res://Art/memes/people/student_018_uni.png": [
+0.4,
+0.7393,
+0.1929,
+2.9,
+0.953
+],
+"res://Art/memes/people/student_018_rain_uni.png": [
+0.4009,
+0.7393,
+0.1929,
+2.9,
+0.964
+],
+"res://Art/memes/people/student_019.png": [
+0.4021,
+0.7076,
+0.235,
+-2.6,
+0.934
+],
+"res://Art/memes/people/student_019_rain.png": [
+0.6056,
+0.7458,
+0.1024,
+-5.1,
+0.94
+],
+"res://Art/memes/people/student_019_uni.png": [
+0.4021,
+0.7076,
+0.235,
+-2.6,
+0.934
+],
+"res://Art/memes/people/student_019_rain_uni.png": [
+0.6056,
+0.7458,
+0.1024,
+-5.1,
+0.94
+],
+"res://Art/memes/people/student_020.png": [
+0.4238,
+0.7124,
+0.1553,
+-0.8,
+0.925
+],
+"res://Art/memes/people/student_020_rain.png": [
+0.5065,
+0.7112,
+0.2241,
+-0.8,
+0.955
+],
+"res://Art/memes/people/student_020_uni.png": [
+0.4238,
+0.7124,
+0.1553,
+-0.8,
+0.925
+],
+"res://Art/memes/people/student_020_rain_uni.png": [
+0.4319,
+0.6913,
+0.1613,
+-0.8,
+0.955
+],
+"res://Art/memes/people/student_021.png": [
+0.386,
+0.7339,
+0.2493,
+-1.6,
+0.951
+],
+"res://Art/memes/people/student_021_rain.png": [
+0.386,
+0.7339,
+0.2493,
+-1.6,
+0.958
+],
+"res://Art/memes/people/student_021_uni.png": [
+0.386,
+0.7339,
+0.2493,
+-1.6,
+0.951
+],
+"res://Art/memes/people/student_021_rain_uni.png": [
+0.386,
+0.7339,
+0.2493,
+-1.6,
+0.958
+],
+"res://Art/memes/people/student_022.png": [
+0.3846,
+0.7713,
+0.1921,
+0.9,
+0.918
+],
+"res://Art/memes/people/student_022_rain.png": [
+0.6051,
+0.7561,
+0.094,
+0.4,
+0.917
+],
+"res://Art/memes/people/student_022_uni.png": [
+0.3846,
+0.7713,
+0.1921,
+0.9,
+0.918
+],
+"res://Art/memes/people/student_022_rain_uni.png": [
+0.6051,
+0.7626,
+0.094,
+0.4,
+0.917
+],
+"res://Art/memes/people/student_023.png": [
+0.4153,
+0.778,
+0.2224,
+-2.1,
+0.941
+],
+"res://Art/memes/people/student_023_rain.png": [
+0.4189,
+0.7072,
+0.1931,
+-2.1,
+0.988
+],
+"res://Art/memes/people/student_023_uni.png": [
+0.4297,
+0.7298,
+0.189,
+-2.1,
+0.941
+],
+"res://Art/memes/people/student_023_rain_uni.png": [
+0.4189,
+0.7072,
+0.1931,
+-2.1,
+0.988
+],
+"res://Art/memes/people/student_024.png": [
+0.643,
+0.7511,
+0.2074,
+5.4,
+0.932
+],
+"res://Art/memes/people/student_024_rain.png": [
+0.6401,
+0.7301,
+0.1843,
+5.4,
+0.941
+],
+"res://Art/memes/people/student_024_uni.png": [
+0.643,
+0.7511,
+0.2074,
+5.4,
+0.932
+],
+"res://Art/memes/people/student_024_rain_uni.png": [
+0.6401,
+0.7301,
+0.1843,
+5.4,
+0.941
+],
+"res://Art/memes/people/student_025.png": [
+0.4047,
+0.7225,
+0.223,
+-3.1,
+0.938
+],
+"res://Art/memes/people/student_025_rain.png": [
+0.7283,
+0.7446,
+0.1126,
+-2.8,
+0.937
+],
+"res://Art/memes/people/student_025_uni.png": [
+0.4047,
+0.7225,
+0.223,
+-3.1,
+0.938
+],
+"res://Art/memes/people/student_025_rain_uni.png": [
+0.7283,
+0.7446,
+0.1126,
+-2.8,
+0.937
+],
+"res://Art/memes/people/student_026.png": [
+0.4096,
+0.7723,
+0.1986,
+0.0,
+0.921
+],
+"res://Art/memes/people/student_026_rain.png": [
+0.3988,
+0.7373,
+0.1986,
+0.0,
+0.936
+],
+"res://Art/memes/people/student_026_uni.png": [
+0.4096,
+0.7723,
+0.1986,
+0.0,
+0.921
+],
+"res://Art/memes/people/student_026_rain_uni.png": [
+0.3988,
+0.7373,
+0.1986,
+0.0,
+0.936
+],
+"res://Art/memes/people/student_027.png": [
+0.3933,
+0.7651,
+0.1872,
+-2.5,
+0.944
+],
+"res://Art/memes/people/student_027_rain.png": [
+0.3943,
+0.7749,
+0.1872,
+-2.5,
+0.949
+],
+"res://Art/memes/people/student_027_uni.png": [
+0.3933,
+0.7651,
+0.1872,
+-2.5,
+0.944
+],
+"res://Art/memes/people/student_027_rain_uni.png": [
+0.3943,
+0.7749,
+0.1872,
+-2.5,
+0.949
+],
+"res://Art/memes/people/student_028.png": [
+0.6303,
+0.8229,
+0.1956,
+1.4,
+0.944
+],
+"res://Art/memes/people/student_028_rain.png": [
+0.6525,
+0.8312,
+0.1413,
+2.0,
+0.944
+],
+"res://Art/memes/people/student_028_uni.png": [
+0.6303,
+0.8229,
+0.1956,
+1.4,
+0.944
+],
+"res://Art/memes/people/student_028_rain_uni.png": [
+0.6525,
+0.8312,
+0.1413,
+2.0,
+0.944
+],
+"res://Art/memes/people/student_029.png": [
+0.416,
+0.7143,
+0.2296,
+-4.5,
+0.927
+],
+"res://Art/memes/people/student_029_rain.png": [
+0.4034,
+0.7139,
+0.2299,
+-4.5,
+0.965
+],
+"res://Art/memes/people/student_029_uni.png": [
+0.416,
+0.7143,
+0.2296,
+-4.5,
+0.927
+],
+"res://Art/memes/people/student_029_rain_uni.png": [
+0.4034,
+0.7139,
+0.2299,
+-4.5,
+0.965
+],
+"res://Art/memes/people/student_030.png": [
+0.4213,
+0.759,
+0.1726,
+5.0,
+0.942
+],
+"res://Art/memes/people/student_030_rain.png": [
+0.4243,
+0.759,
+0.1726,
+5.0,
+0.949
+],
+"res://Art/memes/people/student_030_uni.png": [
+0.4213,
+0.759,
+0.1726,
+5.0,
+0.942
+],
+"res://Art/memes/people/student_030_rain_uni.png": [
+0.4243,
+0.759,
+0.1726,
+5.0,
+0.949
+],
+"res://Art/memes/people/student_031.png": [
+0.4082,
+0.706,
+0.2281,
+0.0,
+0.941
+],
+"res://Art/memes/people/student_031_rain.png": [
+0.6081,
+0.7573,
+0.1121,
+-4.3,
+0.932
+],
+"res://Art/memes/people/student_031_uni.png": [
+0.4082,
+0.706,
+0.2281,
+0.0,
+0.941
+],
+"res://Art/memes/people/student_031_rain_uni.png": [
+0.6081,
+0.7573,
+0.1121,
+-4.3,
+0.932
+],
+"res://Art/memes/people/student_032.png": [
+0.4037,
+0.7835,
+0.2118,
+0.7,
+0.933
+],
+"res://Art/memes/people/student_032_rain.png": [
+0.6597,
+0.7835,
+0.18,
+0.7,
+0.974
+],
+"res://Art/memes/people/student_032_uni.png": [
+0.4037,
+0.7835,
+0.2118,
+0.7,
+0.933
+],
+"res://Art/memes/people/student_032_rain_uni.png": [
+0.6597,
+0.7835,
+0.18,
+0.7,
+0.974
+],
+"res://Art/memes/people/student_033.png": [
+0.385,
+0.7473,
+0.2385,
+0.0,
+0.954
+],
+"res://Art/memes/people/student_033_rain.png": [
+0.3985,
+0.7653,
+0.2385,
+0.0,
+0.949
+],
+"res://Art/memes/people/student_033_uni.png": [
+0.385,
+0.7473,
+0.2385,
+0.0,
+0.954
+],
+"res://Art/memes/people/student_033_rain_uni.png": [
+0.385,
+0.7473,
+0.2385,
+0.0,
+0.949
+],
+"res://Art/memes/people/student_034.png": [
+0.4429,
+0.7463,
+0.1953,
+-1.7,
+0.937
+],
+"res://Art/memes/people/student_034_rain.png": [
+0.621,
+0.7481,
+0.0927,
+-4.8,
+0.924
+],
+"res://Art/memes/people/student_034_uni.png": [
+0.4429,
+0.7463,
+0.1953,
+-1.7,
+0.937
+],
+"res://Art/memes/people/student_034_rain_uni.png": [
+0.621,
+0.7481,
+0.0927,
+-4.8,
+0.924
+],
+"res://Art/memes/people/student_035.png": [
+0.4063,
+0.7278,
+0.2336,
+-3.3,
+0.941
+],
+"res://Art/memes/people/student_035_rain.png": [
+0.4005,
+0.7278,
+0.2336,
+-3.3,
+0.986
+],
+"res://Art/memes/people/student_035_uni.png": [
+0.4063,
+0.7278,
+0.2336,
+-3.3,
+0.941
+],
+"res://Art/memes/people/student_035_rain_uni.png": [
+0.4005,
+0.7372,
+0.2336,
+-3.3,
+0.986
+],
+"res://Art/memes/people/student_036.png": [
+0.4066,
+0.7372,
+0.227,
+-2.4,
+0.939
+],
+"res://Art/memes/people/student_036_rain.png": [
+0.4076,
+0.7372,
+0.227,
+-2.4,
+0.938
+],
+"res://Art/memes/people/student_036_uni.png": [
+0.4066,
+0.7372,
+0.227,
+-2.4,
+0.939
+],
+"res://Art/memes/people/student_036_rain_uni.png": [
+0.4076,
+0.7372,
+0.227,
+-2.4,
+0.938
+],
+"res://Art/memes/people/student_037.png": [
+0.5102,
+0.7529,
+0.2242,
+-2.8,
+0.939
+],
+"res://Art/memes/people/student_037_rain.png": [
+0.6129,
+0.7867,
+0.0877,
+-2.4,
+0.931
+],
+"res://Art/memes/people/student_037_uni.png": [
+0.5102,
+0.7529,
+0.2242,
+-2.8,
+0.939
+],
+"res://Art/memes/people/student_037_rain_uni.png": [
+0.6129,
+0.7867,
+0.0877,
+-2.4,
+0.931
+],
+"res://Art/memes/people/student_038.png": [
+0.6273,
+0.7372,
+0.1762,
+1.6,
+0.926
+],
+"res://Art/memes/people/student_038_rain.png": [
+0.4049,
+0.7463,
+0.1762,
+1.6,
+0.943
+],
+"res://Art/memes/people/student_038_uni.png": [
+0.6273,
+0.7372,
+0.1762,
+1.6,
+0.926
+],
+"res://Art/memes/people/student_038_rain_uni.png": [
+0.4049,
+0.7463,
+0.1762,
+1.6,
+0.943
+],
+"res://Art/memes/people/student_039.png": [
+0.382,
+0.7296,
+0.1995,
+2.6,
+0.949
+],
+"res://Art/memes/people/student_039_rain.png": [
+0.3664,
+0.7192,
+0.1995,
+2.6,
+0.953
+],
+"res://Art/memes/people/student_039_uni.png": [
+0.3664,
+0.7192,
+0.1995,
+2.6,
+0.949
+],
+"res://Art/memes/people/student_039_rain_uni.png": [
+0.3664,
+0.7192,
+0.1995,
+2.6,
+0.953
+],
+"res://Art/memes/people/student_040.png": [
+0.4004,
+0.7701,
+0.2069,
+-1.5,
+0.924
+],
+"res://Art/memes/people/student_040_rain.png": [
+0.6128,
+0.8203,
+0.0813,
+-2.8,
+0.921
+],
+"res://Art/memes/people/student_040_uni.png": [
+0.6349,
+0.7517,
+0.2069,
+-1.5,
+0.924
+],
+"res://Art/memes/people/student_040_rain_uni.png": [
+0.6064,
+0.8203,
+0.0813,
+-2.8,
+0.921
+],
+"res://Art/memes/people/student_041.png": [
+0.3695,
+0.6954,
+0.2448,
+4.1,
+0.926
+],
+"res://Art/memes/people/student_041_rain.png": [
+0.5872,
+0.8272,
+0.1242,
+2.9,
+0.92
+],
+"res://Art/memes/people/student_041_uni.png": [
+0.3695,
+0.6954,
+0.2448,
+4.1,
+0.926
+],
+"res://Art/memes/people/student_041_rain_uni.png": [
+0.5789,
+0.8175,
+0.1242,
+2.9,
+0.92
+],
+"res://Art/memes/people/student_042.png": [
+0.3457,
+0.7548,
+0.1766,
+2.8,
+0.915
+],
+"res://Art/memes/people/student_042_rain.png": [
+0.3428,
+0.7703,
+0.1772,
+2.6,
+0.956
+],
+"res://Art/memes/people/student_042_uni.png": [
+0.3457,
+0.7548,
+0.1766,
+2.8,
+0.915
+],
+"res://Art/memes/people/student_042_rain_uni.png": [
+0.3428,
+0.7375,
+0.1772,
+2.6,
+0.956
+],
+"res://Art/memes/people/student_043.png": [
+0.3729,
+0.7532,
+0.2313,
+0.0,
+0.927
+],
+"res://Art/memes/people/student_043_rain.png": [
+0.3679,
+0.7318,
+0.2414,
+0.0,
+0.933
+],
+"res://Art/memes/people/student_043_uni.png": [
+0.3729,
+0.7532,
+0.2313,
+0.0,
+0.927
+],
+"res://Art/memes/people/student_043_rain_uni.png": [
+0.3679,
+0.7318,
+0.2414,
+0.0,
+0.933
+],
+"res://Art/memes/people/student_044.png": [
+0.4055,
+0.7374,
+0.2363,
+-4.5,
+0.9
+],
+"res://Art/memes/people/student_044_rain.png": [
+0.6046,
+0.8034,
+0.1047,
+-8.4,
+0.926
+],
+"res://Art/memes/people/student_044_uni.png": [
+0.4055,
+0.7374,
+0.2363,
+-4.5,
+0.9
+],
+"res://Art/memes/people/student_044_rain_uni.png": [
+0.6046,
+0.8034,
+0.1047,
+-8.4,
+0.926
+],
+"res://Art/memes/people/student_045.png": [
+0.3473,
+0.6498,
+0.2627,
+2.7,
+0.939
+],
+"res://Art/memes/people/student_045_rain.png": [
+0.3765,
+0.6498,
+0.2233,
+2.7,
+0.984
+],
+"res://Art/memes/people/student_045_uni.png": [
+0.645,
+0.6381,
+0.1891,
+2.7,
+0.939
+],
+"res://Art/memes/people/student_045_rain_uni.png": [
+0.394,
+0.6498,
+0.1891,
+2.7,
+0.984
+],
+"res://Art/memes/people/student_046.png": [
+0.4234,
+0.7645,
+0.148,
+1.1,
+0.939
+],
+"res://Art/memes/people/student_046_rain.png": [
+0.6239,
+0.7292,
+0.1625,
+1.1,
+0.962
+],
+"res://Art/memes/people/student_046_uni.png": [
+0.4234,
+0.7645,
+0.148,
+1.1,
+0.939
+],
+"res://Art/memes/people/student_046_rain_uni.png": [
+0.6239,
+0.7292,
+0.1625,
+1.1,
+0.962
+],
+"res://Art/memes/people/student_047.png": [
+0.3908,
+0.7109,
+0.2323,
+-5.7,
+0.925
+],
+"res://Art/memes/people/student_047_rain.png": [
+0.7441,
+0.7795,
+0.1286,
+-6.3,
+0.921
+],
+"res://Art/memes/people/student_047_uni.png": [
+0.3908,
+0.7109,
+0.2323,
+-5.7,
+0.925
+],
+"res://Art/memes/people/student_047_rain_uni.png": [
+0.7441,
+0.7795,
+0.1286,
+-6.3,
+0.921
+],
+"res://Art/memes/people/student_048.png": [
+0.4075,
+0.73,
+0.2336,
+-3.5,
+0.938
+],
+"res://Art/memes/people/student_048_rain.png": [
+0.4302,
+0.6849,
+0.176,
+-3.5,
+0.976
+],
+"res://Art/memes/people/student_048_uni.png": [
+0.4075,
+0.7404,
+0.2336,
+-3.5,
+0.938
+],
+"res://Art/memes/people/student_048_rain_uni.png": [
+0.3976,
+0.6849,
+0.2444,
+-3.5,
+0.976
+],
+"res://Art/memes/people/student_049.png": [
+0.3624,
+0.7433,
+0.2314,
+-2.6,
+0.938
+],
+"res://Art/memes/people/student_049_rain.png": [
+0.3633,
+0.7522,
+0.196,
+-2.6,
+0.949
+],
+"res://Art/memes/people/student_049_uni.png": [
+0.4155,
+0.7345,
+0.196,
+-2.6,
+0.938
+],
+"res://Art/memes/people/student_049_rain_uni.png": [
+0.3633,
+0.761,
+0.196,
+-2.6,
+0.949
+],
+"res://Art/memes/people/student_050.png": [
+0.3966,
+0.7847,
+0.1777,
+-4.7,
+0.902
+],
+"res://Art/memes/people/student_050_rain.png": [
+0.6075,
+0.8067,
+0.0909,
+-5.7,
+0.918
+],
+"res://Art/memes/people/student_050_uni.png": [
+0.3966,
+0.7847,
+0.1777,
+-4.7,
+0.902
+],
+"res://Art/memes/people/student_050_rain_uni.png": [
+0.6075,
+0.8,
+0.0909,
+-5.7,
+0.918
+],
+"res://Art/memes/people/student_051.png": [
+0.4183,
+0.7798,
+0.1739,
+0.0,
+0.922
+],
+"res://Art/memes/people/student_051_rain.png": [
+0.4118,
+0.7713,
+0.175,
+0.0,
+0.985
+],
+"res://Art/memes/people/student_051_uni.png": [
+0.4183,
+0.7798,
+0.1739,
+0.0,
+0.922
+],
+"res://Art/memes/people/student_051_rain_uni.png": [
+0.5078,
+0.7713,
+0.243,
+0.0,
+0.985
+],
+"res://Art/memes/people/student_052.png": [
+0.3612,
+0.7588,
+0.217,
+-4.1,
+0.932
+],
+"res://Art/memes/people/student_052_rain.png": [
+0.42,
+0.7396,
+0.217,
+-4.1,
+0.948
+],
+"res://Art/memes/people/student_052_uni.png": [
+0.3612,
+0.7588,
+0.217,
+-4.1,
+0.932
+],
+"res://Art/memes/people/student_052_rain_uni.png": [
+0.42,
+0.7492,
+0.217,
+-4.1,
+0.948
+],
+"res://Art/memes/people/student_053.png": [
+0.3966,
+0.686,
+0.2279,
+-2.4,
+0.95
+],
+"res://Art/memes/people/student_053_rain.png": [
+0.7309,
+0.7452,
+0.1053,
+0.0,
+0.959
+],
+"res://Art/memes/people/student_053_uni.png": [
+0.3966,
+0.686,
+0.2279,
+-2.4,
+0.95
+],
+"res://Art/memes/people/student_053_rain_uni.png": [
+0.7309,
+0.7452,
+0.1053,
+0.0,
+0.959
+],
+"res://Art/memes/people/student_054.png": [
+0.4189,
+0.7436,
+0.1886,
+-6.8,
+0.93
+],
+"res://Art/memes/people/student_054_rain.png": [
+0.4182,
+0.7326,
+0.1967,
+-6.8,
+0.98
+],
+"res://Art/memes/people/student_054_uni.png": [
+0.4189,
+0.7436,
+0.1886,
+-6.8,
+0.93
+],
+"res://Art/memes/people/student_054_rain_uni.png": [
+0.4182,
+0.7326,
+0.1967,
+-6.8,
+0.98
+],
+"res://Art/memes/people/student_055.png": [
+0.3977,
+0.6792,
+0.2255,
+-3.7,
+0.942
+],
+"res://Art/memes/people/student_055_rain.png": [
+0.3987,
+0.6794,
+0.2254,
+-3.6,
+0.95
+],
+"res://Art/memes/people/student_055_uni.png": [
+0.3977,
+0.6792,
+0.2255,
+-3.7,
+0.942
+],
+"res://Art/memes/people/student_055_rain_uni.png": [
+0.3987,
+0.6794,
+0.2254,
+-3.6,
+0.95
+],
+"res://Art/memes/people/student_056.png": [
+0.403,
+0.7233,
+0.1819,
+-3.3,
+0.929
+],
+"res://Art/memes/people/student_056_rain.png": [
+0.6145,
+0.742,
+0.079,
+-6.2,
+0.924
+],
+"res://Art/memes/people/student_056_uni.png": [
+0.403,
+0.7233,
+0.1819,
+-3.3,
+0.929
+],
+"res://Art/memes/people/student_056_rain_uni.png": [
+0.6145,
+0.742,
+0.079,
+-6.2,
+0.924
+],
+"res://Art/memes/people/student_057.png": [
+0.5254,
+0.7789,
+0.2318,
+-7.4,
+0.926
+],
+"res://Art/memes/people/student_057_rain.png": [
+0.4228,
+0.742,
+0.1971,
+-7.4,
+0.981
+],
+"res://Art/memes/people/student_057_uni.png": [
+0.5254,
+0.7789,
+0.2318,
+-7.4,
+0.926
+],
+"res://Art/memes/people/student_057_rain_uni.png": [
+0.4228,
+0.7513,
+0.1971,
+-7.4,
+0.981
+],
+"res://Art/memes/people/student_058.png": [
+0.4055,
+0.7201,
+0.2172,
+-5.1,
+0.922
+],
+"res://Art/memes/people/student_058_rain.png": [
+0.4053,
+0.7195,
+0.2176,
+-5.1,
+0.938
+],
+"res://Art/memes/people/student_058_uni.png": [
+0.4055,
+0.7201,
+0.2172,
+-5.1,
+0.922
+],
+"res://Art/memes/people/student_058_rain_uni.png": [
+0.4053,
+0.7195,
+0.2176,
+-5.1,
+0.938
+],
+"res://Art/memes/people/student_059.png": [
+0.3767,
+0.7141,
+0.255,
+-0.6,
+0.948
+],
+"res://Art/memes/people/student_059_rain.png": [
+0.745,
+0.7965,
+0.1049,
+-3.2,
+0.941
+],
+"res://Art/memes/people/student_059_uni.png": [
+0.3767,
+0.7141,
+0.255,
+-0.6,
+0.948
+],
+"res://Art/memes/people/student_059_rain_uni.png": [
+0.745,
+0.7965,
+0.1049,
+-3.2,
+0.941
+],
+"res://Art/memes/people/student_060.png": [
+0.4196,
+0.7255,
+0.2206,
+-3.9,
+0.959
+],
+"res://Art/memes/people/student_060_rain.png": [
+0.4367,
+0.7137,
+0.1955,
+-3.9,
+0.968
+],
+"res://Art/memes/people/student_060_uni.png": [
+0.4196,
+0.7255,
+0.2206,
+-3.9,
+0.959
+],
+"res://Art/memes/people/student_060_rain_uni.png": [
+0.4367,
+0.7137,
+0.1955,
+-3.9,
+0.968
+],
+"res://Art/memes/people/jiahao_01.png": [
+0.4013,
+0.7185,
+0.2346,
+-6.9,
+0.305
+],
+"res://Art/memes/people/jiahao_01_rain.png": [
+0.4022,
+0.7289,
+0.2346,
+-6.9,
+0.331
+],
+"res://Art/memes/people/jiahao_01_squat.png": [
+0.4506,
+0.5925,
+0.1258,
+-10.6,
+0.872
+],
+"res://Art/memes/people/jiahao_01_squat_rain.png": [
+0.4319,
+0.5975,
+0.1748,
+-10.6,
+0.87
+],
+"res://Art/memes/people/jiahao_02.png": [
+0.3803,
+0.7025,
+0.239,
+-5.9,
+0.24
+],
+"res://Art/memes/people/jiahao_02_rain.png": [
+0.3813,
+0.7025,
+0.239,
+-5.9,
+0.273
+],
+"res://Art/memes/people/jiahao_02_squat.png": [
+0.4664,
+0.5969,
+0.1409,
+-5.2,
+0.888
+],
+"res://Art/memes/people/jiahao_02_squat_rain.png": [
+0.4664,
+0.5878,
+0.1409,
+-5.2,
+0.923
+],
+"res://Art/memes/people/jiahao_03.png": [
+0.3448,
+0.6287,
+0.1719,
+-3.7,
+0.844
+],
+"res://Art/memes/people/jiahao_03_rain.png": [
+0.3467,
+0.6181,
+0.1719,
+-3.7,
+0.868
+],
+"res://Art/memes/people/jiahao_03_squat.png": [
+0.4613,
+0.6279,
+0.1198,
+-9.2,
+0.829
+],
+"res://Art/memes/people/jiahao_03_squat_rain.png": [
+0.4612,
+0.6229,
+0.12,
+-9.4,
+0.832
+],
+"res://Art/memes/people/jiahao_04.png": [
+0.3747,
+0.6924,
+0.2386,
+-6.1,
+0.22
+],
+"res://Art/memes/people/jiahao_04_rain.png": [
+0.3607,
+0.7136,
+0.2028,
+-6.1,
+0.249
+],
+"res://Art/memes/people/jiahao_04_squat.png": [
+0.44,
+0.5547,
+0.1274,
+-6.8,
+0.489
+],
+"res://Art/memes/people/jiahao_04_squat_rain.png": [
+0.456,
+0.548,
+0.1276,
+-7.0,
+0.671
+],
+"res://Art/memes/people/jiaxin_01.png": [
+0.3993,
+0.7331,
+0.2374,
+-2.0,
+0.507
+],
+"res://Art/memes/people/jiaxin_01_rain.png": [
+0.6029,
+0.7633,
+0.1055,
+-4.7,
+0.827
+],
+"res://Art/memes/people/jiaxin_02.png": [
+0.5178,
+0.7411,
+0.2403,
+1.6,
+0.189
+],
+"res://Art/memes/people/jiaxin_02_rain.png": [
+0.6659,
+0.7541,
+0.1126,
+1.7,
+0.232
+],
+"res://Art/memes/people/jiaxin_03.png": [
+0.5127,
+0.7578,
+0.2507,
+-4.0,
+0.253
+],
+"res://Art/memes/people/jiaxin_03_rain.png": [
+0.6497,
+0.7444,
+0.1184,
+-5.3,
+0.448
+],
+"res://Art/memes/people/jiaxin_04.png": [
+0.4409,
+0.7358,
+0.2435,
+2.2,
+0.305
+],
+"res://Art/memes/people/jiaxin_04_rain.png": [
+0.6216,
+0.7696,
+0.1275,
+0.4,
+0.764
+],
+"res://Art/memes/people/ousikai.png": [
+0.4833,
+0.7266,
+0.2796,
+-6.1,
+0.972
+],
+"res://Art/memes/people/ousikai_rain.png": [
+0.4166,
+0.6646,
+0.2173,
+-6.1,
+0.992
+],
+"res://Art/memes/people/ousikai_uni.png": [
+0.4833,
+0.7266,
+0.2796,
+-6.1,
+0.972
+],
+"res://Art/memes/people/ousikai_rain_uni.png": [
+0.4166,
+0.6646,
+0.2173,
+-6.1,
+0.992
+],
+"res://Art/memes/people/student_061.png": [
+0.4622,
+0.7362,
+0.1208,
+2.2,
+0.947
+],
+"res://Art/memes/people/student_061_rain.png": [
+0.4528,
+0.8092,
+0.1071,
+0.4,
+0.949
+],
+"res://Art/memes/people/student_061_uni.png": [
+0.4462,
+0.6883,
+0.1208,
+2.2,
+0.947
+],
+"res://Art/memes/people/student_061_rain_uni.png": [
+0.4528,
+0.7927,
+0.1071,
+0.4,
+0.949
+],
+"res://Art/memes/people/student_062.png": [
+0.5056,
+0.7673,
+0.2127,
+3.6,
+0.938
+],
+"res://Art/memes/people/student_062_rain.png": [
+0.4945,
+0.7481,
+0.1808,
+3.6,
+0.946
+],
+"res://Art/memes/people/student_062_uni.png": [
+0.5056,
+0.758,
+0.1808,
+3.6,
+0.938
+],
+"res://Art/memes/people/student_062_rain_uni.png": [
+0.4945,
+0.7481,
+0.1808,
+3.6,
+0.946
+],
+"res://Art/memes/people/student_063.png": [
+0.4306,
+0.6804,
+0.1483,
+2.4,
+0.937
+],
+"res://Art/memes/people/student_063_rain.png": [
+0.6777,
+0.7576,
+0.1077,
+7.2,
+0.926
+],
+"res://Art/memes/people/student_063_uni.png": [
+0.4306,
+0.6804,
+0.1483,
+2.4,
+0.937
+],
+"res://Art/memes/people/student_063_rain_uni.png": [
+0.6777,
+0.7576,
+0.1077,
+7.2,
+0.926
+],
+"res://Art/memes/people/student_064.png": [
+0.6208,
+0.6846,
+0.2155,
+0.0,
+0.954
+],
+"res://Art/memes/people/student_064_rain.png": [
+0.3555,
+0.6689,
+0.1916,
+0.0,
+0.973
+],
+"res://Art/memes/people/student_064_uni.png": [
+0.6208,
+0.6846,
+0.2155,
+0.0,
+0.954
+],
+"res://Art/memes/people/student_064_rain_uni.png": [
+0.3555,
+0.6689,
+0.1916,
+0.0,
+0.973
+],
+"res://Art/memes/people/student_065.png": [
+0.4408,
+0.7143,
+0.149,
+0.0,
+0.936
+],
+"res://Art/memes/people/student_065_rain.png": [
+0.4253,
+0.7296,
+0.1326,
+0.5,
+0.916
+],
+"res://Art/memes/people/student_065_uni.png": [
+0.4408,
+0.7143,
+0.149,
+0.0,
+0.936
+],
+"res://Art/memes/people/student_065_rain_uni.png": [
+0.4253,
+0.7296,
+0.1326,
+0.5,
+0.916
+],
+"res://Art/memes/people/student_066.png": [
+0.416,
+0.7614,
+0.1826,
+6.5,
+0.925
+],
+"res://Art/memes/people/student_066_rain.png": [
+0.5784,
+0.7746,
+0.0986,
+6.9,
+0.937
+],
+"res://Art/memes/people/student_066_uni.png": [
+0.416,
+0.7423,
+0.1546,
+6.5,
+0.925
+],
+"res://Art/memes/people/student_066_rain_uni.png": [
+0.5784,
+0.7746,
+0.0986,
+6.9,
+0.937
+],
+"res://Art/memes/people/student_067.png": [
+0.5943,
+0.6366,
+0.1308,
+-5.4,
+0.936
+],
+"res://Art/memes/people/student_067_rain.png": [
+0.5982,
+0.6866,
+0.1366,
+-12.2,
+0.97
+],
+"res://Art/memes/people/student_067_uni.png": [
+0.5943,
+0.6366,
+0.1308,
+-5.4,
+0.936
+],
+"res://Art/memes/people/student_067_rain_uni.png": [
+0.6109,
+0.6739,
+0.1366,
+-12.2,
+0.97
+],
+"res://Art/memes/people/student_068.png": [
+0.4072,
+0.7558,
+0.2198,
+-3.4,
+0.914
+],
+"res://Art/memes/people/student_068_rain.png": [
+0.4072,
+0.7656,
+0.2198,
+-3.4,
+0.931
+],
+"res://Art/memes/people/student_068_uni.png": [
+0.4072,
+0.7558,
+0.2198,
+-3.4,
+0.914
+],
+"res://Art/memes/people/student_068_rain_uni.png": [
+0.4072,
+0.7656,
+0.2198,
+-3.4,
+0.931
+],
+"res://Art/memes/people/student_069.png": [
+0.4194,
+0.6952,
+0.1486,
+0.0,
+0.934
+],
+"res://Art/memes/people/student_069_rain.png": [
+0.7241,
+0.6766,
+0.1512,
+0.0,
+0.932
+],
+"res://Art/memes/people/student_069_uni.png": [
+0.4194,
+0.6854,
+0.1486,
+0.0,
+0.934
+],
+"res://Art/memes/people/student_069_rain_uni.png": [
+0.7241,
+0.6766,
+0.1512,
+0.0,
+0.932
+],
+"res://Art/memes/people/student_070.png": [
+0.5388,
+0.8504,
+0.1455,
+-3.5,
+0.918
+],
+"res://Art/memes/people/student_070_rain.png": [
+0.5273,
+0.8351,
+0.1571,
+-3.4,
+0.99
+],
+"res://Art/memes/people/student_070_uni.png": [
+0.5388,
+0.8504,
+0.1455,
+-3.5,
+0.918
+],
+"res://Art/memes/people/student_070_rain_uni.png": [
+0.6001,
+0.7381,
+0.1571,
+-3.4,
+0.99
+],
+"res://Art/memes/people/student_071.png": [
+0.6171,
+0.6853,
+0.1543,
+4.8,
+0.915
+],
+"res://Art/memes/people/student_071_rain.png": [
+0.6075,
+0.6867,
+0.1403,
+5.3,
+0.921
+],
+"res://Art/memes/people/student_071_uni.png": [
+0.6171,
+0.6853,
+0.1543,
+4.8,
+0.915
+],
+"res://Art/memes/people/student_071_rain_uni.png": [
+0.6075,
+0.6867,
+0.1403,
+5.3,
+0.921
+],
+"res://Art/memes/people/student_072.png": [
+0.407,
+0.7789,
+0.258,
+1.4,
+0.934
+],
+"res://Art/memes/people/student_072_rain.png": [
+0.5917,
+0.7247,
+0.1157,
+0.7,
+0.923
+],
+"res://Art/memes/people/student_072_uni.png": [
+0.3947,
+0.7707,
+0.258,
+1.4,
+0.934
+],
+"res://Art/memes/people/student_072_rain_uni.png": [
+0.5917,
+0.7247,
+0.1157,
+0.7,
+0.923
+],
+"res://Art/memes/people/student_073.png": [
+0.411,
+0.7155,
+0.1751,
+0.0,
+0.944
+],
+"res://Art/memes/people/student_073_rain.png": [
+0.4432,
+0.7397,
+0.1106,
+0.0,
+0.969
+],
+"res://Art/memes/people/student_073_uni.png": [
+0.411,
+0.7155,
+0.1751,
+0.0,
+0.944
+],
+"res://Art/memes/people/student_073_rain_uni.png": [
+0.4432,
+0.7657,
+0.1106,
+0.0,
+0.969
+],
+"res://Art/memes/people/student_074.png": [
+0.6083,
+0.734,
+0.149,
+0.0,
+0.919
+],
+"res://Art/memes/people/student_074_rain.png": [
+0.5927,
+0.734,
+0.149,
+0.0,
+0.93
+],
+"res://Art/memes/people/student_074_uni.png": [
+0.6083,
+0.734,
+0.149,
+0.0,
+0.919
+],
+"res://Art/memes/people/student_074_rain_uni.png": [
+0.5927,
+0.734,
+0.149,
+0.0,
+0.93
+],
+"res://Art/memes/people/student_075.png": [
+0.6077,
+0.7241,
+0.1542,
+-3.9,
+0.913
+],
+"res://Art/memes/people/student_075_rain.png": [
+0.7019,
+0.7443,
+0.0891,
+-2.4,
+0.913
+],
+"res://Art/memes/people/student_075_uni.png": [
+0.6077,
+0.7241,
+0.1542,
+-3.9,
+0.913
+],
+"res://Art/memes/people/student_075_rain_uni.png": [
+0.7019,
+0.7443,
+0.0891,
+-2.4,
+0.913
+],
+"res://Art/memes/people/student_076.png": [
+0.4435,
+0.7269,
+0.1463,
+-3.3,
+0.936
+],
+"res://Art/memes/people/student_076_rain.png": [
+0.4431,
+0.7181,
+0.142,
+4.3,
+0.97
+],
+"res://Art/memes/people/student_076_uni.png": [
+0.4435,
+0.7269,
+0.1463,
+-3.3,
+0.936
+],
+"res://Art/memes/people/student_076_rain_uni.png": [
+0.4526,
+0.7086,
+0.1023,
+4.3,
+0.97
+],
+"res://Art/memes/people/student_077.png": [
+0.4121,
+0.7439,
+0.1814,
+-3.7,
+0.926
+],
+"res://Art/memes/people/student_077_rain.png": [
+0.4554,
+0.6869,
+0.1055,
+-4.6,
+0.946
+],
+"res://Art/memes/people/student_077_uni.png": [
+0.4121,
+0.7439,
+0.1814,
+-3.7,
+0.926
+],
+"res://Art/memes/people/student_077_rain_uni.png": [
+0.4554,
+0.6869,
+0.1055,
+-4.6,
+0.946
+],
+"res://Art/memes/people/student_078.png": [
+0.4283,
+0.7439,
+0.149,
+0.0,
+0.935
+],
+"res://Art/memes/people/student_078_rain.png": [
+0.6504,
+0.774,
+0.21,
+0.0,
+0.936
+],
+"res://Art/memes/people/student_078_uni.png": [
+0.4283,
+0.7439,
+0.149,
+0.0,
+0.935
+],
+"res://Art/memes/people/student_078_rain_uni.png": [
+0.6504,
+0.7978,
+0.1785,
+0.0,
+0.936
+],
+"res://Art/memes/people/student_079.png": [
+0.4449,
+0.6734,
+0.126,
+0.0,
+0.937
+],
+"res://Art/memes/people/student_079_rain.png": [
+0.6037,
+0.7428,
+0.1348,
+-0.8,
+0.977
+],
+"res://Art/memes/people/student_079_uni.png": [
+0.4449,
+0.6734,
+0.126,
+0.0,
+0.937
+],
+"res://Art/memes/people/student_079_rain_uni.png": [
+0.6037,
+0.7428,
+0.1348,
+-0.8,
+0.977
+],
+"res://Art/memes/people/student_080.png": [
+0.4112,
+0.7206,
+0.1676,
+0.0,
+0.934
+],
+"res://Art/memes/people/student_080_rain.png": [
+0.4205,
+0.7289,
+0.1424,
+0.0,
+0.947
+],
+"res://Art/memes/people/student_080_uni.png": [
+0.4224,
+0.7206,
+0.1676,
+0.0,
+0.934
+],
+"res://Art/memes/people/student_080_rain_uni.png": [
+0.4205,
+0.7289,
+0.1424,
+0.0,
+0.947
+],
+"res://Art/memes/people/jiulingba.png": [
+0.6322,
+0.766,
+0.1723,
+-4.1,
+0.935
+],
+"res://Art/memes/people/jiulingba_rain.png": [
+0.6238,
+0.7666,
+0.1719,
+-4.1,
+0.947
+],
+"res://Art/memes/people/jiulingba_uni.png": [
+0.6322,
+0.766,
+0.1723,
+-4.1,
+0.935
+],
+"res://Art/memes/people/jiulingba_rain_uni.png": [
+0.6238,
+0.7772,
+0.1719,
+-4.1,
+0.947
+],
+"res://Art/memes/people/zhangwei.png": [
+0.6383,
+0.7429,
+0.1976,
+0.0,
+0.961
+],
+"res://Art/memes/people/zhangwei_rain.png": [
+0.628,
+0.7417,
+0.1987,
+0.0,
+0.976
+],
+"res://Art/memes/people/zhangwei_uni.png": [
+0.6383,
+0.7429,
+0.1976,
+0.0,
+0.961
+],
+"res://Art/memes/people/zhangwei_rain_uni.png": [
+0.6429,
+0.7317,
+0.1987,
+0.0,
+0.976
+],
+"res://Art/memes/people/biantongtong.png": [
+0.4797,
+0.7215,
+0.1366,
+-5.9,
+0.962
+],
+"res://Art/memes/people/biantongtong_rain.png": [
+0.3601,
+0.7559,
+0.0942,
+-8.4,
+0.958
+],
+"res://Art/memes/people/biantongtong_uni.png": [
+0.4797,
+0.7215,
+0.1366,
+-5.9,
+0.962
+],
+"res://Art/memes/people/biantongtong_rain_uni.png": [
+0.3601,
+0.7821,
+0.1112,
+-8.4,
+0.958
+],
+"res://Art/memes/people/luomate.png": [
+0.4408,
+0.7285,
+0.1571,
+-1.6,
+0.939
+],
+"res://Art/memes/people/luomate_rain.png": [
+0.436,
+0.7188,
+0.1571,
+-1.6,
+0.95
+],
+"res://Art/memes/people/luomate_uni.png": [
+0.4408,
+0.7285,
+0.1571,
+-1.6,
+0.939
+],
+"res://Art/memes/people/luomate_rain_uni.png": [
+0.436,
+0.7285,
+0.1571,
+-1.6,
+0.95
+],
+"res://Art/memes/people/student_081.png": [
+0.3405,
+0.7586,
+0.1879,
+-0.6,
+0.94
+],
+"res://Art/memes/people/student_081_uni.png": [
+0.3405,
+0.7586,
+0.1879,
+-0.6,
+0.94
+],
+"res://Art/memes/people/student_082.png": [
+0.3859,
+0.8098,
+0.2142,
+0.0,
+0.924
+],
+"res://Art/memes/people/student_082_uni.png": [
+0.3573,
+0.8002,
+0.252,
+0.0,
+0.924
+],
+"res://Art/memes/people/student_083.png": [
+0.6479,
+0.7568,
+0.1822,
+-3.1,
+0.939
+],
+"res://Art/memes/people/student_083_uni.png": [
+0.6479,
+0.7665,
+0.1822,
+-3.1,
+0.939
+],
+"res://Art/memes/people/student_084.png": [
+0.3546,
+0.8121,
+0.2276,
+-5.8,
+0.921
+],
+"res://Art/memes/people/student_084_uni.png": [
+0.3546,
+0.8121,
+0.2276,
+-5.8,
+0.921
+],
+"res://Art/memes/people/student_085.png": [
+0.3695,
+0.7506,
+0.2973,
+-1.6,
+0.939
+],
+"res://Art/memes/people/student_085_uni.png": [
+0.3695,
+0.7506,
+0.2973,
+-1.6,
+0.939
+],
+"res://Art/memes/people/student_086.png": [
+0.338,
+0.7513,
+0.2285,
+-4.0,
+0.946
+],
+"res://Art/memes/people/student_086_uni.png": [
+0.338,
+0.7513,
+0.2285,
+-4.0,
+0.946
+],
+"res://Art/memes/people/student_087.png": [
+0.3552,
+0.7855,
+0.2193,
+0.0,
+0.943
+],
+"res://Art/memes/people/student_087_uni.png": [
+0.3552,
+0.7855,
+0.2193,
+0.0,
+0.943
+],
+"res://Art/memes/people/student_088.png": [
+0.3623,
+0.8138,
+0.2066,
+-4.1,
+0.936
+],
+"res://Art/memes/people/student_088_uni.png": [
+0.3623,
+0.8138,
+0.2066,
+-4.1,
+0.936
+]
+}

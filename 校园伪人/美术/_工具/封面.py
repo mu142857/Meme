@@ -23,7 +23,7 @@ RED = (200, 40, 46); LCD_TXT = (206, 226, 255); ALERT = (240, 84, 84)
 
 # 两张嘉豪：图、脸的位置（原图坐标：额头/眼睛到口罩底）、脸中心、胸口（盖印章的地方）
 PERSONS = {
-	'photo': dict(path=OUT + '/素材/嘉豪_梗照片_抠图.png', face=(215, 165, 410, 350), face_c=(312, 258), chest=(335, 450), contrast=1.2),
+	'photo': dict(path=OUT + '/素材/嘉豪_梗照片_抠图.png', face=(215, 165, 410, 350), face_c=(312, 258), chest=(335, 450), contrast=1.35, eyes=(232, 188, 400, 245)),
 	'art': dict(path=ART + '/jiahao_03.png', face=(360, 470, 700, 790), face_c=(530, 630), chest=(560, 960)),
 }
 
@@ -85,9 +85,32 @@ def scanlines(im, every, alpha=34):
 
 def jiahao(P, scale):
 	im = Image.open(P['path']).convert('RGBA')
-	if P.get('contrast'):                                     # 照片原来灰蒙蒙的，提一点对比
-		a = im.getchannel('A'); im = ImageEnhance.Contrast(im.convert('RGB')).enhance(P['contrast']).convert('RGBA'); im.putalpha(a)
-	return im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
+	if P.get('contrast'):                                     # 照片原来灰蒙蒙的，提对比，眼睛那一条再单独提亮
+		a = im.getchannel('A'); rgb = ImageEnhance.Contrast(im.convert('RGB')).enhance(P['contrast'])
+		if P.get('eyes'):
+			ex0, ey0, ex1, ey1 = P['eyes']
+			m = Image.new('L', im.size, 0); ImageDraw.Draw(m).ellipse((ex0, ey0, ex1, ey1), fill=255)
+			m = m.filter(ImageFilter.GaussianBlur((ey1 - ey0) * 0.35))
+			lit = ImageEnhance.Contrast(ImageEnhance.Brightness(rgb).enhance(1.35)).enhance(1.15)
+			rgb = Image.composite(lit, rgb, m)
+		im = rgb.convert('RGBA'); im.putalpha(a)
+	im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
+	if P.get('contrast'):                                     # 放大后发软，锐化一下
+		a = im.getchannel('A'); im = im.convert('RGB').filter(ImageFilter.UnsharpMask(radius=2 * scale, percent=90, threshold=2)).convert('RGBA'); im.putalpha(a)
+	return im
+
+
+def sticker(person, W, H, at, k):
+	"""照片版：贴纸那种白色粗描边，外面一圈红光，让嘉豪从背景里跳出来（作者：嘉豪不突出，像普通人脸）。
+	返回（描边层, 他身后压暗用的遮罩）。"""
+	a = Image.new('L', (W, H), 0); a.paste(person.getchannel('A'), at)
+	a = a.point(lambda v: 255 if v > 100 else 0)
+	edge = a.filter(ImageFilter.MaxFilter(8 * k + 1)).filter(ImageFilter.GaussianBlur(0.6 * k))
+	glow = a.filter(ImageFilter.MaxFilter(12 * k + 1)).filter(ImageFilter.GaussianBlur(9 * k))
+	ov = Image.new('RGBA', (W, H), (226, 40, 52, 0)); ov.putalpha(glow.point(lambda v: min(255, v * 300 // 255)))
+	line = Image.new('RGBA', (W, H), (248, 250, 255, 0)); line.putalpha(edge)
+	shade = a.filter(ImageFilter.MaxFilter(30 * k + 1)).filter(ImageFilter.GaussianBlur(40 * k))
+	return Image.alpha_composite(ov, line), shade
 
 
 def rim(person, W, H, at, k):
@@ -208,19 +231,38 @@ def make(W, H, k, L, words, who='photo'):
 	P = PERSONS[who]; L = dict(L, **L.get(who, {})); FACE, FACE_C, CHEST = P['face'], P['face_c'], P['chest']
 	s = L['jh_s']; jh = jiahao(P, s)
 	jx = int(W * L['face'][0] - FACE_C[0] * s); jy = int(H * L['face'][1] - FACE_C[1] * s)
-	im = Image.alpha_composite(im, rim(jh, W, H, (jx, jy), k))
-	im.alpha_composite(jh, (jx, jy))
 	box = tuple(int(v) for v in (jx + FACE[0] * s, jy + FACE[1] * s, jx + FACE[2] * s, jy + FACE[3] * s))
-	if who == 'photo':                                        # 照片的眼睛是梗的一半：光带扫在口罩下沿，拖尾不盖到眼睛
-		bh_ = box[3] - box[1]
+	if who == 'photo':
+		# 背景先虚化、在他身后压暗，打完扫描线和暗角，再贴描边和人（人不进暗角，只叠一层淡扫描线）
+		line, shade = sticker(jh, W, H, (jx, jy), k)
+		im = im.filter(ImageFilter.GaussianBlur(1.5 * k))
+		im = Image.composite(Image.blend(im, Image.new('RGBA', (W, H), (6, 10, 26, 255)), 0.5), im, shade)
+		im = scanlines(im, k)
+		im = vignette(im, 0.45)
+		im = Image.alpha_composite(im, line)
+		pl = Image.new('RGBA', (W, H), (0, 0, 0, 0)); pl.alpha_composite(jh, (jx, jy))
+		im = Image.alpha_composite(im, pl)
+		ov = Image.new('RGBA', (W, H), (0, 0, 0, 0)); dd = ImageDraw.Draw(ov)
+		for y in range(0, H, k): dd.line([(0, y), (W, y)], fill=(0, 0, 0, 18))
+		ov.putalpha(Image.composite(ov.getchannel('A'), Image.new('L', (W, H), 0), pl.getchannel('A')))
+		im = Image.alpha_composite(im, ov)
+		bh_ = box[3] - box[1]                                 # 眼睛是梗的一半：光带扫在口罩下沿，拖尾不盖到眼睛
 		im = Image.alpha_composite(im, scan_band(W, H, box[1] + int(bh_ * 0.96), box[0], box[2], k, int(bh_ * 0.4)))
 	else:
+		im = Image.alpha_composite(im, rim(jh, W, H, (jx, jy), k))
+		im.alpha_composite(jh, (jx, jy))
 		im = Image.alpha_composite(im, scan_band(W, H, box[1] + int((box[3] - box[1]) * 0.62), box[0], box[2], k))
-	im = scanlines(im, k)
-	im = vignette(im, 0.45)
+		im = scanlines(im, k)
+		im = vignette(im, 0.45)
 	# 像素层
 	px = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(px); d.fontmode = '1'
 	face_box(d, tuple(v // k for v in box), 2)
+	if L.get('label'):                                        # 识别框左上角的小标签：不认识这个梗的人也知道这是个角色
+		lp = L['label']; bx0, by0 = box[0] // k, box[1] // k
+		lw = int(d.textlength('目标：嘉豪', font=font(lp)))
+		d.rectangle((bx0, by0 - lp - 6, bx0 + lw + 7, by0 - 3), fill=RED + (255,))
+		d.rectangle((bx0, by0 - lp - 6, bx0 + lw + 7, by0 - lp - 6), fill=(236, 90, 84, 255))
+		text(d, (bx0 + 4, by0 - lp - 4), '目标：嘉豪', lp, WHITE + (255,))
 	big_sh = (NAVY + (255,), [(2, 2), (3, 3), (4, 4)]); sm_sh = (NAVY + (255,), [(1, 1), (2, 2)])
 	tx, ty = L['title']
 	if L.get('tag_inline'):                                   # 「2026」放在「校园」右边（作者：不出现校名）
@@ -246,6 +288,8 @@ def make(W, H, k, L, words, who='photo'):
 		d.rectangle((cx_, cy_ + 3, cx_ + 7, cy_ + 10), fill=ALERT + (255,))
 		text(d, (cx_ + 12, cy_), 'CAM-01 校门口', 14, PALE + (255,), sm_sh)
 	readout(d, w, h, L, words)
+	if L.get('cam_low'):                                      # 识别框上面让给标签，机位字挪到外壳上、小灯右边
+		text(d, (w - 6 - int(d.textlength('CAM-01 校门口', font=font(14))), h - L['bar_h'] + 4 + L['bar_pad'] + L['lcd_h'] + 3), 'CAM-01 校门口', 14, (70, 80, 110, 255))
 	if L.get('gate'): gate(d, h - L['gate'], w, L['gate'])
 	im = Image.alpha_composite(im, px.resize((W, H), Image.NEAREST))
 	if L.get('banner'):                                       # 红横幅（贴在动态页会裁掉的上面那条里），先按像素画再微微转
@@ -258,7 +302,8 @@ def make(W, H, k, L, words, who='photo'):
 	# 「伪人」红印盖在嘉豪胸口
 	st = stamp('伪人', L['stamp_px'])
 	st = st.resize((st.width * k, st.height * k), Image.NEAREST).rotate(-12, resample=Image.BICUBIC, expand=True)
-	cx, cy = jx + int(CHEST[0] * s) + int(W * L['stamp_dx']), jy + int(CHEST[1] * s) + int(H * L['stamp_dy'])
+	if L.get('stamp_at'): cx, cy = int(W * L['stamp_at'][0]), int(H * L['stamp_at'][1])
+	else: cx, cy = jx + int(CHEST[0] * s) + int(W * L['stamp_dx']), jy + int(CHEST[1] * s) + int(H * L['stamp_dy'])
 	im.alpha_composite(st, (cx - st.width // 2, cy - st.height // 2))
 	return im.convert('RGB')
 
@@ -266,11 +311,11 @@ def make(W, H, k, L, words, who='photo'):
 ## 4:3 封面在 B 站动态里会被裁成 16:9（小画布 y 37～263 以外切掉），标题、识别框、读数窗都挤在中间这一条；
 ## 横幅和伸缩门放在会被切掉的上下两条里。
 L43 = dict(bg_x=0.5, art=dict(jh_s=0.78, face=(0.755, 0.37), stamp_dx=0.04, stamp_dy=-0.045),
-	photo=dict(jh_s=1.40, face=(0.75, 0.40), stamp_dx=0.04, stamp_dy=-0.04), title=(16, 40), t_small=28, t_big=56, tag_inline=True,
+	photo=dict(jh_s=1.9, face=(0.73, 0.46), stamp_at=(0.87, 0.67), label=28, cam=None, cam_low=True), title=(16, 40), t_small=28, t_big=56, tag_inline=True,
 	lines=['校园', '档案馆'], sub_px=42, sub_gap=7, sub_pad=4, stamp_px=42,
 	bar_h=88, bar_pad=6, lcd_h=40, lcd_px=42, gate=24, banner=(16, 22, -1.2), cam=(282, 42))
 L11 = dict(bg_x=0.3, art=dict(jh_s=0.50, face=(0.76, 0.36), stamp_dx=0.02, stamp_dy=-0.02),
-	photo=dict(jh_s=0.85, face=(0.74, 0.42), stamp_dx=0.02, stamp_dy=-0.03), title=(8, 14), t_small=14, t_big=42,
+	photo=dict(jh_s=1.15, face=(0.775, 0.47), stamp_at=(0.84, 0.72), label=14), title=(8, 14), t_small=14, t_big=42,
 	lines=['校园', '档案馆'], sub_px=28, sub_gap=6, sub_pad=3, stamp_px=28,
 	bar_h=50, bar_pad=6, lcd_h=32, lcd_px=28)
 
