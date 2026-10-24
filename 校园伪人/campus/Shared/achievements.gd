@@ -242,7 +242,7 @@ func _show_next() -> void:
 	var a := info(str(_queue.pop_front()))
 	var box := PanelContainer.new()
 	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0.07, 0.05, 0.1, 0.94)
+	st.bg_color = Color(CampusBg.PANEL, 0.94)
 	st.set_content_margin_all(4)
 	st.content_margin_left = 6
 	st.content_margin_right = 8

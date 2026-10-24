@@ -117,8 +117,8 @@ const SQUAT_CHANCE := 0.5
 ## 一圈里人都不一样，所以同一个人不会连着两天来（第 14 天说的道理不在圈里）。
 ## 图还没画好的（roster 里没有）那天就没有特殊人物，多来一个随机同学（只会出在前 14 天）。
 const SCHEDULE := {
-	1: "jiahao", 2: "jiaxin", 3: "gaoxiaoxing", 4: "gugu_tomori", 5: "mumu_event", 6: "kunkun", 7: "zhuangzhuang",
-	8: "laoda", 9: "gugu_admin", 10: "chengjisiji", 11: "wangqing", 12: "qianlong", 13: "tianluo", 14: "daoli",
+	1: "jiahao", 2: "jiaxin", 3: "gaoxiaoxing", 4: "gugu_tomori", 5: "mumu_event", 6: "kunkun", 7: "laoda",
+	8: "zhuangzhuang", 9: "gugu_admin", 10: "chengjisiji", 11: "wangqing", 12: "qianlong", 13: "tianluo", 14: "daoli",
 }
 const ROTATION := ["jiahao", "gaoxiaoxing", "jiaxin", "kunkun", "ousikai", "gugu_tomori", "jiulingba", "oyeye", "zhangwei"]
 
@@ -205,11 +205,12 @@ func night(count: int, night_no: int, must: Array = []) -> Array:
 		out.append(make(pool[i], fake, night_no))
 	out.shuffle()
 	School.plan_cases(out, night_no, self)          # 校园版：像假的真人、班主任来电（Shared/school.gd）
-	School.plan_pair(out, people, night_no, self)   # 校园版：同桌结伴，前后脚来
+	School.plan_pair(out, people, night_no, self)   # 校园版：同桌结伴（两人同框）
+	School.plan_twins(out, people, night_no, self)  # 校园版：双胞胎同一晚都来
 	if not out.any(func(v: Dictionary) -> bool: return v.get("fake", false)):   # 结伴、来电换掉了唯一的假货：再挑一位普通的换成假的
 		var plain := []
 		for i in out.size():
-			if not out[i].has("case") and not out[i].has("pair"):
+			if not out[i].has("case") and not out[i].has("pair") and not out[i].get("twin_event", false):
 				plain.append(i)
 		if not plain.is_empty():
 			var k: int = plain[rng.randi() % plain.size()]

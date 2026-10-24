@@ -108,6 +108,9 @@ static func dress(v: Dictionary, rng: RandomNumberGenerator) -> void:
 		v.answers[Q_RAIN] = str(ls[rng.randi() % ls.size()])
 		return
 	if not v.has("rain_art"):                       # 梗角色没有下雨版：不打伞（叠一把通用的伞像飘在头上，一看就是假的）
+		if v.has("people"):                         # 同学、工作人员还没有下雨版（Codex 没画完，快讯点名硬来的）：没打伞，说得出正常理由
+			v.answers[Q_RAIN] = REASONS[rng.randi() % REASONS.size()]
+			return
 		v.answers[Q_RAIN] = ["……梗是淋不湿的。", "雨落在梗身上，会自己滑走。", "我在网上，网上不下雨。"][rng.randi() % 3]
 		return
 	if str(v.get("rain_gear", "")) == "淋湿":

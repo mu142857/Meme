@@ -27,6 +27,9 @@ var _deciding := false
 var _correct := 0
 var _missed := 0      # 今晚放走的假货
 var _wrong := 0       # 今晚封错的真梗
+var _partner: Dictionary = {}   # 同桌结伴两人同框：旁边没被选中的那一位（School.PAIR_TOGETHER）；判完一个，另一个接着判
+var _first_up := true         # 这晚还没来过人：第一位进来前看一眼空校门（PRE_LOOK、STEPS_LEAD），之后判完直接接下一位
+var _pair_hint := false        # 第一次两人同框（第 1 天第 3 位）贴着的那张便利贴，两个都判完撕掉
 var _records: Array = []   # 今晚每一位：{label, sealed, fake, right, tells}；一晚结束时「看看错在哪」用
 
 
@@ -40,6 +43,7 @@ func setup(m: Node, f: CctvFeed, n: StickyNote, c: Closeup) -> void:
 	p1.seal_opened.connect(_on_seal_opened)
 	p1.seal_pressed.connect(_on_seal)
 	main.get_node("PageInstruments").drawer_clicked.connect(_on_drawer)
+	feed.mate_clicked.connect(_on_mate_clicked)
 	feed.ask_blocked.connect(func() -> void:       # 「每个字都隔很久」「问完要愣很久」：说完之前点画面没反应，玩家以为卡死了
 		if _running and not _mumu_here():
 			note.nag("它还在说话，说完才能接着问。", 2.0))
@@ -50,6 +54,9 @@ var _running := false     # 夜班开始过了（教学关里封存盖归 Tutori
 
 func start() -> void:
 	_running = true
+	_first_up = true
+	_partner = {}
+	feed.set_pair({}, 0)
 	_correct = 0
 	_missed = 0
 	_wrong = 0
@@ -81,7 +88,7 @@ func start() -> void:
 			if not base.is_empty():
 				_queue[0] = gen.make_with(base[0], Array(arg.get_slice("=", 1).split(",")))
 	Settings.can_return_to_title = false            # 快讯卡（第 150 层）开着时不能返回主菜单：菜单会被它盖住
-	await get_tree().create_timer(2.0, false).timeout
+	await get_tree().create_timer(0.8, false).timeout
 	if (not Game.tonight.is_empty() or Game.special_day != "") and not "--no-bulletin" in OS.get_cmdline_user_args():   # 开班前先看快讯（之后夹在第二页的夹子上，随时能看）；调试截图 --no-bulletin 跳过
 		var card := EndCard.new()
 		main.add_child(card)
@@ -200,21 +207,35 @@ func _mumu_pass(line := "它进去了。这个 bug 没人修。") -> void:
 
 signal night_step_done
 
+## 放行以后停多久接下一位（人已经一花没了、读数写着「已放行」）。加上下一位的脚步声 CctvFeed.NEXT_LEAD，约 1 秒能问话。
+const RELEASE_HOLD := 0.35
+
 
 func _next() -> void:
 	if _queue.is_empty():
 		_end()
 		return
 	current = _queue.pop_front()
+	if _pair_hint:
+		_pair_hint = false
+		note.hide_note()
 	if str(current.get("meme", "")) == "mumu_event":   # 第 5 天最后一位：木木和 AI 姐姐（不用判）
 		await _mumu()
 		_next()
 		return
+	_partner = {}
+	if School.PAIR_TOGETHER and str(current.get("pair", "")) == "first" and not _queue.is_empty() and str(_queue[0].get("pair", "")) == "second":
+		_partner = _queue.pop_front()                # 同桌结伴：两个人一起站在校门口（前一个站左边）
+		current["pair_side"] = -1
+		_partner["pair_side"] = 1
 	for c: Dictionary in Game.calls:                  # 校园版：班主任来电，在这一位来之前响（Shared/school.gd）
-		if str(c.get("before", "")) == str(current.meme) and not c.get("rang", false):
+		var before := str(c.get("before", ""))
+		if (before == str(current.meme) or (not _partner.is_empty() and before == str(_partner.meme))) and not c.get("rang", false):
 			await _teacher_call(c)
-	await feed.preview_unit(current)  # 前摇：镜头先切到它要去的单元，空走廊给你看一会儿
-	await feed.arrive(current)        # 再听到通道里的脚步声，人才进来
+	feed.set_pair(_partner, int(current.get("pair_side", 0)))
+	await feed.preview_unit(current, CctvFeed.PRE_LOOK if _first_up else 0.0)   # 前摇：每晚第一位先看一眼空校门；之后判完直接接（封存的「清除成功」卡在这里切走）
+	await feed.arrive(current, true, CctvFeed.STEPS_LEAD if _first_up else CctvFeed.NEXT_LEAD)   # 再听到脚步声，人才进来
+	_first_up = false
 	if str(current.get("greet", "")) != "":         # 来访剧情：它一进门先主动说一句（第几次来、上次怎么样）
 		feed.can_ask = false                        # 说完之前不能问话：不然问话和开场白往同一行字幕里抢着打字
 		await get_tree().create_timer(0.6, false).timeout
@@ -227,7 +248,15 @@ func _next() -> void:
 		await get_tree().create_timer(0.5, false).timeout
 		while feed.talking:
 			await get_tree().process_frame
-		await feed.say(str(current.pair_greet), 2.2)
+		if _partner.is_empty():
+			await feed.say(str(current.pair_greet), 2.2)
+		else:                                        # 两人同框：一人一句，前面写名字
+			await feed.say("%s：%s" % [str(current.label), str(current.pair_greet)], 2.2)
+			await feed.say("%s：%s" % [str(_partner.label), str(_partner.pair_greet)], 2.2)
+			feed.say("（点画面另一边，或者列表里「换问另一位」，换着问。）", 2.4, Color8(150, 236, 170))
+			if Game.night == School.PAIR_FROM:        # 第一次同框（作者 2026-10-23：第 1 天就有，和前作一眼不一样）：老员工提醒一句
+				_pair_hint = true
+				note.say("两个人一起来：分开问、分开判。可能都是真的，也可能有一个是假的。点画面另一边或「换问另一位」切换。")
 		feed.can_ask = true
 	if current.get("slip_hint", false):              # 带附条的真身（前两周）：提醒一句去翻申请单
 		feed.can_ask = false
@@ -292,6 +321,8 @@ func _judge(sealed: bool) -> void:
 		Game.cycle_correct += 1
 	Achievements.note_judged(current, sealed)
 	Story.note_visit(current, sealed)                # 来访记录：真身来过几次、上次放行还是封存
+	if not (_pair_hint and not _partner.is_empty()):   # 第一次同框的便利贴：两个都判完才撕（_next 里）
+		note.hide_note()
 	var capturing := [sealed]
 	if sealed:
 		(func() -> void:
@@ -318,18 +349,37 @@ func _judge(sealed: bool) -> void:
 	_records.append({"label": str(current.get("label", current.get("meme", "？"))), "sealed": sealed, "fake": fake,
 		"right": right, "tells": gen.describe(current), "always_pass": current.get("always_pass", false),
 		"covered": covered, "quarantine": NightRules.quarantined(str(current.get("meme", ""))), "v": current})                       # 整位来访者，开发者模式（F8）拿来摊开谜底
-	note.hide_note()
 	if sealed:                                       # 封存：无信号 → 清除成功放完就直接下一位（作者：再看空走廊不对）
 		while capturing[0]:
 			await get_tree().process_frame
-	else:                                            # 放行：后摇照旧（作者：这个很正常）
-		await get_tree().create_timer(3.0, false).timeout
-		main.get_node("PageMonitors").set_readout("待机中")
-		await get_tree().create_timer(1.0, false).timeout
+	else:                                            # 放行：人一花没了、读数「已放行」，停一下就接下一位
+		await get_tree().create_timer(RELEASE_HOLD, false).timeout   # （原来 3 + 1 秒；作者 2026-10-23：判完等太久）
+		if str(current.get("meme", "")) == "gaoxiaoxing":   # 「爽啊」那张便利贴留着看完（原来贴上同一帧就被撕掉了）
+			await get_tree().create_timer(2.5, false).timeout
+			note.hide_note()
 	if current.get("meme", "") == "mumu":
 		night_step_done.emit()       # 木木判完，回到 start() 里接着 _next()
+	elif not _partner.is_empty():    # 两人同框：判完一个，旁边那位走到中间接着判
+		current = _partner
+		_partner = {}
+		feed.set_pair({}, 0)
+		feed.set_visitor(current)
+		main.get_node("PageInstruments").set_delivery(true)
+		_deciding = true
 	else:
 		_next()
+
+
+## 两人同框：换问另一位（点画面另一边，或者问话列表里「换问另一位」）。识别、问话、请假条、判定都跟着换到它身上。
+func _on_mate_clicked() -> void:
+	if not _deciding or _partner.is_empty() or feed.talking or not feed.can_ask:
+		return
+	var other := _partner
+	_partner = current
+	current = other
+	feed.set_pair(_partner, int(current.get("pair_side", 0)))
+	feed.set_visitor(current)                    # 换过去要重新识别一遍（读数跟着人）
+	note.nag("现在问的是%s。" % str(current.label), 1.6)
 
 
 # ---------------------------------------------------------------------------

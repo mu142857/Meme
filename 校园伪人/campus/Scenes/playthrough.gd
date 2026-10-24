@@ -140,6 +140,17 @@ func _do_visitor(main: Node, night: Night) -> void:
 	var feed: CctvFeed = main.feed
 	phase = "来访进门"
 	await _wait(1.5)
+	if not night._partner.is_empty() and not v.has("_bot_switched"):   # 两人同框：先换问另一位一次（换过去的那位接着按正常流程问、判）
+		while feed.talking or not feed.can_ask:
+			await _wait(0.2)
+		var other: Dictionary = night._partner
+		v["_bot_switched"] = true
+		other["_bot_switched"] = true
+		night._on_mate_clicked()
+		print("bot: 两人同框 换问另一位：%s → %s（现在问的是 %s）" % [v.label, other.label, night.current.label])
+		await _wait(3.5)
+		_busy = false
+		return
 	if feed.can_ask:
 		for q: String in v.get("answers", {}):
 			phase = "问话"
@@ -175,6 +186,12 @@ func _do_visitor(main: Node, night: Night) -> void:
 	if v.get("always_pass", false):
 		seal = false
 	var p1: Node = main.get_node("PageMonitors")
+	if v.has("pair") or v.get("twin_event", false):   # 双胞胎、两人同框：日志里看得到问过、判过
+		var tag := "双胞胎" if v.get("twin_event", false) else ("两人同框" if v.has("pair_side") else "前后脚结伴")
+		var said := str(v.answers.get(School.Q_TWIN, "")) if v.get("twin_event", false) else str(v.get("pair_greet", ""))
+		print("bot: 第 %d 天 %s %s（%s，破绽 %s）说「%s」，旁边%s → %s" % [Game.night, tag, v.label, "假" if v.get("fake", false) else "真",
+			str(v.get("tells", [])), said, ("还站着 " + str(night._partner.label)) if not night._partner.is_empty() else "没人",
+			"拦下" if seal else "放行"])
 	phase = "封存" if seal else "放行"
 	if seal:
 		p1.seal_pressed.emit()

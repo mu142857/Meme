@@ -23,7 +23,7 @@ const INK := Color8(70, 60, 80)
 const INK_DIM := Color8(132, 124, 138)
 const RED := Color8(206, 70, 86)
 const GOAL_DONE := Color8(86, 150, 98)    # 进度条走满（明晚就解锁）
-const SHEET := Rect2(120, 4, 240, 218)       # 加高了一截：警告下面是「下一个目标」的进度条，再下面是下一个特殊日
+const SHEET := Rect2(40, 4, 400, 218)        # 成绩单（2026-10-23 重做）：左边成绩表，右边等第和下一个目标
 ## 按键：键面、悬停、按下、键身（下沿）、字
 const KEY := [Color8(224, 220, 226), Color8(238, 234, 240), Color8(208, 204, 212), Color8(150, 144, 160), Color8(70, 60, 80)]
 const KEY_GO := [Color8(226, 118, 74), Color8(240, 136, 90), Color8(208, 100, 62), Color8(168, 80, 58), Color8(255, 246, 236)]
@@ -37,7 +37,7 @@ func show_night(night_no: int, missed: int, wrong: int, _warnings: int, max_warn
 		Sfx.play(self, &"warning")
 	var first := true
 	while true:
-		var pick: String = await _show_sheet(night_no, missed, wrong, Game.warnings, max_warnings, records.size(), correct, first)   # 警告用当下的：商店里撤销了要马上看到
+		var pick: String = await _show_sheet(night_no, missed, wrong, Game.warnings, max_warnings, records, correct, first)   # 警告用当下的：商店里撤销了要马上看到
 		first = false
 		if pick == "看看错在哪":
 			var detail := ["第 %d 晚：每一位" % night_no]
@@ -228,26 +228,14 @@ func _show(lines: Array, button: String, options: Array = [], left := false) -> 
 # ---------------------------------------------------------------------------
 
 ## 深紫的屋里，越往下越暖；最底下中间一团天快亮的光（两像素一档，一圈一圈往外淡）。几粒灰慢慢往上飘。
-func _backdrop() -> Control:
-	var bg := Control.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bg.draw.connect(func() -> void:
-		var top := Color8(24, 18, 32)
-		var low := Color8(44, 30, 46)
-		for y in range(0, 270, 2):
-			var k := clampf((y - 60.0) / 210.0, 0.0, 1.0)
-			bg.draw_rect(Rect2(0, y, 480, 2), top.lerp(low, k * k))
-		var dawn := Color8(96, 58, 60)                                      # 天快亮的光：底边中间最亮，一圈一圈往外淡
-		for y in range(170, 270, 2):
-			var k := (y - 170.0) / 100.0
-			for ring in 6:
-				var half := (90.0 + 260.0 * k) * (1.0 - ring * 0.15)
-				bg.draw_rect(Rect2(240 - half, y, half * 2, 2), Color(dawn, 0.08 * k * k)))
-	for i in 18:                                                            # 飘着的灰
+## 字卡的底（校园版 2026-10-23，原来是前作的深紫渐变）：默认黑板（Shared/campus_bg.gd），成绩单是木桌、信是软木板。
+## 上面飘几粒粉笔灰。
+func _backdrop(kind := CampusBg.BOARD) -> Control:
+	var bg := CampusBg.make(kind)
+	for i in 18:                                                            # 飘着的粉笔灰
 		var mote := ColorRect.new()
 		mote.size = Vector2(1, 1)
-		mote.color = Color8(220, 190, 170, 50 + (i * 37) % 60)
+		mote.color = Color8(230, 236, 226, 40 + (i * 37) % 60)
 		mote.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var x := float((i * 97 + 31) % 470) + 5.0
 		var y := float((i * 53 + 17) % 230) + 30.0
@@ -264,48 +252,81 @@ func _backdrop() -> Control:
 # 夜班交班单
 # ---------------------------------------------------------------------------
 
-## 每晚的总结：一张交班单 + 下面三个按键。返回点的那个（"看看错在哪" / "去商店" / "下一天"）。
+## 每晚的总结：「木城一中 校门值班成绩单」（作者 2026-10-23：页面得重做，不能跟前作一样）+ 下面四个按键。
+## 返回点的那个（"看看错在哪" / "去小卖部" / "保存并退出" / "下一天"）。
+## 抬头：校名、第几天（特殊日写上是什么）、日期、天气；左边一张成绩表（放行、拦下、判对、放走假货、拦错真人、校长警告、硬币）；
+## 右边等第（优秀 / 良好 / 及格 / 不及格，全对贴一朵小红花）和下一个目标（都解锁以后是天数榜）；
+## 下面「班主任评语」（COMMENTS 按表现挑一句）、「下次活动」，右下角盖「木城一中保卫处」的红章。
 ## first：这晚第一次出来——纸从下面滑上来，章晚一点盖下去（砰一声）；从详情、商店回来时直接摆好。
-func _show_sheet(night_no: int, missed: int, wrong: int, warnings: int, max_warnings: int, judged: int, correct: int, first: bool) -> String:
+func _show_sheet(night_no: int, missed: int, wrong: int, warnings: int, max_warnings: int, records: Array, correct: int, first: bool) -> String:
 	layer = 150
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_root)
-	_root.add_child(_backdrop())
+	_root.add_child(_backdrop(CampusBg.DESK))                              # 成绩单摊在教室的木桌上
+	var w := SHEET.size.x
+	var h := SHEET.size.y
 	var sheet := Control.new()
 	sheet.position = SHEET.position
 	sheet.size = SHEET.size
 	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sheet.draw.connect(func() -> void:
-		var w := SHEET.size.x
-		var h := SHEET.size.y
 		sheet.draw_rect(Rect2(3, 4, w, h), PAPER_SHADOW)                     # 纸的影子：淡、偏紫
 		sheet.draw_rect(Rect2(0, 0, w, h), PAPER)
 		sheet.draw_rect(Rect2(0, h - 4, w, 4), PAPER_EDGE)                   # 下沿厚度
-		sheet.draw_rect(Rect2(0, 0, w, 22), Color8(222, 216, 202))           # 抬头一条，深一档
-		for x in range(10, int(w) - 10, 6):                                  # 抬头下面一道虚线
-			sheet.draw_rect(Rect2(x, 28, 3, 1), INK_DIM)
-		for x in range(10, int(w) - 10, 6):                                  # 落款上面一道虚线
-			sheet.draw_rect(Rect2(x, h - 30, 3, 1), INK_DIM))
+		sheet.draw_rect(Rect2(0, 0, w, 40), Color8(222, 216, 202))           # 抬头深一档
+		sheet.draw_rect(Rect2(0, 40, w, 2), Color(RED, 0.75))                # 抬头下面一道红线（成绩单的红头）
+		for i in TABLE_ROWS + 1:                                             # 成绩表：横线
+			sheet.draw_rect(Rect2(TABLE.position.x, TABLE.position.y + i * ROW_H, TABLE.size.x, 1), PAPER_EDGE if 0 < i and i < TABLE_ROWS else INK_DIM)
+		for x in [TABLE.position.x, TABLE.position.x + 78, TABLE.end.x - 1]:  # 竖线
+			sheet.draw_rect(Rect2(x, TABLE.position.y, 1, TABLE_ROWS * ROW_H + 1), PAPER_EDGE if x == TABLE.position.x + 78 else INK_DIM)
+		sheet.draw_rect(Rect2(GRADE_BOX.position, GRADE_BOX.size), Color8(226, 220, 206))   # 等第那一格：浅一档的底
+		sheet.draw_rect(Rect2(GRADE_BOX.position.x, GRADE_BOX.end.y - 2, GRADE_BOX.size.x, 2), PAPER_EDGE)
+		for x in range(10, int(w) - 10, 6):                                  # 评语上面一道虚线
+			sheet.draw_rect(Rect2(x, COMMENT_Y - 4, 3, 1), INK_DIM))
 	_root.add_child(sheet)
-	_sheet_text(sheet, "值班交班单", Vector2(10, 4), INK)
-	_sheet_text(sheet, "第 %d 晚" % night_no, Vector2(10, 4), INK, SHEET.size.x - 20, true)
+	# 抬头
+	var sd_today := str(SpecialDay.NAMES.get(Game.special_day, ""))
+	var date := Time.get_date_dict_from_system()
+	_sheet_text(sheet, "木城一中  校门值班成绩单", Vector2(10, 4), INK)
+	_sheet_text(sheet, "%d月%d日  %s" % [int(date.month), int(date.day), Weather.today], Vector2(10, 4), INK_DIM, w - 20, true)
+	_sheet_text(sheet, "第 %d 天" % night_no + ("（%s）" % sd_today if sd_today != "" else ""), Vector2(10, 21), RED if sd_today != "" else INK)
+	_sheet_text(sheet, "交班 06:00", Vector2(10, 21), INK_DIM, w - 20, true)
+	# 成绩表
+	var judged := records.size()
+	var sealed_n := records.filter(func(r: Dictionary) -> bool: return r.get("sealed", false)).size()
 	var dots := ""
 	for i in max_warnings:
 		dots += "●" if i < warnings else "○"
 	var rows := [
-		["判对", "%d 位" % correct, INK],
-		["放走的假货", "%d 个" % missed, RED if missed > 0 else INK],
-		["拦错的真人", "%d 个" % wrong, RED if wrong > 0 else INK],
-		["硬币", "+%d（共 %d）" % [correct * Game.COIN_PER_RIGHT, Game.coins], INK],
+		["放行", "%d 人" % (judged - sealed_n), INK],
+		["拦下", "%d 人" % sealed_n, INK],
+		["判对", "%d / %d 位" % [correct, judged], INK],
+		["放走假货", "%d 个" % missed, RED if missed > 0 else INK],
+		["拦错真人", "%d 个" % wrong, RED if wrong > 0 else INK],
 		["校长警告", dots, RED if warnings > 0 else INK],
+		["硬币", "+%d（共 %d）" % [correct * Game.COIN_PER_RIGHT, Game.coins], INK],
 	]
 	for i in rows.size():
-		var y := 34.0 + i * 18.0
-		_sheet_text(sheet, rows[i][0], Vector2(14, y), INK_DIM)
-		_sheet_text(sheet, rows[i][1], Vector2(14, y), rows[i][2], SHEET.size.x - 28, true)
-	# 下一个目标（Game.next_goal）：左边两行字（还要几晚 / 解锁什么），右边那样东西的图标，下面一格一晚的进度条。
+		var y := TABLE.position.y + i * ROW_H + 1
+		_sheet_text(sheet, rows[i][0], Vector2(TABLE.position.x + 5, y), INK_DIM)
+		_sheet_text(sheet, rows[i][1], Vector2(TABLE.position.x + 80, y), rows[i][2], TABLE.size.x - 86, true)
+	# 等第
+	var grade := grade_of(missed + wrong, judged)
+	_sheet_text(sheet, "等第", GRADE_BOX.position + Vector2(5, 2), INK_DIM)
+	var g := _sheet_text(sheet, grade, GRADE_BOX.position + Vector2(8, 20), RED if grade != "优秀" else Color8(196, 52, 64))
+	g.scale = Vector2(2, 2)
+	if missed + wrong == 0 and judged > 0:                                  # 全对：贴一朵小红花（成就那朵）
+		var flower := TextureRect.new()
+		flower.texture = load("res://Art/achieve/flower.png")
+		flower.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		flower.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		flower.size = Vector2(32, 32)
+		flower.position = GRADE_BOX.position + Vector2(GRADE_BOX.size.x - 40, 14)
+		flower.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sheet.add_child(flower)
+	# 下一个目标（Game.next_goal）：两行字、一格一晚的进度条，右边那样东西的图标。
 	# 所有装备都解锁了（撑过第 10 天）以后，这一块换成天数榜的排名（_rank_block）。
 	if Game.all_unlocked(night_no):
 		_rank_block(sheet, night_no)
@@ -318,31 +339,22 @@ func _show_sheet(night_no: int, missed: int, wrong: int, warnings: int, max_warn
 			when = "撑过明晚" if left == 1 else "再撑 %d 晚" % left
 		else:
 			when = "明晚解锁" if left == 0 else "再撑 %d 晚，解锁" % left
-		_sheet_text(sheet, when, Vector2(14, GOAL_Y), INK_DIM)
-		_sheet_text(sheet, "两周考评、发奖金" if goal.review else str(goal.name), Vector2(14, GOAL_Y + 16), GOAL_DONE if soon else INK)
+		_sheet_text(sheet, when, Vector2(GOAL_X, GOAL_Y), INK_DIM)
+		_sheet_text(sheet, "两周考评、发奖金" if goal.review else str(goal.name), Vector2(GOAL_X, GOAL_Y + 16), GOAL_DONE if soon else INK)
 		var icon_path := "res://Art/tools/tool_coin_jar.png" if goal.review else str(goal.icon)
 		_goal_icon(sheet, icon_path, soon)
 		_goal_bar(sheet, int(goal.cells), int(goal.filled))
-	var sd := SpecialDay.next_after(night_no)        # 特殊日预告（作者 2026-10-23：让玩家有期待）
-	_sheet_text(sheet, "下个特殊日", Vector2(14, GOAL_Y + 43), INK_DIM)
-	_sheet_text(sheet, "第 %d 天：%s" % sd, Vector2(14, GOAL_Y + 43), GOAL_DONE if sd[0] == night_no + 1 else INK, SHEET.size.x - 28, true)
-	_sheet_text(sheet, "交班 06:00", Vector2(14, SHEET.size.y - 23), INK_DIM)
-	# 章：判错了「记警告」，全判对「全对」，一位都没来「已交班」
-	var mark := "记警告" if missed + wrong > 0 else ("全对" if judged > 0 else "已交班")
-	var stamp := Control.new()
-	var sw := 14.0 * mark.length() + 16.0
-	stamp.size = Vector2(sw, 24)
-	stamp.pivot_offset = stamp.size * 0.5
-	stamp.position = Vector2(SHEET.size.x - sw - 12, SHEET.size.y - 28)
-	stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stamp.draw.connect(func() -> void:
-		var c := Color(RED, 0.85)
-		stamp.draw_rect(Rect2(0, 0, sw, 2), c)
-		stamp.draw_rect(Rect2(0, 22, sw, 2), c)
-		stamp.draw_rect(Rect2(0, 0, 2, 24), c)
-		stamp.draw_rect(Rect2(sw - 2, 0, 2, 24), c))
-	sheet.add_child(stamp)
-	_sheet_text(stamp, mark, Vector2(0, 4), Color(RED, 0.9), sw)
+	# 班主任评语
+	_sheet_text(sheet, "班主任评语：", Vector2(10, COMMENT_Y), INK_DIM)
+	var c := _sheet_text(sheet, comment_of(night_no, missed, wrong, judged, max_warnings - warnings), Vector2(94, COMMENT_Y), INK)
+	c.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	c.custom_minimum_size.x = COMMENT_W
+	c.size.x = COMMENT_W
+	# 下次活动（特殊日预告，作者 2026-10-23：让玩家有期待）
+	var sd := SpecialDay.next_after(night_no)
+	_sheet_text(sheet, "下次活动：第 %d 天（%s）" % sd, Vector2(10, h - 22), GOAL_DONE if sd[0] == night_no + 1 else INK_DIM)
+	_sheet_text(sheet, "木城一中保卫处", Vector2(10, h - 22), INK, w - 26, true)
+	var stamp := _guard_seal(sheet, Vector2(w - 56, h - 34))
 	var picked := [""]
 	var opts := [["看看错在哪", KEY], ["去小卖部", KEY], ["保存并退出", KEY], ["下一天 →", KEY_GO]]
 	var kw := 84.0
@@ -367,7 +379,7 @@ func _show_sheet(night_no: int, missed: int, wrong: int, warnings: int, max_warn
 			Sfx.play(self, &"seal_key"))
 		tw.chain().set_parallel()
 		tw.tween_property(stamp, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tw.tween_property(stamp, "modulate:a", 1.0, 0.08)
+		tw.tween_property(stamp, "modulate:a", 0.85, 0.08)
 		Sfx.play(self, &"paper")
 	_root.modulate.a = 0.0
 	create_tween().tween_property(_root, "modulate:a", 1.0, 0.4)
@@ -380,9 +392,92 @@ func _show_sheet(night_no: int, missed: int, wrong: int, warnings: int, max_warn
 	return picked[0]
 
 
-## 交班单「下一个目标」那一块的位置：两行字从 GOAL_Y 起，进度条在下面，图标在右边一格框里。
-const GOAL_Y := 126.0
-const ICON_BOX := Rect2(176, 124, 52, 40)
+## 成绩单的格子（纸上的坐标）
+const TABLE := Rect2(10, 48, 220, 0)       # 高度按行数算
+const TABLE_ROWS := 7
+const ROW_H := 15.0
+const GRADE_BOX := Rect2(240, 48, 150, 54)
+const COMMENT_Y := 160.0
+const COMMENT_W := 290.0                   # 一直写到纸边，红章半透明压在上面（像真盖上去的）
+
+
+## 等第：错几个（放走的假货 + 拦错的真人）。一位都没来算「及格」以上没意义，写「—」。
+static func grade_of(errors: int, judged: int) -> String:
+	if judged == 0:
+		return "—"
+	if errors == 0:
+		return "优秀"
+	if errors == 1:
+		return "良好"
+	if errors == 2 and judged >= 5:
+		return "及格"
+	return "不及格"
+
+
+## 班主任评语（口吻像教导主任 / 门卫大爷，作者 2026-10-23 要俏皮）：按表现分档，同一晚从详情、商店回来还是同一句。
+## 不写死、鬼、血（Toy 手册）。
+const COMMENTS := {
+	"perfect": ["该同学目光如炬，建议评为三好门卫。", "一个没放过，一个没冤枉，提出表扬。", "今晚校门固若金汤，校长睡了个好觉。",
+		"火眼金睛，下学期的流动红旗是你的。", "听说伪人们在群里说：今晚别去一中，门卫太狠。"],
+	"blackout": ["黑灯瞎火也没看走眼，手电筒没白拿。"],
+	"sports": ["运动会上一个冒牌选手都没溜进去，体育组点赞。"],
+	"exam": ["替考的一个没漏，教务处给你记一功。"],
+	"missed": ["今晚有同学没回宿舍，你知道是谁吗？", "放进去一个不太对劲的，明早早读注意点名。", "宿管阿姨说楼里多了个「同学」，你自己看着办。"],
+	"wrong": ["有位同学被拦在门外，委屈得写了三页检讨。", "拦错了一个真同学，班主任已经打电话来问了。"],
+	"pass": ["及格万岁，但别骄傲。", "门卫大爷直摇头：小伙子，学生卡要对一对。", "今晚的表现，像极了没复习的月考。"],
+	"fail": ["今晚校门像菜市场，明天交一份情况说明。", "建议回炉重读《门卫守则》第一章。", "教导主任在你桌上放了一本《火眼金睛速成》。"],
+	"last": ["校长原话：再记一次警告，明天就不用来了。"],
+	"empty": ["今晚一个人都没来，门卫大爷陪你下了盘棋。"],
+}
+
+
+static func comment_of(night_no: int, missed: int, wrong: int, judged: int, left: int) -> String:
+	var key := ""
+	if judged == 0:
+		key = "empty"
+	elif left == 1:                                  # 离辞退只差一次：先说这个
+		key = "last"
+	elif missed + wrong == 0:
+		key = Game.special_day if COMMENTS.has(Game.special_day) and night_no % 2 == 0 else "perfect"
+	elif missed + wrong == 1:
+		key = "missed" if missed > 0 else "wrong"
+	elif missed + wrong == 2 and judged >= 5:
+		key = "pass"
+	else:
+		key = "fail"
+	var pool: Array = COMMENTS[key]
+	return str(pool[(night_no * 7 + missed * 3 + wrong) % pool.size()])
+
+
+## 右下角「木城一中保卫处」的红章：一圈、上面一颗星，圈里两行字（像素字不能沿着圈转，见 Scenes/pass_letter.gd 的 _seal）。
+## 压在落款上，半透明。返回章（first 时要做盖章的动画）。
+func _guard_seal(sheet: Control, center: Vector2) -> Control:
+	var s := Control.new()
+	s.size = Vector2(76, 76)
+	s.position = center - s.size * 0.5
+	s.pivot_offset = s.size * 0.5
+	s.rotation_degrees = -8.0
+	s.modulate.a = 0.85
+	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var seal := Color8(206, 52, 64)
+	s.draw.connect(func() -> void:
+		var o := s.size * 0.5
+		s.draw_arc(o, 35, 0, TAU, 48, seal, 2.0, false)
+		var star := PackedVector2Array()
+		for i in 10:
+			var a := -PI / 2 + i * PI / 5
+			star.append(o + Vector2(0, -22) + Vector2(cos(a), sin(a)) * (6.0 if i % 2 == 0 else 2.4))
+		s.draw_colored_polygon(star, seal))
+	sheet.add_child(s)
+	_sheet_text(s, "木城一中", Vector2(0, 22), seal, s.size.x)
+	_sheet_text(s, "保卫处", Vector2(0, 38), seal, s.size.x)
+	return s
+
+
+## 成绩单「下一个目标」那一块的位置（右栏、等第下面）：两行字从 GOAL_Y 起，进度条在下面，图标在右边一格框里。
+const GOAL_X := 240.0
+const GOAL_Y := 106.0
+const ICON_BOX := Rect2(352, 108, 40, 30)
 
 
 ## 下一样要解锁的东西的图标（第二页上它自己的像素图，等比缩进框里）。没到日子是暗影，明晚就有了才亮。
@@ -408,8 +503,8 @@ func _goal_icon(sheet: Control, path: String, lit: bool) -> void:
 ## 一格一晚的进度条；走满了是绿的（明晚就有）。
 func _goal_bar(sheet: Control, cells: int, filled: int) -> void:
 	var bar := Control.new()
-	bar.position = Vector2(14, GOAL_Y + 36)
-	bar.size = Vector2(156, 6)
+	bar.position = Vector2(GOAL_X, GOAL_Y + 36)
+	bar.size = Vector2(150, 6)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.draw.connect(func() -> void:
 		var gap := 2.0 if cells <= 20 else 1.0
@@ -425,9 +520,8 @@ func _goal_bar(sheet: Control, cells: int, filled: int) -> void:
 
 ## 都解锁以后：天数榜上排第几、离前一名还差几晚。网页上问 Toy 的排行榜（Cloud.ask_rank），回来以前写「正在查」。
 func _rank_block(sheet: Control, night_no: int) -> void:
-	var main := _sheet_text(sheet, "天数榜：正在查……", Vector2(14, GOAL_Y + 2), INK)
-	var sub := _sheet_text(sheet, "", Vector2(14, GOAL_Y + 22), INK_DIM)
-	_goal_icon(sheet, "res://Art/achieve/flower.png", true)
+	var main := _sheet_text(sheet, "天数榜：正在查……", Vector2(GOAL_X, GOAL_Y + 2), INK)
+	var sub := _sheet_text(sheet, "", Vector2(GOAL_X, GOAL_Y + 22), INK_DIM)
 	var mine := maxi(Cloud.value(Cloud.BOARD_DAYS), night_no)
 	if not OS.has_feature("web"):
 		main.text = "最远撑过第 %d 天" % mine
@@ -476,7 +570,7 @@ func show_letter(who: String, lines: Array, options: Array = [], title := "") ->
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_root)
-	_root.add_child(_backdrop())
+	_root.add_child(_backdrop(CampusBg.CORK))                              # 信钉在公告栏的软木板上
 	var note := who == "老员工"
 	var w := 272.0
 	var h := 50.0 + lines.size() * 20.0 + (18.0 if note else 0.0)

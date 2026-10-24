@@ -545,12 +545,17 @@ func _set_tab(t: int) -> void:
 	_sample.visible = t == 2 and str(m.sound) != ""
 	if t == 1 and not School.card_lines(m).is_empty():   # 校园版：备注页下面两行是今天的课表（「问学校」第几节课对它）
 		var keep := lines.filter(func(l: String) -> bool: return not l.begins_with("同桌："))   # 同桌在「档案」页已经有了
+		if keep.size() > 2 and keep[0].contains("班学生，"):   # 「高二(8)班学生，住校。」班级、住校卡上都有：先让给拆成两行的那句（「班里的黑板报 / 全是他画的。」）
+			keep.pop_front()
 		if keep.size() > 2:
 			keep = [keep[0], keep.back()]
 		var sp: Dictionary = Game.sports.get(str(m.id), {})
 		lines = keep + (["运动会报名：%s" % sp.event, "号码布：%s 号" % sp.bib] if not sp.is_empty() else School.card_lines(m))   # 运动会那天是报名表
 	if t == 0:
-		lines.append(_friend_label(m) + School.card_override(str(m.id), "desk"))
+		var desk := School.card_override(str(m.id), "desk")
+		if desk == "" and m.get("friends", []).is_empty() and str(m.get("people", "")) == "学生":
+			desk = "没有"                              # 落单的（姚欣怡、双胞胎妹妹）：空着像没加载出来
+		lines.append(_friend_label(m) + desk)
 	for i in _content.size():
 		_content[i].text = lines[i] if i < lines.size() else ""
 	_show_friends(m if t == 0 else {})

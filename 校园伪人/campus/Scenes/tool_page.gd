@@ -14,7 +14,7 @@ const TV: Shader = preload("res://Shared/cctv.gdshader")
 const INK := Color(0.9, 0.88, 0.85)
 const DIM := Color(0.62, 0.6, 0.58)
 const LCD := Color8(150, 236, 170)
-const BG := Color8(16, 12, 22)
+const BG := CampusBg.DESK                         # 仪器摆在门卫室的木桌上（原来是前作的深紫）
 const PANEL_X := 296.0
 
 var feed: CctvFeed
@@ -35,11 +35,7 @@ func open(f: CctvFeed, g: VisitorGen) -> void:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			close())                                    # 点空白处放下
 	add_child(_root)
-	var dim := ColorRect.new()
-	dim.color = BG
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(dim)
+	_root.add_child(CampusBg.make(BG))
 	_build()
 	is_open = true
 	_root.modulate.a = 0.0

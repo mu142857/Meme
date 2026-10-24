@@ -255,7 +255,7 @@ func _start_tutorial(start: int) -> void:
 	music.set_unit(feed.unit)
 	Settings.can_return_to_title = true
 	tutorial.finished.connect(func() -> void:
-		await get_tree().create_timer(4.0, false).timeout
+		await get_tree().create_timer(2.0, false).timeout   # 「干得好」看一眼就开班（原来 4 秒；作者 2026-10-23：等待太长）
 		if Packs.hd_mb() > 0.0 and not Packs.hd_ok():  # 网页版默认流畅：告诉玩家能换清晰，要多下载多少
 			note.say("嫌图糊？右上角齿轮换成「清晰」，要再下 %.1f MB。" % Packs.hd_mb())
 			await get_tree().create_timer(6.0, false).timeout
@@ -441,6 +441,20 @@ func _debug_shot() -> void:
 			(func() -> void:                     # 等这一晚 start() 清完计数再改，不然放走的那 1 个被清掉
 				night._missed = 1
 				night._end()).call_deferred()
+		elif arg.begins_with("--end-night="):  # 调试：成绩单截图，--end-night=放走,拦错,判对[,开班前的警告]（每位都记进「看看错在哪」）
+			var n := Array(arg.get_slice("=", 1).split(",")).map(func(x: String) -> int: return int(x))
+			(func() -> void:
+				if n.size() > 3:
+					Game.warnings = n[3]
+				night._missed = n[0]
+				night._wrong = n[1]
+				night._correct = n[2]
+				Game.coins += n[2] * Game.COIN_PER_RIGHT
+				for i in n[0] + n[1] + n[2]:
+					var fake: bool = i < n[0] or (i >= n[0] + n[1] and i % 2 == 0)
+					var sealed: bool = (i >= n[0] and i < n[0] + n[1]) or (i >= n[0] + n[1] and fake)
+					night._records.append({"label": "同学%d" % (i + 1), "sealed": sealed, "fake": fake, "right": i >= n[0] + n[1], "tells": ""})
+				night._end()).call_deferred()
 		elif arg == "--unfollow":
 			Game.following = false
 		elif arg == "--tip":                 # 调试：第二页电话的悬停卡片
@@ -601,6 +615,11 @@ func _debug_shot() -> void:
 			(func() -> void:
 				while not night._deciding:
 					await get_tree().process_frame
+				if "--mate-switch" in OS.get_cmdline_user_args():   # 两人同框：先换到另一位再问
+					while feed.talking or not feed.can_ask:
+						await get_tree().process_frame
+					night._on_mate_clicked()
+					await get_tree().create_timer(3.5).timeout
 				var v: Dictionary = feed.visitor
 				var a: Control = $PageMonitors.archive
 				var qs: Array = v.get("school_qs", [])
@@ -618,7 +637,7 @@ func _debug_shot() -> void:
 						a.show_detail(i)
 				a._set_tab(int(qt[1]) if qt.size() > 1 else 0)
 				feed.toggle_menu()
-				feed._menu_group = CctvFeed.GROUP_SCHOOL
+				feed._menu_group = "" if qt.size() > 2 else CctvFeed.GROUP_SCHOOL   # 第三项（随便写）：列表停在第一层
 				feed._fill_menu()).call_deferred()
 		elif arg == "--hover":
 			_nav._on_hover(_nav.DIRECTIONS[3 if page == 1 else 2], true)

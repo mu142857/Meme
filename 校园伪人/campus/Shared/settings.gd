@@ -31,7 +31,7 @@ const TEXT_COLOR := Color(0.72, 0.7, 0.68)
 const LIT_COLOR := Color.WHITE
 const ICON_COLOR := Color(0.9, 0.88, 0.85)      # 和切页箭头一样的米白
 const SHADOW := Color(0, 0, 0, 0.6)
-const BOX_COLOR := Color(0.07, 0.06, 0.1, 0.94)
+const BOX_COLOR := Color(0.094, 0.173, 0.141, 0.94)   # 黑板绿，和 CampusBg.PANEL 一套（原来是前作的深紫）
 const BORDER_COLOR := Color(0.9, 0.88, 0.85, 0.4)
 const DIM := 0.6
 const FADE := 0.12
@@ -352,8 +352,10 @@ func _apply_smooth() -> void:
 	Engine.max_fps = SMOOTH_FPS if smooth else MAX_FPS
 	smooth_changed.emit()
 	if OS.has_feature("web"):     # 引擎每帧都读 devicePixelRatio，马上生效（bilibili/shell.html）
-		JavaScriptBridge.eval("window.memeSmooth = %s; window.memeLite = %s;"
-				% ["true" if smooth else "false", "true" if lite else "false"], true)
+		# 网页上 Engine.max_fps 是在主线程上空转等（emscripten 单线程的 sleep 是忙等），改成网页壳隔帧调 requestAnimationFrame
+		Engine.max_fps = 0
+		JavaScriptBridge.eval("window.memeSmooth = %s; window.memeLite = %s; window.memeFps = %d;"
+				% ["true" if smooth else "false", "true" if lite else "false", SMOOTH_FPS if smooth else MAX_FPS], true)
 
 
 ## 网页上、在手机里（bilibili/shell.html 按 UA 判断的 window.memePhone）。
@@ -417,7 +419,7 @@ func _build_panel() -> void:
 
 	# 压暗画面，并接住框外的每一次点击：点框外就关掉菜单。
 	var dim := ColorRect.new()
-	dim.color = Color(0.03, 0.02, 0.05, DIM)
+	dim.color = Color(0.02, 0.04, 0.03, DIM)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	dim.gui_input.connect(func(event: InputEvent) -> void:

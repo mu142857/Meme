@@ -5264,7 +5264,7 @@
   "needs": [
    "desk"
   ],
-  "night": 5,
+  "night": 10,
   "weight": 0.8,
   "school": "transfer_lie"
  },
@@ -5311,7 +5311,7 @@
   "id": "pair_wrong",
   "name": "说的同桌和学生卡上的不是一个人",
   "cat": "学校问话",
-  "check": "对照学生卡「档案」页的同桌",
+  "check": "对照学生卡「档案」页的同桌（旁边那位就是）",
   "group": "event",
   "needs": [
    "event"
@@ -5321,9 +5321,9 @@
  },
  {
   "id": "pair_alone",
-  "name": "说自己一个人来的，可前面那位说同桌在后面",
+  "name": "说不认识一起来的同桌（前后脚来时：说自己一个人来的）",
   "cat": "学校问话",
-  "check": "对照前一位进门说的话",
+  "check": "对照学生卡同桌、听另一位怎么说",
   "group": "event",
   "needs": [
    "event"
@@ -5473,5 +5473,31 @@
   "night": 1,
   "weight": 0.8,
   "special": "exam_say"
+ },
+ {
+  "id": "school_twin_deny",
+  "name": "说自己没有兄弟姐妹（学生卡上写着是双胞胎）",
+  "cat": "学校问话",
+  "check": "对照学生卡「备注」页的双胞胎",
+  "group": "school_twin",
+  "needs": [
+   "twin"
+  ],
+  "night": 3,
+  "weight": 1.0,
+  "school": "twin_deny"
+ },
+ {
+  "id": "school_twin_wrong",
+  "name": "说错双胞胎的名字",
+  "cat": "学校问话",
+  "check": "对照学生卡「备注」页的双胞胎",
+  "group": "school_twin",
+  "needs": [
+   "twin"
+  ],
+  "night": 3,
+  "weight": 1.0,
+  "school": "twin_wrong"
  }
 ]

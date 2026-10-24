@@ -16,6 +16,7 @@ const Q_DESK := "你同桌叫什么？"
 const Q_NO := "学号多少？"
 const Q_LESSON := "今天第%s节是什么课？"
 const Q_SUBJ := "班主任教什么科？"
+const Q_TWIN := "你有兄弟姐妹吗？"         # 只有双胞胎（学生卡上写着 twin）问得出来
 const Q_EVENT := "你报了什么项目？"      # 特殊日：运动会（Shared/special_day.gd）
 const Q_BIB := "号码布几号？"
 const Q_ROOM := "考场在哪？座位几号？"   # 特殊日：月考
@@ -121,7 +122,12 @@ static func add_answers(v: Dictionary, gen: VisitorGen) -> void:
 	var desk := name_of(gen, desk_id(m))
 	v["desk_id"] = desk_id(m)
 	v.answers[Q_DESK] = (desk + ("。问这个干嘛。" if cool else "。")) if desk != "" else "没有同桌，我一个人坐。"
+	if desk == "" and m.has("twin"):
+		v.answers[Q_DESK] = "没有同桌，坐我%s后面。" % str(m.twin_word)
 	qs.append(Q_DESK)
+	if m.has("twin"):                              # 双胞胎：学生卡备注页互相写着
+		v.answers[Q_TWIN] = "有，双胞胎%s%s，跟我一个班。" % [str(m.twin_word), name_of(gen, str(m.twin))]
+		qs.append(Q_TWIN)
 	v.answers[Q_NO] = str(m.no) + ("。记住了吗。" if cool else "。")
 	qs.append(Q_NO)
 	var day := lessons_of(gc)
@@ -130,6 +136,7 @@ static func add_answers(v: Dictionary, gen: VisitorGen) -> void:
 		var q := Q_LESSON % NUM[p]
 		v["lesson_q"] = q
 		v["lesson_p"] = p
+		v["lesson_s"] = str(day[p])             # 这节真正的课（请假条班级被怪异改掉以后，不能再按请假条去查课表）
 		v.answers[q] = "第%s节是%s。" % [NUM[p], SUBJECTS[day[p]]] + ("睡过去了。" if cool else "")
 		qs.append(q)
 	var t := teacher_of(m)
@@ -165,9 +172,8 @@ static func apply(op: String, v: Dictionary, gen: VisitorGen) -> void:
 			ans[Q_NO] = ["我是第 %d 个进校门的。" % rng.randi_range(100, 999), "学号是我的名字。", "一、二、三、四……"][rng.randi() % 3]
 		"lesson_wrong":                              # 今天第几节说成了别的课（学生卡「备注」页的课表对得上）
 			if v.has("lesson_q"):
-				var day := lessons_of(VisitorGen.class_of(v))
 				var p := int(v.lesson_p)
-				var others := SUBJECTS.keys().filter(func(k: String) -> bool: return k != day[p] and k != "体")
+				var others := SUBJECTS.keys().filter(func(k: String) -> bool: return k != str(v.get("lesson_s", "")) and k != "体")
 				ans[str(v.lesson_q)] = "第%s节是%s。" % [NUM[p], SUBJECTS[others[rng.randi() % others.size()]]]
 		"lesson_dunno":
 			if v.has("lesson_q"):
@@ -182,6 +188,10 @@ static func apply(op: String, v: Dictionary, gen: VisitorGen) -> void:
 			ans[Q_DESK] = "我今天刚转来的，还没排座位。"
 			ans[Q_NO] = "刚转来，学号还没下来。"
 			ans[Anomaly.Q_DATE] = "今天刚转来的。"
+		"twin_deny":                                 # 双胞胎：说自己没有兄弟姐妹（学生卡上写着）
+			ans[Q_TWIN] = ["没有，我是独生子女。", "兄弟姐妹？……没有吧。", "就我一个。"][rng.randi() % 3]
+		"twin_wrong":                                # 双胞胎：说错对方的名字
+			ans[Q_TWIN] = "有，双胞胎%s%s。" % [str(m.get("twin_word", "姐姐")), _other_student(gen, [str(v.meme), str(m.get("twin", ""))])]
 		"leave_lie":                                 # 说自己今天请病假、回来拿东西（班主任说他没请假）
 			var item: String = ITEMS[rng.randi() % ITEMS.size()]
 			v["claims_leave"] = item
@@ -293,13 +303,18 @@ static func card_override(id: String, what: String) -> String:
 # 一晚的安排：像假的真人、班主任来电、同桌结伴（VisitorGen.night 调）
 # ---------------------------------------------------------------------------
 
-const CASE_FROM := 3          # 转学生
-const SICK_FROM := 7          # 请病假回来拿东西（要打电话问班主任，电话第 7 天解锁）
-const CALL_FROM := 4          # 班主任来电
-const PAIR_FROM := 3          # 同桌结伴
+## 新机制一天只上一样，而且上的那天一定出现（发版前复查 2026-10-23：原来第 3、4 天按概率挤着出，
+## 第 3 天测温枪、转学生、同桌、天气、刷卡、高小星全在一起）。之后各按 *_CHANCE 出。
+## 第 1 同桌同框 · 3 测温枪 · 5 停电 + 扫描仪 + 木木 · 6 班主任来电 · 7 电话 · 8 快讯 · 9 转学生 · 10 运动会 + 透镜 · 11 双胞胎 · 12 请病假回来拿东西
+const CASE_FROM := 9          # 转学生
+const SICK_FROM := 12         # 请病假回来拿东西（要打电话问班主任，电话第 7 天解锁）
+const CALL_FROM := 6          # 班主任来电
+const PAIR_FROM := 1          # 同桌结伴（作者 2026-10-23：第 1 天就来，和前作一眼不一样；第 3、4 位，一真一假）
 const CASE_CHANCE := 0.35
 const CALL_CHANCE := 0.5
 const PAIR_CHANCE := 0.4
+## 同桌结伴两个人同时站在画面里（作者 2026-10-23）；false 退回前后脚来的那版（前一个说同桌在后面，后一个说跟前面那个一起来的）
+const PAIR_TOGETHER := true
 
 
 static func _debug(flag: String) -> String:
@@ -331,18 +346,21 @@ static func plan_cases(out: Array, night_no: int, gen: VisitorGen) -> void:
 		kinds.append("sick")
 	if force in ["transfer", "sick"]:
 		kinds = [force]
+	elif night_no == CASE_FROM or night_no == SICK_FROM:   # 第一次出现的那天：一定来，而且是当天新上的那一种
+		kinds = ["transfer" if night_no == CASE_FROM else "sick"].filter(func(k: String) -> bool: return k in kinds)
+		force = "first_day" if not kinds.is_empty() else ""
 	if not kinds.is_empty() and (rng.randf() < CASE_CHANCE or force != ""):
 		var pool := out.filter(func(v: Dictionary) -> bool:
 			return _student(v) and not v.fake and not v.form.has("slip") and int(Story.record(str(v.meme)).n) == 0)
 		if not pool.is_empty():
 			var v: Dictionary = pool[rng.randi() % pool.size()]
 			apply_case(v, kinds[rng.randi() % kinds.size()], gen)
-			if force != "":                          # 调试 --case=transfer / sick：排到第一位（截图用）
+			if force in ["transfer", "sick", "1"]:   # 调试 --case=transfer / sick：排到第一位（截图用）
 				out.erase(v)
 				out.push_front(v)
 	# 班主任来电：主角不排第一位（电话在他来之前响）
 	var call := _debug("call")
-	if call != "off" and ((night_no >= CALL_FROM and rng.randf() < CALL_CHANCE) or call != ""):   # 调试 --call=off：今晚不来电
+	if call != "off" and ((night_no >= CALL_FROM and rng.randf() < CALL_CHANCE) or night_no == CALL_FROM or call != ""):   # 第一次那天一定响；调试 --call=off：今晚不来电
 		var idx := []
 		for i in range(1, out.size()):
 			if _student(out[i]) and not out[i].has("case") and not out[i].has("pair"):
@@ -374,11 +392,57 @@ static func place_calls(out: Array, rng: RandomNumberGenerator) -> void:
 				c["before"] = str(out[0 if _debug("call") not in ["", "off"] else rng.randi_range(0, i)].meme)   # 调试 --call：第一位来之前就响
 
 
+## 双胞胎（作者 2026-10-23「双胞胎要」，学生卡是 生成名单.py 的 TWINS 复制出来的）：第 4 天起偶尔两个人同一晚都来，
+## 同一张脸来两次。两个都真（学生卡、刷卡、「你有兄弟姐妹吗」都对得上），或者其中一个是假的冒充（照常带破绽，六成再说错双胞胎）。
+const TWIN_FROM := 11         # 一天只上一样新机制（见上面 CASE_FROM）
+const TWIN_CHANCE := 0.3
+
+
+static func plan_twins(out: Array, people: Array, night_no: int, gen: VisitorGen) -> void:
+	var force := _debug("twins")
+	if out.size() < 3 or (force == "" and night_no != TWIN_FROM and (night_no < TWIN_FROM or gen.rng.randf() >= TWIN_CHANCE)):   # 第一次那天一定来
+		return
+	var coming := out.map(func(v: Dictionary) -> String: return str(v.meme))
+	var pairs := []
+	for r: Dictionary in people:
+		var t := str(gen.meme_of(r).get("twin", ""))
+		if t != "" and str(r.meme) < t and not coming.has(str(r.meme)) and not coming.has(t):
+			var other := gen.find_base(t)
+			if not other.is_empty() and people.has(other):
+				pairs.append([r, other])
+	var slots := []
+	for i in out.size():
+		if not out[i].has("case") and not out[i].has("pair"):
+			slots.append(i)
+	if pairs.is_empty() or slots.size() < 2:
+		return
+	var pick: Array = pairs[gen.rng.randi() % pairs.size()]
+	if gen.rng.randf() < 0.5:
+		pick.reverse()
+	var mode: String = force if force in ["real", "first", "second"] else ["real", "real", "first", "second"][gen.rng.randi() % 4]
+	slots.shuffle()
+	if force != "":                               # 调试 --twins：排在最前面两位
+		slots = [0, 1]
+	slots = slots.slice(0, 2)
+	slots.sort()
+	for k in 2:
+		var fake: bool = mode == ["first", "second"][k]
+		var v := gen.make(pick[k], fake, night_no)
+		if fake and gen.rng.randf() < 0.6:
+			var a := gen.find(["school_twin_deny", "school_twin_wrong"][gen.rng.randi() % 2])
+			if not a.is_empty() and not v.tells.any(func(t: String) -> bool: return t.begins_with("school_twin")):   # 一句话只能说错一种
+				Anomaly.apply(a, v, gen)
+				v.tells.append(str(a.id))
+				v["lies"] = true
+		v["twin_event"] = true
+		out[slots[k]] = v
+
+
 ## 同桌结伴：随机两位里换成一对同桌，前后脚来（out 已经打乱、还没加特殊人物）。
 ## 两个都真，或者一真一假；假的那个说的和学生卡、和另一个说的对不上（pair_alone / pair_wrong）。
 static func plan_pair(out: Array, people: Array, night_no: int, gen: VisitorGen) -> void:
 	var force := _debug("pair")
-	if out.size() < 3 or (force == "" and (night_no < PAIR_FROM or gen.rng.randf() >= PAIR_CHANCE)):
+	if out.size() < 3 or (force == "" and night_no != PAIR_FROM and (night_no < PAIR_FROM or gen.rng.randf() >= PAIR_CHANCE)):   # 第一次那天一定来
 		return
 	var coming := out.map(func(v: Dictionary) -> String: return str(v.meme))
 	var pairs := []
@@ -399,9 +463,12 @@ static func plan_pair(out: Array, people: Array, night_no: int, gen: VisitorGen)
 	if gen.rng.randf() < 0.5:
 		pick.reverse()
 	var mode: String = force if force in ["real", "first", "second"] else ["real", "real", "first", "second"][gen.rng.randi() % 4]
+	var intro := force == "" and night_no == PAIR_FROM   # 第一次（第 1 天）：一定一真一假，排在第 3、4 位（前两位先熟悉一下）
+	if intro:
+		mode = ["first", "second"][gen.rng.randi() % 2]
 	var a := gen.make(pick[0], mode == "first", night_no)
 	var b := gen.make(pick[1], mode == "second", night_no)
-	var k := 0 if force != "" else gen.rng.randi() % (slots.size() - 1)   # 调试 --pair：排在最前面
+	var k := 0 if force != "" else (mini(2, slots.size() - 2) if intro else gen.rng.randi() % (slots.size() - 1))   # 调试 --pair：排在最前面
 	var i: int = slots[k]
 	out.remove_at(slots[k + 1])
 	out[i] = a
@@ -410,19 +477,26 @@ static func plan_pair(out: Array, people: Array, night_no: int, gen: VisitorGen)
 	var bn := str(gen.meme_of(b).name)
 	a["pair"] = "first"
 	b["pair"] = "second"
-	a["pair_greet"] = "我同桌%s在后面，马上到。" % bn
-	b["pair_greet"] = "我跟%s一起来的，前面那个就是。" % an
+	var wrong := _other_student(gen, [str(a.meme), str(b.meme)])
+	if PAIR_TOGETHER:                             # 两人同框：一人一句
+		a["pair_greet"] = "我跟同桌%s一起来的。" % bn
+		b["pair_greet"] = "对，我们俩是同桌。"
+	else:
+		a["pair_greet"] = "我同桌%s在后面，马上到。" % bn
+		b["pair_greet"] = "我跟%s一起来的，前面那个就是。" % an
 	if mode == "first":                           # 前一个是假的：说的「同桌」不是学生卡上那位
-		a["pair_greet"] = "我同桌%s在后面，马上到。" % _other_student(gen, [str(a.meme), str(b.meme)])
+		a["pair_greet"] = ("我同桌是%s，今天没来。" if PAIR_TOGETHER else "我同桌%s在后面，马上到。") % wrong
+		a.answers[Q_DESK] = wrong + "。"           # 「问学校」问同桌也对不上（不然进门说一个、问起来又说对的）
 		a.tells.append("pair_wrong")
 		a["lies"] = true
-	elif mode == "second":                        # 后一个是假的：说自己一个人来的，或者说跟别人一起来的
+	elif mode == "second":                        # 后一个是假的：说不认识旁边这个 / 自己一个人来的，或者说同桌是别人
 		if gen.rng.randf() < 0.5:
-			b["pair_greet"] = "我一个人来的。"
+			b["pair_greet"] = "旁边这个我不认识，碰巧一起到的。" if PAIR_TOGETHER else "我一个人来的。"
 			b.tells.append("pair_alone")
 		else:
-			b["pair_greet"] = "我跟%s一起来的。" % _other_student(gen, [str(a.meme), str(b.meme)])
+			b["pair_greet"] = ("我同桌是%s。" if PAIR_TOGETHER else "我跟%s一起来的。") % wrong
 			b.tells.append("pair_wrong")
+		b.answers[Q_DESK] = wrong + "。"
 		b["lies"] = true
 
 

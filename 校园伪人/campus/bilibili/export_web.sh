@@ -32,6 +32,43 @@ HD_OUT="$(cd "$OUT" && pwd)/hd.pck"
 rm -rf "$(dirname "$HD_DIR")"
 python3 bilibili/分包.py manifest "$OUT"          # 两个包的大小、md5 → Data/packs.json（主包带上它）
 "$GODOT" --headless --export-release "Bilibili" "$OUT/index.html"
+# 引擎模板必须是关掉 wasm 异常处理和 SIMD 的那份（Toy 手册附录 Q），不然老安卓手机到 100% 报 unexpected section <Tag>。
+# 校园伪人 2026-10-23 前一直在用旧模板，查出来才换：这里每次导出都查一遍，旧的就不让导出。
+python3 - "$OUT/index.wasm" <<'PY'
+import sys
+b = open(sys.argv[1], 'rb').read()
+i, ids = 8, set()
+while i < len(b):
+    sid = b[i]; i += 1
+    n = s = 0
+    while True:
+        x = b[i]; i += 1; n |= (x & 0x7f) << s; s += 7
+        if x < 0x80:
+            break
+    ids.add(sid); i += n
+if 13 in ids:
+    sys.exit("index.wasm 里有 wasm 异常处理段（tag）：引擎模板是旧的，老安卓手机打不开。换成 meme/meme/bilibili/web_nothreads_release_slim.zip")
+print("index.wasm：没有异常处理段，老手机能打开")
+PY
+# Godot 下载器的漏洞（寻找伪人 2026-10-15，玩家卡在 0%）：边下边统计进度的那段读数据出错时把错误吞了，流既不结束也不报错，
+# 网络半路断一下就永远卡住，也不会重试。给它补上「出错就把错误传出去」，Godot 才会重下（最多 4 遍）。
+python3 - "$OUT/index.js" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+old = """onloadprogress(reader, controller).then(function () {
+					controller.close();
+				});"""
+new = """onloadprogress(reader, controller).then(function () {
+					controller.close();
+				}, function (err) {
+					controller.error(err);
+				});"""
+if old not in s:
+    sys.exit("index.js 里找不到下载器那段代码（Godot 版本变了？），补丁没打上")
+open(p, "w").write(s.replace(old, new))
+print("index.js：下载器出错重试的补丁已打上")
+PY
 # 工程里的梗图导入设置改回 1024：编辑器里、桌面上看的还是清楚的（512 只给网页主包用）
 python3 bilibili/压缩梗图.py 1024
 "$GODOT" --headless --import >/dev/null 2>&1 || true

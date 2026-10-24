@@ -10,7 +10,7 @@ signal closed
 signal page_changed(i: int, total: int)   # 翻到第几页（开始菜单那块屏跟着写页码）
 
 const FONT: FontFile = preload("res://Shared/PixelFont.ttf")
-const BG := Color8(14, 13, 20)
+const BG := Color8(12, 22, 18)        # 监控屏上的深绿黑（原来是前作的深紫）
 const HEAD := Color8(244, 206, 110)        # 小标题：和封面上的「2026」同一个黄
 const INK := Color8(236, 232, 224)         # 名字
 const NOTE := Color8(140, 136, 150)        # 页尾小字、翻页提示

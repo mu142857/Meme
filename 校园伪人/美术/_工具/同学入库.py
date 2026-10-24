@@ -23,7 +23,7 @@ SHEET = os.path.join(tempfile.gettempdir(), "五官检查.png")   # 看一眼就
 W, H = 512, 768
 V2 = {"student_%03d" % i for i in range(1, 7)}
 ISLANDS = {"ousikai"}  # 背景没抠干净（四角有半透明的黑块，和人不连着）：入库时把碰到画布边、又不是人身上的块去掉
-SKIP = {"jiulingba"}   # 久玲芭：生成图里还是被打回的全身小人，等 Codex 重画半身像再入库（作者 2026-10-23）
+SKIP = set()   # 不入库的 id（草稿、被打回的图）；久玲芭 05:21 重画成半身了，已经拿出去（2026-10-23）
 
 
 def people():
@@ -42,6 +42,15 @@ def source(pid, rain):
 ## 自动找不准的，手标（512×768 图上的像素）：眼睛 [x, y]、嘴 [x, y, 宽, 高]（没写嘴的沿用自动找的）。
 ## 口罩挡着的没有嘴。看检查图（入库时打印的路径）发现不对就加在这里。
 MANUAL = {
+    # 2026-10-23 正式版前最后一批（自动找的眼睛跑到别处或没找到）
+    "zhangwei": {"eyes": None, "mouth": [260, 360, 47, 10]},                              # 嘴在胡子下面那条线
+    "biantongtong": {"eyes": [[248, 275], [301, 261]], "mouth": [281, 320, 20, 8]},       # 1:1 画布（768 宽）：x 按 512 宽换算过（×2/3）
+    "luomate": {"eyes": [[233, 295], [298, 292]], "mouth": [267, 366, 20, 6]},
+    "biantongtong_rain": {"eyes": [[189, 374], [230, 359]], "mouth": [217, 405, 20, 6]},  # 下雨版画布加宽、人缩小，自动对不上；同样 ×2/3
+    "student_082": {"eyes": [[213, 294], [299, 294]], "mouth": [260, 364, 21, 6]},
+    "student_084": {"eyes": [[207, 297], [297, 282]], "mouth": [280, 347, 30, 8]},
+    "student_085": {"eyes": [[208, 292], [309, 287]], "mouth": [270, 354, 31, 8]},
+    "student_087": {"eyes": [[213, 294], [301, 294]], "mouth": [260, 370, 23, 6]},
     "ousikai": {"eyes": [[215, 205], [300, 190]], "mouth": [272, 252, 70, 30]},           # 新形象（2026-10-23）：笑眯眼、眼镜
     "gaoxiaoxing": {"eyes": [[257, 157], [335, 177]], "mouth": [280, 233, 70, 25]},       # 新形象（2026-10-23）：歪头、叼烟
     "jiahao_01": {"eyes": [[224, 294], [300, 279]]},
@@ -489,6 +498,8 @@ def main():
                             pts[key] = _wide_points(normal_img, img, base)
                         else:
                             pts[key] = _shifted(base, _face_offset(normal_img, img, base))
+                if name in MANUAL:                      # 下雨版自动对不上的，单独手标（MANUAL 里写 <id>_rain）
+                    pts[key] = _manual(name, pts[key])
             if pid in students:                         # 换了校服颜色的图：五官一样
                 pts["res://Art/memes/people/%s_uni.png" % name] = dict(pts[key])
             shots.append((name, img, dict(pts[key], face=pts[key].get("_face"))))

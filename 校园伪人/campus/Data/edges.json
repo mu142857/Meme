@@ -27,6 +27,34 @@
   "right": false,
   "top": false
  },
+ "res://Art/memes/people/biantongtong.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/biantongtong_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/biantongtong_rain_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/biantongtong_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
  "res://Art/memes/people/chengjisiji.png": {
   "bottom": true,
   "bottom2": true,
@@ -279,6 +307,34 @@
   "right": false,
   "top": false
  },
+ "res://Art/memes/people/jiulingba.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/jiulingba_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": true,
+  "top": true
+ },
+ "res://Art/memes/people/jiulingba_rain_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": true,
+  "top": true
+ },
+ "res://Art/memes/people/jiulingba_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
  "res://Art/memes/people/kunkun.png": {
   "bottom": true,
   "bottom2": true,
@@ -301,6 +357,34 @@
   "top": false
  },
  "res://Art/memes/people/laoda_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/luomate.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/luomate_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": true
+ },
+ "res://Art/memes/people/luomate_rain_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": true
+ },
+ "res://Art/memes/people/luomate_uni.png": {
   "bottom": true,
   "bottom2": true,
   "left": false,
@@ -2771,6 +2855,118 @@
   "right": false,
   "top": false
  },
+ "res://Art/memes/people/student_081.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": true,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_081_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": true,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_082.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": true,
+  "right": true,
+  "top": false
+ },
+ "res://Art/memes/people/student_082_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": true,
+  "right": true,
+  "top": false
+ },
+ "res://Art/memes/people/student_083.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": true,
+  "right": true,
+  "top": false
+ },
+ "res://Art/memes/people/student_083_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": true,
+  "right": true,
+  "top": false
+ },
+ "res://Art/memes/people/student_084.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": true,
+  "right": true,
+  "top": false
+ },
+ "res://Art/memes/people/student_084_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": true,
+  "right": true,
+  "top": false
+ },
+ "res://Art/memes/people/student_085.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": true,
+  "right": true,
+  "top": false
+ },
+ "res://Art/memes/people/student_085_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": true,
+  "right": true,
+  "top": false
+ },
+ "res://Art/memes/people/student_086.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": true,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_086_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": true,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_087.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": true,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_087_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": true,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_088.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/student_088_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
  "res://Art/memes/people/tianluo.png": {
   "bottom": true,
   "bottom2": true,
@@ -2793,6 +2989,34 @@
   "top": false
  },
  "res://Art/memes/people/wangqing_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/zhangwei.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": false
+ },
+ "res://Art/memes/people/zhangwei_rain.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": true
+ },
+ "res://Art/memes/people/zhangwei_rain_uni.png": {
+  "bottom": true,
+  "bottom2": true,
+  "left": false,
+  "right": false,
+  "top": true
+ },
+ "res://Art/memes/people/zhangwei_uni.png": {
   "bottom": true,
   "bottom2": true,
   "left": false,

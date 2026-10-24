@@ -1,0 +1,271 @@
+"""校园伪人 Toy 封面：4:3（1200×900）和 1:1（500×500），输出到 校园伪人/宣传素材/。
+照着前作 meme/美术/_工具/封面.py 的版式（大像素字标题、人脸识别框、「伪人」红印、底部监控读数窗），
+但配色换成校园色，免得被当成同一个游戏：
+- 背景是游戏里 CAM-01 校门口的监控画面，压成偏冷的蓝灰（前作是整片夜视绿）；
+- 标题白字配校服藏青阴影，旁边小字「2026」（和前作同一个位置，但用浅蓝），「寻找伪人」是白字压在一块印章红上（前作是黄字）；
+- 识别框、读数窗用校服的浅蓝和藏青，感叹号、印章、横幅用红；
+- 前作的黄黑警戒带换成：上面一条红横幅「热烈欢迎同学们返校」，下面一截校门的伸缩门。
+吉祥物是游戏里 Codex 画的嘉豪（jiahao_03：帽子戴上、黑口罩、眯眼，最有「自以为很帅」的劲）。
+用法：python3 封面.py            出默认文案「未识别到人脸！」
+      输出里另有 _备选_xxx 的几张，换了底部读数文案。"""
+import os, random
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CAMPUS = os.path.normpath(os.path.join(HERE, '../../campus'))
+ART = os.path.normpath(os.path.join(HERE, '../生成图'))
+OUT = os.path.normpath(os.path.join(HERE, '../../宣传素材')); os.makedirs(OUT, exist_ok=True)
+FONT = CAMPUS + '/Shared/PixelFont.ttf'
+
+WHITE = (244, 244, 238); NAVY = (24, 34, 78); BLUE = (52, 92, 176); PALE = (186, 216, 255)
+RED = (200, 40, 46); LCD_TXT = (206, 226, 255); ALERT = (240, 84, 84)
+
+# 嘉豪 jiahao_03 原图（1024×1536）里脸的位置：眼睛到口罩底
+FACE = (360, 470, 700, 790); FACE_C = (530, 630); CHEST = (560, 960)
+
+
+def font(px): return ImageFont.truetype(FONT, px)
+
+
+def text(d, xy, s, px, fill, shadow=None):
+	f = font(px)
+	if shadow:
+		for dx, dy in shadow[1]:
+			d.text((xy[0] + dx, xy[1] + dy), s, font=f, fill=shadow[0])
+	d.text(xy, s, font=f, fill=fill)
+
+
+def cctv(size, focus_x=0.5):
+	"""校门口的监控画面铺满，压成偏冷的蓝灰。"""
+	bg = Image.open(CAMPUS + '/Art/feed/feed_corridor_A.png').convert('RGB')
+	bg = blank_sign(bg)
+	W, H = size; s = max(W / bg.width, H / bg.height)
+	bg = bg.resize((round(bg.width * s), round(bg.height * s)), Image.LANCZOS)
+	x0 = int((bg.width - W) * focus_x); y0 = int((bg.height - H) * 0.35)
+	bg = bg.crop((x0, y0, x0 + W, y0 + H))
+	r, g, b = bg.split()
+	r = r.point(lambda v: int(v * 0.82)); g = g.point(lambda v: int(v * 0.92)); b = b.point(lambda v: min(255, int(v * 1.04 + 18)))
+	return Image.merge('RGB', (r, g, b)).convert('RGBA')
+
+
+def blank_sign(bg):
+	"""校门横梁上的校名牌（484×424 图上 x 152～332、y 40～78）：金字抹掉，只留一块深红牌子
+	（作者：「木城一中」识别度太低，封面上不出现校名）。"""
+	x0, y0, x1, y1 = 160, 47, 325, 72
+	px_ = bg.load(); reds = []
+	for y in range(41, 78):
+		for x in range(153, 332):
+			if not (x0 <= x <= x1 and y0 <= y <= y1): reds.append(px_[x, y])
+	reds = [c for c in reds if c[0] > 90 and c[0] > c[1] * 1.8]
+	red = tuple(sum(c[i] for c in reds) // len(reds) for i in range(3))
+	random.seed(5)
+	for y in range(y0, y1 + 1):
+		for x in range(x0, x1 + 1):
+			n = random.randint(-8, 8)
+			px_[x, y] = tuple(max(0, min(255, v + n)) for v in red)
+	return bg
+
+
+def vignette(im, strength=0.5):
+	W, H = im.size; m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m)
+	d.ellipse((-W * 0.25, -H * 0.2, W * 1.25, H * 1.2), fill=255); m = m.filter(ImageFilter.GaussianBlur(W * 0.12))
+	dark = Image.new('RGBA', (W, H), (6, 10, 26, 255))
+	return Image.composite(im, Image.blend(im, dark, strength), m)
+
+
+def scanlines(im, every, alpha=34):
+	W, H = im.size; ov = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+	for y in range(0, H, every): d.line([(0, y), (W, y)], fill=(0, 0, 0, alpha))
+	return Image.alpha_composite(im, ov)
+
+
+def jiahao(scale):
+	im = Image.open(ART + '/jiahao_03.png').convert('RGBA')
+	return im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
+
+
+def rim(person, W, H, at, k):
+	"""嘉豪的黑衣服压在夜里会糊进背景：身后描一圈浅蓝的「被锁定」轮廓，再透一点光。"""
+	a = Image.new('L', (W, H), 0); a.paste(person.getchannel('A'), at)
+	a = a.point(lambda v: 255 if v > 90 else 0)
+	edge = a.filter(ImageFilter.MaxFilter(2 * k + 1 | 1))
+	glow = a.filter(ImageFilter.MaxFilter(6 * k + 1 | 1)).filter(ImageFilter.GaussianBlur(6 * k))
+	ov = Image.new('RGBA', (W, H), PALE + (0,))
+	ov.putalpha(glow.point(lambda v: v * 110 // 255))
+	line = Image.new('RGBA', (W, H), PALE + (0,)); line.putalpha(edge.point(lambda v: v * 230 // 255))
+	return Image.alpha_composite(ov, line)
+
+
+def sorted_box(a, b, c, e): return (min(a, c), min(b, e), max(a, c), max(b, e))
+
+
+def face_box(d, box, k):
+	"""人脸识别框：四个角的粗括号、中间十字、框里稀疏网点（和前作同一套，换成浅蓝）。"""
+	x0, y0, x1, y1 = box; L = (x1 - x0) // 4
+	for (cx, cy, sx, sy) in ((x0, y0, 1, 1), (x1, y0, -1, 1), (x0, y1, 1, -1), (x1, y1, -1, -1)):
+		d.rectangle(sorted_box(cx, cy, cx + sx * L, cy + sy * k), fill=PALE + (255,))
+		d.rectangle(sorted_box(cx, cy, cx + sx * k, cy + sy * L), fill=PALE + (255,))
+	mx, my = (x0 + x1) // 2, (y0 + y1) // 2
+	for g in range(x0 + 2 * k, x1 - k, 3 * k):
+		for h in range(y0 + 2 * k, y1 - k, 3 * k):
+			d.rectangle((g, h, g, h), fill=PALE + (70,))
+	d.rectangle((mx - 3 * k, my, mx + 3 * k, my), fill=PALE + (200,)); d.rectangle((mx, my - 3 * k, mx, my + 3 * k), fill=PALE + (200,))
+
+
+def scan_band(W, H, y, x0, x1, scale):
+	ov = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+	tail = int(60 * scale)
+	for i in range(tail):
+		d.line([(x0, y - i), (x1, y - i)], fill=(150, 200, 255, int(80 * (1 - i / tail) ** 2)))
+	d.rectangle((x0, y - scale, x1, y + scale), fill=(220, 236, 255, 235))
+	return ov.filter(ImageFilter.GaussianBlur(0.6 * scale))
+
+
+def stamp(word, px):
+	"""红色印章：实心红底、字镂空白，边上掉色（同前作）。"""
+	pad = max(3, px // 6); f = font(px)
+	bb = ImageDraw.Draw(Image.new('RGBA', (1, 1))).textbbox((0, 0), word, font=f)
+	Wd, Hd = bb[2] - bb[0] + pad * 2, px + pad * 2
+	im = Image.new('RGBA', (Wd, Hd), RED + (255,)); d = ImageDraw.Draw(im); d.fontmode = '1'
+	d.text(((Wd - (bb[2] - bb[0])) // 2 - bb[0], (Hd - (bb[3] - bb[1])) // 2 - bb[1]), word, font=f, fill=(250, 238, 230, 255))
+	random.seed(7); p_ = im.load()
+	for y in range(Hd):
+		for x in range(Wd):
+			edge = min(x, y, Wd - 1 - x, Hd - 1 - y)
+			if (edge < 2 and random.random() < 0.3) or random.random() < 0.015:
+				p_[x, y] = (0, 0, 0, 0)
+	return im
+
+
+def banner(bw, bh, words, px):
+	"""一条红横幅（小画布像素）：红布、上下两道暗边、白字；两头系绳。"""
+	im = Image.new('RGBA', (bw, bh), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.fontmode = '1'
+	d.rectangle((0, 0, bw - 1, bh - 1), fill=(186, 34, 40, 255))
+	d.rectangle((0, 0, bw - 1, 0), fill=(222, 70, 66, 255)); d.rectangle((0, bh - 1, bw - 1, bh - 1), fill=(120, 20, 30, 255))
+	for x in range(0, bw, 9):                                   # 布上的褶子
+		d.rectangle((x, 2, x, bh - 3), fill=(172, 30, 38, 255))
+	tw = int(d.textlength(words, font=font(px)))
+	gap = 60
+	x = (bw - tw) // 2
+	while x - tw - gap > -tw: x -= tw + gap
+	while x < bw:
+		d.text((x, (bh - px) // 2), words, font=font(px), fill=(250, 240, 226, 255))
+		x += tw + gap
+	return im
+
+
+def gate(d, y0, w, gh):
+	"""一截伸缩门：上下两根轨道，竖杆之间交叉的斜条（钢灰），底下几个小轮子。"""
+	STEEL = (160, 170, 186, 255); HI = (214, 222, 234, 255); DK = (64, 72, 92, 255)
+	d.rectangle((0, y0, w, y0 + gh), fill=(26, 32, 54, 255))     # 门后面是夜里的地面
+	d.rectangle((0, y0, w, y0 + 2), fill=HI); d.rectangle((0, y0 + 3, w, y0 + 3), fill=DK)
+	d.rectangle((0, y0 + gh - 4, w, y0 + gh - 2), fill=STEEL); d.rectangle((0, y0 + gh - 1, w, y0 + gh - 1), fill=DK)
+	step = 14; top, bot = y0 + 4, y0 + gh - 5
+	for x in range(-step, w + step, step):
+		d.line([(x, top), (x + step, bot)], fill=STEEL, width=2)
+		d.line([(x + step, top), (x, bot)], fill=STEEL, width=2)
+		d.rectangle((x, top, x + 1, bot), fill=HI)
+	for x in range(6, w, step * 3):
+		d.rectangle((x, y0 + gh - 2, x + 3, y0 + gh), fill=DK)
+
+
+def readout(d, w, h, L, words):
+	"""底下一整条：白色外壳（校服的白）上沿一道蓝杠，嵌着藏青的液晶读数窗，浅蓝字，红感叹号。"""
+	bh = L['bar_h']; top = h - bh
+	d.rectangle((0, top, w, h), fill=(206, 212, 224, 255))
+	d.rectangle((0, top, w, top + 2), fill=BLUE + (255,))        # 校服袖子上那道蓝杠
+	d.rectangle((0, top + 3, w, top + 3), fill=(232, 236, 244, 255))
+	random.seed(3)
+	for _ in range(w * bh // 14):
+		x, y = random.randrange(w), random.randrange(top + 4, h)
+		v = random.choice([190, 198, 216])
+		d.point((x, y), fill=(v, v + 4, v + 14, 255))
+	m = L['bar_pad']; wx0, wy0, wx1, wy1 = m, top + 4 + m, w - m - 1, top + 4 + m + L['lcd_h']
+	d.rectangle((wx0 - 2, wy0 - 2, wx1 + 2, wy1 + 2), fill=(40, 46, 70, 255))
+	d.rectangle((wx0 - 2, wy1 + 1, wx1 + 2, wy1 + 2), fill=(150, 156, 176, 255))
+	d.rectangle((wx0, wy0, wx1, wy1), fill=(20, 30, 62, 255))
+	d.rectangle((wx0, wy0, wx1, (wy0 + wy1) // 2), fill=(26, 38, 76, 255))
+	tx_, ty_ = wx0 + L['lcd_px'] // 2, wy0 + (wy1 - wy0 + 1 - L['lcd_px']) // 2 - 1
+	body, bang = (words[:-1], words[-1]) if words.endswith('！') else (words, '')
+	text(d, (tx_, ty_), body, L['lcd_px'], LCD_TXT + (255,))
+	if bang:
+		text(d, (tx_ + int(d.textlength(body, font=font(L['lcd_px']))), ty_), bang, L['lcd_px'], ALERT + (255,))
+	ly = wy1 + 5
+	for i, c in enumerate([BLUE, (250, 250, 250), RED]):
+		d.rectangle((wx0 + 4 + i * 10, ly, wx0 + 10 + i * 10, ly + 1), fill=c + (255,))
+
+
+def make(W, H, k, L, words):
+	w, h = W // k, H // k
+	im = cctv((W, H), L['bg_x'])
+	# 嘉豪（高清）
+	s = L['jh_s']; jh = jiahao(s)
+	jx = int(W * L['face'][0] - FACE_C[0] * s); jy = int(H * L['face'][1] - FACE_C[1] * s)
+	im = Image.alpha_composite(im, rim(jh, W, H, (jx, jy), k))
+	im.alpha_composite(jh, (jx, jy))
+	box = tuple(int(v) for v in (jx + FACE[0] * s, jy + FACE[1] * s, jx + FACE[2] * s, jy + FACE[3] * s))
+	im = Image.alpha_composite(im, scan_band(W, H, box[1] + int((box[3] - box[1]) * 0.62), box[0], box[2], k))
+	im = scanlines(im, k)
+	im = vignette(im, 0.45)
+	# 像素层
+	px = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(px); d.fontmode = '1'
+	face_box(d, tuple(v // k for v in box), 2)
+	big_sh = (NAVY + (255,), [(2, 2), (3, 3), (4, 4)]); sm_sh = (NAVY + (255,), [(1, 1), (2, 2)])
+	tx, ty = L['title']
+	if L.get('tag_inline'):                                   # 「2026」放在「校园」右边（作者：不出现校名）
+		y = ty
+		tag_x = tx + int(d.textlength(L['lines'][0], font=font(L['t_big']))) + 8
+		tag_y = ty + L['t_big'] - L['t_small'] - 4
+	else:
+		tag_x, tag_y = tx + 2, ty
+		y = ty + L['t_small'] + 4
+	text(d, (tag_x, tag_y), '2026', L['t_small'], PALE + (255,), sm_sh)
+	for line in L['lines']:
+		text(d, (tx, y), line, L['t_big'], WHITE + (255,), big_sh)
+		y += L['t_big'] + 2
+	# 「寻找伪人」：白字压在一块印章红上
+	sp = L['sub_px']; sy = y + L['sub_gap']; pad = L['sub_pad']
+	sw = int(d.textlength('寻找伪人', font=font(sp)))
+	d.rectangle((tx + 2 + 3, sy - pad + 3, tx + 2 + sw + pad * 2 + 3, sy + sp + pad + 3), fill=NAVY + (255,))
+	d.rectangle((tx + 2, sy - pad, tx + 2 + sw + pad * 2, sy + sp + pad), fill=RED + (255,))
+	d.rectangle((tx + 2, sy - pad, tx + 2 + sw + pad * 2, sy - pad), fill=(232, 78, 74, 255))
+	text(d, (tx + 2 + pad, sy), '寻找伪人', sp, WHITE + (255,))
+	if L.get('cam'):
+		cx_, cy_ = L['cam']
+		d.rectangle((cx_, cy_ + 3, cx_ + 7, cy_ + 10), fill=ALERT + (255,))
+		text(d, (cx_ + 12, cy_), 'CAM-01 校门口', 14, PALE + (255,), sm_sh)
+	readout(d, w, h, L, words)
+	if L.get('gate'): gate(d, h - L['gate'], w, L['gate'])
+	im = Image.alpha_composite(im, px.resize((W, H), Image.NEAREST))
+	if L.get('banner'):                                       # 红横幅（贴在动态页会裁掉的上面那条里），先按像素画再微微转
+		by, bh_, ang = L['banner']
+		b = banner(w + 60, bh_, '热烈欢迎同学们返校', 14)
+		b = b.resize((b.width * k, b.height * k), Image.NEAREST).rotate(ang, resample=Image.BICUBIC, expand=True)
+		sh_ = Image.new('RGBA', b.size, (0, 0, 0, 0)); sh_.putalpha(b.getchannel('A').point(lambda v: v * 110 // 255))
+		im.alpha_composite(sh_.filter(ImageFilter.GaussianBlur(2 * k)), ((W - b.width) // 2 + k, by * k - b.height // 2 + 3 * k))
+		im.alpha_composite(b, ((W - b.width) // 2, by * k - b.height // 2))
+	# 「伪人」红印盖在嘉豪胸口
+	st = stamp('伪人', L['stamp_px'])
+	st = st.resize((st.width * k, st.height * k), Image.NEAREST).rotate(-12, resample=Image.BICUBIC, expand=True)
+	cx, cy = jx + int(CHEST[0] * s) + int(W * L['stamp_dx']), jy + int(CHEST[1] * s) + int(H * L['stamp_dy'])
+	im.alpha_composite(st, (cx - st.width // 2, cy - st.height // 2))
+	return im.convert('RGB')
+
+
+## 4:3 封面在 B 站动态里会被裁成 16:9（小画布 y 37～263 以外切掉），标题、识别框、读数窗都挤在中间这一条；
+## 横幅和伸缩门放在会被切掉的上下两条里。
+L43 = dict(bg_x=0.5, jh_s=0.78, face=(0.755, 0.37), title=(16, 40), t_small=28, t_big=56, tag_inline=True,
+	lines=['校园', '档案馆'], sub_px=42, sub_gap=7, sub_pad=4, stamp_px=42, stamp_dx=0.04, stamp_dy=-0.045,
+	bar_h=88, bar_pad=6, lcd_h=40, lcd_px=42, gate=24, banner=(16, 22, -1.2), cam=(282, 42))
+L11 = dict(bg_x=0.3, jh_s=0.50, face=(0.76, 0.36), title=(8, 14), t_small=14, t_big=42,
+	lines=['校园', '档案馆'], sub_px=28, sub_gap=6, sub_pad=3, stamp_px=28, stamp_dx=0.02, stamp_dy=-0.02,
+	bar_h=50, bar_pad=6, lcd_h=32, lcd_px=28)
+
+WORDS = ['未识别到人脸！', '请摘下口罩！', '学生卡不匹配！', '迟到10分钟！', '只识别到口罩！']
+
+if __name__ == '__main__':
+	for i, words in enumerate(WORDS):
+		tag = '' if i == 0 else '_备选_' + words.rstrip('！')
+		make(1200, 900, 3, L43, words).save(OUT + f'/封面_4比3_1200x900{tag}.png')
+		make(500, 500, 2, L11, words).save(OUT + f'/图标_1比1_500x500{tag}.png')
+	print('ok', OUT)

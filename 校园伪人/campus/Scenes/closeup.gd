@@ -23,7 +23,7 @@ const UNIT_LINE := 86
 var is_open := false
 var _opened_at := 0             # 刚打开的一小会儿不认「点一下关掉」：双击打开时第二下不会把它立刻关掉
 var _root: Control
-var _dim: ColorRect
+var _dim: Control
 var _form: Control
 
 
@@ -33,9 +33,7 @@ func _ready() -> void:
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.visible = false
 	add_child(_root)
-	_dim = ColorRect.new()
-	_dim.color = Color8(16, 12, 22)
-	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_dim = CampusBg.make(CampusBg.DESK)             # 请假条摊在木桌上看（原来是前作的深紫）
 	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_dim.gui_input.connect(_click_close)
 	_root.add_child(_dim)

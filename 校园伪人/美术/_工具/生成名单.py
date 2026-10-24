@@ -161,6 +161,10 @@ FRIENDS = {
                     answer="%s的，罗马特。走廊那期黑板报，是我画的。"),
 }
 GODDESS = "student_048"
+# 双胞胎（作者 2026-10-23「双胞胎要」）：从普通同学复制出一张学生卡，同一张照片、名字不同、同班，座号挨着（学号跟着挨着），
+# 两张卡上互相写着是双胞胎（备注页），不进名单锁。游戏里偶尔两个人同一晚都来（Shared/school.gd 的 plan_twins）。
+# 原来那位 id -> 新的那位：id、名字、「我是对方的什么」、「对方是我的什么」。
+TWINS = {"student_060": dict(id="student_060b", name="黄欣悦", me="妹妹", other="姐姐")}
 JIU = "jiulingba"   # 久玲芭：原型是作者朋友 908（女生，久玲芭 = 九零八），Codex 单独画（游戏少女风）；高三(9)班 8 号，学生卡 No.0908（作者 2026-10-23）
 # 新同学预留的姓（作者 2026-10-23：老同学名字一个不改，缺的常见姓直接给新同学）：
 # 公安部 2020 年前 100 大姓里还没有学生用的（53 个），作者定只画 30 个新同学：取排名最靠前的 28 个，再加作者点名的樊、葛，
@@ -223,6 +227,42 @@ def looks_of(p):
     else:
         out["身子"] = "黑的。黑色显瘦。"
     return out
+
+
+def add_twins(memes, roster):
+    """TWINS：复制学生卡和来访资料。座号取同班里原来那位后面第一个空着的号；名字和全校不重。原来那位还没进名单就跳过。"""
+    by_id = {m["id"]: m for m in memes}
+    names = {m["name"] for m in memes}
+    for src, t in TWINS.items():
+        if src not in by_id or t["id"] in by_id or t["name"] in names:
+            continue
+        a = by_id[src]
+        cls_text = a["fields"][3]
+        used = set()
+        for m in memes:
+            if m.get("people") == "学生" and m["fields"][3] == cls_text and "·" in m["file"][1]:
+                used.add(int(m["file"][1].split("·")[1].replace("号", "").strip()))
+        board, seat = a["file"][1].split("·")
+        seat = int(seat.replace("号", "").strip())
+        new_seat = next(n for n in range(seat + 1, 100) if n not in used)
+        b = json.loads(json.dumps(a))
+        b.update(id=t["id"], name=t["name"], no="%s%02d" % (a["no"][:2], new_seat), friends=[], relations={})
+        b["fields"][0] = t["name"]
+        b["file"][1] = "%s· %d 号" % (board, new_seat)
+        b["note"] = [a["note"][0], "双胞胎%s：%s" % (t["other"], a["name"])]
+        b["twin"] = src
+        b["twin_word"] = t["other"]
+        a["note"] = a["note"] + ["双胞胎%s：%s" % (t["me"], t["name"])]
+        a["twin"] = t["id"]
+        a["twin_word"] = t["me"]
+        memes.append(b)
+        names.add(t["name"])
+        ra = next(r for r in roster if r["meme"] == src)
+        rb = json.loads(json.dumps(ra))
+        rb.update(meme=t["id"], label=t["name"])
+        rb["form"]["name"] = t["name"]
+        rb["answers"] = {q: v.replace(a["name"], t["name"]) for q, v in rb["answers"].items()}
+        roster.append(rb)
 
 
 def main():
@@ -359,6 +399,16 @@ def main():
         info[JIU].update(grade="高三", cls=9, date=GRADES["高三"], teacher=TEACHERS[8], seat=8)
         if JIU in desk:
             info[desk[JIU]].update(cls=9, teacher=TEACHERS[8])
+    # 同班座号撞了（同桌搬班时带着原来的座号，学号就重了）：后面那位换到下一个空着的座号，学号跟着变。久玲芭的 8 号先占着。
+    taken = {}
+    for i in sorted(info, key=lambda i: i != JIU):
+        d = info[i]
+        if "cls" not in d:
+            continue
+        seats = taken.setdefault((d["grade"], d["cls"]), set())
+        while d["seat"] in seats:
+            d["seat"] = d["seat"] % 50 + 1
+        seats.add(d["seat"])
 
 
     memes, roster = [], []
@@ -538,6 +588,7 @@ def main():
             m.setdefault("relations", {})[gid] = "同桌"
             m["note"] = ["本游戏开发者。", "立绘和大部分代码", "都让 AI 做了，", "回来重新上学。"]
 
+    add_twins(memes, roster)
     json.dump({p["id"]: dict(info[p["id"]], desk=desk.get(p["id"], "")) for p in people},
               open(LOCK, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     _pinyin_key(*[m["name"] for m in memes + old_memes])                   # 先一次转完，免得一个名字调一次 osascript

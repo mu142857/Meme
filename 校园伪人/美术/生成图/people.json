@@ -1473,5 +1473,91 @@
     "rain": "撑伞",
     "normal_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/luomate.png",
     "rain_file": "/Users/jiamulin/Desktop/程序programs/小游戏/meme/校园伪人/美术/生成图/luomate_rain.png"
+  },
+  {
+    "id": "student_081",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色齐耳短发",
+    "uniform": "蓝白",
+    "extras": [
+      "学生卡挂绳"
+    ],
+    "rain": "拉起外套帽子"
+  },
+  {
+    "id": "student_082",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色高马尾",
+    "uniform": "蓝白",
+    "extras": [
+      "羽毛球拍"
+    ],
+    "rain": "透明雨衣"
+  },
+  {
+    "id": "student_083",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色单麻花辫",
+    "uniform": "红白",
+    "extras": [
+      "练习册"
+    ],
+    "rain": "透明雨衣"
+  },
+  {
+    "id": "student_084",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色寸头",
+    "uniform": "蓝白",
+    "extras": [
+      "创可贴"
+    ],
+    "rain": "拉起外套帽子"
+  },
+  {
+    "id": "student_085",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色低双马尾",
+    "uniform": "蓝白",
+    "extras": [
+      "书包肩带"
+    ],
+    "rain": "透明雨衣"
+  },
+  {
+    "id": "student_086",
+    "type": "学生",
+    "gender": "女",
+    "hair": "深棕色波波头",
+    "uniform": "红白",
+    "extras": [
+      "发夹"
+    ],
+    "rain": "透明雨衣"
+  },
+  {
+    "id": "student_087",
+    "type": "学生",
+    "gender": "男",
+    "hair": "黑色板寸",
+    "uniform": "蓝白",
+    "extras": [
+      "眼镜"
+    ],
+    "rain": "拉起外套帽子"
+  },
+  {
+    "id": "student_088",
+    "type": "学生",
+    "gender": "女",
+    "hair": "黑色齐肩直发",
+    "uniform": "蓝白",
+    "extras": [],
+    "rain": "撑伞"
   }
 ]

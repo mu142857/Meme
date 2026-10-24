@@ -4094,14 +4094,14 @@
  },
  {
   "meme": "student_030",
-  "label": "王若汐",
+  "label": "钟若汐",
   "idle": "res://Art/memes/people/student_030.png",
   "talk": [
    "res://Art/memes/people/student_030.png"
   ],
   "voice": "",
   "answers": {
-   "叫什么名字？哪个班的？": "高二(4)班的，王若汐。",
+   "叫什么名字？哪个班的？": "高二(4)班的，钟若汐。",
    "哪年哪月来这个学校的？": "2025 年 9 月入学的。",
    "从哪来的？": "家里，我走读。",
    "班主任是谁？": "刘老师。",
@@ -4115,7 +4115,7 @@
   },
   "tic": "",
   "form": {
-   "name": "王若汐",
+   "name": "钟若汐",
    "date": "2025.09",
    "kind": "人类",
    "from": "走读",
@@ -4380,14 +4380,14 @@
  },
  {
   "meme": "student_032",
-  "label": "王欣然",
+  "label": "姜欣然",
   "idle": "res://Art/memes/people/student_032.png",
   "talk": [
    "res://Art/memes/people/student_032.png"
   ],
   "voice": "",
   "answers": {
-   "叫什么名字？哪个班的？": "高三(5)班的，王欣然。",
+   "叫什么名字？哪个班的？": "高三(5)班的，姜欣然。",
    "哪年哪月来这个学校的？": "2024 年 9 月入学的。",
    "从哪来的？": "宿舍。",
    "班主任是谁？": "陈老师。",
@@ -4401,7 +4401,7 @@
   },
   "tic": "",
   "form": {
-   "name": "王欣然",
+   "name": "姜欣然",
    "date": "2024.09",
    "kind": "人类",
    "from": "住校",
@@ -6781,14 +6781,14 @@
  },
  {
   "meme": "student_049",
-  "label": "李俊杰",
+  "label": "范俊杰",
   "idle": "res://Art/memes/people/student_049.png",
   "talk": [
    "res://Art/memes/people/student_049.png"
   ],
   "voice": "",
   "answers": {
-   "叫什么名字？哪个班的？": "高三(1)班的，李俊杰。",
+   "叫什么名字？哪个班的？": "高三(1)班的，范俊杰。",
    "哪年哪月来这个学校的？": "2024 年 9 月入学的。",
    "从哪来的？": "宿舍。",
    "班主任是谁？": "王老师。",
@@ -6802,7 +6802,7 @@
   },
   "tic": "",
   "form": {
-   "name": "李俊杰",
+   "name": "范俊杰",
    "date": "2024.09",
    "kind": "人类",
    "from": "住校",
@@ -7764,14 +7764,14 @@
  },
  {
   "meme": "student_056",
-  "label": "李晓彤",
+  "label": "汪晓彤",
   "idle": "res://Art/memes/people/student_056.png",
   "talk": [
    "res://Art/memes/people/student_056.png"
   ],
   "voice": "",
   "answers": {
-   "叫什么名字？哪个班的？": "高一(6)班的，李晓彤。",
+   "叫什么名字？哪个班的？": "高一(6)班的，汪晓彤。",
    "哪年哪月来这个学校的？": "2026 年 9 月入学的。",
    "从哪来的？": "宿舍。",
    "班主任是谁？": "周老师。",
@@ -7785,7 +7785,7 @@
   },
   "tic": "",
   "form": {
-   "name": "李晓彤",
+   "name": "汪晓彤",
    "date": "2026.09",
    "kind": "人类",
    "from": "住校",
@@ -10364,14 +10364,14 @@
  },
  {
   "meme": "student_061",
-  "label": "李天昊",
+  "label": "廖天昊",
   "idle": "res://Art/memes/people/student_061.png",
   "talk": [
    "res://Art/memes/people/student_061.png"
   ],
   "voice": "",
   "answers": {
-   "叫什么名字？哪个班的？": "高三(6)班的，李天昊。",
+   "叫什么名字？哪个班的？": "高三(6)班的，廖天昊。",
    "哪年哪月来这个学校的？": "2024 年 9 月入学的。",
    "从哪来的？": "家里，我走读。",
    "班主任是谁？": "周老师。",
@@ -10385,7 +10385,7 @@
   },
   "tic": "",
   "form": {
-   "name": "李天昊",
+   "name": "廖天昊",
    "date": "2024.09",
    "kind": "人类",
    "from": "走读",
@@ -10911,14 +10911,14 @@
  },
  {
   "meme": "student_065",
-  "label": "王昊",
+  "label": "崔昊",
   "idle": "res://Art/memes/people/student_065.png",
   "talk": [
    "res://Art/memes/people/student_065.png"
   ],
   "voice": "",
   "answers": {
-   "叫什么名字？哪个班的？": "高一(8)班的，王昊。",
+   "叫什么名字？哪个班的？": "高一(8)班的，崔昊。",
    "哪年哪月来这个学校的？": "2026 年 9 月入学的。",
    "从哪来的？": "家里，我走读。",
    "班主任是谁？": "胡老师。",
@@ -10932,7 +10932,7 @@
   },
   "tic": "",
   "form": {
-   "name": "王昊",
+   "name": "崔昊",
    "date": "2026.09",
    "kind": "人类",
    "from": "走读",
@@ -11606,14 +11606,14 @@
  },
  {
   "meme": "student_071",
-  "label": "张一鸣",
+  "label": "金一鸣",
   "idle": "res://Art/memes/people/student_071.png",
   "talk": [
    "res://Art/memes/people/student_071.png"
   ],
   "voice": "",
   "answers": {
-   "叫什么名字？哪个班的？": "高二(8)班的，张一鸣。",
+   "叫什么名字？哪个班的？": "高二(8)班的，金一鸣。",
    "哪年哪月来这个学校的？": "2025 年 9 月入学的。",
    "从哪来的？": "宿舍。",
    "班主任是谁？": "胡老师。",
@@ -11627,7 +11627,7 @@
   },
   "tic": "",
   "form": {
-   "name": "张一鸣",
+   "name": "金一鸣",
    "date": "2025.09",
    "kind": "人类",
    "from": "住校",
@@ -11755,14 +11755,14 @@
  },
  {
   "meme": "student_072",
-  "label": "刘婷",
+  "label": "夏婷",
   "idle": "res://Art/memes/people/student_072.png",
   "talk": [
    "res://Art/memes/people/student_072.png"
   ],
   "voice": "",
   "answers": {
-   "叫什么名字？哪个班的？": "高一(2)班的，刘婷。",
+   "叫什么名字？哪个班的？": "高一(2)班的，夏婷。",
    "哪年哪月来这个学校的？": "2026 年 9 月入学的。",
    "从哪来的？": "家里，我走读。",
    "班主任是谁？": "李老师。",
@@ -11776,7 +11776,7 @@
   },
   "tic": "",
   "form": {
-   "name": "刘婷",
+   "name": "夏婷",
    "date": "2026.09",
    "kind": "人类",
    "from": "走读",
@@ -12063,14 +12063,14 @@
  },
  {
   "meme": "student_075",
-  "label": "刘浩辰",
+  "label": "付浩辰",
   "idle": "res://Art/memes/people/student_075.png",
   "talk": [
    "res://Art/memes/people/student_075.png"
   ],
   "voice": "",
   "answers": {
-   "叫什么名字？哪个班的？": "高二(7)班的，刘浩辰。",
+   "叫什么名字？哪个班的？": "高二(7)班的，付浩辰。",
    "哪年哪月来这个学校的？": "2025 年 9 月入学的。",
    "从哪来的？": "家里，我走读。",
    "班主任是谁？": "孙老师。",
@@ -12084,7 +12084,7 @@
   },
   "tic": "",
   "form": {
-   "name": "刘浩辰",
+   "name": "付浩辰",
    "date": "2025.09",
    "kind": "人类",
    "from": "走读",
@@ -12212,14 +12212,14 @@
  },
  {
   "meme": "student_076",
-  "label": "张婉清",
+  "label": "韦婉清",
   "idle": "res://Art/memes/people/student_076.png",
   "talk": [
    "res://Art/memes/people/student_076.png"
   ],
   "voice": "",
   "answers": {
-   "叫什么名字？哪个班的？": "高三(1)班的，张婉清。",
+   "叫什么名字？哪个班的？": "高三(1)班的，韦婉清。",
    "哪年哪月来这个学校的？": "2024 年 9 月入学的。",
    "从哪来的？": "家里，我走读。",
    "班主任是谁？": "王老师。",
@@ -12232,7 +12232,7 @@
   },
   "tic": "",
   "form": {
-   "name": "张婉清",
+   "name": "韦婉清",
    "date": "2024.09",
    "kind": "人类",
    "from": "走读",
@@ -12336,14 +12336,14 @@
  },
  {
   "meme": "student_077",
-  "label": "王伟",
+  "label": "谭伟",
   "idle": "res://Art/memes/people/student_077.png",
   "talk": [
    "res://Art/memes/people/student_077.png"
   ],
   "voice": "",
   "answers": {
-   "叫什么名字？哪个班的？": "高一(8)班的，王伟。",
+   "叫什么名字？哪个班的？": "高一(8)班的，谭伟。",
    "哪年哪月来这个学校的？": "2026 年 9 月入学的。",
    "从哪来的？": "家里，我走读。",
    "班主任是谁？": "胡老师。",
@@ -12357,7 +12357,7 @@
   },
   "tic": "",
   "form": {
-   "name": "王伟",
+   "name": "谭伟",
    "date": "2026.09",
    "kind": "人类",
    "from": "走读",
@@ -12485,14 +12485,14 @@
  },
  {
   "meme": "student_078",
-  "label": "王婉清",
+  "label": "陆婉清",
   "idle": "res://Art/memes/people/student_078.png",
   "talk": [
    "res://Art/memes/people/student_078.png"
   ],
   "voice": "",
   "answers": {
-   "叫什么名字？哪个班的？": "高二(4)班的，王婉清。",
+   "叫什么名字？哪个班的？": "高二(4)班的，陆婉清。",
    "哪年哪月来这个学校的？": "2025 年 9 月入学的。",
    "从哪来的？": "宿舍。",
    "班主任是谁？": "刘老师。",
@@ -12506,7 +12506,7 @@
   },
   "tic": "",
   "form": {
-   "name": "王婉清",
+   "name": "陆婉清",
    "date": "2025.09",
    "kind": "人类",
    "from": "住校",
@@ -12695,14 +12695,14 @@
  },
  {
   "meme": "student_080",
-  "label": "李可馨",
+  "label": "石可馨",
   "idle": "res://Art/memes/people/student_080.png",
   "talk": [
    "res://Art/memes/people/student_080.png"
   ],
   "voice": "",
   "answers": {
-   "叫什么名字？哪个班的？": "高三(1)班的，李可馨。",
+   "叫什么名字？哪个班的？": "高三(1)班的，石可馨。",
    "哪年哪月来这个学校的？": "2024 年 9 月入学的。",
    "从哪来的？": "宿舍。",
    "班主任是谁？": "王老师。",
@@ -12716,7 +12716,7 @@
   },
   "tic": "",
   "form": {
-   "name": "李可馨",
+   "name": "石可馨",
    "date": "2024.09",
    "kind": "人类",
    "from": "住校",
@@ -12838,6 +12838,1313 @@
     "map": {
      "res://Art/memes/people/student_080.png": "res://Art/memes/people/student_080_uni.png",
      "res://Art/memes/people/student_080_rain.png": "res://Art/memes/people/student_080_rain_uni.png"
+    }
+   }
+  ]
+ },
+ {
+  "meme": "jiulingba",
+  "label": "久玲芭",
+  "idle": "res://Art/memes/people/jiulingba.png",
+  "talk": [
+   "res://Art/memes/people/jiulingba.png"
+  ],
+  "voice": "",
+  "answers": {
+   "叫什么名字？哪个班的？": "高三(9)班的，久玲芭。网上都叫我 1-908，全服第一那个。",
+   "哪年哪月来这个学校的？": "2024 年 9 月入学的。",
+   "从哪来的？": "宿舍。",
+   "班主任是谁？": "郑老师。",
+   "这么晚来学校干什么？": "晚自习落了东西在教室。"
+  },
+  "looks": {
+   "眼睛": "黑的，就是有点没睡醒。",
+   "头上": "黑色长直发公主切。",
+   "戴着": "掌机、手柄挂件、像素爱心发卡。",
+   "身子": "蓝白校服，学校发的。"
+  },
+  "tic": "",
+  "form": {
+   "name": "久玲芭",
+   "date": "2024.09",
+   "kind": "人类",
+   "from": "住校",
+   "unit": "A",
+   "cls": "高三(9)班",
+   "sign": "郑老师",
+   "note": [
+    "进校事由：",
+    "晚自习落了东西在教室。"
+   ]
+  },
+  "points": {
+   "res://Art/memes/people/jiulingba.png": {
+    "eyes": [
+     [
+      0.442,
+      0.386,
+      0.02
+     ],
+     [
+      0.555,
+      0.377,
+      0.02
+     ]
+    ],
+    "mouth": [
+     0.506,
+     0.434,
+     0.027,
+     0.012
+    ]
+   },
+   "res://Art/memes/people/jiulingba_rain.png": {
+    "eyes": [
+     [
+      0.44,
+      0.387,
+      0.02
+     ],
+     [
+      0.554,
+      0.378,
+      0.02
+     ]
+    ],
+    "mouth": [
+     0.505,
+     0.435,
+     0.027,
+     0.012
+    ]
+   },
+   "res://Art/memes/people/jiulingba_uni.png": {
+    "eyes": [
+     [
+      0.442,
+      0.386,
+      0.02
+     ],
+     [
+      0.555,
+      0.377,
+      0.02
+     ]
+    ],
+    "mouth": [
+     0.506,
+     0.434,
+     0.027,
+     0.012
+    ]
+   },
+   "res://Art/memes/people/jiulingba_rain_uni.png": {
+    "eyes": [
+     [
+      0.44,
+      0.387,
+      0.02
+     ],
+     [
+      0.554,
+      0.378,
+      0.02
+     ]
+    ],
+    "mouth": [
+     0.505,
+     0.435,
+     0.027,
+     0.012
+    ]
+   }
+  },
+  "voice_tells": false,
+  "stands": false,
+  "own_art": true,
+  "asym": true,
+  "rain_gear": "撑伞",
+  "people": "学生",
+  "rain_art": "res://Art/memes/people/jiulingba_rain.png",
+  "swaps": [
+   {
+    "id": "uniform",
+    "name": "穿了别的年级的校服（红白）",
+    "obvious": false,
+    "slot": "身子",
+    "map": {
+     "res://Art/memes/people/jiulingba.png": "res://Art/memes/people/jiulingba_uni.png",
+     "res://Art/memes/people/jiulingba_rain.png": "res://Art/memes/people/jiulingba_rain_uni.png"
+    }
+   }
+  ]
+ },
+ {
+  "meme": "zhangwei",
+  "label": "张伟",
+  "idle": "res://Art/memes/people/zhangwei.png",
+  "talk": [
+   "res://Art/memes/people/zhangwei.png"
+  ],
+  "voice": "",
+  "answers": {
+   "叫什么名字？哪个班的？": "高三(9)班的，张伟。",
+   "哪年哪月来这个学校的？": "2024 年 9 月入学的。",
+   "从哪来的？": "宿舍。",
+   "班主任是谁？": "郑老师。",
+   "这么晚来学校干什么？": "晚自习落了东西在教室。"
+  },
+  "looks": {
+   "眼睛": "戴眼镜，近视四百多度。",
+   "头上": "黑色寸头。",
+   "戴着": "黑框眼镜、两撮小胡子。",
+   "身子": "蓝白校服，学校发的。"
+  },
+  "tic": "",
+  "form": {
+   "name": "张伟",
+   "date": "2024.09",
+   "kind": "人类",
+   "from": "住校",
+   "unit": "A",
+   "cls": "高三(9)班",
+   "sign": "郑老师",
+   "note": [
+    "进校事由：",
+    "晚自习落了东西在教室。"
+   ]
+  },
+  "points": {
+   "res://Art/memes/people/zhangwei.png": {
+    "eyes": [
+     [
+      0.408,
+      0.354,
+      0.031
+     ],
+     [
+      0.591,
+      0.354,
+      0.031
+     ]
+    ],
+    "mouth": [
+     0.508,
+     0.469,
+     0.092,
+     0.013
+    ]
+   },
+   "res://Art/memes/people/zhangwei_rain.png": {
+    "eyes": [
+     [
+      0.41,
+      0.333,
+      0.031
+     ],
+     [
+      0.594,
+      0.333,
+      0.031
+     ]
+    ],
+    "mouth": [
+     0.51,
+     0.448,
+     0.092,
+     0.013
+    ]
+   },
+   "res://Art/memes/people/zhangwei_uni.png": {
+    "eyes": [
+     [
+      0.408,
+      0.354,
+      0.031
+     ],
+     [
+      0.591,
+      0.354,
+      0.031
+     ]
+    ],
+    "mouth": [
+     0.508,
+     0.469,
+     0.092,
+     0.013
+    ]
+   },
+   "res://Art/memes/people/zhangwei_rain_uni.png": {
+    "eyes": [
+     [
+      0.41,
+      0.333,
+      0.031
+     ],
+     [
+      0.594,
+      0.333,
+      0.031
+     ]
+    ],
+    "mouth": [
+     0.51,
+     0.448,
+     0.092,
+     0.013
+    ]
+   }
+  },
+  "voice_tells": false,
+  "stands": false,
+  "own_art": true,
+  "asym": true,
+  "rain_gear": "撑伞",
+  "people": "学生",
+  "rain_art": "res://Art/memes/people/zhangwei_rain.png",
+  "swaps": [
+   {
+    "id": "uniform",
+    "name": "穿了别的年级的校服（红白）",
+    "obvious": false,
+    "slot": "身子",
+    "map": {
+     "res://Art/memes/people/zhangwei.png": "res://Art/memes/people/zhangwei_uni.png",
+     "res://Art/memes/people/zhangwei_rain.png": "res://Art/memes/people/zhangwei_rain_uni.png"
+    }
+   }
+  ]
+ },
+ {
+  "meme": "biantongtong",
+  "label": "卞彤彤",
+  "idle": "res://Art/memes/people/biantongtong.png",
+  "talk": [
+   "res://Art/memes/people/biantongtong.png"
+  ],
+  "voice": "",
+  "answers": {
+   "叫什么名字？哪个班的？": "高二(8)班的，卞彤彤。网上都叫我本2兔。Bonjour～",
+   "哪年哪月来这个学校的？": "2025 年 9 月入学的。",
+   "从哪来的？": "宿舍。",
+   "班主任是谁？": "胡老师。",
+   "这么晚来学校干什么？": "宿舍门禁前回来。"
+  },
+  "looks": {
+   "眼睛": "黑的，就是有点没睡醒。",
+   "头上": "黑色蓬松短卷发。",
+   "戴着": "比耶、兔子发卡。",
+   "身子": "红白校服，学校发的。"
+  },
+  "tic": "",
+  "form": {
+   "name": "卞彤彤",
+   "date": "2025.09",
+   "kind": "人类",
+   "from": "住校",
+   "unit": "A",
+   "cls": "高二(8)班",
+   "sign": "胡老师",
+   "note": [
+    "进校事由：",
+    "宿舍门禁前回来。"
+   ]
+  },
+  "points": {
+   "res://Art/memes/people/biantongtong.png": {
+    "eyes": [
+     [
+      0.484,
+      0.358,
+      0.02
+     ],
+     [
+      0.588,
+      0.34,
+      0.02
+     ]
+    ],
+    "mouth": [
+     0.549,
+     0.417,
+     0.039,
+     0.01
+    ]
+   },
+   "res://Art/memes/people/biantongtong_rain.png": {
+    "eyes": [
+     [
+      0.369,
+      0.487,
+      0.02
+     ],
+     [
+      0.449,
+      0.467,
+      0.02
+     ]
+    ],
+    "mouth": [
+     0.424,
+     0.527,
+     0.039,
+     0.008
+    ]
+   },
+   "res://Art/memes/people/biantongtong_uni.png": {
+    "eyes": [
+     [
+      0.484,
+      0.358,
+      0.02
+     ],
+     [
+      0.588,
+      0.34,
+      0.02
+     ]
+    ],
+    "mouth": [
+     0.549,
+     0.417,
+     0.039,
+     0.01
+    ]
+   },
+   "res://Art/memes/people/biantongtong_rain_uni.png": {
+    "eyes": [
+     [
+      0.369,
+      0.487,
+      0.02
+     ],
+     [
+      0.449,
+      0.467,
+      0.02
+     ]
+    ],
+    "mouth": [
+     0.424,
+     0.527,
+     0.039,
+     0.008
+    ]
+   }
+  },
+  "voice_tells": false,
+  "stands": false,
+  "own_art": true,
+  "asym": true,
+  "rain_gear": "撑伞",
+  "people": "学生",
+  "rain_art": "res://Art/memes/people/biantongtong_rain.png",
+  "swaps": [
+   {
+    "id": "uniform",
+    "name": "穿了别的年级的校服（蓝白）",
+    "obvious": false,
+    "slot": "身子",
+    "map": {
+     "res://Art/memes/people/biantongtong.png": "res://Art/memes/people/biantongtong_uni.png",
+     "res://Art/memes/people/biantongtong_rain.png": "res://Art/memes/people/biantongtong_rain_uni.png"
+    }
+   }
+  ]
+ },
+ {
+  "meme": "luomate",
+  "label": "罗马特",
+  "idle": "res://Art/memes/people/luomate.png",
+  "talk": [
+   "res://Art/memes/people/luomate.png"
+  ],
+  "voice": "",
+  "answers": {
+   "叫什么名字？哪个班的？": "高二(8)班的，罗马特。走廊那期黑板报，是我画的。",
+   "哪年哪月来这个学校的？": "2025 年 9 月入学的。",
+   "从哪来的？": "宿舍。",
+   "班主任是谁？": "胡老师。",
+   "这么晚来学校干什么？": "晚自习落了东西在教室。"
+  },
+  "looks": {
+   "眼睛": "戴眼镜，近视四百多度。",
+   "头上": "黑色厚刘海短发。",
+   "戴着": "黑框方眼镜、比耶。",
+   "身子": "红白校服，学校发的。"
+  },
+  "tic": "",
+  "form": {
+   "name": "罗马特",
+   "date": "2025.09",
+   "kind": "人类",
+   "from": "住校",
+   "unit": "A",
+   "cls": "高二(8)班",
+   "sign": "胡老师",
+   "note": [
+    "进校事由：",
+    "晚自习落了东西在教室。"
+   ]
+  },
+  "points": {
+   "res://Art/memes/people/luomate.png": {
+    "eyes": [
+     [
+      0.455,
+      0.384,
+      0.02
+     ],
+     [
+      0.582,
+      0.38,
+      0.02
+     ]
+    ],
+    "mouth": [
+     0.521,
+     0.477,
+     0.039,
+     0.008
+    ]
+   },
+   "res://Art/memes/people/luomate_rain.png": {
+    "eyes": [
+     [
+      0.455,
+      0.384,
+      0.02
+     ],
+     [
+      0.582,
+      0.38,
+      0.02
+     ]
+    ],
+    "mouth": [
+     0.521,
+     0.477,
+     0.039,
+     0.008
+    ]
+   },
+   "res://Art/memes/people/luomate_uni.png": {
+    "eyes": [
+     [
+      0.455,
+      0.384,
+      0.02
+     ],
+     [
+      0.582,
+      0.38,
+      0.02
+     ]
+    ],
+    "mouth": [
+     0.521,
+     0.477,
+     0.039,
+     0.008
+    ]
+   },
+   "res://Art/memes/people/luomate_rain_uni.png": {
+    "eyes": [
+     [
+      0.455,
+      0.384,
+      0.02
+     ],
+     [
+      0.582,
+      0.38,
+      0.02
+     ]
+    ],
+    "mouth": [
+     0.521,
+     0.477,
+     0.039,
+     0.008
+    ]
+   }
+  },
+  "voice_tells": false,
+  "stands": false,
+  "own_art": true,
+  "asym": true,
+  "rain_gear": "撑伞",
+  "people": "学生",
+  "rain_art": "res://Art/memes/people/luomate_rain.png",
+  "swaps": [
+   {
+    "id": "uniform",
+    "name": "穿了别的年级的校服（蓝白）",
+    "obvious": false,
+    "slot": "身子",
+    "map": {
+     "res://Art/memes/people/luomate.png": "res://Art/memes/people/luomate_uni.png",
+     "res://Art/memes/people/luomate_rain.png": "res://Art/memes/people/luomate_rain_uni.png"
+    }
+   }
+  ]
+ },
+ {
+  "meme": "student_081",
+  "label": "罗子涵",
+  "idle": "res://Art/memes/people/student_081.png",
+  "talk": [
+   "res://Art/memes/people/student_081.png"
+  ],
+  "voice": "",
+  "answers": {
+   "叫什么名字？哪个班的？": "高一(1)班的，罗子涵。",
+   "哪年哪月来这个学校的？": "2026 年 9 月入学的。",
+   "从哪来的？": "宿舍。",
+   "班主任是谁？": "王老师。",
+   "这么晚来学校干什么？": "篮球队训练完了，回宿舍。"
+  },
+  "looks": {
+   "眼睛": "黑的，就是有点没睡醒。",
+   "头上": "黑色齐耳短发。",
+   "戴着": "学生卡挂绳。",
+   "身子": "蓝白校服，学校发的。"
+  },
+  "tic": "",
+  "form": {
+   "name": "罗子涵",
+   "date": "2026.09",
+   "kind": "人类",
+   "from": "住校",
+   "unit": "A",
+   "cls": "高一(1)班",
+   "sign": "王老师",
+   "note": [
+    "进校事由：",
+    "篮球队训练完了，回宿舍。"
+   ]
+  },
+  "points": {
+   "res://Art/memes/people/student_081.png": {
+    "eyes": [
+     [
+      0.394,
+      0.364,
+      0.03
+     ],
+     [
+      0.568,
+      0.362,
+      0.03
+     ]
+    ],
+    "mouth": [
+     0.504,
+     0.465,
+     0.033,
+     0.012
+    ]
+   },
+   "res://Art/memes/people/student_081_uni.png": {
+    "eyes": [
+     [
+      0.394,
+      0.364,
+      0.03
+     ],
+     [
+      0.568,
+      0.362,
+      0.03
+     ]
+    ],
+    "mouth": [
+     0.504,
+     0.465,
+     0.033,
+     0.012
+    ]
+   }
+  },
+  "voice_tells": false,
+  "stands": false,
+  "own_art": true,
+  "asym": true,
+  "rain_gear": "拉起外套帽子",
+  "people": "学生",
+  "swaps": [
+   {
+    "id": "uniform",
+    "name": "穿了别的年级的校服（红白）",
+    "obvious": false,
+    "slot": "身子",
+    "map": {
+     "res://Art/memes/people/student_081.png": "res://Art/memes/people/student_081_uni.png"
+    }
+   }
+  ]
+ },
+ {
+  "meme": "student_082",
+  "label": "宋敏",
+  "idle": "res://Art/memes/people/student_082.png",
+  "talk": [
+   "res://Art/memes/people/student_082.png"
+  ],
+  "voice": "",
+  "answers": {
+   "叫什么名字？哪个班的？": "高三(6)班的，宋敏。",
+   "哪年哪月来这个学校的？": "2024 年 9 月入学的。",
+   "从哪来的？": "宿舍。",
+   "班主任是谁？": "周老师。",
+   "这么晚来学校干什么？": "去医务室拿药。"
+  },
+  "looks": {
+   "眼睛": "黑的，就是有点没睡醒。",
+   "头上": "黑色高马尾。",
+   "戴着": "羽毛球拍。",
+   "身子": "蓝白校服，学校发的。"
+  },
+  "tic": "",
+  "form": {
+   "name": "宋敏",
+   "date": "2024.09",
+   "kind": "人类",
+   "from": "住校",
+   "unit": "A",
+   "cls": "高三(6)班",
+   "sign": "周老师",
+   "note": [
+    "进校事由：",
+    "去医务室拿药。"
+   ]
+  },
+  "points": {
+   "res://Art/memes/people/student_082.png": {
+    "eyes": [
+     [
+      0.416,
+      0.383,
+      0.02
+     ],
+     [
+      0.584,
+      0.383,
+      0.02
+     ]
+    ],
+    "mouth": [
+     0.508,
+     0.474,
+     0.041,
+     0.008
+    ]
+   },
+   "res://Art/memes/people/student_082_uni.png": {
+    "eyes": [
+     [
+      0.416,
+      0.383,
+      0.02
+     ],
+     [
+      0.584,
+      0.383,
+      0.02
+     ]
+    ],
+    "mouth": [
+     0.508,
+     0.474,
+     0.041,
+     0.008
+    ]
+   }
+  },
+  "voice_tells": false,
+  "stands": false,
+  "own_art": true,
+  "asym": true,
+  "rain_gear": "透明雨衣",
+  "people": "学生",
+  "swaps": [
+   {
+    "id": "uniform",
+    "name": "穿了别的年级的校服（红白）",
+    "obvious": false,
+    "slot": "身子",
+    "map": {
+     "res://Art/memes/people/student_082.png": "res://Art/memes/people/student_082_uni.png"
+    }
+   }
+  ]
+ },
+ {
+  "meme": "student_083",
+  "label": "许晓彤",
+  "idle": "res://Art/memes/people/student_083.png",
+  "talk": [
+   "res://Art/memes/people/student_083.png"
+  ],
+  "voice": "",
+  "answers": {
+   "叫什么名字？哪个班的？": "高二(8)班的，许晓彤。",
+   "哪年哪月来这个学校的？": "2025 年 9 月入学的。",
+   "从哪来的？": "宿舍。",
+   "班主任是谁？": "胡老师。",
+   "这么晚来学校干什么？": "回来拿作业，明天要交。"
+  },
+  "looks": {
+   "眼睛": "黑的，就是有点没睡醒。",
+   "头上": "黑色单麻花辫。",
+   "戴着": "练习册。",
+   "身子": "红白校服，学校发的。"
+  },
+  "tic": "",
+  "form": {
+   "name": "许晓彤",
+   "date": "2025.09",
+   "kind": "人类",
+   "from": "住校",
+   "unit": "A",
+   "cls": "高二(8)班",
+   "sign": "胡老师",
+   "note": [
+    "进校事由：",
+    "回来拿作业，明天要交。"
+   ]
+  },
+  "points": {
+   "res://Art/memes/people/student_083.png": {
+    "eyes": [
+     [
+      0.399,
+      0.375,
+      0.03
+     ],
+     [
+      0.567,
+      0.365,
+      0.03
+     ]
+    ],
+    "mouth": [
+     0.497,
+     0.463,
+     0.027,
+     0.012
+    ]
+   },
+   "res://Art/memes/people/student_083_uni.png": {
+    "eyes": [
+     [
+      0.399,
+      0.375,
+      0.03
+     ],
+     [
+      0.567,
+      0.365,
+      0.03
+     ]
+    ],
+    "mouth": [
+     0.497,
+     0.463,
+     0.027,
+     0.012
+    ]
+   }
+  },
+  "voice_tells": false,
+  "stands": false,
+  "own_art": true,
+  "asym": true,
+  "rain_gear": "透明雨衣",
+  "people": "学生",
+  "swaps": [
+   {
+    "id": "uniform",
+    "name": "穿了别的年级的校服（蓝白）",
+    "obvious": false,
+    "slot": "身子",
+    "map": {
+     "res://Art/memes/people/student_083.png": "res://Art/memes/people/student_083_uni.png"
+    }
+   }
+  ]
+ },
+ {
+  "meme": "student_084",
+  "label": "肖天昊",
+  "idle": "res://Art/memes/people/student_084.png",
+  "talk": [
+   "res://Art/memes/people/student_084.png"
+  ],
+  "voice": "",
+  "answers": {
+   "叫什么名字？哪个班的？": "高三(7)班的，肖天昊。",
+   "哪年哪月来这个学校的？": "2024 年 9 月入学的。",
+   "从哪来的？": "宿舍。",
+   "班主任是谁？": "孙老师。",
+   "这么晚来学校干什么？": "班主任让我回来一趟。"
+  },
+  "looks": {
+   "眼睛": "黑的，就是有点没睡醒。",
+   "头上": "黑色寸头。",
+   "戴着": "创可贴。",
+   "身子": "蓝白校服，学校发的。"
+  },
+  "tic": "",
+  "form": {
+   "name": "肖天昊",
+   "date": "2024.09",
+   "kind": "人类",
+   "from": "住校",
+   "unit": "A",
+   "cls": "高三(7)班",
+   "sign": "孙老师",
+   "note": [
+    "进校事由：",
+    "班主任让我回来一趟。"
+   ]
+  },
+  "points": {
+   "res://Art/memes/people/student_084.png": {
+    "eyes": [
+     [
+      0.404,
+      0.387,
+      0.02
+     ],
+     [
+      0.58,
+      0.367,
+      0.02
+     ]
+    ],
+    "mouth": [
+     0.547,
+     0.452,
+     0.059,
+     0.01
+    ]
+   },
+   "res://Art/memes/people/student_084_uni.png": {
+    "eyes": [
+     [
+      0.404,
+      0.387,
+      0.02
+     ],
+     [
+      0.58,
+      0.367,
+      0.02
+     ]
+    ],
+    "mouth": [
+     0.547,
+     0.452,
+     0.059,
+     0.01
+    ]
+   }
+  },
+  "voice_tells": false,
+  "stands": false,
+  "own_art": true,
+  "asym": true,
+  "rain_gear": "拉起外套帽子",
+  "people": "学生",
+  "swaps": [
+   {
+    "id": "uniform",
+    "name": "穿了别的年级的校服（红白）",
+    "obvious": false,
+    "slot": "身子",
+    "map": {
+     "res://Art/memes/people/student_084.png": "res://Art/memes/people/student_084_uni.png"
+    }
+   }
+  ]
+ },
+ {
+  "meme": "student_085",
+  "label": "田丹",
+  "idle": "res://Art/memes/people/student_085.png",
+  "talk": [
+   "res://Art/memes/people/student_085.png"
+  ],
+  "voice": "",
+  "answers": {
+   "叫什么名字？哪个班的？": "高三(7)班的，田丹。",
+   "哪年哪月来这个学校的？": "2024 年 9 月入学的。",
+   "从哪来的？": "家里，我走读。",
+   "班主任是谁？": "孙老师。",
+   "这么晚来学校干什么？": "篮球队训练完了，回宿舍。"
+  },
+  "looks": {
+   "眼睛": "黑的，就是有点没睡醒。",
+   "头上": "黑色低双马尾。",
+   "戴着": "书包肩带。",
+   "身子": "蓝白校服，学校发的。"
+  },
+  "tic": "",
+  "form": {
+   "name": "田丹",
+   "date": "2024.09",
+   "kind": "人类",
+   "from": "走读",
+   "unit": "A",
+   "cls": "高三(7)班",
+   "sign": "孙老师",
+   "note": [
+    "进校事由：",
+    "篮球队训练完了，回宿舍。"
+   ]
+  },
+  "points": {
+   "res://Art/memes/people/student_085.png": {
+    "eyes": [
+     [
+      0.406,
+      0.38,
+      0.02
+     ],
+     [
+      0.604,
+      0.374,
+      0.02
+     ]
+    ],
+    "mouth": [
+     0.527,
+     0.461,
+     0.061,
+     0.01
+    ]
+   },
+   "res://Art/memes/people/student_085_uni.png": {
+    "eyes": [
+     [
+      0.406,
+      0.38,
+      0.02
+     ],
+     [
+      0.604,
+      0.374,
+      0.02
+     ]
+    ],
+    "mouth": [
+     0.527,
+     0.461,
+     0.061,
+     0.01
+    ]
+   }
+  },
+  "voice_tells": false,
+  "stands": false,
+  "own_art": true,
+  "asym": true,
+  "rain_gear": "透明雨衣",
+  "people": "学生",
+  "swaps": [
+   {
+    "id": "uniform",
+    "name": "穿了别的年级的校服（红白）",
+    "obvious": false,
+    "slot": "身子",
+    "map": {
+     "res://Art/memes/people/student_085.png": "res://Art/memes/people/student_085_uni.png"
+    }
+   }
+  ]
+ },
+ {
+  "meme": "student_086",
+  "label": "苏晓雨",
+  "idle": "res://Art/memes/people/student_086.png",
+  "talk": [
+   "res://Art/memes/people/student_086.png"
+  ],
+  "voice": "",
+  "answers": {
+   "叫什么名字？哪个班的？": "高二(8)班的，苏晓雨。",
+   "哪年哪月来这个学校的？": "2025 年 9 月入学的。",
+   "从哪来的？": "宿舍。",
+   "班主任是谁？": "胡老师。",
+   "这么晚来学校干什么？": "宿舍门禁前回来。"
+  },
+  "looks": {
+   "眼睛": "黑的，就是有点没睡醒。",
+   "头上": "深棕色波波头。",
+   "戴着": "发夹。",
+   "身子": "红白校服，学校发的。"
+  },
+  "tic": "",
+  "form": {
+   "name": "苏晓雨",
+   "date": "2025.09",
+   "kind": "人类",
+   "from": "住校",
+   "unit": "A",
+   "cls": "高二(8)班",
+   "sign": "胡老师",
+   "note": [
+    "进校事由：",
+    "宿舍门禁前回来。"
+   ]
+  },
+  "points": {
+   "res://Art/memes/people/student_086.png": {
+    "eyes": [
+     [
+      0.393,
+      0.383,
+      0.031
+     ],
+     [
+      0.571,
+      0.369,
+      0.031
+     ]
+    ],
+    "mouth": [
+     0.509,
+     0.468,
+     0.027,
+     0.012
+    ]
+   },
+   "res://Art/memes/people/student_086_uni.png": {
+    "eyes": [
+     [
+      0.393,
+      0.383,
+      0.031
+     ],
+     [
+      0.571,
+      0.369,
+      0.031
+     ]
+    ],
+    "mouth": [
+     0.509,
+     0.468,
+     0.027,
+     0.012
+    ]
+   }
+  },
+  "voice_tells": false,
+  "stands": false,
+  "own_art": true,
+  "asym": true,
+  "rain_gear": "透明雨衣",
+  "people": "学生",
+  "swaps": [
+   {
+    "id": "uniform",
+    "name": "穿了别的年级的校服（蓝白）",
+    "obvious": false,
+    "slot": "身子",
+    "map": {
+     "res://Art/memes/people/student_086.png": "res://Art/memes/people/student_086_uni.png"
+    }
+   }
+  ]
+ },
+ {
+  "meme": "student_087",
+  "label": "任博文",
+  "idle": "res://Art/memes/people/student_087.png",
+  "talk": [
+   "res://Art/memes/people/student_087.png"
+  ],
+  "voice": "",
+  "answers": {
+   "叫什么名字？哪个班的？": "高一(1)班的，任博文。",
+   "哪年哪月来这个学校的？": "2026 年 9 月入学的。",
+   "从哪来的？": "家里，我走读。",
+   "班主任是谁？": "王老师。",
+   "这么晚来学校干什么？": "物理竞赛加训，刚结束。"
+  },
+  "looks": {
+   "眼睛": "戴眼镜，近视四百多度。",
+   "头上": "黑色板寸。",
+   "戴着": "眼镜。",
+   "身子": "蓝白校服，学校发的。"
+  },
+  "tic": "",
+  "form": {
+   "name": "任博文",
+   "date": "2026.09",
+   "kind": "人类",
+   "from": "走读",
+   "unit": "A",
+   "cls": "高一(1)班",
+   "sign": "王老师",
+   "note": [
+    "进校事由：",
+    "物理竞赛加训，刚结束。"
+   ]
+  },
+  "points": {
+   "res://Art/memes/people/student_087.png": {
+    "eyes": [
+     [
+      0.416,
+      0.383,
+      0.02
+     ],
+     [
+      0.588,
+      0.383,
+      0.02
+     ]
+    ],
+    "mouth": [
+     0.508,
+     0.482,
+     0.045,
+     0.008
+    ]
+   },
+   "res://Art/memes/people/student_087_uni.png": {
+    "eyes": [
+     [
+      0.416,
+      0.383,
+      0.02
+     ],
+     [
+      0.588,
+      0.383,
+      0.02
+     ]
+    ],
+    "mouth": [
+     0.508,
+     0.482,
+     0.045,
+     0.008
+    ]
+   }
+  },
+  "voice_tells": false,
+  "stands": false,
+  "own_art": true,
+  "asym": true,
+  "rain_gear": "拉起外套帽子",
+  "people": "学生",
+  "swaps": [
+   {
+    "id": "uniform",
+    "name": "穿了别的年级的校服（红白）",
+    "obvious": false,
+    "slot": "身子",
+    "map": {
+     "res://Art/memes/people/student_087.png": "res://Art/memes/people/student_087_uni.png"
+    }
+   }
+  ]
+ },
+ {
+  "meme": "student_088",
+  "label": "姚欣怡",
+  "idle": "res://Art/memes/people/student_088.png",
+  "talk": [
+   "res://Art/memes/people/student_088.png"
+  ],
+  "voice": "",
+  "answers": {
+   "叫什么名字？哪个班的？": "高三(7)班的，姚欣怡。",
+   "哪年哪月来这个学校的？": "2024 年 9 月入学的。",
+   "从哪来的？": "家里，我走读。",
+   "班主任是谁？": "孙老师。",
+   "这么晚来学校干什么？": "去医务室拿药。"
+  },
+  "looks": {
+   "眼睛": "黑的，就是有点没睡醒。",
+   "头上": "黑色齐肩直发。",
+   "身子": "蓝白校服，学校发的。"
+  },
+  "tic": "",
+  "form": {
+   "name": "姚欣怡",
+   "date": "2024.09",
+   "kind": "人类",
+   "from": "走读",
+   "unit": "A",
+   "cls": "高三(7)班",
+   "sign": "孙老师",
+   "note": [
+    "进校事由：",
+    "去医务室拿药。"
+   ]
+  },
+  "points": {
+   "res://Art/memes/people/student_088.png": {
+    "eyes": [
+     [
+      0.427,
+      0.382,
+      0.029
+     ],
+     [
+      0.617,
+      0.367,
+      0.029
+     ]
+    ],
+    "mouth": [
+     0.509,
+     0.477,
+     0.041,
+     0.014
+    ]
+   },
+   "res://Art/memes/people/student_088_uni.png": {
+    "eyes": [
+     [
+      0.427,
+      0.382,
+      0.029
+     ],
+     [
+      0.617,
+      0.367,
+      0.029
+     ]
+    ],
+    "mouth": [
+     0.509,
+     0.477,
+     0.041,
+     0.014
+    ]
+   }
+  },
+  "voice_tells": false,
+  "stands": false,
+  "own_art": true,
+  "asym": true,
+  "rain_gear": "撑伞",
+  "people": "学生",
+  "swaps": [
+   {
+    "id": "uniform",
+    "name": "穿了别的年级的校服（红白）",
+    "obvious": false,
+    "slot": "身子",
+    "map": {
+     "res://Art/memes/people/student_088.png": "res://Art/memes/people/student_088_uni.png"
     }
    }
   ]
@@ -13840,5 +15147,142 @@
   "people": "特殊",
   "special": true,
   "rain_art": "res://Art/memes/people/daoli_rain.png"
+ },
+ {
+  "meme": "student_060b",
+  "label": "黄欣悦",
+  "idle": "res://Art/memes/people/student_060.png",
+  "talk": [
+   "res://Art/memes/people/student_060.png"
+  ],
+  "voice": "",
+  "answers": {
+   "叫什么名字？哪个班的？": "高一(8)班的，黄欣悦。",
+   "哪年哪月来这个学校的？": "2026 年 9 月入学的。",
+   "从哪来的？": "宿舍。",
+   "班主任是谁？": "胡老师。",
+   "这么晚来学校干什么？": "去医务室拿药。"
+  },
+  "looks": {
+   "眼睛": "黑的，就是有点没睡醒。",
+   "头上": "黑色短双马尾配厚刘海。",
+   "戴着": "黑色发圈、书包肩带。",
+   "身子": "蓝白校服，学校发的。"
+  },
+  "tic": "",
+  "form": {
+   "name": "黄欣悦",
+   "date": "2026.09",
+   "kind": "人类",
+   "from": "住校",
+   "unit": "A",
+   "cls": "高一(8)班",
+   "sign": "胡老师",
+   "note": [
+    "进校事由：",
+    "去医务室拿药。"
+   ]
+  },
+  "points": {
+   "res://Art/memes/people/student_060.png": {
+    "eyes": [
+     [
+      0.417,
+      0.393,
+      0.028
+     ],
+     [
+      0.562,
+      0.382,
+      0.028
+     ]
+    ],
+    "mouth": [
+     0.512,
+     0.466,
+     0.06,
+     0.012
+    ]
+   },
+   "res://Art/memes/people/student_060_rain.png": {
+    "eyes": [
+     [
+      0.417,
+      0.372,
+      0.028
+     ],
+     [
+      0.562,
+      0.361,
+      0.028
+     ]
+    ],
+    "mouth": [
+     0.512,
+     0.445,
+     0.06,
+     0.012
+    ]
+   },
+   "res://Art/memes/people/student_060_uni.png": {
+    "eyes": [
+     [
+      0.417,
+      0.393,
+      0.028
+     ],
+     [
+      0.562,
+      0.382,
+      0.028
+     ]
+    ],
+    "mouth": [
+     0.512,
+     0.466,
+     0.06,
+     0.012
+    ]
+   },
+   "res://Art/memes/people/student_060_rain_uni.png": {
+    "eyes": [
+     [
+      0.417,
+      0.372,
+      0.028
+     ],
+     [
+      0.562,
+      0.361,
+      0.028
+     ]
+    ],
+    "mouth": [
+     0.512,
+     0.445,
+     0.06,
+     0.012
+    ]
+   }
+  },
+  "voice_tells": false,
+  "stands": false,
+  "own_art": true,
+  "asym": true,
+  "rain_gear": "雨衣",
+  "people": "学生",
+  "rain_art": "res://Art/memes/people/student_060_rain.png",
+  "swaps": [
+   {
+    "id": "uniform",
+    "name": "穿了别的年级的校服（红白）",
+    "obvious": false,
+    "slot": "身子",
+    "map": {
+     "res://Art/memes/people/student_060.png": "res://Art/memes/people/student_060_uni.png",
+     "res://Art/memes/people/student_060_rain.png": "res://Art/memes/people/student_060_rain_uni.png"
+    }
+   }
+  ]
  }
 ]

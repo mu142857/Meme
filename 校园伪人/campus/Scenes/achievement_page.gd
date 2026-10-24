@@ -26,11 +26,7 @@ func open() -> void:
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_root)
-	var bg := ColorRect.new()
-	bg.color = Color8(16, 12, 22)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(bg)
+	_root.add_child(CampusBg.make(CampusBg.CORK))   # 光荣榜：公告栏软木板（原来是前作的深紫）
 	_label("成就", Vector2(18, 14), INK)
 	_label("已解锁 %d / %d" % [Achievements.count(), Achievements.LIST.size()], Vector2(70, 14), GOLD)
 	var st: Dictionary = Achievements.stats

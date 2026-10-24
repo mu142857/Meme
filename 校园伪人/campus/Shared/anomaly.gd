@@ -152,6 +152,9 @@ static func fits(a: Dictionary, v: Dictionary, night_no: int) -> bool:
 			"subj":                              # 有「班主任教什么科」，电话本里有班主任
 				if not v.get("answers", {}).has(School.Q_SUBJ) or not v.get("contacts", []).any(func(c: Dictionary) -> bool: return c.get("teacher", false)):
 					return false
+			"twin":                              # 双胞胎（学生卡上写着，问得出「你有兄弟姐妹吗」）
+				if not v.get("answers", {}).has(School.Q_TWIN):
+					return false
 			"event":                             # 只由事件套上（同桌结伴、班主任来电），不随机抽
 				return false
 			"sports":                            # 特殊日：运动会（别着号码布、有报名）

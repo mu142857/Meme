@@ -34,6 +34,7 @@ signal scanned(kind: String)
 signal chosen(option: String)
 signal unit_changed(unit: String)       # 监控切到了另一个单元（NightMusic 跟着换这个单元的音乐）
 signal visitor_changed(v: Dictionary)   # 走廊里换人了；空字典 = 没人了（NightMusic 的 D 区跟着换梗的幽灵）
+signal mate_clicked                     # 两人同框（同桌结伴）：点了画面另一边 / 列表里「换问另一位」（Night 切换问话对象）
 signal ask_blocked                      # 它还在说话时点了画面（问话列表不出来）：夜班贴张便利贴说一声，不然像卡死了
 
 const FONT: FontFile = preload("res://Shared/PixelFont.ttf")
@@ -64,7 +65,8 @@ const FX_DEFAULTS := {
 const FX_BUS := &"VisitorFX"
 const BUS_EFFECTS := ["echo", "reverb", "distort", "lowpass", "bandpass"]
 ## 脚步声先响多久，来访者才出现在画面里
-const STEPS_LEAD := 1.6
+const STEPS_LEAD := 0.8          # 每晚第一位：先听到脚步声，这么久以后人才出现（判完一位接下一位用 NEXT_LEAD）
+const NEXT_LEAD := 0.45          # 判完一位、下一位接着来（作者 2026-10-23：判完到下一位等太久，压到 1 秒左右）
 const LOOP_HOLD := 2.5         # 「从头识别」：类型显示几秒后重新识别
 ## 在第二页时，监控屏上的音效小这么多（人在下面，屏幕在上面）
 const PAGE2_DB := -8.0
@@ -111,6 +113,19 @@ var _dark: ColorRect           # 特殊日「停电晚自习」：整片黑，�
 var _blackout := false
 var _torch := Vector2(121, 110)
 var _bib: Bib                  # 特殊日「运动会」：胸前的号码布（_place_bib）
+## 两人同框（同桌结伴，Night 管谁是选中的）：选中的那位是 visitor，照常用 _holder/_body 那一整套（动作、问话、识别）；
+## 旁边那位是 _mate，静止站着、暗一点（_mate_body 有自己的着色器参数，五官怪异照样在它脸上）。两人各站一边、缩小一点。
+var _mate: Dictionary = {}
+var _pair_side := 0            # 选中这位站哪边：-1 左、1 右；0 = 一个人
+var _mate_holder: Node2D
+var _mate_body: Sprite2D
+var _mate_fx: ShaderMaterial
+var _mate_bib: Bib
+var _mate_base := 1.0
+const PAIR_DX := 0.25          # 两人各离画面中线多远（画面宽的比例）
+const PAIR_SCALE := 0.8
+const MATE_DARK := 0.3
+const MATE_ITEM := "换问另一位 ⇄"
 const TORCH_SHADER := """
 shader_type canvas_item;
 render_mode unshaded;
@@ -204,6 +219,8 @@ func _process(delta: float) -> void:
 	_scroll_rain(delta)
 	if _blackout:
 		_move_torch(delta)
+	if _mate_holder.visible:                         # 旁边那位：只轻轻呼吸
+		_mate_body.scale.y = _mate_base * (1.0 + 0.008 * sin(_t * 1.7))
 	if not _act.get("time_freeze", false):
 		_clock += -delta if _act.get("time_back", false) else delta
 	var c := START_SECONDS + int(floorf(maxf(_clock, -START_SECONDS)))   # 倒着走也能一直往回退（不会卡在开机那一刻）
@@ -280,15 +297,16 @@ func set_visitor(v: Dictionary, scan := true) -> void:
 		_body.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if v.get("pixel", false) else CanvasItem.TEXTURE_FILTER_LINEAR
 		_card.visible = false
 		_body.visible = not v.get("no_body", false)   # no_body：只有背景（木木只用他的头像当画面）
-		_place(_res(v.idle)))
+		_place(_res(v.idle))
+		_place_mate())
 	if scan:
 		run_scan()
 
 
-## 先听到通道里的脚步声，STEPS_LEAD 秒后它才出现（set_visitor）。可以 await。
-func arrive(v: Dictionary, scan := true) -> void:
+## 先听到通道里的脚步声，lead 秒后它才出现（set_visitor）。可以 await。
+func arrive(v: Dictionary, scan := true, lead := STEPS_LEAD) -> void:
 	_sfx(&"steps")
-	await get_tree().create_timer(STEPS_LEAD, false).timeout
+	await get_tree().create_timer(lead, false).timeout
 	set_visitor(v, scan)
 
 
@@ -306,7 +324,7 @@ var _standby := {}
 func set_standby(on: bool) -> void:
 	if on == not _standby.is_empty():
 		return
-	var parts := {"holder": _holder, "caption": _caption, "menu": _menu}
+	var parts := {"holder": _holder, "caption": _caption, "menu": _menu, "mate": _mate_holder}
 	if on:
 		for k: String in parts:
 			_standby[k] = parts[k].visible
@@ -345,24 +363,30 @@ func clear_visitor() -> void:
 	_menu.visible = false
 
 
-## 前摇（作者 2026-10-12：要留时间看场景）：下一位来之前，镜头先切到它要去的那个单元，空走廊摆 PRE_LOOK 秒
+## 前摇（作者 2026-10-12：要留时间看场景）：下一位来之前，镜头先切到它要去的那个单元，空走廊摆 look 秒
 ## （哪个单元、走廊什么样），然后才响脚步声、人才进来（arrive）。封存后停在「清除成功」卡上的，也在这里一花切走。可以 await。
-const PRE_LOOK := 2.0
+## 校园版只有校门一个机位：每晚第一位看一眼 PRE_LOOK；判完接下一位 look = 0（作者 2026-10-23：间隔太长），
+## 放行后画面已经是空校门，不再花一下（不然连着两下雪花），读数也留着「已放行」直到下一位开始识别。
+const PRE_LOOK := 1.0
 
 
-func preview_unit(v: Dictionary) -> void:
+func preview_unit(v: Dictionary, look := PRE_LOOK) -> void:
 	var u := unit_of_visitor(v)
 	var back := str(v.get("cam_backdrop_unit", ""))
+	if look <= 0.0 and not _card.visible and back == "" and u == unit:
+		return
 	burst(func() -> void:
 		_card.visible = false
 		_set_unit(u)
 		if back != "":                                   # 左上角写着对的单元，画面是别的单元的走廊：前摇里就是这样
 			_bg.texture = load("res://Art/feed/feed_corridor_%s.png" % back))
+	if look <= 0.0:
+		return
 	_page.set_readout("待机中")
-	await get_tree().create_timer(PRE_LOOK, false).timeout
+	await get_tree().create_timer(look, false).timeout
 
 
-## 封存（约 3.6 秒，可以 await）：监控屏整块红光闪几下（警报；只闪这块屏，不是整个画面），监控画面猛花一下、人没了，
+## 封存（约 1.3 秒，可以 await；作者 2026-10-23 嫌判完等太久，原来约 2.7 秒）：监控屏整块红光闪几下（警报；只闪这块屏，不是整个画面），监控画面猛花一下、人没了，
 ## 换成「无信号」（雪花 + 字闪），再花一下变「清除成功」，最后回到空走廊。读数跟着走：无信号 → 清除成功。
 ## hold_card = true（夜班里）：停在「清除成功」上就结束，不再花回这位的空走廊（作者：看着不对，应该直接下一个），
 ## 下一位的前摇（preview_unit）直接从卡上切走。教学关照旧回到空走廊。
@@ -387,11 +411,11 @@ func capture(hold_card := false) -> void:
 		_tv.set_shader_parameter("noise_amount", 0.32)
 		_tv.set_shader_parameter("glitch", 4.0)
 		_page.set_readout("无信号"))
-	tw.tween_method(_set_burst, 1.0, 0.0, 0.3)
+	tw.tween_method(_set_burst, 1.0, 0.0, 0.2)
 	await tw.finished
-	for i in 6:                                     # 「无信号」闪
+	for i in 4:                                     # 「无信号」闪两下
 		_card_title.visible = i % 2 == 0
-		await get_tree().create_timer(0.2, false).timeout
+		await get_tree().create_timer(0.1, false).timeout
 	_card_title.visible = true
 
 	tw = create_tween()
@@ -404,7 +428,7 @@ func capture(hold_card := false) -> void:
 		_page.set_readout("清除成功"))
 	tw.tween_method(_set_burst, 1.0, 0.0, 0.2)
 	await tw.finished
-	await get_tree().create_timer(0.8 if hold_card else 1.5, false).timeout
+	await get_tree().create_timer(0.3 if hold_card else 1.5, false).timeout
 	if hold_card:
 		return
 	burst(func() -> void: _card.visible = false)
@@ -710,10 +734,14 @@ func _move_torch(delta: float) -> void:
 
 
 ## 运动会：号码布别在胸口（嘴下面一截，没标嘴的按眼睛往下），跟着身子走（是 _body 的子节点）。
-func _place_bib(tex: Texture2D, pts: Dictionary) -> void:
-	var num := str(visitor.get("bib", ""))
-	_bib.visible = num != "" and visitor.get("sports", false)
-	if not _bib.visible:
+func _place_bib(tex: Texture2D, pts: Dictionary, bib: Bib = null, v: Dictionary = {}, body: Sprite2D = null) -> void:
+	if bib == null:                                  # 默认是选中的那位
+		bib = _bib
+		v = visitor
+		body = _body
+	var num := str(v.get("bib", ""))
+	bib.visible = num != "" and v.get("sports", false)
+	if not bib.visible:
 		return
 	var w := float(tex.get_width())
 	var h := float(tex.get_height())
@@ -727,10 +755,65 @@ func _place_bib(tex: Texture2D, pts: Dictionary) -> void:
 		uv = Vector2(m[0], m[1] + 0.17 * fh)
 	elif eyes.size() >= 2:
 		uv = Vector2((eyes[0][0] + eyes[1][0]) * 0.5, (eyes[0][1] + eyes[1][1]) * 0.5 + 0.24 * fh)
-	_bib.position = _body.offset + Vector2(w * uv.x, h * uv.y)
-	_bib.text = num
-	_bib.w = w * fw * 0.2
-	_bib.queue_redraw()
+	bib.position = body.offset + Vector2(w * uv.x, h * uv.y)
+	bib.text = num
+	bib.w = w * fw * 0.2
+	bib.queue_redraw()
+
+
+## 两人同框：mate 是旁边那位（空 = 一个人），my_side 是选中这位站哪边（-1 左、1 右）。
+## 先调这个再 set_visitor：选中那位按 _pair_side 摆，旁边那位在 set_visitor 换完人时一起摆好（_place_mate）。
+func set_pair(mate: Dictionary, my_side: int) -> void:
+	_mate = mate
+	_pair_side = my_side if not mate.is_empty() else 0
+	if mate.is_empty():
+		_mate_holder.visible = false
+		_mate_body.texture = null
+
+
+## 旁边那位：和 _place 里校园版同学一样的摆法（按高度放、下雨版按 frame），站另一边，静止、暗一点。
+func _place_mate() -> void:
+	_mate_holder.visible = not _mate.is_empty()
+	if _mate.is_empty():
+		return
+	var tex: Texture2D = _res(str(_mate.idle))
+	_mate_body.texture = tex
+	_mate_body.offset = Vector2(-tex.get_width() * 0.5, -tex.get_height())
+	for k: String in FX_DEFAULTS:
+		_mate_fx.set_shader_parameter(k, FX_DEFAULTS[k])
+	var fx: Dictionary = _mate.get("fx", {})
+	for k: String in fx:
+		if k == "mirror" or k.ends_with("_rel"):
+			continue
+		var val = fx[k]
+		if val is Array:
+			match val.size():
+				2: val = Vector2(val[0], val[1])
+				3: val = Vector3(val[0], val[1], val[2])
+				4: val = Color(val[0], val[1], val[2], val[3])
+		_mate_fx.set_shader_parameter(k, val)
+	_mate_body.flip_h = bool(fx.get("mirror", false))
+	_face_params(_mate_fx, _mate, tex)
+	var size := _screen.size
+	var w := float(tex.get_width())
+	var h := float(tex.get_height())
+	var mid := size.x * (0.5 - _pair_side * PAIR_DX)
+	var pts: Dictionary = _mate.get("points", {}).get(tex.resource_path, {})
+	var frame: Array = pts.get("frame", [])
+	if frame.size() == 4:
+		var fh := h * float(frame[3])
+		_mate_base = size.y * BUST_H / fh * PAIR_SCALE
+		var cx := w * float(frame[0]) + w * float(frame[2]) * 0.5
+		var by := h * float(frame[1]) + fh
+		_mate_holder.position = Vector2(mid + (w * 0.5 - cx) * _mate_base, size.y + (h - by) * _mate_base)
+	else:
+		_mate_base = size.y * BUST_H / h * PAIR_SCALE
+		_mate_holder.position = Vector2(mid, size.y)
+	_mate_base *= float(_mate.get("act", {}).get("scale_mul", 1.0))
+	_mate_body.scale = Vector2(_mate_base, _mate_base)
+	if not fx.has("dark"):                            # 没选中的暗一点（着色器不看 modulate，用它自己的 dark）
+		_mate_fx.set_shader_parameter("dark", MATE_DARK)
+	_place_bib(tex, pts, _mate_bib, _mate, _mate_body)
 
 
 ## 号码布：白底红边、红字，直角。
@@ -785,7 +868,7 @@ func run_scan() -> void:
 	var id := _scan_id
 	_sfx(&"scan")
 	_page.set_readout("识别中……")
-	await get_tree().create_timer(1.0, false).timeout
+	await get_tree().create_timer(0.6, false).timeout     # 识别读数和人进场同时跑，一共约 1.9 秒（原来 2.9）
 	if id != _scan_id:
 		return
 	var rd: Dictionary = visitor.get("read", {})
@@ -807,7 +890,7 @@ func run_scan() -> void:
 	if not rd.get("skip", false):
 		_page.set_readout("未识别到人脸")
 		_sfx(&"scan")
-		await get_tree().create_timer(1.4, false).timeout
+		await get_tree().create_timer(0.9, false).timeout
 	if id != _scan_id:
 		return
 	var readout: CanvasItem = _page.get_node("CCTV/Readout")
@@ -855,23 +938,28 @@ func run_scan() -> void:
 # 摆放
 # ---------------------------------------------------------------------------
 
-func _place(tex: Texture2D) -> void:
-	_body.texture = tex
-	_fx.set_shader_parameter("aspect", float(tex.get_height()) / tex.get_width())
-	var pts: Dictionary = visitor.get("points", {}).get(tex.resource_path, {})
+## 这张图上五官在哪（着色器的眼睛、嘴、多出来的眼睛嘴）：选中的那位、旁边那位各用自己的材质。
+func _face_params(mat: ShaderMaterial, v: Dictionary, tex: Texture2D) -> void:
+	mat.set_shader_parameter("aspect", float(tex.get_height()) / tex.get_width())
+	var pts: Dictionary = v.get("points", {}).get(tex.resource_path, {})
 	var eyes: Array = pts.get("eyes", [])
-	_fx.set_shader_parameter("eye1", Vector3(eyes[0][0], eyes[0][1], eyes[0][2]) if eyes.size() > 0 else Vector3(-1, -1, -1))
-	_fx.set_shader_parameter("eye2", Vector3(eyes[1][0], eyes[1][1], eyes[1][2]) if eyes.size() > 1 else Vector3(-1, -1, -1))
+	mat.set_shader_parameter("eye1", Vector3(eyes[0][0], eyes[0][1], eyes[0][2]) if eyes.size() > 0 else Vector3(-1, -1, -1))
+	mat.set_shader_parameter("eye2", Vector3(eyes[1][0], eyes[1][1], eyes[1][2]) if eyes.size() > 1 else Vector3(-1, -1, -1))
 	var m: Array = pts.get("mouth", [])
-	_fx.set_shader_parameter("mouth", Vector4(m[0], m[1], m[2], m[3]) if m.size() == 4 else Vector4(-1, -1, -1, -1))
-	var vfx: Dictionary = visitor.get("fx", {})
+	mat.set_shader_parameter("mouth", Vector4(m[0], m[1], m[2], m[3]) if m.size() == 4 else Vector4(-1, -1, -1, -1))
+	var vfx: Dictionary = v.get("fx", {})
 	var asp := float(tex.get_height()) / tex.get_width()
 	if vfx.has("eye_extra_rel"):
 		var ex := Anomaly.eye_extra_at(pts, asp, str(vfx.eye_extra_rel))
-		_fx.set_shader_parameter("eye_extra", Vector3(ex[0], ex[1], ex[2]))
+		mat.set_shader_parameter("eye_extra", Vector3(ex[0], ex[1], ex[2]))
 	if vfx.has("mouth_extra_rel"):
 		var mx := Anomaly.mouth_extra_at(pts, asp, str(vfx.mouth_extra_rel))
-		_fx.set_shader_parameter("mouth_extra", Vector2(mx[0], mx[1]))
+		mat.set_shader_parameter("mouth_extra", Vector2(mx[0], mx[1]))
+
+
+func _place(tex: Texture2D) -> void:
+	_body.texture = tex
+	_face_params(_fx, visitor, tex)
 	_body.offset = Vector2(-tex.get_width() * 0.5, -tex.get_height())
 	_body.region_enabled = false                   # 「陷进地里」每帧再切
 	var e := _edge_cut(tex)
@@ -883,18 +971,20 @@ func _place(tex: Texture2D) -> void:
 	if visitor.has("people") and not visitor.get("squat_pose", false):   # 校园版：Codex 画的人都是同一种半身像，一律按高度放、站在正中
 		e = {"bottom": true, "top": false, "left": false, "right": false}   # （肩膀碰到画布两边的按宽度放，头会出画面）
 	var frame: Array = visitor.get("points", {}).get(tex.resource_path, {}).get("frame", [])
+	var ps := PAIR_SCALE if _pair_side != 0 else 1.0                  # 两人同框：缩小一点、站到一边
+	var mid := size.x * (0.5 + _pair_side * PAIR_DX)
 	if frame.size() == 4 and visitor.has("people"):  # 校园版：加宽画布的下雨版（伞比正常版宽）：人按正常版的大小、位置放，伞伸到外面
 		var fw := w * float(frame[2])                # 正常版画布在这张图里有多宽、多高（像素）
 		var fh := h * float(frame[3])
-		_base = size.y * BUST_H / fh
+		_base = size.y * BUST_H / fh * ps
 		var cx := (w * float(frame[0]) + fw * 0.5)   # 正常版画布中线在这张图里的 x
 		var by := (h * float(frame[1]) + fh)         # 正常版画布底边在这张图里的 y
-		_holder.position = Vector2(size.x * 0.5 + (w * 0.5 - cx) * _base, size.y + (h - by) * _base)
+		_holder.position = Vector2(mid + (w * 0.5 - cx) * _base, size.y + (h - by) * _base)
 		_shadow.visible = false
 	elif e.bottom:
-		_base = size.x / w if e.left and e.right else size.y * BUST_H / h
+		_base = (size.x / w if e.left and e.right else size.y * BUST_H / h) * ps
 		var half := w * _base * 0.5
-		var x := size.x * 0.5
+		var x := mid
 		if e.left and not e.right:
 			x = half
 		elif e.right and not e.left:
@@ -1185,6 +1275,20 @@ func _build_feed() -> void:
 	_bib = Bib.new()
 	_bib.visible = false
 	_body.add_child(_bib)
+	_mate_holder = Node2D.new()                      # 两人同框：旁边那位（在选中那位后面）
+	_mate_holder.visible = false
+	_feed.add_child(_mate_holder)
+	_feed.move_child(_mate_holder, _holder.get_index())
+	_mate_body = Sprite2D.new()
+	_mate_body.centered = false
+	_mate_body.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_mate_fx = ShaderMaterial.new()
+	_mate_fx.shader = FX
+	_mate_body.material = _mate_fx
+	_mate_holder.add_child(_mate_body)
+	_mate_bib = Bib.new()
+	_mate_bib.visible = false
+	_mate_body.add_child(_mate_bib)
 	_zone.setup(_body, _holder)
 	_set_unit(unit)
 	for i in 2:                                      # 雨丝：盖在来访者前面
@@ -1313,8 +1417,10 @@ func _build_boot() -> void:
 	model.position = Vector2(8, 4)
 	add.call(model)
 	var ver := _label(dim)
-	ver.text = "V2.6"
-	ver.position = Vector2(w - 40, 4)
+	ver.text = "CAM-01"                   # 别写「V2.6」这种假版本号：网页加载界面就是这一屏的截图，玩家会当成版本号（Toy 手册第一节）
+	ver.position = Vector2(8, 4)
+	ver.size.x = w - 16
+	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add.call(ver)
 	var rule := ColorRect.new()
 	rule.color = dim
@@ -1374,7 +1480,7 @@ func _build_input(g: Dictionary) -> void:
 
 	_menu = PanelContainer.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.07, 0.06, 0.1, 0.9)
+	style.bg_color = Color(CampusBg.PANEL, 0.9)
 	style.border_color = Color(0.9, 0.88, 0.85, 0.4)
 	style.set_border_width_all(1)
 	style.set_content_margin_all(6)
@@ -1395,6 +1501,9 @@ func _build_input(g: Dictionary) -> void:
 
 func _click_toggle(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		if not _mate.is_empty() and not _menu.visible and not choosing and (e.position.x < _screen.size.x * 0.5) == (_pair_side > 0):
+			mate_clicked.emit()                    # 点在旁边那位身上：换问它
+			return
 		toggle_menu()
 
 
@@ -1424,6 +1533,8 @@ func _fill_menu(choices: Array = []) -> void:
 			items = groups[GROUP_ID]
 		elif _menu_group == "":
 			items = groups.keys().map(func(k: String) -> String: return k + " →")
+			if not _mate.is_empty():
+				items.append(MATE_ITEM)
 		else:
 			items = groups.get(_menu_group, []) + [MENU_BACK]
 	for q: String in items:
@@ -1440,7 +1551,15 @@ func _fill_menu(choices: Array = []) -> void:
 			b.add_theme_color_override(st, Color.WHITE)
 		for st in [&"focus", &"normal", &"hover", &"pressed", &"hover_pressed"]:
 			b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
-		if choices.is_empty() and q.ends_with(" →"):
+		if choices.is_empty() and q == MATE_ITEM:
+			b.add_theme_color_override("font_color", Color8(150, 236, 170))
+			b.pressed.connect(func() -> void:
+				if _menu_just_shown():
+					return
+				_sfx(&"click")
+				_menu.visible = false
+				mate_clicked.emit())
+		elif choices.is_empty() and q.ends_with(" →"):
 			b.pressed.connect(func() -> void:
 				if _menu_just_shown():
 					return

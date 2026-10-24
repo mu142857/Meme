@@ -193,7 +193,7 @@ func _build_tip() -> void:
 	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	_tip = PanelContainer.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.07, 0.06, 0.1, 0.9)
+	style.bg_color = Color(CampusBg.PANEL, 0.9)
 	style.border_color = Color(0.9, 0.88, 0.85, 0.35)
 	style.set_border_width_all(1)
 	style.set_content_margin_all(5)

@@ -40,11 +40,7 @@ func open() -> void:
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_root)
-	var bg := ColorRect.new()
-	bg.color = Color8(16, 12, 22)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(bg)
+	_root.add_child(CampusBg.make(CampusBg.BOARD))  # 榜单抄在黑板上（原来是前作的深紫）
 	_label("排行榜", Vector2(18, 14), INK, _root)
 	_tabs[Cloud.BOARD_DAYS] = _flat("天数榜", Vector2(90, 14), func() -> void: _show(Cloud.BOARD_DAYS))
 	_tabs[Cloud.BOARD_ACH] = _flat("成就榜", Vector2(150, 14), func() -> void: _show(Cloud.BOARD_ACH))
@@ -175,9 +171,7 @@ func _clean(s: String) -> String:
 
 ## 「说明」：名字的三种颜色怎么来的、两个榜怎么排。盖在榜单上，点「返回」收起。
 func _show_help() -> void:
-	var box := ColorRect.new()
-	box.color = Color8(16, 12, 22)
-	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var box := CampusBg.make(CampusBg.BOARD)
 	box.mouse_filter = Control.MOUSE_FILTER_STOP
 	_root.add_child(box)
 	var y := 14.0

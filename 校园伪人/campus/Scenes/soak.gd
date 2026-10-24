@@ -34,6 +34,8 @@ func _ready() -> void:
 		Game.lens_used = false
 		Game.tonight = NightRules.roll(night_no, gen)        # 今夜快讯也一起跑
 		for v: Dictionary in gen.night(Game.visitors_for(night_no), night_no, NightRules.memes_needed()):
+			if str(v.meme) == "mumu_event":                   # 第 5 天木木和 AI 姐姐：是 Night._mumu 演的一段，不是来访者
+				continue
 			visitors += 1
 			if v.fake:
 				fakes += 1

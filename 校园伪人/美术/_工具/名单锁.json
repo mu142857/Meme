@@ -551,13 +551,13 @@
   "desk": "student_021"
  },
  "student_030": {
-  "name": "王若汐",
+  "name": "钟若汐",
   "grade": "高二",
   "cls": 4,
   "date": "2025.09",
   "teacher": "刘老师",
   "board": false,
-  "seat": 31,
+  "seat": 32,
   "rand": {
    "m1": "困",
    "m2": "烦",
@@ -589,7 +589,7 @@
   "desk": "student_039"
  },
  "student_032": {
-  "name": "王欣然",
+  "name": "姜欣然",
   "grade": "高三",
   "cls": 5,
   "date": "2024.09",
@@ -785,7 +785,7 @@
   "date": "2025.09",
   "teacher": "张老师",
   "board": true,
-  "seat": 50,
+  "seat": 1,
   "rand": {
    "m1": "困",
    "m2": "烦",
@@ -912,7 +912,7 @@
   "desk": "mumu"
  },
  "student_049": {
-  "name": "李俊杰",
+  "name": "范俊杰",
   "grade": "高三",
   "cls": 1,
   "date": "2024.09",
@@ -1045,7 +1045,7 @@
   "desk": "student_010"
  },
  "student_056": {
-  "name": "李晓彤",
+  "name": "汪晓彤",
   "grade": "高一",
   "cls": 6,
   "date": "2026.09",
@@ -1471,7 +1471,7 @@
   "desk": "gaoxiaoxing"
  },
  "student_061": {
-  "name": "李天昊",
+  "name": "廖天昊",
   "grade": "高三",
   "cls": 6,
   "date": "2024.09",
@@ -1487,7 +1487,7 @@
    "why": "晚自习落了东西在教室。",
    "no": 50
   },
-  "desk": ""
+  "desk": "student_082"
  },
  "student_062": {
   "name": "戴雨涵",
@@ -1547,7 +1547,7 @@
   "desk": "student_068"
  },
  "student_065": {
-  "name": "王昊",
+  "name": "崔昊",
   "grade": "高一",
   "cls": 8,
   "date": "2026.09",
@@ -1610,7 +1610,7 @@
   "date": "2026.09",
   "teacher": "孙老师",
   "board": false,
-  "seat": 49,
+  "seat": 1,
   "rand": {
    "m1": "紧张",
    "m2": "困",
@@ -1661,7 +1661,7 @@
   "desk": "student_078"
  },
  "student_071": {
-  "name": "张一鸣",
+  "name": "金一鸣",
   "grade": "高二",
   "cls": 8,
   "date": "2025.09",
@@ -1680,7 +1680,7 @@
   "desk": "student_079"
  },
  "student_072": {
-  "name": "刘婷",
+  "name": "夏婷",
   "grade": "高一",
   "cls": 2,
   "date": "2026.09",
@@ -1737,7 +1737,7 @@
   "desk": "student_075"
  },
  "student_075": {
-  "name": "刘浩辰",
+  "name": "付浩辰",
   "grade": "高二",
   "cls": 7,
   "date": "2025.09",
@@ -1756,7 +1756,7 @@
   "desk": "student_074"
  },
  "student_076": {
-  "name": "张婉清",
+  "name": "韦婉清",
   "grade": "高三",
   "cls": 1,
   "date": "2024.09",
@@ -1775,7 +1775,7 @@
   "desk": "student_080"
  },
  "student_077": {
-  "name": "王伟",
+  "name": "谭伟",
   "grade": "高一",
   "cls": 8,
   "date": "2026.09",
@@ -1794,7 +1794,7 @@
   "desk": "student_065"
  },
  "student_078": {
-  "name": "王婉清",
+  "name": "陆婉清",
   "grade": "高二",
   "cls": 4,
   "date": "2025.09",
@@ -1832,7 +1832,7 @@
   "desk": "student_071"
  },
  "student_080": {
-  "name": "李可馨",
+  "name": "石可馨",
   "grade": "高三",
   "cls": 1,
   "date": "2024.09",
@@ -1849,5 +1849,233 @@
    "no": 48
   },
   "desk": "student_076"
+ },
+ "jiulingba": {
+  "name": "久玲芭",
+  "grade": "高三",
+  "cls": 9,
+  "date": "2024.09",
+  "teacher": "郑老师",
+  "board": true,
+  "seat": 8,
+  "rand": {
+   "m1": "平静",
+   "m2": "困",
+   "pct": 60,
+   "lo": 36.3,
+   "carry": "学生卡、饭卡",
+   "why": "晚自习落了东西在教室。",
+   "no": 31
+  },
+  "desk": "zhangwei"
+ },
+ "zhangwei": {
+  "name": "张伟",
+  "grade": "高三",
+  "cls": 9,
+  "date": "2024.09",
+  "teacher": "郑老师",
+  "board": true,
+  "seat": 36,
+  "rand": {
+   "m1": "平静",
+   "m2": "饿",
+   "pct": 80,
+   "lo": 36.5,
+   "carry": "学生卡、钥匙",
+   "why": "晚自习落了东西在教室。",
+   "no": 36
+  },
+  "desk": "jiulingba"
+ },
+ "biantongtong": {
+  "name": "卞彤彤",
+  "grade": "高二",
+  "cls": 8,
+  "date": "2025.09",
+  "teacher": "胡老师",
+  "board": true,
+  "seat": 49,
+  "rand": {
+   "m1": "平静",
+   "m2": "紧张",
+   "pct": 80,
+   "lo": 36.4,
+   "carry": "学生卡、钥匙",
+   "why": "宿舍门禁前回来。",
+   "no": 6
+  },
+  "desk": "luomate"
+ },
+ "luomate": {
+  "name": "罗马特",
+  "grade": "高二",
+  "cls": 8,
+  "date": "2025.09",
+  "teacher": "胡老师",
+  "board": true,
+  "seat": 22,
+  "rand": {
+   "m1": "紧张",
+   "m2": "困",
+   "pct": 80,
+   "lo": 36.4,
+   "carry": "学生卡、饭卡",
+   "why": "晚自习落了东西在教室。",
+   "no": 64
+  },
+  "desk": "biantongtong"
+ },
+ "student_081": {
+  "name": "罗子涵",
+  "grade": "高一",
+  "cls": 1,
+  "date": "2026.09",
+  "teacher": "王老师",
+  "board": true,
+  "seat": 30,
+  "rand": {
+   "m1": "紧张",
+   "m2": "困",
+   "pct": 70,
+   "lo": 36.4,
+   "carry": "学生卡、水杯",
+   "why": "篮球队训练完了，回宿舍。",
+   "no": 3
+  },
+  "desk": "student_087"
+ },
+ "student_082": {
+  "name": "宋敏",
+  "grade": "高三",
+  "cls": 6,
+  "date": "2024.09",
+  "teacher": "周老师",
+  "board": true,
+  "seat": 31,
+  "rand": {
+   "m1": "困",
+   "m2": "烦",
+   "pct": 90,
+   "lo": 36.5,
+   "carry": "学生卡、作业本",
+   "why": "去医务室拿药。",
+   "no": 34
+  },
+  "desk": "student_061"
+ },
+ "student_083": {
+  "name": "许晓彤",
+  "grade": "高二",
+  "cls": 8,
+  "date": "2025.09",
+  "teacher": "胡老师",
+  "board": true,
+  "seat": 40,
+  "rand": {
+   "m1": "平静",
+   "m2": "困",
+   "pct": 80,
+   "lo": 36.6,
+   "carry": "学生卡、水杯",
+   "why": "回来拿作业，明天要交。",
+   "no": 27
+  },
+  "desk": "student_086"
+ },
+ "student_084": {
+  "name": "肖天昊",
+  "grade": "高三",
+  "cls": 7,
+  "date": "2024.09",
+  "teacher": "孙老师",
+  "board": true,
+  "seat": 33,
+  "rand": {
+   "m1": "困",
+   "m2": "烦",
+   "pct": 90,
+   "lo": 36.2,
+   "carry": "学生卡、作业本",
+   "why": "班主任让我回来一趟。",
+   "no": 47
+  },
+  "desk": "student_085"
+ },
+ "student_085": {
+  "name": "田丹",
+  "grade": "高三",
+  "cls": 7,
+  "date": "2024.09",
+  "teacher": "孙老师",
+  "board": false,
+  "seat": 4,
+  "rand": {
+   "m1": "平静",
+   "m2": "紧张",
+   "pct": 80,
+   "lo": 36.2,
+   "carry": "学生卡、钥匙",
+   "why": "篮球队训练完了，回宿舍。",
+   "no": 69
+  },
+  "desk": "student_084"
+ },
+ "student_086": {
+  "name": "苏晓雨",
+  "grade": "高二",
+  "cls": 8,
+  "date": "2025.09",
+  "teacher": "胡老师",
+  "board": true,
+  "seat": 31,
+  "rand": {
+   "m1": "困",
+   "m2": "烦",
+   "pct": 60,
+   "lo": 36.3,
+   "carry": "学生卡、作业本",
+   "why": "宿舍门禁前回来。",
+   "no": 63
+  },
+  "desk": "student_083"
+ },
+ "student_087": {
+  "name": "任博文",
+  "grade": "高一",
+  "cls": 1,
+  "date": "2026.09",
+  "teacher": "王老师",
+  "board": false,
+  "seat": 41,
+  "rand": {
+   "m1": "平静",
+   "m2": "紧张",
+   "pct": 60,
+   "lo": 36.5,
+   "carry": "学生卡、钥匙",
+   "why": "物理竞赛加训，刚结束。",
+   "no": 29
+  },
+  "desk": "student_081"
+ },
+ "student_088": {
+  "name": "姚欣怡",
+  "grade": "高三",
+  "cls": 7,
+  "date": "2024.09",
+  "teacher": "孙老师",
+  "board": false,
+  "seat": 23,
+  "rand": {
+   "m1": "紧张",
+   "m2": "困",
+   "pct": 80,
+   "lo": 36.5,
+   "carry": "学生卡、饭卡",
+   "why": "去医务室拿药。",
+   "no": 52
+  },
+  "desk": ""
  }
 }

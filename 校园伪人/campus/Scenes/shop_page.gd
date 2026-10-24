@@ -19,10 +19,10 @@ const ART := "res://Art/shop/"
 const GLASS: Shader = preload("res://Shared/screen_glass.gdshader")
 const PASS_LETTER: GDScript = preload("res://Scenes/pass_letter.gd")
 
-const ROOM := Color8(16, 12, 22)
+const ROOM := preload("res://Art/bg/bg_desk.png")            # 小卖部的柜台：教室木桌那张底（原来是前作的深紫）
 const BEZEL := [Color8(80, 76, 106), Color8(100, 96, 128), Color8(62, 58, 86)]   # 面、受光边、背光边
 const BAR := Color8(54, 52, 76)
-const ADDR := Color8(36, 34, 52)
+const ADDR := Color8(40, 48, 44)
 const ORANGE := Color8(222, 112, 70)
 const ORANGE_LIT := Color8(236, 136, 92)
 const PAGE := Color8(204, 198, 198)
@@ -169,7 +169,7 @@ func _build() -> void:
 
 
 func _draw_shell(c: Control) -> void:
-	c.draw_rect(Rect2(0, 0, 480, 270), ROOM)
+	c.draw_texture_rect(ROOM, Rect2(0, 0, 480, 270), false)
 	var b := Rect2(4, 2, 472, 266)                                   # 显示器边框：面 + 倒角受光 / 背光
 	c.draw_rect(b, BEZEL[0])
 	c.draw_rect(Rect2(b.position, Vector2(b.size.x, 2)), BEZEL[1])
