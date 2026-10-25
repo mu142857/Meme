@@ -33,17 +33,33 @@ func _ready() -> void:
 	if FileAccess.file_exists(MANIFEST):
 		var d = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
 		manifest = d if d is Dictionary else {}
-	if Settings.safe:                               # 安全启动（连着两次没进到开始菜单）：分包一个都不装、不下
+	if _split("hd") and Settings._phone() and FileAccess.file_exists("user://hd.pck"):
+		# 手机 1.6 起不用高清包，可以前下过的还在 user://：网页上 user:// 每次启动都整个读进内存（浏览器 IndexedDB 同步过来），
+		# 白占 27MB。删掉，下次启动就省了（1.7，2026-10-25：有玩家启动时内存不够，报 Parameter "mem" is null）。
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://hd.pck"))
+		print("Packs: 手机上删掉以前下的高清包")
+	if Settings.safe:                               # 安全启动（连着两次没进到开始菜单、或者上次启动内存不够）：分包一个都不装、不下
 		print("Packs: 安全启动，跳过分包")
 		music_loaded = not _split("music")
 		return
 	music_loaded = not _split("music") or (not Settings.lite and _mount("music", false))
-	if _split("hd") and not Settings.smooth:
+	if hd_wanted() and not Settings.smooth:
 		hd_loaded = _mount("hd", true)
 		if not hd_loaded:                            # 清晰模式开机，可是高清包以前没下成功：接着下
-			get_tree().create_timer(2.0).timeout.connect(want_hd)
+			_after_title(want_hd)
 	if not music_loaded and not Settings.lite:
-		get_tree().create_timer(0.5).timeout.connect(_download_music)   # 等开机画面先跑起来，再在后台下
+		_after_title(_download_music)
+
+
+## 进到开始菜单（或者已经在上夜班）以后再做：下音乐包、高清包不跟启动抢内存（1.7，2026-10-25）。以前是开机 0.5 秒、2 秒就开始下。
+func _after_title(f: Callable) -> void:
+	while true:
+		await get_tree().create_timer(0.5).timeout
+		var s := get_tree().current_scene
+		if s != null and (s.get("title") != null or s.get("night") != null or s.get("tutorial") != null):
+			break
+	await get_tree().create_timer(1.0).timeout
+	f.call()
 
 
 ## 这个包是不是分出去了（网页版、清单里有它）。
@@ -56,9 +72,16 @@ func hd_mb() -> float:
 	return float(manifest.get("hd", {}).get("bytes", 0)) / 1048576.0 if _split("hd") else 0.0
 
 
+## 要不要高清包：网页版分出去了、而且不是手机。
+## 手机上的「清晰」只提高渲染分辨率，不下也不装高清包，以前下好的也不装（作者 2026-10-25）：玩家发回的诊断记录里
+## 丢画面的都是清晰画质，模拟手机上清晰比极简多占约 225MB，高清包让 wasm 堆 67 → 138MB（Toy 手册第八节「玩着玩着黑屏」）。
+func hd_wanted() -> bool:
+	return _split("hd") and not Settings._phone()
+
+
 ## 清晰模式要的高清包：已经装上 / 不需要 → true。
 func hd_ok() -> bool:
-	return hd_loaded or not _split("hd")
+	return hd_loaded or not hd_wanted()
 
 
 var hd_downloaded := false      # 这次下好了、但下完时玩家已经切回流畅：先不装（装上就卸不掉，流畅模式也得解大图）

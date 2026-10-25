@@ -34,6 +34,7 @@ var _history: Label
 var _range: Label
 var _shots: Array = []
 var _zoom := 1.0
+var _extras := {}             # 雨、伞、号码布（ToolPage.mirror_extras）
 
 
 func open(f: CctvFeed, g: VisitorGen) -> void:
@@ -74,6 +75,7 @@ func _process(_d: float) -> void:
 	_body.scale = fb.scale * _zoom
 	_body.position = (feed._holder.position + fb.position.rotated(0.0)) * _zoom
 	_body.texture_filter = fb.texture_filter
+	ToolPage.sync_extras(feed, _extras, _zoom)
 	_cross.queue_redraw()
 
 
@@ -182,6 +184,7 @@ func _build() -> void:
 	tv.material = m
 	_view.add_child(tv)
 	CheapTV.cover(tv)                                   # 极简画质换成不读屏幕的便宜滤镜（Shared/cheap_tv.gd）
+	_extras = ToolPage.mirror_extras(feed, _view, holder, _body)
 	_cross = Control.new()                              # 准星
 	_cross.size = VIEW.size
 	_cross.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -249,6 +249,293 @@ body {
 		</div>
 
 		<script>
+// 诊断记录（2026-10-24：玩家说「过了第二位就黑屏、卡出去」，附近朋友都没有，作者要有证据的结论）。
+// 黑屏有三种：WebGL 上下文丢了、页面被系统杀掉重开、主线程卡死。这里从页面一打开就记：
+//   WebGL 丢失 / 恢复、JS 报错、没接住的 Promise 报错、Godot 打到 console.error 的报错（SCRIPT ERROR 这些）、
+//   每 5 秒一次心跳（游戏上下文：第几天、已判几位、在干什么、最近几下点击、贴图显存、wasm 堆）；
+// 页面正常关掉（pagehide）记一笔「正常关闭」。下次打开时上次没正常关、又出过事（报错、丢上下文、心跳断了很久），
+// 左上角显示「上次异常退出：……」和「复制给作者」。游戏那边每秒把上下文推过来（Shared/diag.gd → memeDiag.ctx）。
+// 存在 localStorage 的 campus.diag（B 站所有 Toy 同一个源，键名带游戏名）；读写都包 try，存不了就算了。
+window.memeDiag = (function () {
+	const KEY = 'campus.diag';
+	const now = function () { return Date.now(); };
+	const realDpr = window.devicePixelRatio || 1;   // 下面流畅 / 极简画质会改写 devicePixelRatio，先记下真的
+	const cur = { start: now(), beat: now(), closed: false, ctx: {}, ev: [], errs: 0, version: '' };
+	let prev = null;                           // 上一次打开的记录
+	try { prev = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { prev = null; }
+	// 上次画面（WebGL）丢过：游戏读设置时自动降一档画质（Shared/settings.gd 的 _load）。玩家 v1.4 发来的记录里丢画面的都是清晰画质，
+	// 模拟手机上清晰比极简多占约 225MB（GPU 进程 + 渲染进程）。只降一次：这次的记录里没有丢画面，下次就不会接着降。
+	window.memeGlLost = !!(prev && (prev.ev || []).some(function (e) { return e[1] === 'gl'; }));
+	let downgraded = '';
+	let frozen = null;                         // 看门狗记下的卡死
+	let dog = null;
+	let idbRead = false;                       // 上次留在 IndexedDB 的记录读完以前，这次的先不往那儿写（会盖掉）
+	// 两处都存：localStorage 读起来快，但浏览器是攒一会儿才落盘的，页面被直接杀掉时最后几秒会丢（实测）；
+	// IndexedDB 由看门狗 Worker 写，按事务落盘，杀掉也在。下次打开用两份里更新的那份。
+	function save() {
+		try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch (e) { /* 存不了就算了 */ }
+		if (dog && idbRead) {
+			dog.postMessage({ save: JSON.stringify(cur) });
+		}
+	}
+	function note(kind, text) {
+		const t = Math.round((now() - cur.start) / 1000);
+		if (cur.ev.length >= 40) {
+			cur.ev.splice(10, 1);              // 留住最早的 10 条，后面的滚动
+		}
+		cur.ev.push([t, kind, String(text).slice(0, 200), cur.ctx.where || '']);
+		if (kind === 'err') {
+			cur.errs += 1;
+		}
+		if (kind !== 'err' || cur.errs <= 20) {
+			save();                            // 刷屏的报错只存前 20 次，别把主线程拖得更慢（之后靠心跳存）
+		}
+	}
+	const realErr = console.error.bind(console);
+	console.error = function () {
+		const s = Array.prototype.map.call(arguments, String).join(' ');
+		if (/ERROR|Error|错误/.test(s)) {
+			note('err', s);
+		}
+		if (/Parameter "mem" is null|out of memory/i.test(s) && typeof window.memeSafeRetry === 'function') {
+			window.memeSafeRetry('内存不够');
+		}
+		return realErr.apply(console, arguments);
+	};
+	window.addEventListener('error', function (e) { note('err', 'onerror ' + (e.message || e)); });
+	window.addEventListener('unhandledrejection', function (e) { note('err', 'promise ' + ((e.reason && (e.reason.message || e.reason)) || '')); });
+	window.addEventListener('pagehide', function () { cur.closed = true; save(); });
+	// 看门狗：主线程卡死时页面里的计时器也停了，记不下来。后台 Worker 每秒收一次「还活着」（带上下文），
+	// 超过 5 秒没收到就把「从什么时候卡住、卡在什么上下文」写进 IndexedDB；页面接着被杀掉也留得住。缓过来了记一笔卡了多久。
+	try {
+		const code = "let last = Date.now(), ctx = '', since = 0, paused = false;" +
+			"function put(k, v) { const r = indexedDB.open('campus-diag', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv');" +
+			" r.onsuccess = () => { r.result.transaction('kv', 'readwrite').objectStore('kv').put(v, k); }; }" +
+			"onmessage = (e) => { const n = Date.now(); const d = e.data;" +
+			" if (d && d.save) { put('last', d.save); return; }" +
+			" if (d === 'hidden') { paused = true; return; } if (d === 'visible') { paused = false; last = n; return; }" +
+			" if (since) { put('frozen', { since: since, gap: n - since, ctx: ctx, back: true }); since = 0; } last = n; ctx = d; };" +
+			"setInterval(() => { const n = Date.now(); if (paused) { return; }" +
+			" if (!since && n - last > 5000) { since = last; put('frozen', { since: since, gap: n - last, ctx: ctx, back: false }); }" +
+			" else if (since && (n - since) % 10000 < 1000) { put('frozen', { since: since, gap: n - since, ctx: ctx, back: false }); } }, 1000);";
+		dog = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+		setInterval(function () { dog.postMessage(JSON.stringify(cur.ctx)); }, 1000);
+		// 切到后台时浏览器会把页面的计时器压到很慢，那不是卡死：看门狗跟着停
+		document.addEventListener('visibilitychange', function () { dog.postMessage(document.visibilityState === 'hidden' ? 'hidden' : 'visible'); });
+		const r = indexedDB.open('campus-diag', 1);
+		r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
+		r.onsuccess = function () {
+			const st = r.result.transaction('kv', 'readwrite').objectStore('kv');
+			const gl = st.get('last');
+			const gf = st.get('frozen');
+			gf.onsuccess = function () {
+				let last = null;
+				try { last = JSON.parse(gl.result || 'null'); } catch (e) { last = null; }
+				if (last && (!prev || last.beat > prev.beat)) {
+					prev = last;
+					// 进程被直接杀掉时 localStorage 那份常常没落盘，以 IndexedDB 这份为准再算一次（引擎读设置在下载完以后，来得及）
+					window.memeGlLost = (prev.ev || []).some(function (e) { return e[1] === 'gl'; });
+				}
+				frozen = gf.result || null;
+				if (frozen && prev && frozen.since < prev.start) {
+					frozen = null;                // 更早以前的，不算上一次的
+				}
+				st.delete('frozen');
+				idbRead = true;
+				save();
+				decide();
+			};
+		};
+		r.onerror = function () { idbRead = true; decide(); };
+	} catch (e) { dog = null; }
+	setTimeout(function () { if (!idbRead) { decide(); } }, 3000);   // IndexedDB 没回音：就用 localStorage 那份
+	setInterval(function () {
+		cur.beat = now();
+		try {
+			if (typeof engine !== 'undefined' && engine.rtenv && engine.rtenv.HEAP8) {
+				cur.ctx.heapMB = Math.round(engine.rtenv.HEAP8.length / 1048576);
+			}
+			if (performance.memory) {
+				cur.ctx.jsMB = Math.round(performance.memory.usedJSHeapSize / 1048576);
+			}
+			if (!cur.gpu && !document.getElementById('status')) {   // 显卡型号（看得出是哪一档手机）：等游戏起来、加载界面撤了再从它的上下文读（早了会抢先建一个参数不对的上下文给 Godot）
+				const g = document.getElementById('canvas').getContext('webgl2');
+				const x = g && g.getExtension('WEBGL_debug_renderer_info');
+				cur.gpu = x ? String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)).replace(/^ANGLE \(|\)$/g, '').slice(0, 40) : '';
+				cur.device = device();
+			}
+		} catch (e) { /* 拿不到就算了 */ }
+		save();
+	}, 5000);
+	// 复制给作者的文字：B 站私信一条最多 500 字（玩家发来的都被截断过），所以最要紧的放前面、总长压在 480 字以内：
+	// 版本 / 画质 / 设备（系统、浏览器、显卡、屏幕）→ 出了什么事（画面丢失 / 卡死 / 报错）→ 最后在干什么 → 内存 → 第一条报错 → 最后几步。
+	function device() {
+		const ua = navigator.userAgent;
+		const os = (ua.match(/Android [\d.]+/) || ua.match(/iPhone OS [\d_]+/) || ua.match(/iPad|Windows NT [\d.]+|Mac OS X [\d_]+/) || ['?'])[0].replace(/_/g, '.');
+		const br = /BiliApp/i.test(ua) ? 'B站App' : (ua.match(/(Edg|MicroMessenger|QQBrowser|UCBrowser|HuaweiBrowser|MiuiBrowser|Quark|Chrome|Version)\/[\d]+/) || ['?'])[0];
+		return os + ' · ' + br + ' · ' + (cur.gpu || '?') + ' · ' + screen.width + '×' + screen.height + '@' + realDpr.toFixed(1) +
+			(navigator.deviceMemory ? ' · 内存' + navigator.deviceMemory + 'G' : '');
+	}
+	function summary(p) {
+		const c = p.ctx || {};
+		const ev = p.ev || [];
+		const kinds = [];
+		if (ev.some(function (e) { return e[1] === 'gl'; })) {
+			const g = ev.filter(function (e) { return e[1] === 'gl'; })[0];
+			kinds.push('画面丢失@' + g[0] + 's（' + (g[3] || '') + '）');
+		}
+		if (frozen && frozen.gap >= 5000) {
+			let fc = {};
+			try { fc = JSON.parse(frozen.ctx || '{}'); } catch (e) { fc = {}; }
+			kinds.push('卡死' + Math.round(frozen.gap / 1000) + '秒' + (frozen.back ? '后缓过来' : '') + '（' + (fc.where || '游戏还没起来') + '）');
+		}
+		if ((p.errs || 0) > 0) {
+			kinds.push('报错' + p.errs + '次');
+		}
+		if (c.stuck) {
+			kinds.push(c.stuck);
+		}
+		const lines = [
+			(p.version || '?') + ' · ' + (c.quality || '画质?') + ' · ' + (p.device || ('UA ' + navigator.userAgent.slice(0, 120))),
+			'出事：' + (kinds.join('；') || '没正常关'),
+			'最后：第' + (c.day || '?') + '天 已判' + (c.judged || 0) + '位 ' + (c.where || ''),
+			'显存' + (c.texMB || '?') + 'M 堆' + (c.heapMB || '?') + 'M JS' + (c.jsMB || '?') + 'M 对象' + (c.objects || '?'),
+		];
+		const err = ev.filter(function (e) { return e[1] === 'err'; })[0];
+		if (err) {
+			lines.push('报错：' + err[2].slice(0, 90));
+		}
+		const acts = ev.filter(function (e) { return e[1] === 'act'; }).slice(-4);
+		if (acts.length) {
+			lines.push('最后几步：' + acts.map(function (e) { return e[0] + 's ' + e[2].replace(/（第 \d+ 页，?/, '（').slice(-36); }).join(' / '));
+		}
+		let text = lines.join('\n');
+		if (text.length > 480) {
+			text = text.slice(0, 479) + '…';
+		}
+		return text;
+	}
+	// 上次没正常关，又出过事：报错、丢 WebGL、游戏报过「卡在某处很久」，或者看门狗记到卡死
+	let decided = false;
+	function decide() {
+		if (decided) {
+			return;
+		}
+		if (!document.body) {
+			document.addEventListener('DOMContentLoaded', decide);
+			return;
+		}
+		decided = true;
+		const gl = prev && (prev.ev || []).some(function (e) { return e[1] === 'gl'; });
+		const bad = prev && (gl || (!prev.closed && ((prev.errs || 0) > 0 || (prev.ctx && prev.ctx.stuck))) || (frozen && frozen.gap >= 5000));   // 丢过画面的，点了重新载入也要报
+		if (!bad) {
+			return;
+		}
+		const c = prev.ctx || {};
+		const box = document.createElement('div');
+		box.id = 'diag-box';
+		Object.assign(box.style, { position: 'fixed', left: '8px', top: '8px', zIndex: '20', maxWidth: '360px', padding: '8px 10px',
+			background: 'rgba(20, 30, 24, 0.92)', color: '#d8e4d8', font: '12px/1.5 sans-serif', border: '1px solid #5a7a62' });
+		const head = document.createElement('div');
+		box.appendChild(head);
+		const note2 = document.createElement('div');
+		note2.id = 'diag-down';
+		note2.textContent = downgraded;
+		box.appendChild(note2);
+		head.textContent = '上次异常退出：第 ' + (c.day || '?') + ' 天，已判 ' + (c.judged || 0) + ' 位' + (gl ? '，画面（WebGL）丢失' : '') +
+			((prev.errs || 0) > 0 ? '，报错 ' + prev.errs + ' 次' : '') + (frozen && frozen.gap >= 5000 ? '，卡死 ' + Math.round(frozen.gap / 1000) + ' 秒' : '');
+		const row = document.createElement('div');
+		row.style.marginTop = '6px';
+		const copy = document.createElement('button');
+		copy.textContent = '复制给作者';
+		const close = document.createElement('button');
+		close.textContent = '关闭';
+		close.style.marginLeft = '8px';
+		copy.onclick = function () {
+			const text = summary(prev);
+			const done = function () { copy.textContent = '已复制，发到视频评论或私信就行'; };
+			const fallback = function () {
+				const ta = document.createElement('textarea');
+				ta.value = text;
+				document.body.appendChild(ta);
+				ta.select();
+				try { document.execCommand('copy'); } catch (e2) { /* 复制不了 */ }
+				ta.remove();
+				done();
+			};
+			try {
+				navigator.clipboard.writeText(text).then(done, fallback);
+			} catch (e) { fallback(); }
+		};
+		close.onclick = function () { box.remove(); };
+		row.appendChild(copy);
+		row.appendChild(close);
+		box.appendChild(row);
+		document.body.appendChild(box);
+	}
+	function lost() {
+		if (document.getElementById('gl-lost')) {
+			return;
+		}
+		const box = document.createElement('div');
+		box.id = 'gl-lost';
+		Object.assign(box.style, { position: 'fixed', inset: '0', zIndex: '30', display: 'flex', flexDirection: 'column', alignItems: 'center',
+			justifyContent: 'center', background: 'rgba(0, 0, 0, 0.88)', color: '#d8e4d8', font: '15px/1.7 sans-serif', textAlign: 'center', padding: '16px' });
+		const msg = document.createElement('div');
+		msg.innerText = '画面出错了（手机显存不够、或者切到后台时，浏览器把游戏的画面收回去了）。\n点下面重新载入，从今天开头接着玩。';
+		const btn = document.createElement('button');
+		btn.textContent = '重新载入';
+		Object.assign(btn.style, { marginTop: '14px', font: '15px sans-serif', padding: '6px 18px' });
+		btn.onclick = function () { save(); location.reload(); };
+		box.appendChild(msg);
+		box.appendChild(btn);
+		document.body.appendChild(box);
+	}
+	document.addEventListener('DOMContentLoaded', function () {
+		const v = document.getElementById('status-version');
+		cur.version = v ? v.textContent : '';
+		// 设备一打开就记（系统、浏览器、屏幕、内存），显卡名等游戏起来再补：1.6 有玩家启动时内存不够、游戏没起来，
+		// 记录里设备一栏只有「?」（2026-10-25）
+		cur.device = device();
+		// WebGL 上下文丢失（2026-10-24 坐实）：Godot 网页版收到 webglcontextlost 只会 alert('WebGL context lost...')，
+		// B 站 Toy 的 iframe 沙箱没有 allow-modals，弹窗被吞掉；画面永久黑掉，游戏还在跑。浏览器把上下文还回来，
+		// Godot 也不会重建贴图（只剩一片灰，满屏 "object does not belong to this context"），只能整页重新载入。
+		// 所以抢在 Godot 前面接住（捕获阶段 + stopImmediatePropagation，挡掉它那个没用的英文弹窗）：记进诊断、盖一层提示让玩家重新载入。
+		const cv = document.getElementById('canvas');
+		if (cv) {
+			cv.addEventListener('webglcontextlost', function (e) {
+				e.preventDefault();
+				e.stopImmediatePropagation();
+				note('gl', 'WebGL 上下文丢失');
+				lost();
+			}, true);
+			cv.addEventListener('webglcontextrestored', function () { note('gl', 'WebGL 上下文恢复（Godot 不会重建，仍要重新载入）'); }, true);
+		}
+		save();
+	});
+	return {
+		ctx: function (json) {                 // 游戏每秒推一次上下文（Shared/diag.gd）
+			try {
+				const c = JSON.parse(json);
+				if (c.where !== cur.ctx.where && cur.ctx.where) {
+					note('act', cur.ctx.where + ' → ' + c.where);
+				}
+				Object.assign(cur.ctx, c);
+			} catch (e) { /* 坏的就不要 */ }
+		},
+		note: note,
+		last: function () { return prev ? summary(prev) : ''; },
+		downgraded: function (text) {          // 游戏因为上次丢画面降了画质：写在「上次异常退出」那块里
+			downgraded = text;
+			note('act', text);
+			const el = document.getElementById('diag-down');
+			if (el) {
+				el.textContent = text;
+			}
+		},
+	};
+}());
+
 // Bilibili app: the page follows the phone (auto-rotate) and is never immersive, so the app's
 // own bar stays on screen with the Toy's like and comment buttons. Landscape is only
 // suggested (#rotate, once). Toy's SDK posts it to the app; anywhere else it rejects
@@ -324,6 +611,17 @@ window.memeVersion = document.getElementById('status-version').textContent;
 	} catch (e) { /* 存不了就当第一次 */ }
 	window.memeBootTries = tries;
 	window.memeSafe = tries >= 2;
+	// 上次启动内存不够（报 Parameter "mem" is null）或者启动卡了 20 秒，自动刷新过来的（memeSafeRetry，下面的启动脚本里）：
+	// 这次用省内存模式：极简、不装分包。每个标签页只自动重来一次（campusSafeTried）。1.7，2026-10-25
+	try {
+		if (sessionStorage.getItem('campusSafeNext') === '1') {
+			sessionStorage.removeItem('campusSafeNext');
+			window.memeSafe = true;
+			window.memeSafeRetried = true;
+		}
+	} catch (e) { /* 存不了就算了 */ }
+	// 内存小的设备（Chrome 才有 deviceMemory，单位 GB）：第一次打开默认极简（Shared/settings.gd 的 _low_mem）
+	window.memeLowMem = typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 4;
 	window.memeBooted = function () {
 		try { localStorage.removeItem('campusBootTries'); } catch (e) { /* 无所谓 */ }
 	};
@@ -373,18 +671,24 @@ window.memeVersion = document.getElementById('status-version').textContent;
 	};
 }());
 
-// 手机上点输入框弹键盘（作者 2026-10-24：点学生卡查询的搜索框，键盘不弹）。
-// Godot 自带的网页虚拟键盘（导出预设 html/experimental_virtual_keyboard，默认关）是等下一帧处理到点击时才去 focus 一个隐藏输入框，
-// 已经不在手指抬起的那次事件里了：iPhone（Safari、B 站 App）只认在触摸事件里同步 focus 才弹键盘，安卓也不保证。
-// 这里自己放一个隐藏的真输入框，盖在 LineEdit 上面但不拦手指（pointer-events: none），点击照常传给 Godot；
-// 手指抬起时如果点在登记过的框里，就在这次事件里同步 focus 它，键盘由浏览器自己弹。
+// 游戏里的输入框（学生卡查询的搜索框）一律用这里的隐藏真输入框打字，手机、电脑都是（1.1 起手机用，1.8 起电脑也用）。
+// 手机：Godot 自带的网页虚拟键盘（导出预设 html/experimental_virtual_keyboard，默认关）是等下一帧处理到点击时才去 focus 一个隐藏输入框，
+// 已经不在手指抬起的那次事件里了：iPhone（Safari、B 站 App）只认在触摸事件里同步 focus 才弹键盘。
+// 电脑：Godot 自己接输入法的是一个 contentEditable 的 div（class "ime"），只认 composition 事件，keydown 一律 preventDefault；
+// 玩家反馈 Windows 微软拼音打不出字（1.7），真 <input> 是浏览器、输入法最常见的打字方式，换成它。
+// 做法：输入框盖在游戏的框上面但不拦点击（pointer-events: none），点击照常传给 Godot；
+// 手指抬起（touchend）、鼠标松开（mouseup）时如果点在登记过的框里，就在这次事件里同步 focus 它，键盘、输入法都是浏览器自己的。
 // 游戏那边（Shared/web_text_input.gd）每帧：报框的位置（place）、收输入的字（take）、
-// 这一下 Godot 其实没让 LineEdit 拿到焦点（被别的界面盖着）就马上 blur 收键盘、LineEdit 失焦也 blur。
-// 中文输入法组字时不回传，组完（compositionend）再传；回车、收键盘都算结束。只在触屏上开，电脑用 Godot 自己的 LineEdit。
+// 这一下 Godot 其实没让 LineEdit 拿到焦点（被别的界面盖着）就马上 blur、LineEdit 失焦也 blur。
+// 组字中的字（拼音字母）也照传（1.8）：安卓 Gboard 打英文、删字都在「组字」里，原来组字中不传，玩家打字、删字都没反应。
+// 游戏的搜索认拼音，组字中的拼音本来就能搜。
 window.memeTextBox = (function () {
 	const touch = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
-	const boxes = {};      // id -> { el, rect（画布像素）, shown, composing, ev: [[事件, 值]...] }
-	let touching = false;  // 手指按着：Godot 在 touchstart 把焦点抢回画布，这时的 blur 先不报，抬起时没 focus 回来再报
+	const boxes = {};      // id -> { el, rect（画布像素）, text（字的起点、字号，画布像素）, shown, composing, ev: [[事件, 值, 光标]...] }
+	let pressing = false;  // 手指、鼠标按着：Godot 在按下时把焦点抢回画布，这时的 blur 先不报，松开时没 focus 回来再报
+	function canvas() {
+		return document.getElementById('canvas');
+	}
 	function make() {
 		const el = document.createElement('input');
 		el.type = 'text';
@@ -396,47 +700,49 @@ window.memeTextBox = (function () {
 		Object.assign(el.style, {
 			position: 'fixed', display: 'none', zIndex: '1', margin: '0', padding: '0', border: '0', outline: 'none',
 			background: 'transparent', color: 'transparent', caretColor: 'transparent', opacity: '0',
-			fontSize: '16px',                     // 小于 16px 时 iPhone 会自动放大整页
-			pointerEvents: 'none',                // 手指照常点到画布上，Godot 自己判断点到了什么
+			boxSizing: 'border-box',
+			fontSize: '16px',                     // 手机：小于 16px 时 iPhone 会自动放大整页。电脑上按游戏里的字号设，输入法候选框跟着光标走
+			pointerEvents: 'none',                // 点击照常落到画布上，Godot 自己判断点到了什么
 			webkitUserSelect: 'text', userSelect: 'text',   // body 是 user-select: none，iPhone 上输入框会打不了字
 		});
-		const b = { el: el, rect: null, shown: false, composing: false, ev: [] };
+		const b = { el: el, rect: null, text: null, shown: false, composing: false, ev: [] };
+		const send = function (what) {
+			b.ev.push([what, el.value, el.selectionStart == null ? el.value.length : el.selectionStart]);
+		};
 		el.addEventListener('compositionstart', function () { b.composing = true; });
 		el.addEventListener('compositionend', function () {
 			b.composing = false;
-			b.ev.push(['text', el.value]);
+			send('text');
 		});
-		el.addEventListener('input', function (e) {
-			if (!b.composing && !e.isComposing) {
-				b.ev.push(['text', el.value]);
-			}
-		});
+		el.addEventListener('input', function () { send('text'); });
+		el.addEventListener('keyup', function () { send('caret'); });     // 左右键挪光标、Home、End
 		el.addEventListener('keydown', function (e) {
-			if (e.key === 'Enter' && !e.isComposing && !b.composing) {
-				b.ev.push(['enter', el.value]);
+			if (e.key === 'Enter' && !e.isComposing && !b.composing && e.keyCode !== 229) {
+				send('enter');
 				el.blur();
+				canvas().focus({ preventScroll: true });
 			}
 		});
 		el.addEventListener('blur', function () {
-			if (touching) {
-				b.lostInTouch = true;
+			b.composing = false;
+			if (pressing) {
+				b.lostInPress = true;
 			} else {
-				b.ev.push(['blur', el.value]);
+				send('blur');
 			}
 		});
 		document.body.appendChild(el);
 		return b;
 	}
-	function css(b) {      // 画布像素 → 页面上的位置
-		const c = document.getElementById('canvas');
-		const r = c.getBoundingClientRect();
-		const sx = r.width / (c.width || 1);
-		const sy = r.height / (c.height || 1);
-		return { x: r.left + b.rect[0] * sx, y: r.top + b.rect[1] * sy, w: b.rect[2] * sx, h: b.rect[3] * sy };
+	function css(r) {      // 画布像素 → 页面上的位置
+		const c = canvas();
+		const cr = c.getBoundingClientRect();
+		const sx = cr.width / (c.width || 1);
+		const sy = cr.height / (c.height || 1);
+		return { x: cr.left + r[0] * sx, y: cr.top + r[1] * sy, w: r[2] * sx, h: r[3] * sy, s: sy };
 	}
-	// Godot 自己的输入法层：LineEdit 编辑时它每 100ms 去 focus 一个 contentEditable 的 div（class "ime"）。
-	// 手机上这种定时 focus 不算用户手势，键盘不弹，还会把我们的输入框挤掉（实测：点了框，下一帧焦点就被抢走）。
-	// 触屏上把它的 focus 换成空的；电脑上不动，中文输入法照旧走 Godot 那套。
+	// Godot 自己的输入法层：LineEdit 编辑时它每 100ms 去 focus 那个 div.ime。我们的输入框接管以后它就不该再抢焦点了，
+	// 把它的 focus 换成空的（手机上这种定时 focus 不弹键盘，还会把我们的输入框挤掉；电脑上会把输入法拉回那个 div）。
 	let imeTamed = false;
 	function tameIme() {
 		const ime = imeTamed ? null : document.querySelector('div.ime');
@@ -446,16 +752,18 @@ window.memeTextBox = (function () {
 		}
 	}
 	function put(b) {
-		const p = css(b);
+		const p = css(b.rect);
 		Object.assign(b.el.style, { left: p.x + 'px', top: p.y + 'px', width: Math.max(1, p.w) + 'px', height: Math.max(1, p.h) + 'px' });
-	}
-	function place(id, x, y, w, h, shown) {
-		if (!touch) {
-			return;
+		if (!touch && b.text) {   // 电脑：字号、字的起点和游戏里一样，输入法候选框出现在光标下面
+			b.el.style.fontSize = Math.max(8, b.text[1] * p.s) + 'px';
+			b.el.style.paddingLeft = Math.max(0, b.text[0] * p.s) + 'px';
 		}
+	}
+	function place(id, x, y, w, h, shown, textX, fontPx) {
 		tameIme();
 		const b = boxes[id] || (boxes[id] = make());
 		b.rect = [x, y, w, h];
+		b.text = [textX || 0, fontPx || 0];
 		b.shown = shown;
 		put(b);
 		b.el.style.display = shown ? 'block' : 'none';
@@ -463,71 +771,90 @@ window.memeTextBox = (function () {
 			b.el.blur();
 		}
 	}
-	function tapped(e) {
-		touching = e.touches && e.touches.length > 0;
-		if (e.type === 'touchend') {
-			check(e);
-		}
-		if (touching) {
-			return;
-		}
-		for (const id in boxes) {          // 按下时被 Godot 抢走焦点、抬起也没 focus 回来：这才算真的失焦
-			const b = boxes[id];
-			if (b.lostInTouch && document.activeElement !== b.el) {
-				b.ev.push(['blur', b.el.value]);
-			}
-			b.lostInTouch = false;
-		}
+	function press() {
+		pressing = true;
 	}
-	function check(e) {
+	function release(e) {
 		const t = e.changedTouches && e.changedTouches[0];
 		const x = t ? t.clientX : e.clientX;
 		const y = t ? t.clientY : e.clientY;
+		pressing = !!(e.touches && e.touches.length > 0);
+		if (e.type !== 'touchcancel') {
+			check(x, y);
+		}
+		if (pressing) {
+			return;
+		}
+		for (const id in boxes) {          // 按下时被 Godot 抢走焦点、松开也没 focus 回来：这才算真的失焦
+			const b = boxes[id];
+			if (b.lostInPress && document.activeElement !== b.el) {
+				b.ev.push(['blur', b.el.value, 0]);
+			}
+			b.lostInPress = false;
+		}
+	}
+	function check(x, y) {
 		for (const id in boxes) {
 			const b = boxes[id];
 			if (!b.shown || !b.rect) {
 				continue;
 			}
-			const p = css(b);
+			const p = css(b.rect);
 			if (x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h) {
 				if (document.activeElement !== b.el) {
 					b.el.focus({ preventScroll: true });
-					b.ev.push(['focus', b.el.value]);
+					const n = b.el.value.length;
+					try { b.el.setSelectionRange(n, n); } catch (err) {}
+					b.ev.push(['focus', b.el.value, n]);
 				}
 				return;
 			}
 		}
 	}
-	if (touch) {
-		window.addEventListener('touchstart', function () { touching = true; }, true);
-		window.addEventListener('touchend', tapped, true);
-		window.addEventListener('touchcancel', tapped, true);
-		// 键盘弹起、横竖屏切换时画布会变：按记下的位置马上重摆一遍（游戏下一帧还会再报一次准的）
-		const again = function () {
-			for (const id in boxes) {
-				if (boxes[id].rect) {
-					put(boxes[id]);
-				}
-			}
-		};
-		window.addEventListener('resize', again);
-		if (window.visualViewport) {
-			window.visualViewport.addEventListener('resize', again);
+	window.addEventListener('touchstart', press, true);
+	window.addEventListener('touchend', release, true);
+	window.addEventListener('touchcancel', release, true);
+	window.addEventListener('mousedown', function (e) {
+		if (e.button === 0) {
+			press();
 		}
+	}, true);
+	window.addEventListener('mouseup', function (e) {
+		if (e.button === 0) {
+			release(e);
+		}
+	}, true);
+	// 键盘弹起、横竖屏切换、窗口缩放时画布会变：按记下的位置马上重摆一遍（游戏下一帧还会再报一次准的）
+	const again = function () {
+		for (const id in boxes) {
+			if (boxes[id].rect) {
+				put(boxes[id]);
+			}
+		}
+	};
+	window.addEventListener('resize', again);
+	if (window.visualViewport) {
+		window.visualViewport.addEventListener('resize', again);
 	}
 	return {
 		touch: touch,
 		place: place,
+		// 游戏里改了字（「清空」、点首字母、老员工代填）。组字中也照改：组字中的字已经传给游戏了，不会把玩家打的字盖掉；
+		// 不改的话输入法收尾时（compositionend、失焦）会把旧字再传回来，「清空」清不掉（1.8 实测）。
 		setText: function (id, text) {
 			const b = boxes[id];
-			if (b && !b.composing && b.el.value !== text) {
+			if (b && b.el.value !== text) {
+				b.composing = false;
 				b.el.value = text;
+				// 还没交给游戏的旧字作废：按「清空」那一下输入框失焦，输入法收尾又把旧字传了一遍，排在清空后面就把它盖回去了（1.8 实测）
+				b.ev = b.ev.filter(function (e) { return e[0] !== 'text' && e[0] !== 'caret'; });
 			}
 		},
 		blur: function (id) {
 			const b = boxes[id];
 			if (b && document.activeElement === b.el) {
 				b.el.blur();
+				canvas().focus({ preventScroll: true });   // 不然键盘事件没人收，游戏里的快捷键（空格问话）不灵
 			}
 		},
 		focused: function (id) {
@@ -907,6 +1234,29 @@ const engine = new Engine(GODOT_CONFIG);
 		showMsg(sorry);
 	}
 	window.memeBootFail = fail;
+	// 启动时内存不够（mem is null）或者下完 20 秒还没起来：刷新一次，用省内存模式（极简、不装分包）再启动。每个标签页只来一次。
+	window.memeSafeRetry = function (why) {
+		if (booted || failed) {
+			return;
+		}
+		try {
+			if (sessionStorage.getItem('campusSafeTried') === '1') {
+				return;
+			}
+			sessionStorage.setItem('campusSafeTried', '1');
+			sessionStorage.setItem('campusSafeNext', '1');
+		} catch (e) {
+			return;                           // 存不了就没法记住要省内存，不重来
+		}
+		if (window.memeDiag) {
+			window.memeDiag.note('act', '自动用省内存模式重新启动（' + why + '）');
+		}
+		line.textContent = '内存紧张，换省内存模式重新启动……';
+		setTimeout(function () { location.reload(); }, 300);
+	};
+	if (window.memeSafeRetried) {
+		document.getElementById('pc-calm').innerHTML = '内存紧张，<br>已用省内存模式启动。';
+	}
 	// 下载卡住、断开重下时（上面的 fetch 包装）：告诉玩家在重连，不是死了
 	let netRetries = 0;
 	window.memeNetRetry = function () {
@@ -925,6 +1275,9 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 		if (Date.now() - started > SORRY_AFTER) {
 			showMsg(sorry);
+		}
+		if (fullAt > 0 && Date.now() - fullAt > 20000) {
+			window.memeSafeRetry('启动超过 20 秒');   // 只会来一次；已经重来过的接着等，60 秒再报超时
 		}
 		if (fullAt > 0 && Date.now() - fullAt > 60000) {
 			clearInterval(watch);

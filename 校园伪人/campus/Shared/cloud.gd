@@ -20,6 +20,7 @@ signal changed           # 存档变了（读到云端那份、合并完）：�
 const RUN_PATH := "user://run.cfg"
 ## 云存档的键、本地目录（project.godot 的 custom_user_dir_name = campus_bilibili）都和寻找伪人分开（2026-10-24 iPhone 卡死排查）：
 ## B 站所有 Toy 都在 www.bilibilitoy.com 同一个源下，1.0 时两个游戏都叫 meme_bilibili / meme_save，存档、设置、分包互相读写。
+## 1.0 的旧目录、旧键 1.3 起合并进来（Shared/save_migrate.gd、_on_cloud_loaded）；1.4 加了 id 校验：人物、成就不是本游戏的不认。
 const CLOUD_KEY := "campus_save"
 ## 存档里记上是哪个游戏的：读到别的游戏写的（或者旧版没记的）一律当没有，不会拿前作的进度开局。
 const GAME_ID := "campus"
@@ -87,8 +88,11 @@ func _poll_toy() -> void:
 # ---------------------------------------------------------------------------
 
 ## 是本游戏存的一局（记着 game = campus，夜数是个正常的数）。
+## 来访记录里的人都得在本游戏的名单里（寻找伪人的梗角色 id 混进来就不认这一局）。
 func _ours(data) -> bool:
-	return data is Dictionary and str(data.get("game", "")) == GAME_ID and int(data.get("night", 0)) >= 1
+	if not (data is Dictionary and str(data.get("game", "")) == GAME_ID and int(data.get("night", 0)) >= 1):
+		return false
+	return SaveMigrate.run_ids_ok(data)
 
 
 func has_run() -> bool:
@@ -176,10 +180,13 @@ func _write_local() -> void:
 ## 云存档分两个键（Toy 一个值最多 1024 字节；一局 + 全部成就 + 来访记录放一起，后期会超，超了就悄悄存不上）：
 ##   CLOUD_KEY 一局的进度；ACH_KEY 成就和累计数。旧版本只有 CLOUD_KEY（里面也带着 ach、st），读的时候两边都认。
 const ACH_KEY := "campus_ach"
+## 1.0 用的键（1.1 改名时没迁移，1.0 玩家的云端进度读不回来，1.3 补上）：新键里没记过 legacy 就把旧键并进来一次，之后只写新键。
+const OLD_CLOUD_KEY := "meme_save"
+const OLD_ACH_KEY := "meme_ach"
 
 
 func _cloud_data() -> Dictionary:
-	return {"run": run}
+	return {"run": run, "legacy": true}       # legacy：1.0 的旧键已经并进来过
 
 
 func _cloud_ach() -> Dictionary:
@@ -195,7 +202,14 @@ func _cloud_save() -> void:
 	if _cloud == "waiting":
 		_cloud_dirty = true
 		return
-	var a := JSON.stringify(_cloud_data())
+	var data := _cloud_data()
+	var a := JSON.stringify(data)
+	if a.to_utf8_buffer().size() > 1000:            # Toy 一个值最多 1024 字节，超了整个写不进去：来访记录（只影响进门那句话）先不上云端
+		var r: Dictionary = run.duplicate()
+		r.erase("visits")
+		data["run"] = r
+		a = JSON.stringify(data)
+		print("Cloud: 一局太长，云端这份去掉来访记录（%d 字节）" % a.to_utf8_buffer().size())
 	var b := JSON.stringify(_cloud_ach())
 	for s: String in [a, b]:
 		if s.to_utf8_buffer().size() > 1000:
@@ -204,14 +218,16 @@ func _cloud_save() -> void:
 			% [CLOUD_KEY, JSON.stringify(a), ACH_KEY, JSON.stringify(b)],   # 再 stringify 一次：变成 JS 字符串字面量
 			func(answer: Dictionary) -> void:
 				if answer.get("status") != "ok":
-					print("Cloud: 云存档没存上：", answer.get("error", "")))
+					print("Cloud: 云存档没存上：", answer.get("error", ""), "，10 秒后再存")
+					get_tree().create_timer(10.0, true).timeout.connect(_cloud_save, CONNECT_ONE_SHOT))
 
 
 func _cloud_load() -> void:
 	if not OS.has_feature("web"):
 		_cloud = "off"
 		return
-	toy_call("cloud_load", "return toy.getCloudStorage(['%s', '%s']);" % [CLOUD_KEY, ACH_KEY], _on_cloud_loaded)
+	toy_call("cloud_load", "return toy.getCloudStorage(['%s', '%s', '%s', '%s']);" % [CLOUD_KEY, ACH_KEY, OLD_CLOUD_KEY, OLD_ACH_KEY],
+			_on_cloud_loaded)
 
 
 ## 合并：成就取并集、累计数取大的；一局的进度只有本地没有时才用云端的。
@@ -228,13 +244,30 @@ func _on_cloud_loaded(answer: Dictionary) -> void:
 	var ach = null
 	if stored is Dictionary and stored.has(ACH_KEY):
 		ach = JSON.parse_string(str(stored[ACH_KEY]))
+	var legacy_done: bool = copy is Dictionary and bool(copy.get("legacy", false))
+	if not legacy_done and stored is Dictionary:    # 1.0 的旧键（手机上云存档按 Toy 分开，旧键里是校园伪人 1.0 自己的）
+		var old_copy = JSON.parse_string(str(stored.get(OLD_CLOUD_KEY, "null")))
+		var old_ach = JSON.parse_string(str(stored.get(OLD_ACH_KEY, "null")))
+		if old_ach is Dictionary:                    # Achievements.merge 只认本游戏成就表里的 id
+			Achievements.merge(old_ach.get("ach", []), old_ach.get("st", {}), old_ach.get("pass"))
+		if old_copy is Dictionary:
+			var r0 = old_copy.get("run")
+			var r1 = copy.get("run") if copy is Dictionary else null
+			if r0 is Dictionary and r0.has("tutorial_done") and SaveMigrate.run_ids_ok(r0) and int(r0.get("night", 0)) > maxi(int(run.get("night", 0)),
+					int(r1.get("night", 0)) if r1 is Dictionary else 0) and not _discarded:
+				r0["game"] = GAME_ID
+				run = r0
+				_write_local()
+			if old_copy.has("ach") or old_copy.has("st"):
+				Achievements.merge(old_copy.get("ach", []), old_copy.get("st", {}), old_copy.get("pass"))
+		_cloud_dirty = true                          # 并完马上写一次新键（带上 legacy），以后不再看旧键
 	var changed_any := false
 	for src in [copy, ach]:                          # 旧版本的成就在 CLOUD_KEY 里，新版本在 ACH_KEY 里：都并进来
 		if src is Dictionary and (src.has("ach") or src.has("st")):
 			changed_any = Achievements.merge(src.get("ach", []), src.get("st", {}), src.get("pass")) or changed_any
-	if copy is Dictionary:
+	if copy is Dictionary:                           # 本地、云端两局取进度最远的那局接着玩（整局拿过来，不混字段；被辞退清掉的是空的，不算）
 		var r = copy.get("run")
-		if not has_run() and not _discarded and _ours(r) and int(r.get("night", 0)) > 1:
+		if not _discarded and _ours(r) and int(r.get("night", 0)) > maxi(1, int(run.get("night", 0))):
 			run = r
 			_write_local()
 			changed_any = true
@@ -242,8 +275,31 @@ func _on_cloud_loaded(answer: Dictionary) -> void:
 	if changed_any or _cloud_dirty:
 		_cloud_dirty = false
 		_cloud_save()
-	submit_ranks()
+	lift_from_rank(func() -> void:                   # 先拿榜上自己的成绩把最远天数补上，再传（不会拿本地的小数去碰榜）
+		submit_ranks()
+		changed.emit())
 	changed.emit()
+
+
+## 天数榜上自己的成绩比本地记的最远天数大（本地丢了：1.1 换目录、App 清缓存）：用榜上的补回来。done() 回来以后调。
+func lift_from_rank(done: Callable) -> void:
+	if not OS.has_feature("web"):
+		done.call()
+		return
+	toy_call("rank_mine", "return toy.getMyRank({ board: %d, period: 'all' });" % BOARD_DAYS, func(answer: Dictionary) -> void:
+		var v := _my_score(answer.get("data"))
+		var best := int(decode(v)[0]) if v > 0 else 0
+		if best > int(Achievements.stats.best_night):
+			print("Cloud: 榜上最远第 %d 天，本地只有 %d，补回来" % [best, int(Achievements.stats.best_night)])
+			Achievements.merge([], {"best_night": best})
+		done.call())
+
+
+## getMyRank 回来的那一份里自己的分数（有的版本外面再包一层 data）；没有是 0。
+static func _my_score(mine) -> int:
+	if mine is Dictionary and mine.get("data") is Dictionary:
+		mine = mine.data
+	return int(mine.get("score", 0)) if mine is Dictionary else 0
 
 
 # ---------------------------------------------------------------------------
@@ -311,22 +367,30 @@ func submit_ranks() -> void:
 	if not OS.has_feature("web") or not Achievements.persist:
 		return
 	for board in [BOARD_DAYS, BOARD_ACH]:
-		if score(board) > 0:
-			toy_call("rank_submit_%d" % board, "return toy.submitScore({ board: %d, score: %d });" % [board, score(board)],
-					func(_answer: Dictionary) -> void: pass)
+		if score(board) > 0:                         # 比榜上自己的分低就不传（本地丢过数据时别把榜上的好成绩盖掉）
+			toy_call("rank_submit_%d" % board, """var n = %d;
+				return toy.getMyRank({ board: %d, period: 'all' }).catch(function () { return null; }).then(function (m) {
+					var d = m && m.data && typeof m.data === 'object' ? m.data : m;
+					var s = d && d.score ? Number(d.score) : 0;
+					return n > s ? toy.submitScore({ board: %d, score: n }) : 'skip';
+				});""" % [score(board), board, board], func(_answer: Dictionary) -> void: pass)
 
 
 ## 拉一个榜：先上传自己的，再拉榜单和自己的名次。done 收到 {status, data: {submit, list, mine}}。
 func ask_rank(board: int, done: Callable) -> void:
 	var n := score(board)
 	toy_call("rank_%d" % board, """var n = %d;
-		var sent = n > 0
-			? toy.submitScore({ board: %d, score: n }).then(function () { return 'ok'; },
-				function (e) { return String((e && (e.message || e.type)) || e); })
-			: Promise.resolve('none');
-		return sent.then(function (submit) {
-			return Promise.all([
-				toy.getRankList({ board: %d, period: 'all', limit: %d }),
-				n > 0 ? toy.getMyRank({ board: %d, period: 'all' }).catch(function () { return null; }) : null,
-			]).then(function (r) { return { submit: submit, list: r[0], mine: r[1] }; });
-		});""" % [n, board, board, RANK_ROWS, board], done)
+		return toy.getMyRank({ board: %d, period: 'all' }).catch(function () { return null; }).then(function (m0) {
+			var d0 = m0 && m0.data && typeof m0.data === 'object' ? m0.data : m0;
+			var s0 = d0 && d0.score ? Number(d0.score) : 0;
+			var sent = n > s0      // 比榜上自己的分低就不传（本地丢过数据时别盖掉榜上的好成绩）
+				? toy.submitScore({ board: %d, score: n }).then(function () { return 'ok'; },
+					function (e) { return String((e && (e.message || e.type)) || e); })
+				: Promise.resolve(s0 > 0 ? 'ok' : 'none');
+			return sent.then(function (submit) {
+				return Promise.all([
+					toy.getRankList({ board: %d, period: 'all', limit: %d }),
+					toy.getMyRank({ board: %d, period: 'all' }).catch(function () { return null; }),
+				]).then(function (r) { return { submit: submit, list: r[0], mine: r[1] }; });
+			});
+		});""" % [n, board, board, board, RANK_ROWS, board], done)

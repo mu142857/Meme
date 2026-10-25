@@ -98,11 +98,14 @@ SPECIALS = {
         answers={"name": "咕嘎。（指了指胸口的工作证）", "date": "咕嘎。（比了个三：三月）", "from": "咕嘎饭馆。",
                  "why": "咕嘎！（举起一筐土豆：明早做酸辣土豆丝）"},
         greet="咕嘎。", rain=["咕嘎。（把兜帽拉低，抖了抖水）"]),
-    "kunkun": dict(name="蔡坤", kind="人类", role="高二(2)班 · 篮球特长生", date="2024.03", teacher="李老师",
-        file=["班主任：李老师", "特长：唱、跳、rap、篮球", "练习时长：两年半"],
+    # 作者 2026-10-24（宣传视频）：高一新生，2026.09 入学，才来一个月；真坤坤说「之前在初中练了两年半」，
+    # 假坤坤说「两年半，一直在咱们学校体育馆练」，入学才一个月，站不住（怪异 kunkun_practice，must_tell：假的一定带上）。
+    "kunkun": dict(name="蔡坤", kind="人类", role="高一(2)班 · 新生", date="2026.09", teacher="李老师",
+        file=["班主任：李老师", "特长：唱、跳、rap、篮球", "外号：个人练习生"],
         note=["篮球特长生。", "灰色中分，背带裤，", "每天练球到很晚。"], mood=("自信", 80, "累"), temp=36.8,
-        answers={"name": "高二(2)班，个人练习生，蔡坤。", "date": "练习两年半了。", "from": "篮球场，刚练完。",
+        answers={"name": "高一(2)班，个人练习生，蔡坤。", "date": "2026 年 9 月，刚来一个月。", "from": "篮球场，刚练完。",
                  "teacher": "李老师。", "why": "篮球队加练。你干嘛～哎哟～"},
+        extra={"你在学校练了多久了？": "刚来一个月……之前在初中练了两年半。"}, must_tell="kunkun_practice",
         greet="全民制作人们，大家好。", rain=["篮球顶在头上，就是伞。"]),
     "zhuangzhuang": dict(name="壮壮", kind="人类", role="教导主任", date="2019.09", staff=True,
         file=["职务：教导主任", "口头禅：XX 能当饭吃吗？！", "随身：没收的手机一抽屉"],
@@ -559,6 +562,7 @@ def main():
         answers = {Q_NAME: a["name"], Q_DATE: a["date"], Q_FROM: a["from"], Q_WHY: a["why"]}
         if "teacher" in a:
             answers[Q_TEACHER] = a["teacher"]
+        answers.update(sp.get("extra", {}))           # 特殊人物自己的问题（坤坤「你练了多久了？」）
         m1, pct, m2 = sp["mood"]
         memes.append({
             "id": pid, "no": "SP%02d" % (81 + list(SPECIALS).index(pid)), "name": sp["name"],   # 固定编号，加人不变
@@ -585,6 +589,8 @@ def main():
         if sp.get("always_fake"):
             r["always_fake"] = True
             r["fake_tell"] = sp["fake_tell"]
+        if sp.get("must_tell"):                       # 假的一定带上这一条（VisitorGen.make）
+            r["must_tell"] = sp["must_tell"]
         roster.append(r)
 
     # 热梗伪人的老梗角色不要了（作者 2026-10-23：老梗都删掉）。来访名单里一个不留；

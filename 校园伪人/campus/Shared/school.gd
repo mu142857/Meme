@@ -90,6 +90,42 @@ static func teacher_of(m: Dictionary) -> String:
 	return ""
 
 
+## 工作人员的进校登记归后勤处管（请假条上签的也是「后勤处」）。玩家报「不是学生的，打电话时学生卡上面没有电话」：
+## 工作人员没有同桌、班主任，电话本是空的。现在电话本里能打给后勤处的何主任，工作证「档案」页第四行写「登记：后勤处（何主任）」
+## （Scenes/archive_ui.gd）。保安、老师也归这里登记，不分部门：分了就和请假条上「后勤处」的签名对不上，真的也像假的。
+const STAFF_DEPT := ["后勤处", "何主任"]
+
+
+## 工作人员的 [部门, 领导]；不是工作人员返回 []。
+static func staff_dept(m: Dictionary) -> Array:
+	return STAFF_DEPT if str(m.get("people", "")) == "工作人员" else []
+
+
+static func staff_dept_line(m: Dictionary) -> String:
+	var d := staff_dept(m)
+	return "%s（%s）" % d if not d.is_empty() else ""
+
+
+## 部门领导接电话：先报部门，再说这人今晚进校登记过没有。假货看 visitor.call（和亲友电话同一套破绽，说法换成单位里的）。
+static func dept_line(v: Dictionary, c: Dictionary, gen: VisitorGen) -> Array:
+	var name := str(gen.meme_of(v).get("name", v.get("label", "")))
+	var head := "%s，我姓%s。" % [str(c.get("rel", "")), str(c.name).left(1)]
+	match str(v.get("call", {}).get("mode", "")):
+		"home":
+			return [head, "%s？就在我办公室呢，" % name, "刚还跟我说话。", "校门口那个是谁？"]
+		"stranger":
+			return [head, "%s？" % name, "名单上没这个人啊。", "你打错了吧。"]
+		"date":
+			var wrong := gen.true_date(v).x - gen.rng.randi_range(2, 4)
+			if v.has("call_year"):
+				wrong = int(v.call_year)
+			v["call_year"] = wrong
+			return [head, "%s？名单上有，" % name, "%d年来的学校。" % wrong, "工作证上没写？"]
+		"since":
+			return [head, "%s？" % name, "好久没来上班了，", "早就不干了啊。"]
+	return [head, "%s？名单上有，" % name, "今晚进校登记过。"]
+
+
 ## 学生卡上的同桌（friends 里关系是「同桌」的那位）的 id。
 static func desk_id(m: Dictionary) -> String:
 	for f: String in m.get("friends", []):
@@ -192,6 +228,10 @@ static func apply(op: String, v: Dictionary, gen: VisitorGen) -> void:
 			ans[Q_TWIN] = ["没有，我是独生子女。", "兄弟姐妹？……没有吧。", "就我一个。"][rng.randi() % 3]
 		"twin_wrong":                                # 双胞胎：说错对方的名字
 			ans[Q_TWIN] = "有，双胞胎%s%s。" % [str(m.get("twin_word", "姐姐")), _other_student(gen, [str(v.meme), str(m.get("twin", ""))])]
+		"in_class":                                  # 嘉豪嘉欣专属：本人此刻就在班里（作者 2026-10-24 宣传视频：「老师说嘉豪已经在班里打碟」）
+			v["in_class"] = "打碟" if str(v.get("people", "")) == "嘉豪" else "照镜子"
+		"practice_lie":                              # 坤坤专属：说在学校练了两年半（学生卡上 2026.09 入学，才来一个月）
+			ans["你在学校练了多久了？"] = "两年半，一直在咱们学校体育馆练。"
 		"leave_lie":                                 # 说自己今天请病假、回来拿东西（班主任说他没请假）
 			var item: String = ITEMS[rng.randi() % ITEMS.size()]
 			v["claims_leave"] = item
@@ -276,6 +316,10 @@ static func teacher_line(v: Dictionary, gen: VisitorGen) -> Array:
 	if v.has("claims_leave"):
 		return [head, "%s？没请假啊，" % name, "今晚%s呢。" % str(v.get("schedule", "晚自习"))]
 	var act := str(v.get("schedule", ""))
+	if v.has("in_class"):                            # 假嘉豪 / 假嘉欣：本人这会儿就在教室里
+		return [head, "%s？在班里%s呢，" % [name, str(v.in_class)], "刚还看见。", "校门口那个是谁？"]
+	if str(v.get("people", "")) in COOL:              # 嘉豪嘉欣：「想来就来」，班主任早就习惯了
+		return [head, "%s？我们班的，" % name, "口罩从来不摘那个。", "又这么晚往学校跑？"]
 	if v.get("exam", false):
 		return [head, "%s？我们班的。" % name, "今晚月考，", "应该在考场。"]
 	if act == "":
@@ -335,6 +379,8 @@ static func _student(v: Dictionary) -> bool:
 static func plan_cases(out: Array, night_no: int, gen: VisitorGen) -> void:
 	Game.cases = {}
 	Game.calls = []
+	if _debug("video") != "":                     # 录宣传视频（Night.start 的 --video）：今晚什么事件都不出
+		return
 	var rng := gen.rng
 	var no_phone := not NightRules.find("no_phone").is_empty()
 	# 像假的真人
@@ -400,6 +446,8 @@ const TWIN_CHANCE := 0.3
 
 static func plan_twins(out: Array, people: Array, night_no: int, gen: VisitorGen) -> void:
 	var force := _debug("twins")
+	if _debug("video") != "":
+		return
 	if out.size() < 3 or (force == "" and night_no != TWIN_FROM and (night_no < TWIN_FROM or gen.rng.randf() >= TWIN_CHANCE)):   # 第一次那天一定来
 		return
 	var coming := out.map(func(v: Dictionary) -> String: return str(v.meme))
@@ -445,6 +493,8 @@ static func plan_twins(out: Array, people: Array, night_no: int, gen: VisitorGen
 ## 两个都真，或者一真一假；假的那个说的和学生卡、和另一个说的对不上（pair_alone / pair_wrong）。
 static func plan_pair(out: Array, people: Array, night_no: int, gen: VisitorGen) -> void:
 	var force := _debug("pair")
+	if _debug("video") != "":
+		return
 	if out.size() < 3 or (force == "" and night_no != PAIR_FROM and (night_no < PAIR_FROM or gen.rng.randf() >= PAIR_CHANCE)):   # 第一次那天一定来
 		return
 	var coming := out.map(func(v: Dictionary) -> String: return str(v.meme))

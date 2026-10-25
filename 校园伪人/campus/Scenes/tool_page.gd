@@ -120,7 +120,69 @@ func _mirror_view(rect: Rect2) -> Control:
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(frame)
 	_mirror = {"view": view, "bg": bg, "body": body, "holder": holder, "tv": tv, "zoom": rect.size.x / 242.0}
+	_mirror.extras = mirror_extras(feed, view, holder, body)
 	return view
+
+
+## 监控画面上叠的那些也照着画：下雨地面发暗、两层雨丝（盖在人前面）、头上那把通用的伞、运动会胸前的号码布。
+## 原来工具页只镜像了背景和人，玩家报「测温枪一测，雨和号码布都没了」。测温枪（TempView）也用这两个。
+static func mirror_extras(f: CctvFeed, view: Control, holder: Node2D, body: Sprite2D) -> Dictionary:
+	var wet := ColorRect.new()
+	wet.size = view.size
+	wet.color = Color(0, 0, 0, 0)
+	wet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	view.add_child(wet)
+	view.move_child(wet, holder.get_index())          # 背景上面、人下面
+	var umbrella := Sprite2D.new()
+	umbrella.texture = f._umbrella.texture
+	umbrella.offset = f._umbrella.offset
+	umbrella.centered = false
+	umbrella.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	umbrella.visible = false
+	holder.add_child(umbrella)
+	var bib := CctvFeed.Bib.new()
+	bib.visible = false
+	body.add_child(bib)
+	var rain: Array = []
+	for r: Sprite2D in f._rain:
+		var s := Sprite2D.new()
+		s.texture = r.texture
+		s.centered = false
+		s.region_enabled = true
+		s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		s.visible = false
+		view.add_child(s)
+		view.move_child(s, holder.get_index() + 1 + rain.size())   # 人上面、老电视滤镜下面
+		rain.append(s)
+	return {"wet": wet, "umbrella": umbrella, "bib": bib, "rain": rain}
+
+
+static func sync_extras(f: CctvFeed, ex: Dictionary, z: float) -> void:
+	(ex.wet as ColorRect).color = f._wet.color
+	var u: Sprite2D = ex.umbrella
+	u.visible = f._umbrella.visible and not f.visitor.is_empty()
+	if u.visible:
+		u.position = (f._holder.position + f._umbrella.position) * z
+		u.scale = f._umbrella.scale * z
+	var b: CctvFeed.Bib = ex.bib
+	b.visible = f._bib.visible and not f.visitor.is_empty()
+	if b.visible:
+		b.position = f._bib.position
+		b.rotation = f._bib.rotation
+		b.modulate = f._bib.modulate
+		if b.text != f._bib.text or b.w != f._bib.w or b.white != f._bib.white:   # 换人、换姿势时才重画
+			b.w = f._bib.w
+			b.white = f._bib.white
+			b.text = f._bib.text
+			b.queue_redraw()
+	for i in ex.rain.size():
+		var s: Sprite2D = ex.rain[i]
+		var r: Sprite2D = f._rain[i]
+		s.visible = r.visible
+		if s.visible:
+			s.modulate = r.modulate
+			s.region_rect = r.region_rect
+			s.scale = r.scale * z
 
 
 func _process(_d: float) -> void:
@@ -139,6 +201,7 @@ func _process(_d: float) -> void:
 	body.scale = fb.scale * z
 	body.position = (feed._holder.position + fb.position) * z
 	body.texture_filter = fb.texture_filter
+	sync_extras(feed, _mirror.extras, z)
 	_synced()
 
 

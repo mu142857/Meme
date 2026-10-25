@@ -86,6 +86,20 @@ if s.count(old) != 1:
 open(p, "w").write(s.replace(old, new))
 print("index.js：读存档 8 秒超时的补丁已打上")
 PY
+# 主包交给引擎时（copy_to_fs）别再复制一份（1.7，2026-10-25：有玩家启动时内存不够，报 Parameter "mem" is null）：
+# FS.writeFile 默认把 15MB 的主包 slice 一份放进虚拟文件系统，原来那份要等浏览器回收，紧接着引擎启动、wasm 堆要长，两份正好同时在。
+# 传 canOwn: true，文件系统直接接手这块内存（Godot 随后就把自己那份引用清空了）。
+python3 - "$OUT/index.js" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+old = "FS.writeFile(path,new Uint8Array(buffer))}"
+new = "FS.writeFile(path,new Uint8Array(buffer),{canOwn:true})}"
+if s.count(old) != 1:
+    sys.exit("index.js 里找不到 copy_to_fs 的 FS.writeFile（Godot 版本变了？），补丁没打上")
+open(p, "w").write(s.replace(old, new))
+print("index.js：主包交给引擎时不再复制一份")
+PY
 # 工程里的梗图导入设置改回 1024：编辑器里、桌面上看的还是清楚的（512 只给网页主包用）
 python3 bilibili/压缩梗图.py 1024
 "$GODOT" --headless --import >/dev/null 2>&1 || true

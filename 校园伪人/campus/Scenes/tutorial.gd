@@ -15,6 +15,8 @@ extends Node
 ##   8 抓走了。干得好。
 ## 引导是硬的：每一步只有要点的那块能点（FocusMask 在别处压暗、挡住点击），空格（问话）也只在问话那步有用。要点的地方套一个闪框；要点的东西不在这一页，就只放行切页箭头。
 ## 学生卡那步：先只能点搜索框打字，搜出来以后被冒充的那位同学那一行也能点，别的条目点不了。
+## 打不了字也能过（1.8，玩家：手机上键盘弹不出来，新手教程搜名字过不去）：底下「拼音」「年级」「清空」键和点开的面板也放行，
+## 便利贴告诉你点「拼音」选首字母；HELP_AFTER 秒还没搜出来，老员工直接替你填好名字。
 ## 右上角的齿轮（设置）始终能点。
 ## 调试：Main 的 --step=N 从第 N 步开始（前面的步骤只摆好状态、不等）。
 
@@ -27,6 +29,7 @@ const CARD_TAB := Rect2(283, 109, 61, 15)       # 学生卡「档案」页签
 const SAMPLE_ROW := Rect2(284, 157, 180, 16)
 const DRAWER := Rect2(16, 186, 196, 84)
 const ARROW := {1: Rect2(343, 244, 64, 26), 2: Rect2(208, 0, 64, 26)}   # 第 1 页往下、第 2 页往上
+const HELP_AFTER := 20.0          # 搜名字那步过了这么久还没搜出来：老员工替你填好
 const TUT_ID := "jiaxin_02"       # 被冒充的嘉欣（Data/memes.json 里的学生卡；名字、班主任从那里读）
 
 var main: Node
@@ -82,10 +85,10 @@ func run(start := 1) -> void:
 		feed.set_visitor(v)
 
 	step = 2
-	note.say("读数：人类。她说她叫%s。去右边电脑搜「%s」，对一对学生卡。" % [_name, _name])
-	_focus_fn = func() -> Array:
-		var row: Rect2 = p1.archive.row_rect_of(TUT_ID)
-		return [1, [SEARCH, row] if row.size != Vector2.ZERO else [SEARCH]]
+	note.say("读数：人类。她说她叫%s。去右边电脑搜「%s」，对一对学生卡。打不了字就点「拼音」选 %s。"
+			% [_name, _name, p1.archive.initial_of(_name)])
+	_focus_fn = _search_focus.bind(p1.archive)
+	_help_search(2, p1.archive)
 	if start <= 2:
 		await _until(func() -> bool: return p1.archive.current >= 0 and p1.archive.memes[p1.archive.current].id == TUT_ID)
 
@@ -128,8 +131,8 @@ func run(start := 1) -> void:
 		var a: Control = p1.archive
 		if a.current >= 0 and a.memes[a.current].id == TUT_ID:
 			return [1, [] if a.tab == 0 else [CARD_TAB]]
-		var row: Rect2 = a.row_rect_of(TUT_ID)
-		return [1, [SEARCH, row] if row.size != Vector2.ZERO else [SEARCH]]
+		return _search_focus(a)
+	_help_search(6, p1.archive)
 	if start <= 6:
 		await _until(func() -> bool: return p1.archive.current >= 0 and p1.archive.memes[p1.archive.current].id == TUT_ID and p1.archive.tab == 0)
 		await get_tree().create_timer(1.2, false).timeout
@@ -280,3 +283,23 @@ func _first_of(sig: Signal, seconds: float) -> void:
 	await _until(func() -> bool: return done[0])
 	if sig.is_connected(fire):
 		sig.disconnect(fire)
+
+
+## 学生卡列表页能点的地方：底下不用打字的那几个键和面板、搜索框、搜出来以后被冒充的那一行。
+## 闪框套在最后一块上（_process），所以搜索框、那一行放在后面。
+func _search_focus(a: Control) -> Array:
+	var allowed: Array = a.typing_free_rects()
+	allowed.append(SEARCH)
+	var row: Rect2 = a.row_rect_of(TUT_ID)
+	if row.size != Vector2.ZERO:
+		allowed.append(row)
+	return [1, allowed]
+
+
+## 搜名字那步过了 HELP_AFTER 秒还没打开她的学生卡、名单里也还没搜出她：老员工替你把名字填进搜索框（手机上键盘怎么都弹不出来也能过）。
+func _help_search(at_step: int, a: Control) -> void:
+	await get_tree().create_timer(HELP_AFTER, false).timeout
+	if not active or step != at_step or a.current >= 0 or a.row_rect_of(TUT_ID).size != Vector2.ZERO:
+		return
+	a.search_for(_name)
+	note.say("打不了字也没事，我替你填好了。点「%s」那一行。" % _name)

@@ -56,9 +56,9 @@ func bake(page: Node, lights: Array) -> void:
 ## 灯的能量（和颜色）现在是多少，写进每样东西的 self_modulate。energies 不传就用灯自己的 energy。
 func apply(energies := PackedFloat32Array()) -> void:
 	for it: Array in _items:
-		var ci: CanvasItem = it[0]
-		if not is_instance_valid(ci):
+		if not is_instance_valid(it[0]):              # 烘过以后被释放的（学生卡换页重建的链接字……）：先查再赋值，赋给带类型的变量就报错（机器人第 23 天每帧报）
 			continue
+		var ci: CanvasItem = it[0]
 		var k: PackedFloat32Array = it[1]
 		var c := Color(1, 1, 1)
 		for i in _lights.size():

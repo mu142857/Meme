@@ -5499,5 +5499,32 @@
   "night": 3,
   "weight": 1.0,
   "school": "twin_wrong"
+ },
+ {
+  "id": "kunkun_practice",
+  "name": "说在学校练了两年半（学生卡上 2026.09 入学的高一新生，才来一个月）",
+  "cat": "学校问话",
+  "check": "问「你在学校练了多久了？」，对照学生卡入学时间",
+  "group": "kunkun_practice",
+  "needs": [
+   "q:你在学校练了多久了？"
+  ],
+  "night": 1,
+  "weight": 1.0,
+  "school": "practice_lie"
+ },
+ {
+  "id": "cool_in_class",
+  "name": "班主任说本人这会儿就在班里（嘉豪在打碟、嘉欣在照镜子）",
+  "cat": "班主任",
+  "check": "打给班主任",
+  "group": "cool_in_class",
+  "needs": [
+   "cool",
+   "subj"
+  ],
+  "night": 7,
+  "weight": 1.5,
+  "school": "in_class"
  }
 ]

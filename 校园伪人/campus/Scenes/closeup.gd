@@ -103,21 +103,71 @@ func show_form(f: Dictionary) -> void:
 			strike.position = l.position + Vector2(-1, 8)
 			strike.size = Vector2(FONT.get_string_size(str(vals[i]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 2, 2)
 			_form.add_child(strike)
-	var notes: Array = f.get("note", [])
-	for i in mini(notes.size(), NOTE_LINES.size()):
-		_text(str(notes[i]), at + Vector2(5 * SCALE + 2, NOTE_LINES[i] * SCALE - 14), INK)
+	var laid := _note_rows(f.get("note", []))
+	for i in laid[0].size():
+		_text(str(laid[0][i]), at + Vector2(5 * SCALE + 2, NOTE_LINES[i] * SCALE - 14), INK)
 	# 校园版：最下面一行写班级（工作人员写职务），右下角粉框里是班主任的签名（红笔）；没签名的空着
 	if str(f.get("cls", "")) != "":
-		_text(str(f.cls), at + Vector2(5 * SCALE + 2, UNIT_LINE * SCALE - 14), INK)
+		_text(_fit_cls(str(f.cls)), at + Vector2(5 * SCALE + 2, UNIT_LINE * SCALE - 14), INK)
 	if f.has("sign") and str(f.sign) != "":       # 粉框就是签字栏：没签就空着
 		var sl := _text(str(f.sign), at + Vector2(48 * SCALE, 77 * SCALE), SIGN_RED)
 		sl.size.x = 24 * SCALE
 		sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if f.has("slip"):
-		_slip(f.slip, at + Vector2(paper.size.x + 6, 22))
+	var slip: Array = f.get("slip", [])
+	if not laid[1].is_empty():                    # 纸上排不下的（没打伞的理由）写在附条上
+		slip = (slip if not slip.is_empty() else ["附条："]) + laid[1]
+	if not slip.is_empty():
+		_slip(slip, at + Vector2(paper.size.x + 6, 22))
 	if f.has("exam"):                             # 特殊日「月考」：请假条左边夹着准考证
 		_exam_card(f.exam, at + Vector2(-4, 30))
 	_pop_in()
+
+
+## 进校事由那三行（玩家报「请假条字写外面了」：事由一整句、角色台词最长 20 个字，一行只放得下 9 个字）。
+## 每条按字宽折行，不出纸上的横线；三行排不下，先把「进校事由：」和事由并成一段，还排不下就把最后一条（没打伞的理由）
+## 挪到右边的附条上。返回 [纸上的几行, 挪到附条的几条]。
+const REASON_W := 130.0                        # 横线从 5 到 71（×2），字从 12 起
+const REASON_MAX := 140.0                      # 纸边：标点挤回上一行最多到这儿
+const NO_LINE_START := "，。！？、；：）」』…"   # 这些不放行首：挤回上一行
+
+
+func _note_rows(notes: Array) -> Array:
+	var items: Array = notes.map(func(n: Variant) -> String: return str(n)).filter(func(t: String) -> bool: return t != "")
+	for k in range(items.size(), 0, -1):
+		var keep := items.slice(0, k)
+		var rows := _wrap(keep)
+		if rows.size() > NOTE_LINES.size() and keep.size() >= 2 and str(keep[0]).ends_with("："):
+			rows = _wrap([str(keep[0]) + str(keep[1])] + keep.slice(2))
+		if rows.size() <= NOTE_LINES.size() or k == 1:
+			return [rows.slice(0, NOTE_LINES.size()), items.slice(k)]
+	return [[], []]
+
+
+func _wrap(items: Array) -> Array:
+	var rows := []
+	for t: String in items:
+		var row := ""
+		for ch in t:
+			if row != "" and _w(row + ch) > REASON_W and (not ch in NO_LINE_START or _w(row + ch) > REASON_MAX):
+				rows.append(row)
+				row = ""
+			row += ch
+		rows.append(row)
+	return rows
+
+
+func _w(t: String) -> float:
+	return FONT.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+
+
+## 班级那一行右边是签字的粉框：「高一(5)班 · 音乐社」「转校生 · 高一(3)班」放不下，只写带「班」的那段（学生卡上有全的）。
+func _fit_cls(t: String) -> String:
+	if _w(t) <= 80.0 or not " · " in t:
+		return t
+	for part in t.split(" · "):
+		if "班" in part:
+			return part
+	return t.get_slice(" · ", 0)
 
 
 ## 月考准考证（Shared/special_day.gd）：浅黄卡片，上面一条「准考证」，左边照片，右边姓名、考号、考场、座位。右上角对齐 right_top。

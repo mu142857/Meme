@@ -419,6 +419,9 @@ func make(base: Dictionary, fake: bool, night_no := 1) -> Dictionary:
 		var a := _pick_by_category(pool, night_no)
 		_take(a, groups)
 		picked.append(a)
+	var must := find(str(v.get("must_tell", "")))      # 特殊人物的招牌破绽（坤坤「两年半」）：假的一定带上
+	if not must.is_empty() and not picked.has(must) and Anomaly.fits(must, v, night_no):
+		picked.push_front(must)
 	_apply_all(v, picked, night_no)
 	v["tells"] = picked.map(func(a: Dictionary) -> String: return a.id)
 	if night_no >= DISGUISE_FROM:                  # 后期假货也带一张对得上的附条当掩护（不算破绽，它身上照样有别的破绽）
@@ -564,6 +567,9 @@ func contacts_of(m: Dictionary) -> Array:
 	var t := School.teacher_of(m)                   # 校园版：同学的电话本里还有班主任（Shared/school.gd 的 teacher_line）
 	if t != "":
 		out.append({"name": t, "rel": "班主任", "teacher": true})
+	var d := School.staff_dept(m)                   # 工作人员：打给部门领导（保卫处、教务处、后勤处）
+	if not d.is_empty():
+		out.append({"name": str(d[1]), "rel": str(d[0]), "dept": true})
 	return out
 
 

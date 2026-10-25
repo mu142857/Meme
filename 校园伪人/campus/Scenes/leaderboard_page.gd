@@ -8,7 +8,7 @@ extends CanvasLayer
 ## 名字四种颜色（作者 2026-10-24 加了红色，让大家有动力冲排名）：
 ##   红色  这个榜的前 TOP_N 名（RED，在红和浅红之间慢慢闪）；
 ##   金色  评上三好门卫（买下白班调令，GOLD，榜单上别的字不用金色）；
-##   蓝色  作者在 Data/honors.json 里点名的找出重大 bug 的、内测玩家（BLUE）；
+##   蓝色  内测和捉虫的玩家，名单在 Data/honors.json（BLUE）；
 ##   白色  普通。
 ## 几种都占时只取一种：前几名 > 金色 > 蓝色（_name_color）。有颜色的名字都带描边。
 ## 顶上右边一行小字写三种颜色各是什么，「说明」里写怎么拿到。
@@ -22,7 +22,7 @@ const FONT: FontFile = preload("res://Shared/PixelFont.ttf")
 const INK := Color(0.9, 0.88, 0.85)
 const DIM := Color(0.55, 0.53, 0.57)
 const GOLD := Color8(244, 206, 110)        # 只给金色名字用（买下白班调令）；排行榜上别的字都不用金色，免得混
-const BLUE := Color8(110, 200, 255)        # 蓝色名字：找出重大 bug 的、内测玩家（Data/honors.json）
+const BLUE := Color8(110, 200, 255)        # 蓝色名字：内测玩家（Data/honors.json）
 const RED := Color8(255, 98, 88)           # 红色名字：这个榜的前 TOP_N 名（校园红），在 RED 和 RED_HI 之间闪
 const RED_HI := Color8(255, 188, 156)
 const RED_EDGE := Color8(112, 22, 26)
@@ -190,6 +190,10 @@ func _fill(result: Dictionary) -> void:
 		_status.text = "登录 B 站后才能上榜。"
 	else:
 		var mine = data.get("mine")
+		var best := int(Cloud.decode(Cloud._my_score(mine))[0]) if Cloud._my_score(mine) > 0 else 0
+		if _board == Cloud.BOARD_DAYS and best > int(Achievements.stats.best_night):   # 本地丢过数据：用榜上的补回来，「我的成绩」跟着改
+			Achievements.merge([], {"best_night": best})
+			_mine.text = "我的成绩：最远撑过第 %d 天" % best
 		var rank := 0
 		if mine is Dictionary:
 			var m: Dictionary = mine.data if mine.get("data") is Dictionary else mine   # 有的版本外面再包一层
@@ -237,7 +241,7 @@ func _show_help() -> void:
 			["名字的颜色", INK],
 			["红色  这个榜的前三名，冲进去名字就会闪", RED],
 			["金色  评上「三好门卫」，上了校门口光荣榜", GOLD],
-			["蓝色  找出游戏重大 bug 的玩家、内测玩家", BLUE],
+			["蓝色  内测 / 捉虫", BLUE],
 			["白色  普通玩家", INK],
 			["几种都占时：前三名 > 金色 > 蓝色。", DIM],
 			["", INK],

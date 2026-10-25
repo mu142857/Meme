@@ -638,13 +638,18 @@ func _debug_shot() -> void:
 				var v: Dictionary = feed.visitor
 				var a: Control = $PageMonitors.archive
 				var qs: Array = v.get("school_qs", [])
-				if int(qt[0]) >= 0 and int(qt[0]) < qs.size():
-					await feed.ask(qs[int(qt[0])])
+				var q := ""                                       # 第一项是问题原文（不是数字）也行：--school-shot=你练了多久了？,0
+				if not qt[0].is_valid_int():
+					q = qt[0]
+				elif int(qt[0]) >= 0 and int(qt[0]) < qs.size():
+					q = qs[int(qt[0])]
+				if q != "":
+					await feed.ask(q)
 					while feed.talking:
 						await get_tree().process_frame
-					feed._caption.text = str(v.answers[qs[int(qt[0])]])   # 答完的字幕留着（截图要看得见）
+					feed._caption.text = str(v.answers.get(q, ""))   # 答完的字幕留着（截图要看得见）
 					feed._caption.add_theme_color_override("font_color", Color.WHITE)
-				if int(qt[0]) < 0 and str(v.get("pair_greet", "")) != "":   # 不问：字幕留着它进门说的那句（同桌结伴）
+				if qt[0].is_valid_int() and int(qt[0]) < 0 and str(v.get("pair_greet", "")) != "":   # 不问：字幕留着它进门说的那句（同桌结伴）
 					feed._caption.text = str(v.pair_greet)
 					feed._caption.add_theme_color_override("font_color", Color.WHITE)
 				for i in a.memes.size():

@@ -142,6 +142,8 @@ class VolumeBar extends Control:
 func _ready() -> void:
 	layer = 160
 	process_mode = Node.PROCESS_MODE_ALWAYS   # 别的都暂停时，菜单还要能动
+	SaveMigrate.run()                          # 1.0 存在旧目录 meme_bilibili 的存档并进来（第一个自动加载，在读设置、成就、存档之前）
+	Diag.start(self)                           # 网页上每秒把「在干什么」推给网页壳的诊断记录（Shared/diag.gd）
 	_screen = Vector2(
 		ProjectSettings.get_setting("display/window/size/viewport_width", 480),
 		ProjectSettings.get_setting("display/window/size/viewport_height", 270))
@@ -224,6 +226,11 @@ func _show_main() -> void:
 	for key: String in BUSES:
 		_add_row(NAMES[key], _volume_bar(key))
 	_add_row("画质", _quality_toggle())
+	if _phone():                               # 手机上的清晰只提高分辨率、不装高清包（Shared/packs.gd 的 hd_wanted）
+		var hd_tip := _label("清晰：手机上不加载高清图，省内存")
+		hd_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hd_tip.add_theme_color_override("font_color", Color(TEXT_COLOR, 0.7))
+		_content.add_child(hd_tip)
 	if lite or _music_note != "":
 		var note := _label(_music_note if _music_note != "" else "极简模式没有背景音乐")
 		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -359,6 +366,11 @@ func _apply_smooth() -> void:
 		Engine.max_fps = 0
 		JavaScriptBridge.eval("window.memeSmooth = %s; window.memeLite = %s; window.memeFps = %d;"
 				% ["true" if smooth else "false", "true" if lite else "false", SMOOTH_FPS if smooth else MAX_FPS], true)
+
+
+## 网页上、内存小的设备（navigator.deviceMemory ≤ 4，bilibili/shell.html 的 window.memeLowMem）：第一次打开默认极简（1.7）。
+func _low_mem() -> bool:
+	return OS.has_feature("web") and str(JavaScriptBridge.eval("window.memeLowMem ? 'y' : 'n'", true)) == "y"
 
 
 ## 网页上、在手机里（bilibili/shell.html 按 UA 判断的 window.memePhone）。
@@ -545,9 +557,18 @@ func _load() -> void:
 		volume[key] = clampi(int(cfg.get_value("settings", key, DEFAULT_VOLUME)), 0, STEPS)
 	var q := str(cfg.get_value("settings", "quality", ""))
 	if not q in ["lite", "smooth", "hd"]:      # 2.7 以前只存了 smooth：选过清晰的留着，其余的用新的默认
-		q = "hd" if not bool(cfg.get_value("settings", "smooth", true)) else ("lite" if _phone() else "smooth")
+		q = "hd" if not bool(cfg.get_value("settings", "smooth", true)) else ("lite" if _phone() or _low_mem() else "smooth")
 	if safe:                                   # 安全启动：这次用极简（不存，下次正常启动还是玩家选的）
 		q = "lite"
+	elif OS.has_feature("web") and q != "lite" and str(JavaScriptBridge.eval("window.memeGlLost ? 'y' : 'n'", true)) == "y":
+		# 上次画面（WebGL）丢了（bilibili/shell.html 的诊断记录）：降一档并存下来。玩家 v1.4 的记录里丢画面的都是清晰画质，
+		# 模拟手机上清晰比极简多占约 225MB（Toy 手册第八节「玩着玩着黑屏」）。设置里能改回来。
+		var down := "smooth" if q == "hd" else "lite"
+		JavaScriptBridge.eval("window.memeDiag && memeDiag.downgraded(%s)" % JSON.stringify("这次自动换成了低一档的画质（%s → %s），设置里能改回来。" % [
+				{"hd": "清晰", "smooth": "流畅"}[q], {"smooth": "流畅", "lite": "极简"}[down]]), true)
+		q = down
+		cfg.set_value("settings", "quality", q)
+		cfg.save(PATH)
 	_set_quality(q)
 
 

@@ -91,8 +91,8 @@ func has(id: String) -> bool:
 	return got.has(id)
 
 
-func count() -> int:
-	return got.size()
+func count() -> int:                  # 只数本游戏成就表里有的（got 读档、合并时已经滤过一遍，这里再保一次），不会超过总数
+	return mini(got.keys().filter(func(id: String) -> bool: return not info(id).is_empty()).size(), LIST.size())
 
 
 func info(id: String) -> Dictionary:

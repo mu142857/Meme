@@ -131,6 +131,8 @@ func _answer(c: Dictionary, v: Dictionary) -> Array:
 	var mode := str(v.get("call", {}).get("mode", ""))
 	if c.get("teacher", false):                             # 校园版：班主任（先报自己教什么，再说这个学生今晚该在哪，Shared/school.gd）
 		return School.teacher_line(v, gen)
+	if c.get("dept", false):                                # 工作人员：部门领导
+		return School.dept_line(v, c, gen)
 	if c.get("dead", false):
 		if mode == "answered":
 			return ["喂？", "……我就是%s本人啊。" % name, "你打这个号干嘛？"]

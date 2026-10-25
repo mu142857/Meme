@@ -2,7 +2,9 @@ extends Control
 
 ## 档案电脑的界面：190×194，盖在档案电脑的屏幕上（画面上从 (280, 10) 开始）。
 ## 两页：
-##   列表页  标题「档案检索」、搜索框（打字就筛）、每页 8 条（缩略图 + 名字）、底部「共 N 条」
+##   列表页  标题「档案检索」、搜索框（打字就筛，认汉字、全拼、首字母）、每页 8 条（缩略图 + 名字）、
+##           底部「共 N 条」和三个键：「拼音」（点首字母筛）、「年级」（按年级、班级筛）、「清空」。
+##           这三个键是给打不了字的人的（1.8：手机上键盘弹不出来、输入法打不出字，新手教程搜名字那步卡住）。
 ##   详情页  返回键 + 编号、照片、五个字段、三个分页（档案 / 备注 / 数值），内容区 4 行
 ## 「数值」页第三行是「声音样本：[ 播放 ]」，点一下放这个梗的标准声音（教学关靠它听出假笑声）。
 ## 「档案」页第四行是「亲友：」，后面跟一个或几个名字（用「、」隔开）。在馆里也有档案的名字是蓝字，
@@ -58,6 +60,12 @@ const PHOTO_INK := Color8(196, 214, 238)   # 蓝底上的「暂无」「?」
 const PAPER := Color8(232, 230, 222)
 const PAPER_HI := Color8(248, 246, 240)
 const PAPER_LO := Color8(196, 192, 180)
+# 列表页底下的小按键（照底图「检索」键取的色）和点开的面板
+const BTN_FILL := Color8(177, 190, 176)
+const BTN_HI := Color8(205, 214, 204)
+const BTN_LO := Color8(132, 152, 132)
+const PAD_FILL := Color8(196, 206, 194)
+const PAD_RECT := Rect2(3, 33, 185, 134)     # 盖住列表和滚动条，不盖搜索框和底下那排键
 const PAPER_SHADOW := Color(0.04, 0.14, 0.08, 0.35)
 const ZOOM_PHOTO := Vector2(114, 151)      # 点照片放大：照片本身多大（详情页那张 52×69 的约 2.2 倍，比例一样）
 const ZOOM_BORDER := 4
@@ -82,6 +90,14 @@ var _row_press := -1.0     # 在某一行上按下时鼠标在列表里的 y；-
 var _row_scroll0 := 0      # 按下那一刻列表滚到哪
 var _row_dragged := false  # 这一按已经拖起来了（松手就不算点开）
 var _thumbs := {}          # id -> 马赛克缩略图
+var _grade := ""           # 年级筛选："" = 全部，"一" "二" "三"，"其他"（老师、职工、校外的人）
+var _class := 0            # 班级筛选：0 = 全部
+var _pad: Control          # 「拼音」「年级」点开的面板，盖在列表上
+var _pad_kind := ""        # 面板现在是哪个："letters" / "grade"
+var _grade_btn: Control
+var _py := {}              # 字 -> 拼音（Data/pinyin.json，Data/拼音.py 生成）
+var _py_names := {}        # 名字 -> [全拼, 首字母]
+var _buttons: Array[Control] = []   # 列表页底下的键和面板上的键（教学关放行用）
 var _player: AudioStreamPlayer
 
 
@@ -89,6 +105,9 @@ func _ready() -> void:
 	size = Vector2(190, 194)
 	clip_contents = true
 	memes = JSON.parse_string(FileAccess.get_file_as_string("res://Data/memes.json"))
+	var py = JSON.parse_string(FileAccess.get_file_as_string("res://Data/pinyin.json"))
+	if py is Dictionary:
+		_py = py
 	_bg = TextureRect.new()
 	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_bg)
@@ -111,6 +130,20 @@ func _build_list() -> void:
 	add_child(_list)
 	_text(_list, "学生卡查询", Vector2(4, 1), WHITE)
 
+	# 画出来的搜索框（放大镜到右边）比 LineEdit 大、还往下多出一截：点在这一圈上也算点了搜索框（手机上手指常常落在框的下半截）
+	var box := Control.new()
+	box.position = Vector2(3, 9)
+	box.size = Vector2(150, 23)
+	box.mouse_filter = Control.MOUSE_FILTER_STOP
+	box.mouse_default_cursor_shape = Control.CURSOR_IBEAM
+	box.gui_input.connect(func(e: InputEvent) -> void:
+		var mb := e as InputEventMouseButton
+		if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			box.accept_event()
+			_search.grab_focus()
+			_search.edit())
+	_list.add_child(box)
+
 	_search = LineEdit.new()
 	_search.position = Vector2(14, 9)
 	_search.size = Vector2(134, 18)
@@ -128,11 +161,12 @@ func _build_list() -> void:
 		Sfx.play(self, &"key_type")
 		_scroll = 0
 		_fill_list())
-	# 输入法候选框的位置：LineEdit 按画布坐标报给系统，画面放大后就偏到左上角去了。
-	# 每次它重画完，按窗口坐标重新报一次（光标处、框的下沿）。
+	# 输入法候选框的位置：每次搜索框重画完，按画布像素报一次（光标处、框的下沿），候选框就出现在框正下方。
+	# 1.2 以前这里用 get_screen_transform()，那是 480×270 的游戏坐标、没乘画面放大，候选框跑到左上角（线上玩家反馈 2026-10-24），
+	# 要再乘 get_final_transform()（WebTextInput.canvas_point）。
 	_search.draw.connect(_place_ime)
 	_list.add_child(_search)
-	WebTextInput.attach(_search)      # 手机网页上点它弹键盘（Godot 自带的网页虚拟键盘 iPhone 不弹）
+	WebTextInput.attach(_search, box)   # 网页上用网页壳的真输入框打字（手机弹键盘、电脑输入法都靠它）
 	var go := _hit(_list, Rect2(155, 17, 32, 15), func() -> void: _fill_list())
 	_text(go, "检索", Vector2(2, 1), NAVY)
 
@@ -187,7 +221,10 @@ func _build_list() -> void:
 				_hot = -1
 			_hover_row(i, false))
 		_rows.append(row)
-	_count = _text(_list, "", Vector2(6, 172), NAVY)
+	_count = _text(_list, "", Vector2(6, 174), NAVY)
+	_button(_list, Rect2(66, 170, 34, 19), "拼音", _toggle_pad.bind("letters"))
+	_grade_btn = _button(_list, Rect2(103, 170, 40, 19), "年级", _toggle_pad.bind("grade"))
+	_button(_list, Rect2(146, 170, 34, 19), "清空", _clear_filters)
 	var up := _hit(_list, Rect2(180, 34, 8, 8), _scroll_by.bind(-1))
 	var down := _hit(_list, Rect2(180, 156, 8, 8), _scroll_by.bind(1))
 	_track = Control.new()
@@ -220,6 +257,9 @@ func show_list() -> void:
 func reset_home() -> void:
 	_search.text = ""
 	_search.release_focus()
+	_grade = ""
+	_class = 0
+	_close_pad()
 	_scroll = 0
 	_hot = -1
 	if _preview != null:
@@ -230,7 +270,7 @@ func reset_home() -> void:
 func _fill_list() -> void:
 	var q := _search.text.strip_edges()
 	_shown = memes.filter(func(m: Dictionary) -> bool:
-		return q.is_empty() or q in str(m.name) or q in str(m.fields[0]))
+		return _in_grade(m) and (q.is_empty() or q in str(m.name) or q in str(m.fields[0]) or _pinyin_hit(str(m.name), q)))
 	_scroll = clampi(_scroll, 0, maxi(0, _shown.size() - _rows.size()))
 	for i in _rows.size():
 		var row := _rows[i]
@@ -246,11 +286,15 @@ func _fill_list() -> void:
 		_hover_row(i, i == _hot)
 	_count.text = "共 %d 条" % _shown.size()
 	_track.queue_redraw()
+	var gl := _grade_btn.get_node("L") as Label
+	gl.text = "年级" if _grade == "" else ("其他" if _grade == "其他" else "高" + _grade + (str(_class) if _class > 0 else ""))
+	_grade_btn.set_meta("on", _grade != "")
+	_grade_btn.queue_redraw()
 
 
 ## 列表页上某个梗那一行在画面上的位置（教学关的聚光遮罩用）；不在列表页、没搜出来、滚出去了 → 空。
 func row_rect_of(id: String) -> Rect2:
-	if current >= 0 or not _list.visible:
+	if current >= 0 or not _list.visible or (_pad != null and _pad.visible):
 		return Rect2()
 	for i in _rows.size():
 		var k := _scroll + i
@@ -363,6 +407,238 @@ func _track_input(e: InputEvent) -> void:
 		if span > 0:
 			_scroll = clampi(roundi((mm.position.y - _drag) / span * _max_scroll()), 0, _max_scroll())
 			_fill_list()
+
+
+# ---------------------------------------------------------------------------
+# 不用打字也能搜（1.8）：底下「拼音」「年级」「清空」三个键
+# 玩家反馈手机上点搜索框不弹键盘、电脑上输入法打不出字，新手教程搜名字那步就卡住了；
+# 还有人说输进去的字删不掉。这三个键在哪儿都能用：点首字母筛、按年级班级筛、一键清空。
+# ---------------------------------------------------------------------------
+
+## 名字的 [全拼, 首字母]，小写、没空格（「郭嘉欣」→ ["guojiaxin", "gjx"]）。拼音表里没有的字（英文、数字）原样算进去。
+func _pinyin_of(n: String) -> Array:
+	if not _py_names.has(n):
+		var full := ""
+		var first := ""
+		for c in n:
+			var p := str(_py.get(c, c)).to_lower()
+			full += p
+			first += p.left(1)
+		_py_names[n] = [full, first]
+	return _py_names[n]
+
+
+## 搜索框里打的是字母时按拼音搜：首字母或全拼从头对上就算（g、gj、gjx、guo、guojia），两个字母以上中间对上也算（jx、jiaxin）。
+## 手机输入法组字中传过来的拼音带空格、分隔号（guo'jia），去掉；ü 打成 v 或 u 都行。
+func _pinyin_hit(n: String, q: String) -> bool:
+	var k := q.to_lower().replace(" ", "").replace("'", "").replace("’", "").replace("v", "u")
+	if k.is_empty() or not _is_latin(k):
+		return false
+	var py := _pinyin_of(n)
+	var full := str(py[0]).replace("v", "u")
+	var first := str(py[1])
+	return first.begins_with(k) or full.begins_with(k) or (k.length() >= 2 and (k in first or k in full))
+
+
+func _is_latin(s: String) -> bool:
+	for c in s:
+		if c < "a" or c > "z":
+			return false
+	return true
+
+
+## 名字的拼音首字母（大写），教学关的提示用：「郭嘉欣」→「G」。
+func initial_of(n: String) -> String:
+	return str(_pinyin_of(n)[1]).left(1).to_upper()
+
+
+## 学生卡上的班级（档案第四栏，「高一(6)班」「转校生 · 高一(3)班」「高一(2)班 · 新生」）→ ["一", 6]；不是学生 → []。
+func _grade_of(m: Dictionary) -> Array:
+	var f := str(m.fields[3]) if m.fields.size() > 3 else ""
+	var at := f.find("高")
+	var close := f.find(")", at)
+	if at < 0 or close < 0 or f.substr(at + 2, 1) != "(":
+		return []
+	var g := f.substr(at + 1, 1)
+	var n := f.substr(at + 3, close - at - 3).to_int()
+	if not g in ["一", "二", "三"] or n <= 0:
+		return []
+	return [g, n]
+
+
+func _in_grade(m: Dictionary) -> bool:
+	if _grade == "":
+		return true
+	var g := _grade_of(m)
+	if _grade == "其他":
+		return g.is_empty()
+	return g.size() == 2 and g[0] == _grade and (_class == 0 or g[1] == _class)
+
+
+## 一个凸起的小按键（照底图「检索」键：左上亮、右下暗），字居中。set_meta("on", true) 时是按下去的样子（藏青底白字）。
+func _button(parent: Control, r: Rect2, label: String, action: Callable) -> Control:
+	var c := _hit(parent, r, action)
+	var l := _text(c, label, Vector2(0, floorf((r.size.y - 11) / 2)), NAVY)
+	l.name = "L"
+	l.size.x = r.size.x
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	c.draw.connect(func() -> void:
+		var on: bool = c.get_meta("on", false)
+		var w := c.size.x
+		var h := c.size.y
+		c.draw_rect(Rect2(0, 0, w, h), NAVY if on else BTN_FILL)
+		c.draw_rect(Rect2(0, 0, w, 1), BTN_LO if on else BTN_HI)
+		c.draw_rect(Rect2(0, 0, 1, h), BTN_LO if on else BTN_HI)
+		c.draw_rect(Rect2(0, h - 1, w, 1), BTN_HI if on else BTN_LO)
+		c.draw_rect(Rect2(w - 1, 0, 1, h), BTN_HI if on else BTN_LO)
+		l.add_theme_color_override("font_color", WHITE if on else NAVY))
+	_buttons.append(c)
+	c.tree_exiting.connect(func() -> void: _buttons.erase(c))
+	return c
+
+
+## 列表页上不用打字也能搜的那几块（底下三个键、点开的面板）在画面上的位置（教学关放行用）。
+func typing_free_rects() -> Array:
+	if current >= 0 or not _list.visible:
+		return []
+	var out := []
+	for c: Control in _buttons:
+		if c.is_visible_in_tree():
+			out.append(c.get_global_rect())
+	if _pad != null:
+		out.append(_pad.get_global_rect())
+	return out
+
+
+## 替玩家在搜索框里填好字（教学关：实在打不了字时老员工帮你填）。
+func search_for(t: String) -> void:
+	_close_pad()
+	_grade = ""
+	_class = 0
+	_search.text = t
+	_scroll = 0
+	_fill_list()
+
+
+func _clear_filters() -> void:
+	_close_pad()
+	_grade = ""
+	_class = 0
+	_search.text = ""
+	_scroll = 0
+	_fill_list()
+
+
+func _toggle_pad(kind: String) -> void:
+	if _pad != null and _pad_kind == kind:
+		_close_pad()
+	else:
+		_open_pad(kind)
+
+
+func _close_pad() -> void:
+	if _pad != null:
+		_pad.queue_free()
+		_pad = null
+	_pad_kind = ""
+
+
+## 面板盖在列表上（挡住下面的行）。每次打开都重新摆，按键的「按下去」样子跟着现在的筛选走。
+func _open_pad(kind: String) -> void:
+	_close_pad()
+	_search.release_focus()          # 手机上键盘收起来，换这块面板
+	_pad_kind = kind
+	_pad = Control.new()
+	_pad.position = PAD_RECT.position
+	_pad.size = PAD_RECT.size
+	_pad.mouse_filter = Control.MOUSE_FILTER_STOP
+	var pad := _pad
+	pad.draw.connect(func() -> void:
+		pad.draw_rect(Rect2(Vector2.ZERO, pad.size), PAD_FILL)
+		pad.draw_rect(Rect2(Vector2.ZERO, pad.size), NAVY, false, 1.0))
+	_list.add_child(pad)
+	if kind == "letters":
+		_fill_letters()
+	else:
+		_fill_grades()
+
+
+## 拼音面板：名单里有的姓名首字母 + 「删」。点字母加到搜索框里、面板收起（再点「拼音」接着加第二个字母）；点「删」删掉最后一个字。
+func _fill_letters() -> void:
+	var q := _search.text.strip_edges()
+	_text(_pad, "点姓名拼音的首字母" if q.is_empty() else "已输：" + q.to_upper(), Vector2(6, 4), NAVY)
+	var have := {}
+	for m: Dictionary in memes:
+		var f := str(_pinyin_of(str(m.name))[1]).left(1)
+		if _is_latin(f) and f != "":
+			have[f] = true
+	var keys: Array = have.keys()
+	keys.sort()
+	keys.append("删")
+	for i in keys.size():
+		var k: String = keys[i]
+		_button(_pad, Rect2(6 + (i % 7) * 25, 20 + (i / 7) * 21, 23, 19), k.to_upper(), _pad_key.bind(k))
+	var y := 20 + ceili(keys.size() / 7.0) * 21 + 4
+	_text(_pad, "例：郭嘉欣 = G J X", Vector2(6, y), DIM)
+	_text(_pad, "点一个字母就筛，", Vector2(6, y + 16), DIM)
+	_text(_pad, "再点「拼音」接着加。", Vector2(6, y + 32), DIM)
+
+
+func _pad_key(k: String) -> void:
+	var q := _search.text.strip_edges().to_lower()
+	if k == "删":
+		_search.text = q.left(-1)
+	else:
+		_search.text = (q if _is_latin(q) else "") + k    # 框里是汉字时换成字母
+	_scroll = 0
+	_fill_list()
+	if k == "删":
+		_open_pad("letters")
+	else:
+		_close_pad()
+
+
+## 年级面板：第一排「全部 高一 高二 高三 其他」，选了高几再出一排班（这个年级名单里有的班 + 全班）。
+## 选「全部」「其他」或者选了班就收起；只选年级时面板留着等你选班。
+func _fill_grades() -> void:
+	_text(_pad, "先选年级，再选班", Vector2(6, 4), NAVY)
+	var gs := ["全部", "高一", "高二", "高三", "其他"]
+	for i in gs.size():
+		var g: String = gs[i]
+		var b := _button(_pad, Rect2(6 + i * 35, 20, 33, 21), g, _pick_grade.bind(g))
+		b.set_meta("on", (g == "全部" and _grade == "") or g == "高" + _grade or g == _grade)
+	if not _grade in ["一", "二", "三"]:
+		return
+	var have := {}
+	for m: Dictionary in memes:
+		var gc := _grade_of(m)
+		if gc.size() == 2 and gc[0] == _grade:
+			have[gc[1]] = true
+	var ks: Array = have.keys()
+	ks.sort()
+	ks.push_front(0)
+	for i in ks.size():
+		var n: int = ks[i]
+		var b := _button(_pad, Rect2(6 + (i % 5) * 35, 50 + (i / 5) * 23, 33, 21), "全班" if n == 0 else "%d班" % n, _pick_class.bind(n))
+		b.set_meta("on", n == _class)
+
+
+func _pick_grade(g: String) -> void:
+	_grade = "" if g == "全部" else ("其他" if g == "其他" else g.right(1))
+	_class = 0
+	_scroll = 0
+	_fill_list()
+	if _grade in ["一", "二", "三"]:
+		_open_pad("grade")
+	else:
+		_close_pad()
+
+
+func _pick_class(n: int) -> void:
+	_class = n
+	_scroll = 0
+	_fill_list()
+	_close_pad()
 
 
 # ---------------------------------------------------------------------------
@@ -554,6 +830,8 @@ func _set_tab(t: int) -> void:
 		lines = keep + (["运动会报名：%s" % sp.event, "号码布：%s 号" % sp.bib] if not sp.is_empty() else School.card_lines(m))   # 运动会那天是报名表
 	if t == 0:
 		var desk := School.card_override(str(m.id), "desk")
+		if desk == "" and str(m.get("people", "")) == "工作人员":
+			desk = School.staff_dept_line(m)           # 工作人员没有同桌：写进校登记归谁管（电话本能打给他）
 		if desk == "" and m.get("friends", []).is_empty() and str(m.get("people", "")) == "学生":
 			desk = "没有"                              # 落单的（姚欣怡、双胞胎妹妹）：空着像没加载出来
 		lines.append(_friend_label(m) + desk)
@@ -568,7 +846,7 @@ func _friend_label(m: Dictionary) -> String:
 		"学生", "嘉豪", "嘉欣":
 			return "同桌："
 		"工作人员":
-			return "同事："
+			return "登记："
 	return "亲友："
 
 
@@ -672,7 +950,7 @@ func _place_ime() -> void:
 	if not _search.has_focus():
 		return
 	var w := FONT.get_string_size(_search.text.left(_search.caret_column), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-	var at := _search.get_screen_transform() * Vector2(w, _search.size.y)
+	var at := WebTextInput.canvas_point(_search, Vector2(w, _search.size.y))
 	DisplayServer.window_set_ime_position(Vector2i(at))
 
 

@@ -905,6 +905,8 @@ func _lookscan(id: int) -> void:
 
 
 ## 人脸识别读数：识别中 → 未识别到人脸 → 闪 → 识别类型。换来访者时上一轮作废。
+## 嘉豪、嘉欣口罩不摘：中间那一步是「只识别到口罩」（作者宣传视频口播稿，2026-10-24），后面照样出「人类」。
+const NO_FACE_MASK := "只识别到口罩"
 func run_scan() -> void:
 	_scan_id += 1
 	var id := _scan_id
@@ -930,7 +932,7 @@ func run_scan() -> void:
 		_sfx(&"beep")
 		await get_tree().create_timer(0.18, false).timeout
 	if not rd.get("skip", false):
-		_page.set_readout("未识别到人脸")
+		_page.set_readout(NO_FACE_MASK if str(visitor.get("people", "")) in ["嘉豪", "嘉欣"] else "未识别到人脸")
 		_sfx(&"scan")
 		await get_tree().create_timer(0.9, false).timeout
 	if id != _scan_id:

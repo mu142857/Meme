@@ -77,6 +77,8 @@ func start() -> void:
 	feed.set_weather(Weather.today)
 	feed.set_blackout(Game.special_day == "blackout")
 	Game.tonight = NightRules.roll(Game.night, gen)   # 今夜快讯：先抽规则，来访者照着规则生成
+	if School._debug("video") != "":                # 录宣传视频：今晚没有快讯（_video_setup）
+		Game.tonight = []
 	_queue = gen.night(Game.visitors_for(Game.night), Game.night, NightRules.memes_needed())   # 最后一位是今天的特殊人物（VisitorGen.SCHEDULE）
 	if "--special-first" in OS.get_cmdline_user_args() and not _queue.is_empty():   # 调试：今天的特殊人物排到第一位
 		_queue.push_front(_queue.pop_back())
@@ -89,6 +91,7 @@ func start() -> void:
 			var base: Array = gen.roster.filter(func(r: Dictionary) -> bool: return r.meme == meme)
 			if not base.is_empty():
 				_queue[0] = gen.make_with(base[0], Array(arg.get_slice("=", 1).split(",")))
+	_video_setup()
 	Settings.can_return_to_title = false            # 快讯卡（第 150 层）开着时不能返回主菜单：菜单会被它盖住
 	await get_tree().create_timer(0.8, false).timeout
 	if (not Game.tonight.is_empty() or Game.special_day != "") and not "--no-bulletin" in OS.get_cmdline_user_args():   # 开班前先看快讯（之后夹在第二页的夹子上，随时能看）；调试截图 --no-bulletin 跳过
@@ -102,6 +105,42 @@ func start() -> void:
 		card.queue_free()
 	Settings.can_return_to_title = true
 	_next()
+
+
+## 录宣传视频（作者 2026-10-24）：--video=kunkun / jiahao，配 --night=9（电话已经解锁、当天没有特殊人物的规则）和 --weather=晴 / 小雨。
+## 今晚没有快讯、来电、结伴、双胞胎、转学这些事件，第一位换成指定的人：
+##   kunkun_fake（也写 kunkun）  假坤坤，晴天，只带「在学校练了两年半」这一条破绽（kunkun_practice），没有外貌怪异抢镜；
+##   jiahao  真嘉豪（贾嘉豪，站着不蹲），小雨，没打伞，问起来「打伞？不酷。」；学生卡、刷卡、打给班主任都对得上。
+##   jiahao_fake  同上，但是假的：只有打给班主任时「在班里打碟呢」这一处破绽。
+func _video_setup() -> void:
+	var which := School._debug("video")
+	if which == "":
+		return
+	match which:                                     # 天气用 --weather=（要在生成来访者之前定好）
+		"kunkun", "kunkun_fake":
+			var base := gen.find_base("kunkun")
+			if not base.is_empty():
+				_queue[0] = gen.make_with(base, ["kunkun_practice"])
+		"jiahao_fake":                                # 假嘉豪：下雨没打伞「打伞？不酷。」，学生卡都对得上，只有打给班主任「在班里打碟呢」这一处
+			var base := gen.find_base("jiahao_01")
+			if not base.is_empty():
+				var v := gen.make_with(base, ["cool_in_class"])
+				for i in 20:
+					if not v.get("squat_pose", false):
+						break
+					v = gen.make_with(base, ["cool_in_class"])
+				v.answers[Weather.Q_RAIN] = "打伞？不酷。"
+				_queue[0] = v
+		"jiahao":
+			var base := gen.find_base("jiahao_01")
+			if not base.is_empty():
+				var v := gen._fresh(base)
+				for i in 20:                             # 要站着的（蹲姿一半机会）
+					if not v.get("squat_pose", false):
+						break
+					v = gen._fresh(base)
+				v.answers[Weather.Q_RAIN] = "打伞？不酷。"
+				_queue[0] = v
 
 
 ## 第 5 天最后一位：木木被三位 AI 姐姐（GPT、Claude、DeepSeek）送来上学（作者 2026-10-15 定的自嘲梗：

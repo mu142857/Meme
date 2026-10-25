@@ -319,10 +319,155 @@ L11 = dict(bg_x=0.3, art=dict(jh_s=0.50, face=(0.76, 0.36), stamp_dx=0.02, stamp
 	lines=['校园', '档案馆'], sub_px=28, sub_gap=6, sub_pad=3, stamp_px=28,
 	bar_h=50, bar_pad=6, lcd_h=32, lcd_px=28)
 
+
+# ───────────── 视频封面（B 站视频的封面，不是 Toy 封面）─────────────
+## 照前作 meme/美术/_工具/视频封面.py 的版式：就是游戏界面——左边监控屏里是嘉豪，右边档案电脑屏铺成底色写大字。
+## 前作那张是游戏截图；这里直接拿校园版的机器美术（campus/Art/cctv、archive、pc）拼，屏幕里的画面按 Toy 封面那套画：
+## 校门口监控、嘉豪原梗照片 + 白描边红光、识别框、「伪人」章。和视频标题《寻找伪人，但只识别到口罩！》对上：
+## 识别框只框口罩，标签「识别到：口罩」；读数窗还是系列招牌「未识别到人脸」。
+## 右边档案屏用校服蓝（前作是靛紫），大字「只识别到 / 口罩！」，上面「校园档案馆」、下面红底「寻找伪人」。
+## 左下（播放量）和右下（时长）会被 B 站挡住：那里只有机器的按钮和读数窗，不放要紧的东西。
+VK = 4                                                        # 一个游戏像素 = 4 个真像素（1920 / 480）
+WALL = (16, 14, 29)
+MASK_BOX = (222, 240, 404, 352)                               # 照片里口罩那一块（眼睛下面到下巴）
+V_RED = (240, 60, 66); V_EDGE = (14, 22, 18)
+BOARD = (40, 76, 58); BOARD_DOT = (48, 88, 68)          # 游戏开机画面的黑板绿
+
+
+def feed_shot(W, H, k, face, s, stamp_at, banner_y=None):
+	"""监控屏里的画面（高清，W×H）：校门口 + 嘉豪照片，识别框只框口罩。"""
+	P = PERSONS['photo']; FACE_C = P['face_c']
+	im = cctv((W, H), 0.5)
+	jh = jiahao(P, s)
+	jx = int(W * face[0] - FACE_C[0] * s); jy = int(H * face[1] - FACE_C[1] * s)
+	line, shade = sticker(jh, W, H, (jx, jy), k)
+	im = im.filter(ImageFilter.GaussianBlur(1.5 * k))
+	im = Image.composite(Image.blend(im, Image.new('RGBA', (W, H), (6, 10, 26, 255)), 0.45), im, shade)
+	if banner_y is not None:                                  # 校门上挂的红横幅（Toy 封面那条）
+		b = banner(W // k + 40, 22, '热烈欢迎同学们返校', 14)
+		b = b.resize((b.width * k, b.height * k), Image.NEAREST).rotate(-1.5, resample=Image.BICUBIC, expand=True)
+		im.alpha_composite(b, ((W - b.width) // 2, banner_y))
+	im = scanlines(im, k)
+	im = vignette(im, 0.4)
+	im = Image.alpha_composite(im, line)
+	pl = Image.new('RGBA', (W, H), (0, 0, 0, 0)); pl.alpha_composite(jh, (jx, jy))
+	im = Image.alpha_composite(im, pl)
+	ov = Image.new('RGBA', (W, H), (0, 0, 0, 0)); dd = ImageDraw.Draw(ov)
+	for y in range(0, H, k): dd.line([(0, y), (W, y)], fill=(0, 0, 0, 18))
+	ov.putalpha(Image.composite(ov.getchannel('A'), Image.new('L', (W, H), 0), pl.getchannel('A')))
+	im = Image.alpha_composite(im, ov)
+	box = tuple(int(v) for v in (jx + MASK_BOX[0] * s, jy + MASK_BOX[1] * s, jx + MASK_BOX[2] * s, jy + MASK_BOX[3] * s))
+	im = Image.alpha_composite(im, scan_band(W, H, box[1] + int((box[3] - box[1]) * 0.7), box[0], box[2], k, int((box[3] - box[1]) * 0.5)))
+	px = Image.new('RGBA', (W // k, H // k), (0, 0, 0, 0)); d = ImageDraw.Draw(px); d.fontmode = '1'
+	b = tuple(v // k for v in box)
+	face_box(d, b, 2)
+	lab = '识别到：口罩'; lw = int(d.textlength(lab, font=font(14)))
+	lx = b[2] - lw - 7                                        # 标签挂在框右下、往左伸，右边留给「伪人」章
+	d.rectangle((lx, b[3] + 3, b[2], b[3] + 22), fill=RED + (255,))
+	d.rectangle((lx, b[3] + 3, b[2], b[3] + 3), fill=(236, 90, 84, 255))
+	text(d, (lx + 4, b[3] + 5), lab, 14, WHITE + (255,))
+	im = Image.alpha_composite(im, px.resize((W, H), Image.NEAREST))
+	st = stamp('伪人', 28)
+	st = st.resize((st.width * k, st.height * k), Image.NEAREST).rotate(-12, resample=Image.BICUBIC, expand=True)
+	cx, cy = int(W * stamp_at[0]), int(H * stamp_at[1])
+	im.alpha_composite(st, (cx - st.width // 2, cy - st.height // 2))
+	return im
+
+
+def v_words(lines, width, edge=1):
+	"""游戏像素大小的字层（width×270，最后 ×4）：每行 ([(字, 颜色), ...], 字号倍数, 中心 x, 顶 y)。
+	每个字描一圈 1 格深色边，再往右下压几格影子（同前作视频封面）。"""
+	layer = Image.new('RGBA', (width, 270), (0, 0, 0, 0)); d = ImageDraw.Draw(layer); d.fontmode = '1'
+	for segs, mul, cx, top in lines:
+		f = font(14 * mul)
+		full = ''.join(t for t, _ in segs)
+		l, t, r, b = f.getbbox(full)
+		x = cx - (r - l) // 2 - l; yy = top - t
+		for passes in ('shadow', 'edge', 'fill'):
+			xx = x
+			for tx_, col in segs:
+				if passes == 'shadow':
+					for dx, dy in [(2, 2), (3, 3), (2, 3), (3, 2), (4, 4), (5, 5)]:
+						d.text((xx + dx, yy + dy), tx_, font=f, fill=V_EDGE)
+				elif passes == 'edge':
+					for dx in range(-edge, edge + 1):
+						for dy in range(-edge, edge + 1):
+							if dx or dy: d.text((xx + dx, yy + dy), tx_, font=f, fill=V_EDGE)
+				else:
+					d.text((xx, yy), tx_, font=f, fill=col)
+				xx += f.getlength(tx_)
+	return layer.resize((width * VK, 270 * VK), Image.NEAREST)
+
+
+def v_plate(width, word, mul, cx, top):
+	"""红底白字的小牌子（「寻找伪人」），带深色边和影子。"""
+	layer = Image.new('RGBA', (width, 270), (0, 0, 0, 0)); d = ImageDraw.Draw(layer); d.fontmode = '1'
+	f = font(14 * mul); w_ = int(d.textlength(word, font=f)); pad = 3
+	x0 = cx - w_ // 2 - pad; x1 = cx + w_ // 2 + pad; y0 = top; y1 = top + 14 * mul + pad * 2
+	d.rectangle((x0 + 3, y0 + 3, x1 + 3, y1 + 3), fill=V_EDGE)
+	d.rectangle((x0 - 1, y0 - 1, x1 + 1, y1 + 1), fill=V_EDGE)
+	d.rectangle((x0, y0, x1, y1), fill=RED); d.rectangle((x0, y0, x1, y0), fill=(236, 90, 84))
+	d.text((x0 + pad, y0 + pad), word, font=f, fill=WHITE)
+	return layer.resize((width * VK, 270 * VK), Image.NEAREST)
+
+
+def monitor(canvas, gx, gy, shot, lcd='未识别到人脸'):
+	"""把校园版监控屏（270×266 游戏像素）放到 canvas 的 (gx, gy) 游戏像素处：屏里是 shot，读数窗写 lcd，灯都亮着。"""
+	A = CAMPUS + '/Art/cctv/'
+	canvas.alpha_composite(shot, ((gx + 16) * VK, (gy + 16) * VK))
+	for f in ('monitor_frame.png', 'monitor_display_on.png', 'monitor_lamps_on.png'):
+		im = Image.open(A + f).convert('RGBA')
+		canvas.alpha_composite(im.resize((im.width * VK, im.height * VK), Image.NEAREST), (gx * VK, gy * VK))
+	d = ImageDraw.Draw(canvas)
+	f = ImageFont.truetype(FONT, 11 * VK)
+	d.text(((gx + 64) * VK, (gy + 236) * VK), lcd, font=f, fill=(150, 236, 170, 255))
+
+
+def video_169(top='校园', bottom='伪人'):
+	"""16:9（作者：要大字、少字，像前作那样简洁）：左边监控屏里只有嘉豪一个人撑满屏，右边档案屏只有上白下红两行四个巨字。"""
+	c = Image.new('RGBA', (480 * VK, 270 * VK), WALL + (255,))
+	monitor(c, 2, 2, plain_shot(242 * VK, 212 * VK, VK, face=(0.5, 0.47), s=2.6))
+	A = CAMPUS + '/Art/'
+	for f, at in (('archive/archive_frame.png', (272, 2)), ('pc/pc_case.png', (272, 220)), ('pc/pc_case_leds_on.png', (272, 220))):
+		im = Image.open(A + f).convert('RGBA')
+		c.alpha_composite(im.resize((im.width * VK, im.height * VK), Image.NEAREST), (at[0] * VK, at[1] * VK))
+	sx, sy, sw, sh = 280, 10, 190, 194                        # 档案屏铺成黑板绿 + 细点纹（作者：换成主题绿）
+	scr = Image.new('RGBA', (sw, sh), BOARD + (255,)); d = ImageDraw.Draw(scr)
+	for y in range(0, sh, 3):
+		for x in range((y // 3) % 2 * 2, sw, 4): d.point((x, y), fill=BOARD_DOT + (255,))
+	c.alpha_composite(scr.resize((sw * VK, sh * VK), Image.NEAREST), (sx * VK, sy * VK))
+	c.alpha_composite(v_words([([(top, WHITE)], 6, 368, 22), ([(bottom, V_RED)], 8, 370, 108)], 480, edge=2))   # 字号、位置同前作
+	return c.convert('RGB')
+
+
+def video_43(top='校园', bottom='伪人'):
+	"""4:3：监控屏单独放中间，一行「上白 + 下红」四个字压在顶上（同前作），嘉豪往下放，脸不被字挡。"""
+	c = Image.new('RGBA', (360 * VK, 270 * VK), WALL + (255,))
+	monitor(c, 45, 2, plain_shot(242 * VK, 212 * VK, VK, face=(0.5, 0.63), s=2.3))
+	c.alpha_composite(v_words([([(top, WHITE), (bottom, V_RED)], 6, 180, 14)], 360, edge=2))
+	return c.convert('RGB')
+
+
+def plain_shot(W, H, k, face, s):
+	"""视频封面的监控画面：只有嘉豪一个人（照片放大撑满屏），校门口背景压暗，一层很淡的扫描线。"""
+	P = PERSONS['photo']; FACE_C = P['face_c']
+	im = cctv((W, H), 0.5).filter(ImageFilter.GaussianBlur(1.5 * k))
+	jh = jiahao(P, s)
+	jx = int(W * face[0] - FACE_C[0] * s); jy = int(H * face[1] - FACE_C[1] * s)
+	line, shade = sticker(jh, W, H, (jx, jy), k)
+	im = Image.composite(Image.blend(im, Image.new('RGBA', (W, H), (6, 10, 26, 255)), 0.45), im, shade)
+	im = vignette(im, 0.4)
+	im = Image.alpha_composite(im, line)
+	im.alpha_composite(jh, (jx, jy))
+	return scanlines(im, k, 16)
+
 WORDS = '未识别到人脸！'
 
 if __name__ == '__main__':
 	for who, tag in (('photo', ''), ('art', '_备选_游戏画版')):
 		make(1200, 900, 3, L43, WORDS, who).save(OUT + f'/封面_4比3_1200x900{tag}.png')
 		make(500, 500, 2, L11, WORDS, who).save(OUT + f'/图标_1比1_500x500{tag}.png')
+	for words, tag in ((('校园', '伪人'), ''), (('嘉豪', '伪人'), '_嘉豪伪人')):
+		video_169(*words).save(OUT + f'/视频封面_16比9_1920x1080{tag}.png')
+		video_43(*words).save(OUT + f'/视频封面_4比3_1440x1080{tag}.png')
 	print('ok', OUT)
