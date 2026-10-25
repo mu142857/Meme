@@ -80,12 +80,18 @@ MANUAL = {
     "chengjisiji": {"eyes": [[221, 185], [291, 180]], "mouth": [256, 225, 40, 12]},
     "student_057": {"eyes": [[232, 314], [309, 297]], "mouth": [305, 379, 18, 7]},   # 自动找的落在眉毛上
 }
+## 2.0（2026-10-24）：061～080 那批 768×768 的图、几个特殊人物、叶倩的点整个错了（眼睛标在头发、脖子上），
+## 直接在 五官.json 里手改并标了 "manual": true（这里的坐标按 512 宽换算，768 宽的图不适用），重跑不会覆盖。
 EYE_R = 10              # 手标的眼睛半径（像素）
 SQUAT_EYES = {          # 嘉豪蹲姿两只眼睛（512×768 图上的像素；下雨版同一个姿势，照抄）
     "jiahao_01": [[231, 260], [288, 242]],
     "jiahao_02": [[243, 258], [309, 248]],
-    "jiahao_03": [[236, 268], [291, 253]],
-    "jiahao_04": [[233, 273], [283, 263]],
+    "jiahao_03": [[238, 235], [287, 225]],      # 2.0 重标：原来的点落在口罩上
+    "jiahao_04": [[229, 247], [283, 237]],
+}
+SQUAT_EYES_RAIN = {     # 下雨版姿势和正常版对不上的，单独手标（2.0）
+    "jiahao_03": [[232, 220], [288, 210]],
+    "jiahao_04": [[238, 253], [297, 240]],
 }
 
 
@@ -504,8 +510,9 @@ def main():
                 pts["res://Art/memes/people/%s_uni.png" % name] = dict(pts[key])
             shots.append((name, img, dict(pts[key], face=pts[key].get("_face"))))
     # 嘉豪蹲姿（全身入镜，蹲在地上）：脸小，眼睛按 SQUAT_EYES 手标，口罩挡着没有嘴
-    for sid, eyes in SQUAT_EYES.items():
+    for sid, dry_eyes in SQUAT_EYES.items():
         for suf in ("", "_rain"):
+            eyes = SQUAT_EYES_RAIN.get(sid, dry_eyes) if suf else dry_eyes
             src = os.path.join(SRC, "%s_squat%s.png" % (sid, suf))
             if not os.path.exists(src):
                 continue

@@ -9,6 +9,7 @@ extends Node2D
 ## 夹子条最右边那张分区对照表：点一下 → units_clicked（Main 打开大图，Data/units.json）。
 ## 夹子条第一张纸是今夜快讯：点一下 → bulletin_clicked（Main 打开，Shared/night_rules.gd）。
 ## 嘉豪签名照（小卖部的收藏品）：买了以后一张拍立得贴在接线盒下面的墙上，点一下 → pinup_clicked（Main 打开大图）。
+## 老员工留下的箱子（2.0）：挂在洞洞板右边、放大镜旁边，点一下 → box_clicked（Night._on_box：每天开一次）。开过的换成掀开的图。
 ## 解锁了的仪器点一下 → tool_clicked(tool)（Main 打开它的检测页：测温枪 → temp_view.gd，情绪扫描仪 → scanner_view.gd，
 ## 电话 → phone_view.gd，原图透镜 → lens_view.gd）。硬币罐不开页面：点一下罐子上冒出「N 枚」（_count_coins）。
 ## 悬停预览：鼠标停在软木板、分区对照表、抽屉、电话、各样仪器上时，那样东西亮一点，旁边浮出一张小卡片：
@@ -25,6 +26,7 @@ signal units_clicked     # 点了分区对照表
 signal bulletin_clicked  # 点了夹子条上的今夜快讯
 signal pinup_clicked     # 点了墙上的嘉豪签名照
 signal tool_clicked(tool: StringName)   # 点了一样已经解锁的仪器（测温枪……）
+signal box_clicked       # 点了洞洞板上老员工留下的箱子
 
 const SOFT: Texture2D = preload("res://Art/light/light_soft.png")
 const WALL_MASK := 1          # 墙和所有东西：顶上漏下来的冷光照它们
@@ -141,6 +143,7 @@ func _ready() -> void:
 				return "第 %d 晚解锁。" % int(Game.UNLOCK_NIGHT.get(tool, 1))
 			return text % Game.coins if tool == &"coin_jar" else text, [node])
 	_build_pinup()
+	_build_box()
 	_build_tip()
 
 
@@ -290,6 +293,52 @@ func _build_pinup() -> void:
 
 
 var _pinup: Array = []
+
+
+## 老员工的箱子：图是 校园伪人/美术/_工具/老员工箱子.py 画的（40×44），提手挂在洞洞板 (203, 129) 那个孔上，
+## 箱子占 x 186～220、y 141～167：不碰放大镜、洞洞板右沿和下面的抽屉。「老员工」三个字写在胶带上。
+const BOX_POS := Vector2(184, 127)
+const BOX_SHUT: Texture2D = preload("res://Art/room/old_box.png")
+const BOX_OPEN: Texture2D = preload("res://Art/room/old_box_open.png")
+var _box: Sprite2D
+
+
+func _build_box() -> void:
+	_box = Sprite2D.new()
+	_box.name = "OldBox"
+	_box.centered = false
+	_box.position = BOX_POS
+	_box.light_mask = LIT_MASK
+	$Pegboard.add_child(_box)
+	var tag := Label.new()
+	tag.text = "老员工"
+	tag.position = Vector2(11, 26.5)                # 箱子图里胶带的位置
+	tag.add_theme_font_override("font", preload("res://Shared/PixelFont.ttf"))
+	tag.add_theme_font_size_override("font_size", 10)
+	tag.add_theme_color_override("font_color", Color8(92, 70, 64))
+	tag.scale = Vector2(0.5, 0.5)
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.light_mask = LIT_MASK
+	_box.add_child(tag)
+	var area := Control.new()
+	area.position = BOX_POS + Vector2(2, 0)
+	area.size = Vector2(36, 42)
+	area.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	area.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			area.accept_event()
+			box_clicked.emit())
+	add_child(area)
+	_hover(area, "老员工的箱子", func() -> String:
+		return "今天翻过了。明天再来。" if Game.box_night == Game.night else "他留下的。每天能打开一次，看看今天有什么。", [_box])
+	Game.night_changed.connect(refresh_box)
+	refresh_box()
+
+
+func refresh_box() -> void:
+	_box.texture = BOX_OPEN if Game.box_night == Game.night else BOX_SHUT
+	if Game.box_night == Game.night and _tip != null and _tip.visible and _tip_title.text == "老员工的箱子":   # 刚打开：鼠标还停在上面
+		_tip_hint.text = "今天翻过了。明天再来。"
 
 
 func _refresh_pinup() -> void:

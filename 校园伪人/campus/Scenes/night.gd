@@ -43,6 +43,7 @@ func setup(m: Node, f: CctvFeed, n: StickyNote, c: Closeup) -> void:
 	p1.seal_opened.connect(_on_seal_opened)
 	p1.seal_pressed.connect(_on_seal)
 	main.get_node("PageInstruments").drawer_clicked.connect(_on_drawer)
+	main.get_node("PageInstruments").box_clicked.connect(_on_box)
 	feed.mate_clicked.connect(_on_mate_clicked)
 	feed.ask_blocked.connect(func() -> void:       # 「每个字都隔很久」「问完要愣很久」：说完之前点画面没反应，玩家以为卡死了
 		if _running and not _mumu_here():
@@ -61,6 +62,7 @@ func start() -> void:
 	_missed = 0
 	_wrong = 0
 	_records = []
+	Game.box_hint = ""
 	Game.start_buffs()                            # 昨晚在商店买的东西今晚生效
 	Game.lens_used = false                        # 原图透镜每晚一次
 	feed.voice_on_answer = true
@@ -92,6 +94,8 @@ func start() -> void:
 			if not base.is_empty():
 				_queue[0] = gen.make_with(base[0], Array(arg.get_slice("=", 1).split(",")))
 	_video_setup()
+	if Game.box_night == Game.night:                # 开过老员工的箱子又关掉游戏重进：请假条、情报今晚接着算（情报按重新排的来访者再写）
+		_box_effect(Game.box_item)
 	Settings.can_return_to_title = false            # 快讯卡（第 150 层）开着时不能返回主菜单：菜单会被它盖住
 	await get_tree().create_timer(0.8, false).timeout
 	if (not Game.tonight.is_empty() or Game.special_day != "") and not "--no-bulletin" in OS.get_cmdline_user_args():   # 开班前先看快讯（之后夹在第二页的夹子上，随时能看）；调试截图 --no-bulletin 跳过
@@ -104,6 +108,9 @@ func start() -> void:
 		await card._show(ls, "开始值班", [], true)
 		card.queue_free()
 	Settings.can_return_to_title = true
+	if "--box-open" in OS.get_cmdline_user_args():    # 调试截图：开班就打开老员工的箱子
+		_on_box()
+	print("DBG next")
 	_next()
 
 
@@ -329,6 +336,166 @@ func _on_archive() -> void:
 		note.nag("不用按，木木会自己进去。")
 
 
+# ---------------------------------------------------------------------------
+# 老员工留下的箱子（2.0，玩家「爱玩各种游戏的肉包」的建议）：第二页洞洞板上，每天开班后能打开一次，
+# 随机拿到一样（Game.BOX_ODDS）：3 / 5 枚硬币、一张情报便利贴（今晚第几位该查哪一项，一定是真的）、
+# 老员工的请假条（今晚判错不记警告）、或者一句吐槽。开过的马上单独存一笔（Cloud.save_box），关掉游戏重进也开不了第二次。
+# 调试：--box=coins3 / coins5 / intel / leave / none 指定开出来的东西，--box-open 开班就自动打开一次（截图用）。
+# ---------------------------------------------------------------------------
+
+const BOX_GRUMBLES := [
+	"「暖壶在柜子后面，自己烧水。」",
+	"「校长查岗一般在两点。两点前把脚放下来。」",
+	"「那台拍立得别修了，修好了更吓人。」",
+	"「硬币我都拿去买冰红茶了，一瓶都没中。」",
+	"「嘉豪的帽子底下长什么样，我值了三年班也没看清。」",
+	"「夜里别喝太多水，厕所在操场那头。」",
+	"「今天没有。明天再来翻。」",
+	"「钥匙板上空着的那个钩子，别问。」",
+	"「下雨天说忘带伞的，十个里九个是真忘了。」",
+]
+## 情报：破绽是哪一类（anomalies.json 的 cat）→ 便利贴上怎么说、监控左上角那行的短句
+const BOX_CHECKS := {
+	"问话": ["多问他几句，答的和学生卡对一对", "多问几句"],
+	"学校问话": ["问问他学校里的事", "问学校的事"],
+	"眼睛": ["盯着他的眼睛，和学生卡照片对一对", "对照片"],
+	"嘴": ["盯着他的脸，和学生卡照片对一对", "对照片"],
+	"颜色": ["看看他的颜色，和学生卡照片对一对", "对照片"],
+	"形状": ["看看他的样子，和学生卡照片对一对", "对照片"],
+	"表面": ["看看他身上，和学生卡照片对一对", "对照片"],
+	"冒牌": ["看看他身上戴的，和学生卡照片对一对", "对照片"],
+	"动作": ["多看他一会儿，看他怎么动", "看他怎么动"],
+	"监控": ["留神监控画面，和平时比一比", "看监控画面"],
+	"声音": ["听听他说话的声音", "听声音"],
+	"请假条": ["看看他的请假条，和学生卡对一对", "看请假条"],
+	"签字": ["看看请假条上的签字和班级", "看签字"],
+	"测温": ["拿测温枪测一测", "测体温"],
+	"读数": ["盯着识别读数窗", "看读数"],
+	"情绪": ["拿情绪扫描仪扫一扫", "扫情绪"],
+	"关系": ["打给他的同桌问问", "打给同桌"],
+	"班主任": ["打给他的班主任问问", "打给班主任"],
+	"学生卡": ["翻翻学生卡上的刷卡记录", "看刷卡记录"],
+	"安排表": ["对对今晚的安排表", "对安排表"],
+	"天气": ["看看他打没打伞", "看伞"],
+	"运动会": ["看看他胸前的号码布", "看号码布"],
+	"月考": ["看看他的准考证", "看准考证"],
+}
+
+
+func _on_box() -> void:
+	if not _running:
+		note.nag("老员工的箱子。先跟着学完今天的，再来翻。")
+		return
+	if Game.box_night == Game.night:
+		note.nag("今天已经翻过了。明天再来。")
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var item := Game.roll_box(rng)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--box="):
+			item = arg.get_slice("=", 1)
+	Game.box_night = Game.night
+	var gained := 0
+	var text := ""
+	match item:
+		"coins3", "coins5":
+			gained = 3 if item == "coins3" else 5
+			Game.coins += gained
+			Sfx.play(main, &"coin_jar")
+			text = "箱底拿皮筋捆着 %d 枚硬币。便利贴：「拿去买瓶水。」" % gained
+		"intel":
+			print("DBG intel start")
+			_box_effect(item)
+			print("DBG intel done ", Game.box_hint)
+			if Game.box_hint == "":                 # 今晚剩下的人里挑不出能说的（都判完了）：当成一句吐槽
+				item = "none"
+			else:
+				text = "箱底压着一张便利贴，是老员工的字：" + _box_note
+		"leave":
+			_box_effect(item)
+			text = "一张请假条，签着老员工的名字：「今晚出了错，算我头上。」今晚判错不记警告。"
+	if item == "none":
+		text = "箱子里只有一张便利贴：" + BOX_GRUMBLES[rng.randi() % BOX_GRUMBLES.size()]
+	Game.box_item = item
+	print("DBG a")
+	Cloud.save_box(gained)
+	print("DBG b")
+	main.get_node("PageInstruments").refresh_box()
+	print("DBG c")
+	if item in ["intel", "leave"]:
+		note.say(text)                             # 有用的那两样一直贴着，判完这一位才撕（监控左上角那行一直写着）
+		print("DBG d")
+		Achievements.unlock("old_box")
+		print("DBG e")
+	else:
+		note.nag(text, 5.0)
+
+
+var _box_note := ""   # 情报便利贴上的那句（_box_effect 写）
+
+
+## 箱子里开出来的、管今晚的东西生效：请假条挂进今晚的道具；情报从今晚还没判的人里挑一位写一句。
+func _box_effect(item: String) -> void:
+	if item == "leave":
+		Game.buffs["leave"] = 1
+		Game.buffs_changed.emit()
+	elif item == "intel":
+		_box_intel()
+		Game.buffs_changed.emit()
+
+
+## 情报一定是真的：挑今晚还没判的一个假货，说出它身上一处破绽该怎么查；今晚剩下的都是真的，就挑一位说「是真的」。
+## 「第几位」按今晚进门的顺序数（判过的 + 排在前面的）。
+func _box_intel() -> void:
+	Game.box_hint = ""
+	_box_note = ""
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var ahead := []                                 # [第几位, 来访者]
+	var n := _records.size()
+	if not current.is_empty() and (_records.is_empty() or not is_same(_records.back().v, current)):
+		n += 1
+		ahead.append([n, current])
+	if not _partner.is_empty():
+		n += 1
+		ahead.append([n, _partner])
+	for v: Dictionary in _queue:
+		if str(v.get("meme", "")) == "mumu_event":    # 第 5 天的木木那一段不用判，不算一位
+			continue
+		n += 1
+		ahead.append([n, v])
+	print("DBG ahead ", ahead.size())
+	var fakes := ahead.filter(func(a: Array) -> bool:
+		return a[1].get("fake", false) and NightRules.should_seal(a[1]) and not _intel_checks(a[1]).is_empty())
+	print("DBG fakes ", fakes.size())
+	if not fakes.is_empty():
+		var pick: Array = fakes[rng.randi() % fakes.size()]
+		var checks := _intel_checks(pick[1])
+		var c: Array = checks[rng.randi() % checks.size()]
+		print("DBG pick ", c)
+		_box_note = "「今晚第 %d 位，%s。」" % [pick[0], c[0]]
+		Game.box_hint = "第%d位　%s" % [pick[0], c[1]]
+		return
+	var reals := ahead.filter(func(a: Array) -> bool: return not a[1].get("fake", false) and not NightRules.should_seal(a[1]))
+	if not reals.is_empty():
+		var pick: Array = reals[rng.randi() % reals.size()]
+		_box_note = "「今晚第 %d 位是真的，别冤枉了。」" % pick[0]
+		Game.box_hint = "第%d位是真的" % pick[0]
+
+
+## 这个假货身上的破绽，各该怎么查（BOX_CHECKS 里有的才算；没照今夜快讯做的那种说「对对快讯」）。
+func _intel_checks(v: Dictionary) -> Array:
+	var out := []
+	for id: String in v.get("tells", []):
+		var cat := str(gen.find(id).get("cat", ""))
+		if BOX_CHECKS.has(cat):
+			out.append(BOX_CHECKS[cat])
+	if not v.get("rule_tells", []).is_empty():
+		out.append(["对一对今晚快讯", "对快讯"])
+	return out
+
+
 ## 掀封存盖：只有正在判一位的时候能掀开。别的时候（木木在、两位之间）盖子马上合回去，
 ## 不然掀开的盖子会留到下一位，下一位点一下就直接封了。
 func _on_seal_opened() -> void:
@@ -378,7 +545,9 @@ func _judge(sealed: bool) -> void:
 			note.say("他进去了，回头喊了一声：「爽啊！」……校长那边多了一条记录。")
 	var covered := ""                              # 判错了但被道具兜住：不算错
 	if not right:
-		if fake and not sealed and Game.use_buff("fake_id"):
+		if Game.has_buff("leave"):                   # 老员工的请假条：今晚的错都算他头上（不用掉）
+			covered = "请假条"
+		elif fake and not sealed and Game.use_buff("fake_id"):
 			covered = "检讨书"
 		elif not need and sealed and not current.get("always_pass", false) and Game.use_buff("pardon"):
 			covered = "道歉信"

@@ -29,7 +29,8 @@ const BOARD_ACH := 2
 const RANK_ROWS := 100
 ## 一局里要存的（Game 上的变量名）
 const RUN_KEYS := ["night", "coins", "warnings", "judged", "correct", "bought", "owned", "mumu_done", "mumu_gift_done",
-	"perfect_streak", "cycle_judged", "cycle_correct", "visits", "unwarn_count", "dayshift_thanked", "tutorial_done", "deck"]
+	"perfect_streak", "cycle_judged", "cycle_correct", "visits", "unwarn_count", "dayshift_thanked", "tutorial_done", "deck",
+	"box_night", "box_item"]
 
 var run := {}                # 存着的一局；空 = 没有
 var _cloud := "waiting"      # "waiting" 等云端那份；"ready" 可以写；"off" 没有 SDK、没登录或不在网页上
@@ -120,6 +121,19 @@ func save_run(next_night := 0) -> void:
 	_cloud_save()
 
 
+## 夜里开了老员工的箱子（Night._on_box）：只把这件事并进存着的这一局（记成今天开过、硬币加上），别的还是今天开头的样子。
+## 不能整份重存：夜里判到一半的硬币、警告存进去，重进时这一晚从头再来，会算两遍。
+## 存着的不是今天开头（第 1 天还没存过档）就不存：那样关掉游戏本来就是从头开始。
+func save_box(coins_gained: int) -> void:
+	if run.is_empty() or int(run.get("night", 0)) != Game.night:
+		return
+	run["box_night"] = Game.box_night
+	run["box_item"] = Game.box_item
+	run["coins"] = int(run.get("coins", 0)) + coins_gained
+	_write_local()
+	_cloud_save()
+
+
 ## 开始菜单「继续」：把存着的一局放回 Game。
 func load_run() -> void:
 	for k: String in RUN_KEYS:
@@ -149,6 +163,9 @@ func load_run() -> void:
 		Game.deck = ""
 	if not run.has("unwarn_count"):
 		Game.unwarn_count = 0
+	if not run.has("box_night"):                     # 2.0 以前的存档没有老员工的箱子
+		Game.box_night = 0
+		Game.box_item = ""
 	if not run.has("dayshift_thanked"):              # 2.1 以前买过白班调令的，别再补放一遍感谢
 		Game.dayshift_thanked = Game.owned.has("dayshift")
 	Game.buffs = {}

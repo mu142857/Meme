@@ -222,6 +222,21 @@ def rekey(ans):
     return {Q.get(k, k): v for k, v in ans.items()}
 
 
+## 图上眼睛不是深棕 / 黑的人：真人问眼睛要照画面说（2.0 玩家：「袁嘉豪眼睛是蓝的他说是黑的，我给他禁了怎么还我错」）。
+## 按立绘瞳孔取色、截图看过定的；嘉豪嘉欣是美瞳，别人是天生的。
+EYE_COLOR = {
+    "jiahao_03": "蓝的。美瞳，酷吧。",
+    "jiahao_04": "灰的。美瞳，酷吧。",
+    "jiaxin_02": "灰色美瞳。别问为什么。",
+    "jiaxin_03": "灰紫色美瞳。别问为什么。",
+    "student_046": "偏灰，天生的，不是美瞳。",
+    "student_064": "浅棕色的，有点发黄。",
+    "student_067": "蓝的，天生的，不是美瞳。",
+    "student_068": "有点发紫，天生的。",
+    "student_069": "蓝灰色的，天生的。",
+}
+
+
 def looks_of(p):
     """外貌问话：每一格的真话（Anomaly.LOOK_ORDER 里的格子）。"""
     ex = p.get("extras", [])
@@ -229,7 +244,7 @@ def looks_of(p):
     if "眼镜" in ex or any("眼镜" in e for e in ex):
         out["眼睛"] = "戴眼镜，近视四百多度。"
     else:
-        out["眼睛"] = "黑的，就是有点没睡醒。"
+        out["眼睛"] = EYE_COLOR.get(p["id"], "黑的，就是有点没睡醒。")
     if p["type"] == "嘉豪":
         out["头上"] = "帽子。不摘。"
         out["戴着"] = "口罩、耳机。酷吧。"

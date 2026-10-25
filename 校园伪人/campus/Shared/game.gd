@@ -102,6 +102,11 @@ var deck := ""               # 抽牌：这一轮已经来过的人（"<人数>:
 var dayshift_thanked := false   # 评上三好门卫那天结束的感谢和开发者列表放过了（一局一次）
 var mumu_gift_done := false   # 第六晚木木（撤一次警告 / 给 10 枚硬币）那一段走完了
 var lens_used := false   # 原图透镜今晚用过了（每晚一次，Night.start 清掉）
+## 老员工留下的箱子（2.0，Night._on_box）：每天能开一次。box_night 是哪一天开过的，box_item 是那天开出来的东西，
+## 都进存档（开箱当时 Cloud.save_box 单独记一笔）：关掉游戏重进同一天，不能再开一次，请假条、情报接着算。
+var box_night := 0
+var box_item := ""
+var box_hint := ""       # 今晚老员工情报的短句（监控左上角「已激活」那行）。不进存档：重进时按重新排的来访者再写一张
 var visits := {}         # 来访记录：{梗: {"n": 真身来过几次, "last": "pass"/"seal"}}（Shared/story.gd，跟着存档走）
 var tonight: Array = []  # 今夜快讯：今晚的规则（Shared/night_rules.gd，Night.start 抽，不进存档）
 var perfect_streak := 0  # 连着几晚全对（成就用）
@@ -274,6 +279,9 @@ func reset_run() -> void:
 	mumu_gift_done = false
 	dayshift_thanked = false
 	lens_used = false
+	box_night = 0
+	box_item = ""
+	box_hint = ""
 	perfect_streak = 0
 	cycle_judged = 0
 	cycle_correct = 0
@@ -323,6 +331,19 @@ func ordered(id: String) -> bool:
 func sold_out(it: Dictionary) -> bool:
 	return int(it.get("max", 0)) > 0 and int(owned.get(it.id, 0)) >= int(it.max)
 
+
+
+## 老员工的箱子开出什么（玩家「爱玩各种游戏的肉包」给的概率；请假条很少）。都没抽中是一句吐槽（"none"）。
+const BOX_ODDS := [["coins3", 0.25], ["coins5", 0.15], ["intel", 0.05], ["leave", 0.03]]
+
+
+static func roll_box(rng: RandomNumberGenerator) -> String:
+	var r := rng.randf()
+	for o: Array in BOX_ODDS:
+		r -= float(o[1])
+		if r < 0.0:
+			return str(o[0])
+	return "none"
 
 
 ## 新的一晚开始：昨晚买的东西生效。

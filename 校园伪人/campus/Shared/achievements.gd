@@ -54,6 +54,7 @@ const LIST := [
 	{"id": "shuang", "name": "爽啊", "desc": "放高小星进去了。他回头喊了一声。"},
 	{"id": "zhangwei", "name": "就是那个张伟", "desc": "在校门口见到了张伟。"},
 	{"id": "jiulingba", "name": "全服第一", "desc": "在校门口见到了久玲芭（网名 1-908）。"},
+	{"id": "old_box", "name": "老员工的遗产", "desc": "从老员工留下的箱子里，翻出了他的情报或者请假条。"},
 ]
 const GOLD := Color8(244, 206, 110)
 const INK := Color(0.9, 0.88, 0.85)
