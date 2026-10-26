@@ -1674,11 +1674,10 @@ func _refresh_buffs() -> void:
 	if Game.has_buff("leave"):
 		parts.append("请假条→今晚不记过")
 	if Game.box_hint != "":
-		parts.append("老员工：" + Game.box_hint)
+		parts.append("老员工→" + Game.box_hint)
 	for id: String in ["fake_id", "pardon"]:
 		if Game.has_buff(id):
 			parts.append("%s×%d" % [{"fake_id": "检讨书", "pardon": "道歉信"}[id], int(Game.buffs[id])])
-	print("DBG buffs ", parts)
 	var was_empty := _buffs.text == ""
 	# 一样一行，后面几行和第一行的道具名对齐（「已激活：」正好四个全角字宽）
 	_buffs.text = ("已激活：" + "\n　　　　".join(parts)) if not parts.is_empty() else ""

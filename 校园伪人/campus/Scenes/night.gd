@@ -110,7 +110,6 @@ func start() -> void:
 	Settings.can_return_to_title = true
 	if "--box-open" in OS.get_cmdline_user_args():    # 调试截图：开班就打开老员工的箱子
 		_on_box()
-	print("DBG next")
 	_next()
 
 
@@ -405,9 +404,7 @@ func _on_box() -> void:
 			Sfx.play(main, &"coin_jar")
 			text = "箱底拿皮筋捆着 %d 枚硬币。便利贴：「拿去买瓶水。」" % gained
 		"intel":
-			print("DBG intel start")
 			_box_effect(item)
-			print("DBG intel done ", Game.box_hint)
 			if Game.box_hint == "":                 # 今晚剩下的人里挑不出能说的（都判完了）：当成一句吐槽
 				item = "none"
 			else:
@@ -418,16 +415,11 @@ func _on_box() -> void:
 	if item == "none":
 		text = "箱子里只有一张便利贴：" + BOX_GRUMBLES[rng.randi() % BOX_GRUMBLES.size()]
 	Game.box_item = item
-	print("DBG a")
 	Cloud.save_box(gained)
-	print("DBG b")
 	main.get_node("PageInstruments").refresh_box()
-	print("DBG c")
 	if item in ["intel", "leave"]:
 		note.say(text)                             # 有用的那两样一直贴着，判完这一位才撕（监控左上角那行一直写着）
-		print("DBG d")
 		Achievements.unlock("old_box")
-		print("DBG e")
 	else:
 		note.nag(text, 5.0)
 
@@ -465,15 +457,12 @@ func _box_intel() -> void:
 			continue
 		n += 1
 		ahead.append([n, v])
-	print("DBG ahead ", ahead.size())
 	var fakes := ahead.filter(func(a: Array) -> bool:
 		return a[1].get("fake", false) and NightRules.should_seal(a[1]) and not _intel_checks(a[1]).is_empty())
-	print("DBG fakes ", fakes.size())
 	if not fakes.is_empty():
 		var pick: Array = fakes[rng.randi() % fakes.size()]
 		var checks := _intel_checks(pick[1])
 		var c: Array = checks[rng.randi() % checks.size()]
-		print("DBG pick ", c)
 		_box_note = "「今晚第 %d 位，%s。」" % [pick[0], c[0]]
 		Game.box_hint = "第%d位　%s" % [pick[0], c[1]]
 		return

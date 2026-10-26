@@ -260,7 +260,8 @@ window.memeDiag = (function () {
 	const KEY = 'campus.diag';
 	const now = function () { return Date.now(); };
 	const realDpr = window.devicePixelRatio || 1;   // 下面流畅 / 极简画质会改写 devicePixelRatio，先记下真的
-	const cur = { start: now(), beat: now(), closed: false, ctx: {}, ev: [], errs: 0, version: '' };
+	// booting：还没进过游戏（游戏推来的「在干什么」还不是「加载中」）。2.0 起记，旧记录没有这个字段
+	const cur = { start: now(), beat: now(), closed: false, ctx: {}, ev: [], errs: 0, version: '', booting: true };
 	let prev = null;                           // 上一次打开的记录
 	try { prev = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { prev = null; }
 	// 上次画面（WebGL）丢过：游戏读设置时自动降一档画质（Shared/settings.gd 的 _load）。玩家 v1.4 发来的记录里丢画面的都是清晰画质，
@@ -268,6 +269,7 @@ window.memeDiag = (function () {
 	window.memeGlLost = !!(prev && (prev.ev || []).some(function (e) { return e[1] === 'gl'; }));
 	let downgraded = '';
 	let frozen = null;                         // 看门狗记下的卡死
+	let bootFreeze = false;                    // 那次卡死是启动时卡的、后来正常进了游戏（decide 定）：不算异常
 	let dog = null;
 	let idbRead = false;                       // 上次留在 IndexedDB 的记录读完以前，这次的先不往那儿写（会盖掉）
 	// 两处都存：localStorage 读起来快，但浏览器是攒一会儿才落盘的，页面被直接杀掉时最后几秒会丢（实测）；
@@ -384,10 +386,15 @@ window.memeDiag = (function () {
 			const g = ev.filter(function (e) { return e[1] === 'gl'; })[0];
 			kinds.push('画面丢失@' + g[0] + 's（' + (g[3] || '') + '）');
 		}
-		if (frozen && frozen.gap >= 5000) {
+		if (frozen && frozen.gap >= 5000 && bootFreeze) {
+			kinds.push('启动时卡了' + Math.round(frozen.gap / 1000) + '秒（后来进了游戏）');
+		} else if (frozen && frozen.gap >= 5000) {
 			let fc = {};
 			try { fc = JSON.parse(frozen.ctx || '{}'); } catch (e) { fc = {}; }
 			kinds.push('卡死' + Math.round(frozen.gap / 1000) + '秒' + (frozen.back ? '后缓过来' : '') + '（' + (fc.where || '游戏还没起来') + '）');
+		}
+		if (startFailed(p)) {
+			kinds.push('没能启动（加载了' + Math.round((p.beat - p.start) / 1000) + '秒还没进开始菜单）');
 		}
 		if ((p.errs || 0) > 0) {
 			kinds.push('报错' + p.errs + '次');
@@ -415,7 +422,20 @@ window.memeDiag = (function () {
 		}
 		return text;
 	}
-	// 上次没正常关，又出过事：报错、丢 WebGL、游戏报过「卡在某处很久」，或者看门狗记到卡死
+	// 进过游戏没有：2.0 起看 booting；旧记录看最后在干什么（不是空的、不是「加载中」就是进过）
+	function booted(p) {
+		if (p.booting !== undefined) {
+			return p.booting === false;
+		}
+		return !!(p.ctx && p.ctx.where && p.ctx.where !== '加载中');
+	}
+	// 启动没成功：加载了 20 秒以上还没进开始菜单就关掉、刷新了（加载界面 25 秒出道歉那一档）。只认 2.0 起的记录
+	function startFailed(p) {
+		return !!p && p.booting === true && (p.beat || 0) - (p.start || 0) >= 20000;
+	}
+	// 上次没正常关，又出过事：报错、丢 WebGL、游戏报过「卡在某处很久」、看门狗记到卡死、启动没成功。
+	// 启动时卡一阵、后来正常进了游戏的不算（2.0：1.9 玩家 Windows、4G 内存，引擎启动那一大段同步任务卡了 13 秒，
+	// 下次打开就弹「上次异常退出」，以为游戏坏了）：只在这次的记录里记一笔。
 	let decided = false;
 	function decide() {
 		if (decided) {
@@ -427,7 +447,17 @@ window.memeDiag = (function () {
 		}
 		decided = true;
 		const gl = prev && (prev.ev || []).some(function (e) { return e[1] === 'gl'; });
-		const bad = prev && (gl || (!prev.closed && ((prev.errs || 0) > 0 || (prev.ctx && prev.ctx.stuck))) || (frozen && frozen.gap >= 5000));   // 丢过画面的，点了重新载入也要报
+		if (frozen && frozen.gap >= 5000 && frozen.back && prev && booted(prev)) {
+			let fc = {};
+			try { fc = JSON.parse(frozen.ctx || '{}'); } catch (e) { fc = {}; }
+			bootFreeze = !fc.where || fc.where === '加载中';
+			if (bootFreeze) {
+				note('act', '上次启动时卡了 ' + Math.round(frozen.gap / 1000) + ' 秒，后来进了游戏（不算异常）');
+			}
+		}
+		const froze = frozen && frozen.gap >= 5000 && !bootFreeze;
+		const failed = startFailed(prev);
+		const bad = prev && (gl || (!prev.closed && ((prev.errs || 0) > 0 || (prev.ctx && prev.ctx.stuck))) || froze || failed);   // 丢过画面的，点了重新载入也要报
 		if (!bad) {
 			return;
 		}
@@ -442,8 +472,9 @@ window.memeDiag = (function () {
 		note2.id = 'diag-down';
 		note2.textContent = downgraded;
 		box.appendChild(note2);
-		head.textContent = '上次异常退出：第 ' + (c.day || '?') + ' 天，已判 ' + (c.judged || 0) + ' 位' + (gl ? '，画面（WebGL）丢失' : '') +
-			((prev.errs || 0) > 0 ? '，报错 ' + prev.errs + ' 次' : '') + (frozen && frozen.gap >= 5000 ? '，卡死 ' + Math.round(frozen.gap / 1000) + ' 秒' : '');
+		head.textContent = (failed ? '上次没能启动：加载了 ' + Math.round((prev.beat - prev.start) / 1000) + ' 秒还没进开始菜单'
+			: '上次异常退出：第 ' + (c.day || '?') + ' 天，已判 ' + (c.judged || 0) + ' 位') + (gl ? '，画面（WebGL）丢失' : '') +
+			((prev.errs || 0) > 0 ? '，报错 ' + prev.errs + ' 次' : '') + (froze ? '，卡死 ' + Math.round(frozen.gap / 1000) + ' 秒' : '');
 		const row = document.createElement('div');
 		row.style.marginTop = '6px';
 		const copy = document.createElement('button');
@@ -521,6 +552,10 @@ window.memeDiag = (function () {
 					note('act', cur.ctx.where + ' → ' + c.where);
 				}
 				Object.assign(cur.ctx, c);
+				if (cur.booting && c.where && c.where !== '加载中') {   // 进了游戏（开始菜单、或者调试直接进夜班）
+					cur.booting = false;
+					save();
+				}
 			} catch (e) { /* 坏的就不要 */ }
 		},
 		note: note,
