@@ -36,6 +36,18 @@
         "/Users/jiamulin/Desktop/程序programs/小游戏/meme/测试Toy/build/site"
       ],
       "port": 8771
+    },
+    {
+      "name": "奥斯卡",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8772",
+        "--directory",
+        "/Users/jiamulin/Desktop/程序programs/小游戏/奥斯卡/web"
+      ],
+      "port": 8772
     }
   ]
 }
