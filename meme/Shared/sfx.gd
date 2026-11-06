@@ -64,10 +64,6 @@ const SOUNDS := {
 	&"paper": {"file": "page", "db": -6.0},       # 申请单、馆规、分区对照表拿起来看
 	&"paper_down": {"file": "page", "from": 0.3, "db": -14.0, "pitch": 1.2},   # 放下
 	&"note": {"file": "page", "db": -16.0, "pitch": 1.35, "gap": 0.3},   # 老员工换一张便利贴
-	# 第二晚：木木的关注罩
-	&"cover_drop": {"file": "hit", "to": 0.7, "pitch": 1.5, "db": -8.0},   # 罩子扣下来
-	&"cover_lift": {"file": "take", "db": -4.0},  # 罩子抬走
-	&"cover_tap": {"file": "click", "from": 0.04, "db": -6.0, "pitch": 0.7, "gap": 0.1, "sound": true},   # 点了罩子（敲在亚克力上）
 	# 一晚结束的字卡
 	&"warning": {"file": "hit", "to": 1.2, "pitch": 0.9, "db": -6.0},   # 这一晚判错了：又记一次警告
 	&"fired": {"file": "evil_bell", "db": -4.0},  # 警告攒满，被辞退

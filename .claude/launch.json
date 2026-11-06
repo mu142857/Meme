@@ -48,6 +48,18 @@
         "/Users/jiamulin/Desktop/程序programs/小游戏/奥斯卡/web"
       ],
       "port": 8772
+    },
+    {
+      "name": "故梦之梦",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8773",
+        "--directory",
+        "/Users/jiamulin/Desktop/程序programs/小游戏/故梦之梦"
+      ],
+      "port": 8773
     }
   ]
 }

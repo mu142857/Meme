@@ -13,7 +13,7 @@ const PATH := "user://achievements.cfg"
 const LIST := [
 	{"id": "tutorial", "name": "入职培训", "desc": "跟着老员工学完教学。"},
 	{"id": "first_night", "name": "第一夜", "desc": "熬过第一个正式夜班。"},
-	{"id": "mumu", "name": "木木的小请求", "desc": "关注木木，让他把键的锁打开。"},
+	{"id": "mumu", "name": "木木的小请求", "desc": "关注木木。"},
 	{"id": "perfect", "name": "火眼金睛", "desc": "一晚全部判对。"},
 	{"id": "perfect3", "name": "一个都跑不了", "desc": "连续三晚全部判对。"},
 	{"id": "week", "name": "一周", "desc": "撑到第 7 天结束。"},

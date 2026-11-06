@@ -62,7 +62,7 @@ var unwarn_count := 0    # 这一局买过几次「撤销一次警告」：每�
 const UNWARN_STEP := 3
 var judged := 0       # 一共判了几位
 var correct := 0      # 判对几位
-var following := false   # 玩家关注了作者（开始页面「直接开始」和第二晚木木的锁都看它）
+var following := false   # 玩家关注了作者（第二晚木木要不要弹关注卡看它）
 var mumu_done := false   # 第二晚木木那一段走完了
 var dayshift_thanked := false   # 买下白班调令那天结束的感谢和开发者列表放过了（一局一次）
 var mumu_gift_done := false   # 第六晚木木（撤一次警告 / 给 10 枚硬币）那一段走完了
@@ -75,7 +75,7 @@ var cycle_correct := 0
 ## 从「返回主菜单」开新的一局：Main 先记下要开哪种（"tutorial" / "night"），再重载场景；
 ## 重载后的 Main 看到它就跳过开机和开始菜单，直接开局。
 var pending_start := ""
-## 开发者模式（Shared/dev_panel.gd 的面板开着）：开了就算关注了作者，关注门槛直接放行。
+## 开发者模式（Shared/dev_panel.gd 的面板开着）：开了就算关注了作者，第二晚的关注卡直接收起。
 var dev := false
 
 
@@ -163,12 +163,14 @@ func set_dev(on: bool) -> void:
 
 ## 查玩家有没有关注作者，结果交给 done(bool)。
 ## 网页上走 Toy SDK 的 toy.getAuthorRelation()（bilibili/shell.html 里的 window.memeToy 桥，SDK 最多等 10 秒）。
-## 只有 SDK 明明白白答了「没关注」才算没关注。查不了的（浏览器里打开没有 SDK、SDK 报错、没登录、超时）都放过、算关注了：
-## 不然第二晚木木的锁永远打不开，整局卡死（玩家反馈 2026-10-13）。不在网页上（编辑器里测试）直接算关注了。
+## 只有 SDK 明明白白答了「关注了」才算关注了。查不了的（浏览器里打开没有 SDK、SDK 报错、没登录、超时）都算没查到
+## （作者 2026-11-06：第二晚能跳过了，不会再卡死；放过去的话没关注的人也会被道谢、拿成就）。
+## 不在网页上（编辑器里测试）直接算关注了。done 那头可能已经不在了（卡片收起、重载场景）：先看 is_valid。
 func check_follow(done: Callable) -> void:
 	if following or not OS.has_feature("web"):
 		following = true
-		done.call(true)
+		if done.is_valid():
+			done.call(true)
 		return
 	JavaScriptBridge.eval("window.memeToy && window.memeToy.run('follow', function (toy) { return toy.getAuthorRelation(); });", true)
 	for i in 120:
@@ -182,11 +184,12 @@ func check_follow(done: Callable) -> void:
 		var data = answer.get("data")
 		var known: bool = answer.get("status") == "ok" and data is Dictionary and data.get("status") == "ok" \
 				and data.get("data") is Dictionary and data.data.has("isFollowing")
-		following = not known or bool(data.data.isFollowing)
-		done.call(following)
+		following = known and bool(data.data.isFollowing)
+		if done.is_valid():
+			done.call(following)
 		return
-	following = true
-	done.call(true)
+	if done.is_valid():
+		done.call(following)
 
 
 ## 打开作者主页。

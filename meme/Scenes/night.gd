@@ -10,8 +10,8 @@ extends Node
 ## 没被辞退：开灯、显示器重新开机（和开场一样闪着亮起来），下一晚（越往后破绽越少）。
 ## 成绩记在 Game：judged、correct。
 ## 第二晚第一位固定是「小名是木木」（作者本人，Data/specials.json）。人设是一个互联网 bug（作者 2026-10-12 定的）：
-## 查无来历，人脸识别读不出来（读数卡在「识别中」），门禁见他就开，没人修过。他主动打招呼，然后把归档键和封存键锁上，
-## 档案电脑上弹关注卡；关注了才解锁。他永远通过：按绿键对，封存算错。
+## 查无来历，人脸识别读不出来（读数卡在「识别中」），门禁见他就开，没人修过。他主动打招呼，请你关注作者：
+## 没关注的话档案电脑上弹关注卡，可以选「先不关注」（_mumu）。他永远通过：按绿键对，封存算错。
 ## 第六晚第一位又是木木（_mumu_gift）：有馆长警告就帮你撤掉一次，一次警告都没有就给你 10 枚硬币。
 ## 这一晚他算一位，后面再随机来 2 位。
 
@@ -97,7 +97,9 @@ func start() -> void:
 
 ## 第二晚开头：木木（你的像素小人，背景是他的海上小岛头像）。先查有没有关注作者
 ## （网页上问 Toy SDK；不在网页上看 Game.following）：
-## 关注了 → 他道谢「最爱你们了！」，自己就过了（算判对）；没关注 → 把键锁上、弹关注卡，关注了再道谢、过。
+## 关注了 → 他道谢「最爱你们了！」，自己就过了（算判对），拿成就 mumu；
+## 没关注 → 弹关注卡，键照常能按（作者 2026-11-06：玩的人多了，不再强制关注）。卡上关注了 → 同上；
+## 选「先不关注」→ 他说一句就进去，这一位同样算过，不扣东西、不拿成就。这两条路都记 Game.mumu_done，这局不再问。
 func _mumu() -> void:
 	var p1: Node = main.get_node("PageMonitors")
 	var specials: Array = JSON.parse_string(FileAccess.get_file_as_string("res://Data/specials.json"))
@@ -116,20 +118,19 @@ func _mumu() -> void:
 			await get_tree().process_frame
 		followed = r[0]
 	if not followed:
-		await feed.prompt("通关之前，帮我个忙。", ["什么忙？"])
-		p1.set_cover(true)
-		note.say("他把两个键都锁上了。关注一下作者，锁才会打开。")
+		await feed.prompt("能帮我个忙吗？", ["什么忙？"])
+		await feed.say("关注我一下吧。", 1.4)
+		note.say("关注卡在右边电脑上，不关注也行。")
 		var card := FollowCard.new()
 		card.position = p1.archive.position
 		p1.get_node("Archive").add_child(card)
-		var nag := func() -> void: note.nag("锁着呢。先在右边电脑上关注作者。")
-		p1.cover_clicked.connect(nag)
-		await card.followed
-		p1.cover_clicked.disconnect(nag)
-		p1.set_cover(false)
-	await feed.say("谢谢关注！最爱你们了！", 1.6)
+		followed = await card.closed
+	if followed:
+		await feed.say("谢谢关注！最爱你们了！", 1.6)
+		Achievements.unlock("mumu")
+	else:
+		await feed.say("好，那我先进去了，加油。", 1.6)
 	Game.mumu_done = true
-	Achievements.unlock("mumu")
 	await _mumu_pass()
 
 
@@ -137,7 +138,7 @@ const MUMU_GIFT_NIGHT := 6
 const MUMU_GIFT_COINS := 10
 
 
-## 第六晚开头：木木又来了。馆长有警告 → 帮你撤掉一次；一次警告都没有 → 给你 MUMU_GIFT_COINS 枚硬币。不用关注，也不锁键。
+## 第六晚开头：木木又来了。馆长有警告 → 帮你撤掉一次；一次警告都没有 → 给你 MUMU_GIFT_COINS 枚硬币。不问关注。
 func _mumu_gift() -> void:
 	var specials: Array = JSON.parse_string(FileAccess.get_file_as_string("res://Data/specials.json"))
 	current = specials[0].duplicate(true)
