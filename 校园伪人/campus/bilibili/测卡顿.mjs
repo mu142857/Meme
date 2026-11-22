@@ -4,7 +4,7 @@
 //   node bilibili/测卡顿.mjs http://localhost:8766/index.html 6 200 x6.log
 // 为什么不用应用内浏览器 / 自己的 Chrome 标签：窗口被挡住或在后台时浏览器会把帧率压到 1 帧/秒，量出来全是假的 1000ms 卡顿。
 import { spawn } from 'node:child_process';
-import { writeFileSync, appendFileSync, mkdtempSync } from 'node:fs';
+import { writeFileSync, appendFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -17,6 +17,11 @@ const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chro
   '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
   '--autoplay-policy=no-user-gesture-required', '--enable-unsafe-swiftshader', '--use-angle=metal',
   'about:blank'], { stdio: 'ignore' });
+// 退出时删掉这次的临时 Chrome 配置：每个约 150M，以前不删，一个月在系统临时文件夹里攒了 70G。
+// 正常跑完、超时 process.exit、Ctrl-C、被外面 kill 都会走到这里。
+const cleanTmp = () => { try { chrome.kill('SIGKILL'); } catch (e) {} for (const d of [prof]) try { rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch (e) {} };
+process.on('exit', cleanTmp);
+for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => process.exit(130));
 
 writeFileSync(out, `# ${url} cpu x${rate} ${secs}s\n`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
