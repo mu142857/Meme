@@ -38,13 +38,13 @@ SW, SH = 242 * VK, 212 * VK                 # 监控屏里的画面（高清）
 EPISODES = {
     'buse1': dict(name='不散1_凶宅每天变一点', wall=(20, 14, 30), shell=(0.80, 0.13), panel=(60, 42, 96), dot=(70, 52, 108),
                   edge=(20, 12, 34), glow=(150, 170, 255), lcd='一切正常',
-                  words=[('哪里', '变了'), ('今天', '变了')]),
+                  words=[('寻找', '伪宅'), ('哪里', '变了')]),
     'buse2': dict(name='不散2_30秒解谜', wall=(20, 14, 30), shell=(0.80, 0.13), panel=(60, 42, 96), dot=(70, 52, 108),
                   edge=(20, 12, 34), glow=(150, 210, 140), lcd='正在看房',
-                  words=[('看房', '凶宅'), ('不散', '凶宅')]),
+                  words=[('看房', '伪宅'), ('中介', '伪人'), ('看房', '凶宅')]),
     'zhoumo': dict(name='周末_宅家疯了', wall=(22, 16, 12), shell=(0.10, 0.20), panel=(22, 72, 80), dot=(30, 84, 92),
                    edge=(26, 16, 12), glow=(255, 196, 120), lcd='周六晚八点',
-                   words=[('宅家', '疯了')]),
+                   words=[('我妈', '伪人'), ('宅家', '疯了')]),
 }
 
 
@@ -269,8 +269,8 @@ def video_43(ep, sh, top, bottom):
 
 
 SHOTS = {
-    'buse1': (lambda: shot_buse1((0.60, 0.40), 0.66, 300), lambda: shot_buse1((0.58, 0.58), 0.62, 300)),
-    'buse2': (lambda: shot_buse2((0.64, 0.40), 0.68, 1350), lambda: shot_buse2((0.64, 0.58), 0.64, 1350)),
+    'buse1': (lambda: shot_buse1((0.50, 0.40), 0.66, 330), lambda: shot_buse1((0.50, 0.58), 0.62, 330)),     # 11-27 作者：主角要居中
+    'buse2': (lambda: shot_buse2((0.50, 0.40), 0.68, 1300), lambda: shot_buse2((0.50, 0.58), 0.64, 1300)),
     'zhoumo': (lambda: shot_zhoumo(40), lambda: shot_zhoumo(215, 31, 0.46)),
 }
 
@@ -282,7 +282,7 @@ def build(keys=None):
             continue
         s169, s43 = SHOTS[key][0](), SHOTS[key][1]()
         for i, (top, bottom) in enumerate(ep['words']):
-            tag = '' if i == 0 else f'_备选{top}{bottom}'
+            tag = f'_{top}{bottom}'                     # 文件名带上字，作者挑哪套一眼看得出
             p1 = f"{OUT}/{ep['name']}_16比9_1920x1080{tag}.png"
             p2 = f"{OUT}/{ep['name']}_4比3_1440x1080{tag}.png"
             video_169(ep, s169, top, bottom).save(p1)
@@ -295,19 +295,24 @@ def build(keys=None):
 
 # ---------------------------------------------------------------- 对比图：合集 6 期按顺序并排（上 16:9、下 4:3），看是不是一个系列
 SERIES = [
-    ('1 不散', OUT + '/不散1_凶宅每天变一点_{}.png'),
-    ('2 不散', OUT + '/不散2_30秒解谜_{}.png'),
+    ('1 不散', OUT + '/不散1_凶宅每天变一点_{}_{w}.png'),
+    ('2 不散', OUT + '/不散2_30秒解谜_{}_{w}.png'),
     ('3 寻找伪人', MEME + '/宣传素材/视频封面_{}.png'),
     ('4 校园伪人', MEME + '/校园伪人/宣传素材/视频封面_{}_嘉豪伪人.png'),
-    ('5 周末', OUT + '/周末_宅家疯了_{}.png'),
+    ('5 周末', OUT + '/周末_宅家疯了_{}_{w}.png'),
     ('6 大肥鱼', GAMES + '/大肥鱼/宣传素材/视频封面_{}.png'),
 ]
 
 
-def compare(out=OUT + '/对比_合集6期.png', th=200, g=16):
+PICK = {'伪字版': {'1 不散': '寻找伪宅', '2 不散': '看房伪宅', '5 周末': '我妈伪人'},
+        '原字版': {'1 不散': '哪里变了', '2 不散': '看房凶宅', '5 周末': '宅家疯了'}}
+
+
+def compare(which='伪字版', th=200, g=16):
+    out = OUT + f'/对比_合集6期_{which}.png'
     rows = []
     for size in ('16比9_1920x1080', '4比3_1440x1080'):
-        rows.append([Image.open(p.format(size)).convert('RGB') for _, p in SERIES])
+        rows.append([Image.open(p.format(size, w=PICK[which].get(lab, ''))).convert('RGB') for lab, p in SERIES])
     rows = [[i.resize((round(i.width * th / i.height), th), Image.LANCZOS) for i in r] for r in rows]
     W = g + max(sum(i.width + g for i in r) for r in rows)
     H = g + len(rows) * (th + 28 + g)
@@ -324,10 +329,10 @@ def compare(out=OUT + '/对比_合集6期.png', th=200, g=16):
     return out
 
 
-def alternates(out=OUT + '/备选文字_不散两期.png', th=240, g=16):
+def alternates(out=OUT + '/备选文字_三期.png', th=240, g=16):
     import glob
     fs = []
-    for key in ('不散1', '不散2'):
+    for key in ('不散1', '不散2', '周末'):
         main = sorted(glob.glob(f'{OUT}/{key}_*_16比9_1920x1080*.png'))
         fs.append(main)
     rows = [[Image.open(p).convert('RGB') for p in r] for r in fs]
@@ -340,7 +345,7 @@ def alternates(out=OUT + '/备选文字_不散两期.png', th=240, g=16):
         x = g
         for i, p in zip(r, ps):
             cv.paste(i, (x, y))
-            lab = '主推' if '备选' not in p else '备选 ' + p.split('备选')[1][:-4]
+            lab = p.rsplit('_', 1)[1][:-4]
             d.text((x, y + th + 6), lab, font=ImageFont.truetype(FONT, 14), fill=(40, 40, 50))
             x += i.width + g
     cv.save(out)
@@ -351,5 +356,6 @@ if __name__ == '__main__':
     import sys
     for p in build(sys.argv[1:]):
         print(p)
-    print(compare())
+    print(compare('伪字版'))
+    print(compare('原字版'))
     print(alternates())
