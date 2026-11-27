@@ -211,6 +211,10 @@ body {
 	color: #7f8f80;
 	font-size: 12px;
 }
+/* Toy 安全区：加载界面和画布一样放在安全矩形里（toySafeArea 写 --safe-*） */
+#status {
+	inset: var(--safe-t, 0px) var(--safe-r, 0px) var(--safe-b, 0px) var(--safe-l, 0px);
+}
 		</style>
 		$GODOT_HEAD_INCLUDE
 	</head>
@@ -575,11 +579,228 @@ window.memeDiag = (function () {
 // own bar stays on screen with the Toy's like and comment buttons. Landscape is only
 // suggested (#rotate, once). Toy's SDK posts it to the app; anywhere else it rejects
 // ("unsupported"), which is fine.
+// ===== Toy 安全区（新版详情页）通用写法 v1 · 2026-11-27 =====
+// 原件：小游戏/工具/Toy安全区/godot_shell_safe_area.js。Godot 游戏的 shell.html 里各贴一份一模一样的（改这里，再贴回去）。
+//
+// 官方（Toy SDK 手册「安全区适配」+ 2026-11-24 公告）：App 9.17.0 起 Toy 详情页全屏展示，12 月 14 日后所有 Toy 都是新版。
+//   - 顶部：手机状态栏、左边「头像 + 关注」胶囊、右边「游戏 | 分享 | 关闭」胶囊压在页面上。
+//     状态栏算在 SDK 的 safeArea.top 里（沉浸态；非沉浸态通常是 0），两个胶囊**不算**，要自己躲。
+//   - 底部：非沉浸态（我们永远不开沉浸）互动条在页面外面的黑条里，不压；只躲 safeArea.bottom（系统导航条）。
+//   - 方向、尺寸会变：首屏读一次 getContainerState，之后 onContainerChange 跟进，resize 后再读一次。
+//   - 只有 App 里有；网页版 getContainerState 报 unsupported，按普通浏览器布局。
+// 胶囊位置：作者 2026-11-21 真机量的（竖屏，CSS px）：上下 60～91，左胶囊 17～100，右胶囊离右边 18～150。横屏还没量过，估在 12～43。
+//
+// 做法：算出一块「安全矩形」（四边各让多少），整块游戏画布放进去，让出来的那圈只是黑底。游戏代码一行不用改。
+//   顶上躲胶囊有两种让法，按游戏比例（setAspect）挑画面更大的那种：
+//     A. 整块往下挪到胶囊下沿以下（竖屏一定是这种）；
+//     B. 顶上不让，左右各让出胶囊的宽度（横屏的 16:9 游戏两边本来就有黑边，常常这种更大）。
+//   读不到 SDK 时：App 里（UA 有 BiliApp）或手机上照旧按胶囊位置让（兜底）；电脑、SDK 明确说不支持的手机网页不让。
+//
+// 用法（shell.html）：
+//   toySafeArea.setAspect(480 / 270);        // 游戏是保持比例的就告诉它，不告诉就只用 A
+//   toySafeArea.rect()   → { x, y, w, h }     // 画布放这里（CSS px）
+//   toySafeArea.insets() → { t, r, b, l, src } // src: sdk | fallback | none
+//   toySafeArea.onChange(fn)                  // 安全区变了（SDK 报了新状态、转屏）
+//   toySafeArea.watch()                       // SDK 加载完调一次
+//   Godot：GODOT_CONFIG.canvasResizePolicy = 0; toySafeArea.placeCanvas(canvas, 每个 CSS 像素几个画布像素的函数)
+//   更新各外壳里的副本：python3 小游戏/工具/Toy安全区/贴进外壳.py <shell.html>…
+//   本地模拟：网址加 ?toymock=1（竖屏状态栏 28、底部系统条 34；横屏左右刘海 47、底部 21），页面上叠半透明的假浮层；
+//   toySafeArea.check(contentRect) 返回压在浮层底下的部分（空数组 = 没压）。
+window.toySafeArea = (function () {
+	const CAP = {
+		portrait: { y0: 60, y1: 91, l: 100, r: 150 },   // 真机量的
+		landscape: { y0: 12, y1: 43, l: 100, r: 150 },  // 估的
+	};
+	const GAP = 5;                                       // 和胶囊之间再空一点
+	const UA = navigator.userAgent || '';
+	const IN_APP = /BiliApp/i.test(UA);
+	const IS_PHONE = IN_APP || /Android|iPhone|iPad|iPod|Mobile/i.test(UA)
+		|| ((navigator.maxTouchPoints || 0) > 0 && Math.min(screen.width || 9999, screen.height || 9999) < 700);
+	const MOCK = /[?&]toymock=1/.test(location.search);
+	let state = null;          // SDK 报的容器状态
+	let unsupported = false;   // SDK 明确说这里没有容器（网页版）
+	let aspect = 0;
+	let last = '';
+	const listeners = [];
+
+	function num(v) {
+		v = +v;
+		return isFinite(v) && v > 0 ? v : 0;
+	}
+	function mockState(w, h) {
+		return w < h
+			? { immersive: false, safeArea: { top: 28, right: 0, bottom: 34, left: 0 } }
+			: { immersive: false, safeArea: { top: 0, right: 47, bottom: 21, left: 47 } };
+	}
+	function fitScale(w, h) {
+		return aspect > 0 ? Math.min(w / aspect, h) : w * h;
+	}
+	function insets() {
+		const w = window.innerWidth || 1;
+		const h = window.innerHeight || 1;
+		const st = MOCK ? mockState(w, h) : state;
+		let sa = { t: 0, r: 0, b: 0, l: 0 };
+		let src;
+		if (st && st.safeArea && typeof st.safeArea === 'object') {
+			sa = { t: num(st.safeArea.top), r: num(st.safeArea.right), b: num(st.safeArea.bottom), l: num(st.safeArea.left) };
+			src = 'sdk';
+		} else if (IN_APP || (IS_PHONE && !unsupported)) {
+			src = 'fallback';
+		} else {
+			return { t: 0, r: 0, b: 0, l: 0, src: 'none' };
+		}
+		const cap = w < h ? CAP.portrait : CAP.landscape;
+		const a = { t: Math.max(sa.t, cap.y1 + GAP), r: sa.r, b: sa.b, l: sa.l };                                  // A：往下挪
+		const b = { t: sa.t, r: Math.max(sa.r, cap.r + GAP), b: sa.b, l: Math.max(sa.l, cap.l + GAP) };            // B：左右让
+		const sA = fitScale(w - a.l - a.r, h - a.t - a.b);
+		const sB = aspect > 0 ? fitScale(w - b.l - b.r, h - b.t - b.b) : -1;
+		const pick = sB > sA ? b : a;
+		pick.src = src + (pick === b ? '+side' : '');
+		return pick;
+	}
+	function rect() {
+		const i = insets();
+		const w = window.innerWidth || 1;
+		const h = window.innerHeight || 1;
+		return { x: i.l, y: i.t, w: Math.max(1, w - i.l - i.r), h: Math.max(1, h - i.t - i.b) };
+	}
+	// 假浮层（只在 ?toymock=1）：状态栏、两个胶囊、底部系统条，和 SDK 模拟的数对得上
+	function mockRects() {
+		const w = window.innerWidth;
+		const h = window.innerHeight;
+		const st = mockState(w, h).safeArea;
+		const cap = w < h ? CAP.portrait : CAP.landscape;
+		const out = [
+			['关注胶囊', 17, cap.y0, cap.l - 17, cap.y1 - cap.y0],
+			['右上胶囊', w - cap.r, cap.y0, cap.r - 18, cap.y1 - cap.y0],
+		];
+		if (st.top) out.push(['状态栏', 0, 0, w, st.top]);
+		if (st.bottom) out.push(['系统条', 0, h - st.bottom, w, st.bottom]);
+		if (st.left) out.push(['刘海', 0, 0, st.left, h]);
+		if (st.right) out.push(['刘海', w - st.right, 0, st.right, h]);
+		return out;
+	}
+	function drawMock() {
+		if (!MOCK || !document.body) return;
+		document.querySelectorAll('.toymock').forEach(function (e) { e.remove(); });
+		mockRects().forEach(function (m) {
+			const d = document.createElement('div');
+			d.className = 'toymock';
+			d.title = m[0];
+			const pill = m[0].indexOf('胶囊') >= 0;
+			Object.assign(d.style, {
+				position: 'fixed', left: m[1] + 'px', top: m[2] + 'px', width: m[3] + 'px', height: m[4] + 'px',
+				background: pill ? 'rgba(255,255,255,0.55)' : 'rgba(255,80,160,0.35)', border: '1px solid #ff3aa0',
+				borderRadius: pill ? '16px' : '0', boxSizing: 'border-box', zIndex: 2147483647, pointerEvents: 'none',
+				color: '#000', font: '11px sans-serif', display: 'flex', alignItems: 'center', justifyContent: 'center',
+			});
+			d.textContent = pill ? m[0] : '';
+			document.body.appendChild(d);
+		});
+	}
+	// 给一块内容（CSS px），返回压在假浮层底下的那些（空 = 没压）
+	function check(r) {
+		return mockRects().filter(function (m) {
+			return r.x < m[1] + m[3] && r.x + r.w > m[1] && r.y < m[2] + m[4] && r.y + r.h > m[2];
+		}).map(function (m) { return m[0]; });
+	}
+	function update() {
+		const i = insets();
+		const key = [i.t, i.r, i.b, i.l, i.src, window.innerWidth, window.innerHeight].join(',');
+		const root = document.documentElement.style;
+		root.setProperty('--safe-t', i.t + 'px');
+		root.setProperty('--safe-r', i.r + 'px');
+		root.setProperty('--safe-b', i.b + 'px');
+		root.setProperty('--safe-l', i.l + 'px');
+		drawMock();
+		if (key === last) return;
+		last = key;
+		console.log('[toy] 安全区 ' + JSON.stringify(i) + ' inner=' + window.innerWidth + 'x' + window.innerHeight);
+		listeners.forEach(function (fn) { try { fn(i); } catch (e) { console.error(e); } });
+	}
+	function use(st, from) {
+		if (!st || typeof st !== 'object') return;
+		const d = st.data && typeof st.data === 'object' && st.safeArea === undefined ? st.data : st;
+		try { console.log('[toy] container ' + from + ' ' + JSON.stringify(d) + ' screen=' + screen.width + 'x' + screen.height + ' dpr=' + window.devicePixelRatio); } catch (e) { /* ignore */ }
+		state = d;
+		update();
+	}
+	function timeout(p, ms) {
+		return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, ms); })]);
+	}
+	function read(from, ms) {
+		const t = window.toy;
+		if (!t || typeof t.getContainerState !== 'function') return;
+		timeout(Promise.resolve().then(function () { return t.getContainerState(); }), ms).then(function (r) { use(r, from); }, function (e) {
+			const why = String((e && (e.type || e.message)) || e);
+			console.log('[toy] getContainerState 读不到：' + why);
+			if (/unsupported/i.test(why) && !IN_APP) {
+				unsupported = true;
+				update();
+			}
+		});
+	}
+	let watching = false;
+	function watch() {
+		if (watching || !window.toy) return;
+		watching = true;
+		read('get', 5000);
+		try {
+			if (typeof window.toy.onContainerChange === 'function') window.toy.onContainerChange(function (st) { use(st, 'change'); });
+		} catch (e) { /* 网页版直接抛错 */ }
+		let rt = 0;
+		window.addEventListener('resize', function () {
+			clearTimeout(rt);
+			rt = setTimeout(function () { read('resize', 3000); }, 400);
+		});
+	}
+	// Godot：画布放进安全矩形。要配合 GODOT_CONFIG.canvasResizePolicy = 0（引擎不再自己按整个窗口定画布大小，
+	//   每帧看画布的 width/height 变没变，变了就当窗口改了大小）。点击坐标引擎按画布的 getBoundingClientRect 算，挪了也对。
+	//   dpr()：每个 CSS 像素给几个画布像素（游戏的流畅 / 极简画质在这里接进来），每帧问一次，切画质马上生效。
+	function placeCanvas(canvas, dpr) {
+		function apply() {
+			const r = rect();
+			const k = (dpr && dpr(r)) || window.devicePixelRatio || 1;
+			const cw = Math.max(1, Math.floor(r.w * k));
+			const ch = Math.max(1, Math.floor(r.h * k));
+			const s = canvas.style;
+			if (s.position !== 'fixed') s.position = 'fixed';
+			const L = r.x + 'px', T = r.y + 'px', W = r.w + 'px', H = r.h + 'px';
+			if (s.left !== L) s.left = L;
+			if (s.top !== T) s.top = T;
+			if (s.width !== W) s.width = W;
+			if (s.height !== H) s.height = H;
+			if (canvas.width !== cw) canvas.width = cw;
+			if (canvas.height !== ch) canvas.height = ch;
+		}
+		apply();
+		listeners.push(apply);
+		window.addEventListener('resize', apply);
+		(function loop() { apply(); window.requestAnimationFrame(loop); }());
+	}
+	window.addEventListener('resize', update);
+	window.addEventListener('orientationchange', function () { setTimeout(update, 50); });
+	if (document.body) update(); else document.addEventListener('DOMContentLoaded', update);
+	return {
+		insets: insets,
+		rect: rect,
+		check: check,
+		watch: watch,
+		placeCanvas: placeCanvas,
+		update: update,
+		setAspect: function (a) { aspect = +a || 0; last = ''; update(); },
+		onChange: function (fn) { listeners.push(fn); },
+		get state() { return state; },
+	};
+}());
+// ===== Toy 安全区 v1 结束 =====
+
 (function () {
 	const sdk = document.createElement('script');
 	sdk.src = 'https://s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js';
 	sdk.async = true;
 	sdk.onload = function () {
+		if (window.toySafeArea) window.toySafeArea.watch();   // Toy 安全区：读容器状态、跟着变
 		try {
 			if (window.toy && typeof window.toy.setContainerMode === 'function') {
 				window.toy.setContainerMode({ orientation: 'auto', immersive: false }).catch(function () {});
@@ -675,7 +896,8 @@ window.memeVersion = document.getElementById('status-version').textContent;
 				if (!window.memeSmooth) {
 					return real;
 				}
-				const fit = Math.min(window.innerWidth / 480, window.innerHeight / 270);
+				const sr = window.toySafeArea.rect();
+				const fit = Math.min(sr.w / 480, sr.h / 270);
 				return fit > 0 ? Math.min(real, (window.memeLite ? 1 : 2) / fit) : real;
 			},
 		});
@@ -986,22 +1208,25 @@ window.memeTextBox = (function () {
 	});
 	function fit() {
 		const dpr = window.devicePixelRatio || 1;
-		const w = window.innerWidth;
-		const h = window.innerHeight;
+		const sr = window.toySafeArea.rect();   // Toy 安全区
+		const w = sr.w;
+		const h = sr.h;
 		const s = Math.max(1, Math.floor(Math.min(w / 480, h / 270) * dpr * 2)) / dpr;
 		document.documentElement.style.setProperty('--s', String(s));
 		// 加载界面和游戏一样：整块 480×270 等比铺满窗口（游戏开起来时是同样的大小和位置）
 		document.documentElement.style.setProperty('--k', String(Math.min(w / 480, h / 270)));
-		const upright = h > w && touch;
+		const upright = window.innerHeight > window.innerWidth && touch;
 		if (!upright) {
 			dismissed = false;                    // 横过来过一次，下次竖回来再提示
 		}
 		// 游戏上方黑边的高度：竖屏时游戏按宽度铺满、上下居中
-		document.documentElement.style.setProperty('--rotate-h', Math.max(56, (h - w * 270 / 480) / 2) + 'px');
+		// Toy 安全区：黑边从安全矩形的顶上（App 的胶囊下面）算起，字贴着游戏上沿
+		document.documentElement.style.setProperty('--rotate-h', (sr.y + Math.max(56, (h - w * 270 / 480) / 2)) + 'px');
 		note.style.display = upright && !dismissed ? 'flex' : 'none';
 	}
 	window.addEventListener('resize', fit);
 	window.addEventListener('orientationchange', fit);
+	window.toySafeArea.onChange(fit);
 	if (window.screen && window.screen.orientation && window.screen.orientation.addEventListener) {
 		window.screen.orientation.addEventListener('change', fit);
 	}
@@ -1143,6 +1368,10 @@ window.memeTextBox = (function () {
 		<script>
 const GODOT_CONFIG = $GODOT_CONFIG;
 const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+// Toy 安全区：画布由外壳放进安全矩形（躲开 App 顶上的状态栏和两个胶囊），引擎不再自己铺满整个窗口
+GODOT_CONFIG.canvasResizePolicy = 0;
+window.toySafeArea.setAspect(480 / 270);
+window.toySafeArea.placeCanvas(document.getElementById('canvas'));
 const engine = new Engine(GODOT_CONFIG);
 
 (function () {
